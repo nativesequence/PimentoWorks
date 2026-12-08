@@ -1,5 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { formatUsd } from '../../../packages/design-system/src/index.ts';
+import {
+  getBrowserDemoStore,
+  getBrowserGrowthRoomOverview,
+  runBrowserAskPimento
+} from '../../../packages/db/src/browser-demo.ts';
 
 type TabKey = 'exec' | 'ledger' | 'intel' | 'ask' | 'scale';
 
@@ -15,7 +20,7 @@ interface GrowthRoomData {
     mode: string;
     lockedBaselineAt: string | null;
     lockedBaselineReport: { runId: string; collectedAt: string; summary: { broken: string } } | null;
-  };
+  } | null;
   executive5Questions: {
     growth: string;
     spendSplit: { pimentoRetainerMonthlyUsd: number; directMediaSpendMonthlyUsd: number; adSpendMarkupPct: number };
@@ -23,7 +28,7 @@ interface GrowthRoomData {
     pendingDecisions: Array<{ id: string; title: string; proposedDiff: string; authorityLevel: string; dryRunNotes: string; status: string }>;
     roiAndPriorities: { calibratedContributionMonthlyUsd: number; backtestSummary: string; topPriority: string };
   };
-  growthLedger: Array<{
+  growthLedger: ReadonlyArray<{
     id: string;
     pillar: string;
     hypothesis: string;
@@ -90,7 +95,7 @@ const HEADERS = { 'x-actor-tenant': TENANT_ID, 'x-actor-role': 'owner', 'Content
 export function App() {
   const [tab, setTab] = useState<TabKey>('exec');
   const [data, setData] = useState<GrowthRoomData | null>(null);
-  const [error, setError] = useState<string>('');
+  const [isStaticDemo, setIsStaticDemo] = useState(false);
   const [question, setQuestion] = useState('What changed on our website and what is still unavailable?');
   const [askReply, setAskReply] = useState<AskAnswer | null>(null);
   const [exportMsg, setExportMsg] = useState('');
@@ -98,12 +103,14 @@ export function App() {
   const loadOverview = async () => {
     try {
       const res = await fetch(`/api/growth-room/${TENANT_ID}/overview`, { headers: HEADERS });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) throw new Error('static');
       const json = (await res.json()) as GrowthRoomData;
       setData(json);
-      setError('');
-    } catch (e) {
-      setError(`Platform API unavailable (${e instanceof Error ? e.message : String(e)}). Start services/api on port 8787.`);
+      setIsStaticDemo(false);
+    } catch {
+      setData(getBrowserGrowthRoomOverview(TENANT_ID) as GrowthRoomData);
+      setIsStaticDemo(true);
     }
   };
 
@@ -112,6 +119,17 @@ export function App() {
   }, []);
 
   const decideApproval = async (approvalId: string, decision: 'approved' | 'rejected') => {
+    if (isStaticDemo) {
+      getBrowserDemoStore().decideApproval(
+        { actorTenantId: TENANT_ID, role: 'owner' },
+        TENANT_ID,
+        approvalId,
+        decision,
+        'owner@peachtreecomfort.example'
+      );
+      setData(getBrowserGrowthRoomOverview(TENANT_ID) as GrowthRoomData);
+      return;
+    }
     await fetch(`/api/growth-room/${TENANT_ID}/approvals/${approvalId}/decide`, {
       method: 'POST',
       headers: HEADERS,
@@ -122,6 +140,10 @@ export function App() {
 
   const submitAsk = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isStaticDemo) {
+      setAskReply(runBrowserAskPimento(TENANT_ID, question));
+      return;
+    }
     const res = await fetch(`/api/growth-room/${TENANT_ID}/ask`, {
       method: 'POST',
       headers: HEADERS,
@@ -131,8 +153,9 @@ export function App() {
   };
 
   const handleExport = async () => {
-    const res = await fetch(`/api/growth-room/${TENANT_ID}/export`, { headers: HEADERS });
-    const payload = await res.json();
+    const payload = isStaticDemo
+      ? getBrowserDemoStore().exportClientData({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID)
+      : await (await fetch(`/api/growth-room/${TENANT_ID}/export`, { headers: HEADERS })).json();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -157,13 +180,18 @@ export function App() {
       <main className="pw-wrap">
         <header className="pw-header">
           <div className="pw-brand">
-            <strong>pimento works<i>.</i></strong>
-            <span className="badge badge--verified">Client Growth Room</span>
+            <a href="../" style={{ textDecoration: 'none' }}><strong>pimento works<i>.</i></strong></a>
+            <span className={`badge ${isStaticDemo ? 'badge--demo' : 'badge--verified'}`}>
+              {isStaticDemo ? 'Static Preview · Demo Data' : 'Client Growth Room'}
+            </span>
             {data && <span className="badge badge--observed">Tenant: {data.tenant.name}</span>}
           </div>
           <div className="pw-actions">
+            <a className="btn" href="../studio/" style={{ textDecoration: 'none' }}>Studio</a>
+            <a className="btn" href="../ops/" style={{ textDecoration: 'none' }}>Mission Control</a>
+            <a className="btn" href="../fieldnotes/" style={{ textDecoration: 'none' }}>Fieldnotes</a>
             <button type="button" className="btn btn--gold" onClick={handleExport}>
-              One-Click Data Export (JSON)
+              Export JSON
             </button>
           </div>
         </header>
@@ -171,13 +199,6 @@ export function App() {
         {exportMsg && (
           <div className="card card--soft" role="status" style={{ marginBottom: '1rem', borderColor: 'var(--pine)' }}>
             <span className="dim">{exportMsg}</span>
-          </div>
-        )}
-
-        {error && (
-          <div className="card card--soft" role="alert" style={{ marginBottom: '1rem', borderColor: 'var(--pimento-hi)' }}>
-            <span className="badge badge--unavailable">API Unavailable</span>
-            <p className="dim">{error}</p>
           </div>
         )}
 
@@ -203,7 +224,7 @@ export function App() {
                 <span className="muted">1. GROWTH VS BASELINE</span>
                 <div className="kpi">{data.executive5Questions.completedWorkCount} Shipped</div>
                 <p className="dim">{data.executive5Questions.growth}</p>
-                <span className="badge badge--verified">Baseline Locked ({data.workspace.lockedBaselineReport?.runId})</span>
+                <span className="badge badge--verified">Baseline Locked ({data.workspace?.lockedBaselineReport?.runId})</span>
               </article>
 
               <article className="card">

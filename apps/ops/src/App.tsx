@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { formatUsd } from '../../../packages/design-system/src/index.ts';
+import {
+  getBrowserDemoStore,
+  getBrowserOpsOverview,
+  runBrowserOpsPublish,
+  runBrowserOpsExecute
+} from '../../../packages/db/src/browser-demo.ts';
 
 interface OpsOverview {
   intakes: Array<{ id: string; businessName: string; city: string; contactEmail: string; pipelineStatus: string; currentMonthlySpendUsd: number }>;
@@ -13,13 +19,22 @@ const OP_HEADERS = { 'x-actor-tenant': 'ops', 'x-actor-role': 'operator', 'Conte
 
 export function OpsApp() {
   const [data, setData] = useState<OpsOverview | null>(null);
+  const [isStaticDemo, setIsStaticDemo] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
   const [suppressEmail, setSuppressEmail] = useState('');
   const [suppressReason, setSuppressReason] = useState('Owner opt-out');
 
   const load = async () => {
-    const res = await fetch('/api/ops/overview', { headers: OP_HEADERS });
-    if (res.ok) setData((await res.json()) as OpsOverview);
+    try {
+      const res = await fetch('/api/ops/overview', { headers: OP_HEADERS });
+      const ct = res.headers.get('content-type') || '';
+      if (!res.ok || !ct.includes('application/json')) throw new Error('static');
+      setData((await res.json()) as OpsOverview);
+      setIsStaticDemo(false);
+    } catch {
+      setData(getBrowserOpsOverview() as OpsOverview);
+      setIsStaticDemo(true);
+    }
   };
 
   useEffect(() => {
@@ -27,22 +42,28 @@ export function OpsApp() {
   }, []);
 
   const publishInvite = async (intakeId: string) => {
-    const res = await fetch(`/api/ops/intakes/${intakeId}/publish`, {
-      method: 'POST',
-      headers: OP_HEADERS,
-      body: JSON.stringify({})
-    });
-    const out = (await res.json()) as { inviteUrl?: string; expiresAt?: string };
+    const out = isStaticDemo
+      ? runBrowserOpsPublish(intakeId)
+      : ((await (
+          await fetch(`/api/ops/intakes/${intakeId}/publish`, {
+            method: 'POST',
+            headers: OP_HEADERS,
+            body: JSON.stringify({})
+          })
+        ).json()) as { inviteUrl?: string; expiresAt?: string });
     setStatusMsg(`Issued expiring signed Studio link for ${intakeId}: ${out.inviteUrl} (expires ${out.expiresAt})`);
     await load();
   };
 
   const executeApproval = async (tenantId: string, approvalId: string) => {
-    const res = await fetch(`/api/ops/approvals/${tenantId}/${approvalId}/execute`, {
-      method: 'POST',
-      headers: OP_HEADERS
-    });
-    const out = (await res.json()) as { executed?: boolean; reason?: string; ledgerEntry?: { id: string } };
+    const out = isStaticDemo
+      ? runBrowserOpsExecute(tenantId, approvalId)
+      : ((await (
+          await fetch(`/api/ops/approvals/${tenantId}/${approvalId}/execute`, {
+            method: 'POST',
+            headers: OP_HEADERS
+          })
+        ).json()) as { executed?: boolean; reason?: string; ledgerEntry?: { id: string } });
     setStatusMsg(
       out.executed
         ? `Executed ${approvalId} cleanly and appended immutable Growth Ledger entry ${out.ledgerEntry?.id}.`
@@ -54,11 +75,15 @@ export function OpsApp() {
   const addSuppression = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!suppressEmail.trim()) return;
-    await fetch('/api/ops/suppressions', {
-      method: 'POST',
-      headers: OP_HEADERS,
-      body: JSON.stringify({ email: suppressEmail, reason: suppressReason })
-    });
+    if (isStaticDemo) {
+      getBrowserDemoStore().suppressEmail(suppressEmail, suppressReason);
+    } else {
+      await fetch('/api/ops/suppressions', {
+        method: 'POST',
+        headers: OP_HEADERS,
+        body: JSON.stringify({ email: suppressEmail, reason: suppressReason })
+      });
+    }
     setSuppressEmail('');
     setStatusMsg('Added address to outreach suppression registry.');
     await load();
@@ -70,11 +95,17 @@ export function OpsApp() {
       <main className="pw-wrap">
         <header className="pw-header">
           <div className="pw-brand">
-            <strong>pimento works<i>.</i></strong>
+            <a href="../" style={{ textDecoration: 'none' }}><strong>pimento works<i>.</i></strong></a>
             <span className="badge badge--warn">Mission Control (/ops/)</span>
-            <span className="badge badge--observed">Cloudflare Access Protected</span>
+            <span className={`badge ${isStaticDemo ? 'badge--demo' : 'badge--observed'}`}>
+              {isStaticDemo ? 'Static Preview · Demo Data' : 'Cloudflare Access Protected'}
+            </span>
           </div>
-          <span className="mono muted">Operator Governance · API + Labor Margin · Redaction Queue</span>
+          <div className="pw-actions">
+            <a className="btn" href="../studio/" style={{ textDecoration: 'none' }}>Studio</a>
+            <a className="btn" href="../growth-room/" style={{ textDecoration: 'none' }}>Growth Room</a>
+            <a className="btn" href="../fieldnotes/" style={{ textDecoration: 'none' }}>Fieldnotes</a>
+          </div>
         </header>
 
         {statusMsg && (
