@@ -947,6 +947,13 @@
       </li>
     `).join('');
     $('#inspectVisual').innerHTML = renderInspectorVisual(p, displayName, base);
+
+    const launchBtn = $('#launchFullStudioBtn');
+    if (launchBtn) {
+      const q = new URLSearchParams({ preset: activePresetKey });
+      if (customBizName.trim()) q.set('biz', customBizName.trim());
+      launchBtn.href = `./studio/?${q.toString()}`;
+    }
   };
 
   const setStudioMode = (mode) => {
