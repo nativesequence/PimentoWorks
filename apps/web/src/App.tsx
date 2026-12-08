@@ -6,7 +6,31 @@ import {
   runBrowserAskPimento
 } from '../../../packages/db/src/browser-demo.ts';
 
-type TabKey = 'exec' | 'ledger' | 'intel' | 'ask' | 'scale';
+type TabKey = 'exec' | 'ledger' | 'intel' | 'ask' | 'scale' | 'auto';
+
+interface AutomationWorkflowItem {
+  id: string;
+  number: string;
+  actionType: string;
+  title: string;
+  category: string;
+  layer: string;
+  authority: string;
+  authorityBadge: string;
+  tier: string;
+  tierLabel: string;
+  trigger: string;
+  action: string;
+  humanGate: string;
+  outcome: string;
+  hipaaSafeMode: boolean;
+}
+
+interface LayerCExclusionItem {
+  actionType: string;
+  title: string;
+  riskReason: string;
+}
 
 interface GrowthRoomData {
   tenant: {
@@ -76,6 +100,9 @@ interface GrowthRoomData {
   };
   serviceCatalog: Record<string, unknown> | null;
   enterpriseIncentivePreview: { eligible: boolean; reason: string; baseRetainerMonthlyUsd: number; outcomeIncentiveUsd: number; totalMonthlyFeeUsd: number };
+  activeAutomationCount: number;
+  automationCatalog: ReadonlyArray<AutomationWorkflowItem>;
+  layerCExclusions: ReadonlyArray<LayerCExclusionItem>;
 }
 
 interface AskAnswer {
@@ -99,6 +126,8 @@ export function App() {
   const [question, setQuestion] = useState('What changed on our website and what is still unavailable?');
   const [askReply, setAskReply] = useState<AskAnswer | null>(null);
   const [exportMsg, setExportMsg] = useState('');
+  const [autoCatFilter, setAutoCatFilter] = useState('all');
+  const [autoTierFilter, setAutoTierFilter] = useState('all');
 
   const loadOverview = async () => {
     try {
@@ -171,7 +200,8 @@ export function App() {
     { id: 'ledger', label: '02 Growth Ledger, Pulse & Briefs' },
     { id: 'intel', label: '03 Living Twin, Atlas & Experiments' },
     { id: 'ask', label: '04 Ask Pimento (Read-Only)' },
-    { id: 'scale', label: '05 Multi-Location & Enterprise Catalog' }
+    { id: 'scale', label: '05 Multi-Location & Enterprise Catalog' },
+    { id: 'auto', label: '06 Safe Automations (22)' }
   ];
 
   return (
@@ -504,6 +534,93 @@ export function App() {
                 <span className="badge badge--observed">Machine-Readable JSON-LD</span>
               </div>
               <pre className="code-box">{JSON.stringify(data.serviceCatalog, null, 2)}</pre>
+            </article>
+          </section>
+        )}
+
+        {data && tab === 'auto' && (
+          <section className="list" aria-label="Safe Operational Automations (Layer A and Layer B)">
+            <article className="card">
+              <div className="card__head">
+                <div>
+                  <h2>Safe Client Automations Catalog (Option 2)</h2>
+                  <p className="dim" style={{ marginTop: '0.2rem' }}>
+                    {data.activeAutomationCount} of {data.automationCatalog.length} workflows enabled on your {data.tenant.tier} program. Customer-facing workflows run inside CRM-Native rails or await 1-click L2 owner approval.
+                  </p>
+                </div>
+                <span className="badge badge--verified">Zero Layer C Spam Bots</span>
+              </div>
+
+              <div className="pw-actions" style={{ marginBottom: '0.75rem', flexWrap: 'wrap' }}>
+                {['all', 'Speed-to-Lead & Intake', 'Estimate & Pipeline Recovery', 'Reputation & Reviews', 'Field Proof & GEO', '24/7 Revenue Guardrails', 'Attribution & Briefs'].map((cat) => (
+                  <button
+                    key={cat}
+                    type="button"
+                    className={`tab ${autoCatFilter === cat ? 'is-on' : ''}`}
+                    onClick={() => setAutoCatFilter(cat)}
+                  >
+                    {cat === 'all' ? 'All Categories (22)' : cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="pw-actions" style={{ marginBottom: '1rem', flexWrap: 'wrap' }}>
+                {[
+                  { key: 'all', label: 'All Tiers' },
+                  { key: 'foundation_sprint', label: 'Foundation Sprint' },
+                  { key: 'growth', label: 'Growth' },
+                  { key: 'expansion', label: 'Expansion / Workflow Sprint' }
+                ].map((tr) => (
+                  <button
+                    key={tr.key}
+                    type="button"
+                    className={`btn ${autoTierFilter === tr.key ? 'btn--gold' : ''}`}
+                    onClick={() => setAutoTierFilter(tr.key)}
+                  >
+                    {tr.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid-2">
+                {data.automationCatalog
+                  .filter((wf) => (autoCatFilter === 'all' || wf.category === autoCatFilter) && (autoTierFilter === 'all' || wf.tier === autoTierFilter))
+                  .map((wf) => (
+                    <div key={wf.id} className="card card--soft">
+                      <div className="card__head">
+                        <span className="mono muted">#{wf.number} · {wf.layer}</span>
+                        <div className="pw-actions">
+                          <span className={`badge ${wf.authority === 'L2_PREPARE' ? 'badge--modeled' : 'badge--verified'}`}>{wf.authorityBadge}</span>
+                          {wf.hipaaSafeMode && <span className="badge badge--observed">HIPAA Safe</span>}
+                        </div>
+                      </div>
+                      <strong style={{ marginTop: '0.25rem', display: 'block' }}>{wf.title}</strong>
+                      <p className="muted" style={{ marginTop: '0.2rem' }}>{wf.category} · {wf.tierLabel}</p>
+                      <p className="dim" style={{ marginTop: '0.35rem' }}><strong>Trigger:</strong> {wf.trigger} <strong>Action:</strong> {wf.action}</p>
+                      <p className="muted" style={{ marginTop: '0.25rem' }}><strong>Human Gate:</strong> {wf.humanGate}</p>
+                      <p className="dim" style={{ marginTop: '0.25rem', color: 'var(--pine)' }}><strong>Outcome:</strong> {wf.outcome}</p>
+                    </div>
+                  ))}
+              </div>
+            </article>
+
+            <article className="card">
+              <div className="card__head">
+                <h2>Layer C Policy Shield (Hard-Blocked in Code)</h2>
+                <span className="badge badge--warn">TCPA &amp; HIPAA Guardrail</span>
+              </div>
+              <p className="dim">The following autonomous consumer-facing bot classes are blocked at the policy engine layer in V1:</p>
+              <div className="list">
+                {data.layerCExclusions.map((ex) => (
+                  <div key={ex.actionType} className="row">
+                    <div>
+                      <strong>{ex.title}</strong>
+                      <p className="muted">{ex.riskReason}</p>
+                    </div>
+                    <span className="badge badge--warn mono">{ex.actionType}</span>
+                  </div>
+                ))}
+              </div>
             </article>
           </section>
         )}

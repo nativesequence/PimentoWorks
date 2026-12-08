@@ -13,6 +13,8 @@ interface OpsOverview {
   margins: Array<{ tenantId: string; tenantName: string; retainerMonthlyUsd: number; apiCostUsd: number; laborCostUsd: number; totalDeliveryCostUsd: number; grossMarginUsd: number; grossMarginPct: number }>;
   pendingApprovals: Array<{ id: string; tenantId: string; title: string; authorityLevel: string; proposedDiff: string; dryRunPassed: boolean }>;
   benchmarks: Array<{ benchmarkId: string; vertical: string; region: string; interventionType: string; cohortSize: number; suppressed: boolean; suppressionReason?: string; medianConversionLiftPct: number | null; medianCostPerBookedJobUsd: number | null }>;
+  automationStats?: { totalSafeCatalog: number; excludedLayerC: number };
+  layerCExclusions?: ReadonlyArray<{ actionType: string; title: string; riskReason: string }>;
 }
 
 const OP_HEADERS = { 'x-actor-tenant': 'ops', 'x-actor-role': 'operator', 'Content-Type': 'application/json' };
@@ -251,6 +253,29 @@ export function OpsApp() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+            </article>
+
+            <article className="card">
+              <div className="card__head">
+                <h2>Safe Automation &amp; Layer C Policy Firewall (Option 2)</h2>
+                <span className="badge badge--verified">
+                  {data.automationStats?.totalSafeCatalog ?? 22} Layer A+B Workflows · HIPAA Non-PHI Strict
+                </span>
+              </div>
+              <p className="dim">
+                Human-approved Layer B workflows (Unclosed Estimate Watchdog, Field-Photo-to-GBP, Review Co-Pilot) execute through Policy-Bounded Queues above with append-only Growth Ledger audit trails. Layer C consumer voice/SMS bots remain hard-blocked in code:
+              </p>
+              <div className="list">
+                {(data.layerCExclusions ?? []).map((ex) => (
+                  <div key={ex.actionType} className="row">
+                    <div>
+                      <strong>{ex.title}</strong>
+                      <p className="muted">{ex.riskReason}</p>
+                    </div>
+                    <span className="badge badge--warn mono">BLOCKED · {ex.actionType}</span>
+                  </div>
+                ))}
               </div>
             </article>
           </div>

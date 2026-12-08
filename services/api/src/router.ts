@@ -3,7 +3,10 @@ import { PolicyViolationError } from '../../../packages/policy/src/index.ts';
 import {
   buildBusinessTwinSnapshot,
   analyzeMultiLocationRollup,
-  calculateEnterpriseIncentive
+  calculateEnterpriseIncentive,
+  CLIENT_AUTOMATION_CATALOG,
+  LAYER_C_EXCLUDED_SUMMARY,
+  getAutomationsForTier
 } from '../../../packages/domain/src/index.ts';
 import {
   backtestForecasts,
@@ -78,11 +81,18 @@ export async function handleApiRequest(
       }, 201);
     }
 
-    // 2. Public Fieldnotes Consented Benchmarks (Stage 4)
+    // 2. Public Fieldnotes Consented Benchmarks (Stage 4) & Safe Automations Catalog (Option 2)
     if (req.method === 'GET' && path === '/api/fieldnotes/benchmarks') {
       return json({
         benchmarks: store.listNetworkBenchmarks(),
         privacyNotice: 'All benchmarks reflect opt-in consented tenants only; cohorts below 10 distinct businesses are automatically suppressed.'
+      });
+    }
+
+    if (req.method === 'GET' && path === '/api/automations/catalog') {
+      return json({
+        workflows: CLIENT_AUTOMATION_CATALOG,
+        layerCExclusions: LAYER_C_EXCLUDED_SUMMARY
       });
     }
 
@@ -101,7 +111,12 @@ export async function handleApiRequest(
         tenants,
         margins,
         pendingApprovals,
-        benchmarks: store.listNetworkBenchmarks()
+        benchmarks: store.listNetworkBenchmarks(),
+        automationStats: {
+          totalSafeCatalog: CLIENT_AUTOMATION_CATALOG.length,
+          excludedLayerC: LAYER_C_EXCLUDED_SUMMARY.length
+        },
+        layerCExclusions: LAYER_C_EXCLUDED_SUMMARY
       });
     }
 
@@ -220,7 +235,7 @@ export async function handleApiRequest(
             adSpendMarkupPct: 0
           },
           completedWorkCount: ledger.length,
-          pendingDecisions: approvals.filter((a) => a.status === 'pending').slice(0, 2),
+          pendingDecisions: approvals.filter((a) => a.status === 'pending').slice(0, 4),
           roiAndPriorities: {
             calibratedContributionMonthlyUsd: twin.calibratedForecast.modeledContributionProfitMonthly,
             backtestSummary: backtest.accuracyBandNote,
@@ -237,7 +252,10 @@ export async function handleApiRequest(
         experiments,
         multiLocation,
         serviceCatalog,
-        enterpriseIncentivePreview
+        enterpriseIncentivePreview,
+        activeAutomationCount: getAutomationsForTier(tenant.tier).length,
+        automationCatalog: CLIENT_AUTOMATION_CATALOG,
+        layerCExclusions: LAYER_C_EXCLUDED_SUMMARY
       });
     }
 

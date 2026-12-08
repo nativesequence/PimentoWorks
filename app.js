@@ -1805,21 +1805,118 @@
     });
   }
 
+  /* ---------- Option 2: 22-Workflow Safe Client Automation Catalog (#automations) ---------- */
+  const CLIENT_AUTOMATIONS = [
+    { id: 'auto-01', number: '01', actionType: 'internal_lead_triage_alert', title: 'Instant Internal Lead Triage Alert', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Alert (L1)', tierLabel: 'Growth', trigger: 'New form or tracked call.', action: 'Pings Slack, Teams, or staff email under 10s with zip fit and channel.', outcome: 'Cuts lead delay from hours to minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
+    { id: 'auto-02', number: '02', actionType: 'crm_native_workflow_config', title: 'CRM-Native Lead Capture & Dedupe', category: 'Speed-to-Lead & Intake', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: 'Qualified web booking request.', action: 'Sends clean lead fields + GCLID directly into Jobber, ServiceTitan, Housecall Pro, or HubSpot.', outcome: 'Ends manual front-desk copy-pasting.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
+    { id: 'auto-03', number: '03', actionType: 'overnight_triage_call_sheet', title: '7:30 AM Overnight Triage Call Sheet', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Digest (L1)', tierLabel: 'Growth', trigger: 'Weekday 7:30 AM local schedule.', action: 'Ranks overnight leads, web requests, and voicemails by ticket size and zip code.', outcome: 'First call goes to best-margin jobs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-04', number: '04', actionType: 'unanswered_call_escalation', title: 'Unanswered Ad-Call Internal Escalation', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Alert (L1)', tierLabel: 'Growth', trigger: 'Paid call unanswered > 25s.', action: 'Alerts backup dispatcher internally with campaign attribution so a human calls back fast.', outcome: 'Protects paid ad clicks without spam bots.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-05', number: '05', actionType: 'unclosed_estimate_watchdog_draft', title: 'Unclosed Estimate Watchdog', category: 'Estimate & Pipeline Recovery', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Open quote idle 48h, 7d, or 14d.', action: 'Surfaces stalled pipeline dollars and queues 1-click follow-up drafts for owner sign-off.', outcome: 'Recovers $10k-$50k+ in forgotten quotes.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: true },
+    { id: 'auto-06', number: '06', actionType: 'high_ticket_stall_alert', title: 'High-Ticket Job Stall Alert', category: 'Estimate & Pipeline Recovery', authority: 'L1_RECOMMEND', authorityBadge: 'Owner Alert (L1)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Install/roof quote > threshold idle 72h.', action: 'Pings owner directly with margin tier and days elapsed for a high-trust call.', outcome: 'Keeps major installs from stalling out.', verticals: ['all', 'hvac', 'roofing'], hipaaSafeMode: false, featured: false },
+    { id: 'auto-07', number: '07', actionType: 'crm_native_quote_booking_setup', title: 'CRM-Native Quote & Booking Activation', category: 'Estimate & Pipeline Recovery', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: '30-day Foundation Sprint onboarding.', action: 'Turns on native online booking windows, quote approvals, and arrival alerts inside your own CRM.', outcome: 'Uses SaaS features you already pay for.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
+    { id: 'auto-08', number: '08', actionType: 'crm_native_previsit_prep', title: 'Pre-Appointment Prep & No-Show Cut', category: 'Estimate & Pipeline Recovery', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Growth', trigger: 'Confirmed booking in CRM or PMS.', action: 'Configures compliant prep checklists and reminders inside your CRM or HIPAA Dentrix/Weave rail.', outcome: 'Cuts day-of no-shows & wasted truck rolls.', verticals: ['all', 'hvac', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-09', number: '09', actionType: 'crm_native_post_invoice_review', title: 'Post-Invoice Review Trigger', category: 'Reputation & Reviews', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: 'Completed visit or paid invoice.', action: 'Fires native CRM review requests paired with crew/chair QR review cards.', outcome: 'Sustains steady monthly 5-star reviews.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-10', number: '10', actionType: 'review_reply_copilot_draft', title: 'AI Review-Reply Co-Pilot', category: 'Reputation & Reviews', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Growth', trigger: 'New Google, Yelp, or FB review.', action: 'Drafts localized reply (strictly non-confirming HIPAA safe mode for dental/medical) for 1-click send.', outcome: '100% authentic reply cadence, zero PHI risk.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
+    { id: 'auto-11', number: '11', actionType: 'low_star_recovery_brief', title: '1-3 Star Service-Recovery Escalation', category: 'Reputation & Reviews', authority: 'L2_PREPARE', authorityBadge: 'Alert + Draft (L2)', tierLabel: 'Growth', trigger: '1-3 star review detected.', action: 'Escalates within minutes with calm public response draft plus private recovery call script.', outcome: 'Resolves issues fast before scores drop.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-12', number: '12', actionType: 'tech_review_leaderboard', title: 'Tech & Staff 5-Star Leaderboard', category: 'Reputation & Reviews', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Digest (L1)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Weekly Friday review rollup.', action: 'Tallies verified crew, advisor, or hygienist shout-outs from new 5-star reviews.', outcome: 'Powers effortless monthly crew spiffs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-13', number: '13', actionType: 'field_photo_gbp_pipeline_draft', title: 'Field-Photo-to-GBP & Social Pipeline', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Tech drops job photo + 1-line note.', action: 'Strips EXIF GPS & PII, then queues neighborhood GBP post, social caption, and project card for approval.', outcome: 'Fresh Map Pack & AI search proof weekly.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: true },
+    { id: 'auto-14', number: '14', actionType: 'seasonal_campaign_draft', title: 'Seasonal Weather & Demand Drafting', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Heatwave, freeze, hail, or Q4 benefits.', action: 'Pre-stages seasonal GBP offers, hero callouts, and FAQ schema additions for 1-click sign-off.', outcome: 'Captures peak demand weeks ahead.', verticals: ['all', 'hvac', 'roofing', 'dental'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-15', number: '15', actionType: 'competitor_geo_shift_radar', title: 'Competitor & AI-Search Shift Radar', category: 'Field Proof & GEO', authority: 'L0_OBSERVE', authorityBadge: 'Guardrail (L0)', tierLabel: 'Growth', trigger: 'Scheduled 5x5 grid & AI prompt check.', action: 'Logs Map Pack rank moves and ChatGPT/Gemini/Google AI citation shifts across zip codes.', outcome: 'Auditable evidence drives next month play.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-16', number: '16', actionType: 'pulse_uptime_form_watch', title: '24/7 Website Uptime & Form Watch', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Scheduled client site health probes.', action: 'Monitors uptime, SSL, speed, and authorized client form routing (post-close only).', outcome: 'Catches silent broken forms in minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
+    { id: 'auto-17', number: '17', actionType: 'pulse_tag_integrity_monitor', title: 'GA4, Call-Tracking & Tag Monitor', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Post-deploy and scheduled checks.', action: 'Detects dropped GA4 conversion IDs, GTM containers, or call-pool script failures immediately.', outcome: 'Zero blind weeks on cost-per-booking.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-18', number: '18', actionType: 'gbp_description_update', title: 'Google Profile Edit & Rollback Shield', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Guardrail + Rollback (L2)', tierLabel: 'Foundation Sprint', trigger: 'Unauthorized GBP edit suggested.', action: 'Alerts on category/hours/phone changes and prepares clean JSON rollback snapshot.', outcome: 'Stops competitor profile tampering fast.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-19', number: '19', actionType: 'negative_keyword_hygiene', title: 'Weekly Negative-Keyword Waste Sweep', category: '24/7 Revenue Guardrails', authority: 'L3_EXECUTE', authorityBadge: 'Policy-Capped ($0 Delta)', tierLabel: 'Growth', trigger: 'Weekly Google Ads search audit.', action: 'Filters DIY queries, job seekers, and out-of-territory clicks under $0 spend-delta rollback rules.', outcome: 'Stops wasted ad clicks every week.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-20', number: '20', actionType: 'crew_capacity_ad_pacing_draft', title: 'Crew-Capacity Ad Pacing Watchdog', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Dispatch/bay schedule nears full.', action: 'Proposes shifting spend from low-ticket tune-ups toward high-margin installs or throttling.', outcome: 'Matches ad spend to open truck/chair slots.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
+    { id: 'auto-21', number: '21', actionType: 'closed_loop_crm_attribution_sync', title: 'Closed-Loop Read-Only CRM Sync', category: 'Attribution & Briefs', authority: 'L0_OBSERVE', authorityBadge: 'Read-Only Sync (L0)', tierLabel: 'Expansion', trigger: 'Scheduled read-only CRM export.', action: 'Ties ad clicks and Maps calls to collected revenue in Jobber/ServiceTitan/non-PHI Dentrix.', outcome: 'Proves true cost per booked job & profit.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
+    { id: 'auto-22', number: '22', actionType: 'monday_executive_brief', title: 'Monday Executive Brief & Ask Pimento', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Every Monday morning schedule.', action: 'Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links.', outcome: 'Replaces 40-page agency fluff PDFs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false }
+  ];
+
+  const autoGrid = $('#autoGrid');
+  if (autoGrid) {
+    let activeVert = 'all';
+    let activeCat = 'all';
+    let showAllAuto = false;
+    const expandBtn = $('#autoExpandBtn');
+
+    const renderAutos = () => {
+      const filtered = CLIENT_AUTOMATIONS.filter((w) => {
+        const vertOk = activeVert === 'all' || w.verticals.includes(activeVert);
+        const catOk = activeCat === 'all' || w.category === activeCat;
+        return vertOk && catOk;
+      });
+      const defaultSet = activeVert === 'all' && activeCat === 'all' && !showAllAuto;
+      const list = defaultSet ? filtered.filter((w) => w.featured).slice(0, 6) : filtered;
+
+      autoGrid.innerHTML = list.map((w) => {
+        const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : 'auto-pill';
+        const hipaaBadge = w.hipaaSafeMode && activeVert === 'dental'
+          ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
+          : '';
+        return `
+          <article class="auto-card" data-workflow-id="${w.id}">
+            <div class="auto-card__top">
+              <span class="auto-num">#${w.number}</span>
+              <div class="auto-badges">
+                <span class="${authCls}">${w.authorityBadge}</span>
+                ${hipaaBadge}
+              </div>
+            </div>
+            <h4>${w.title}</h4>
+            <p class="auto-card__cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
+            <p class="auto-card__detail"><strong>Trigger:</strong> ${w.trigger} <strong>Action:</strong> ${w.action}</p>
+            <p class="auto-card__outcome">${w.outcome}</p>
+          </article>
+        `;
+      }).join('');
+
+      if (expandBtn) {
+        const isFiltered = activeVert !== 'all' || activeCat !== 'all';
+        expandBtn.hidden = isFiltered;
+        expandBtn.setAttribute('aria-expanded', String(showAllAuto));
+        expandBtn.querySelector('span').textContent = showAllAuto ? 'Show flagship 6' : `Show all ${CLIENT_AUTOMATIONS.length} workflows`;
+      }
+    };
+
+    $$('[data-auto-vert]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeVert = btn.dataset.autoVert;
+        $$('[data-auto-vert]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        renderAutos();
+      });
+    });
+
+    $$('[data-auto-cat]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.autoCat;
+        $$('[data-auto-cat]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        renderAutos();
+      });
+    });
+
+    expandBtn?.addEventListener('click', () => {
+      showAllAuto = !showAllAuto;
+      renderAutos();
+    });
+
+    renderAutos();
+  }
+
   /* ---------- Tier 3 #12: Progressive WebMCP Tool Registration ---------- */
   const webMcpTools = [
     {
       name: 'pimento_get_offer_pricing',
-      description: 'Return Pimento Works locked offer ladder, Foundation Sprint pricing, retainer ranges, and zero-markup media spend policy.',
+      description: 'Return Pimento Works locked offer ladder, Foundation Sprint pricing, Workflow Automation Sprint add-on, retainer ranges, and zero-markup media spend policy.',
       inputSchema: { type: 'object', properties: {} },
       execute: async () => ({
         currency: 'USD',
         mediaSpendPolicy: 'Paid directly by client to Google/Meta with 0% agency markup.',
-        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, and ad accounts.',
+        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, ad accounts, and Layer B workflow blueprints.',
         tiers: [
           { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge' },
           { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days)' },
           { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations' },
+          { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })
@@ -1867,20 +1964,55 @@
     },
     {
       name: 'pimento_inspect_methodology',
-      description: 'Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, and V1 scope boundaries.',
+      description: 'Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, Option 2 included Layer A+B automations, and Layer C V1 exclusions.',
       inputSchema: { type: 'object', properties: {} },
       execute: async () => ({
         epistemicStatuses: ['Observed', 'Verified', 'Modeled', 'Demo Data', 'Unavailable'],
         passiveCollectionPolicy: 'Read-only public HTTP/DOM inspection only. Never submits prospect forms or bypasses logins/CAPTCHAs.',
         cohortSuppressionRule: 'k >= 10 distinct opt-in tenants required for published benchmarks.',
-        v1Exclusions: [
+        includedAutomationLayers: [
+          'Layer A: Managed Growth & Weekly Pulse Guardrails',
+          'Layer B: CRM-Native & Human-Approved (L2) Client Operational Workflows (22 catalog workflows)'
+        ],
+        layerCExclusions: [
           '24/7 AI/voice call reception or overflow reception',
           'Automated missed-call SMS text-back bots',
-          'Automated outbound quote/estimate follow-up bots',
+          'Unsupervised automated outbound quote/estimate follow-up SMS bots',
           'Automated outbound past-customer reactivation or SMS promo blasts',
-          'Autonomous custom workflow agents or two-way CRM dispatch bots'
+          'Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows'
         ]
       })
+    },
+    {
+      name: 'pimento_list_client_automations',
+      description: 'Return the 22 safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          vertical: { type: 'string' },
+          category: { type: 'string' }
+        }
+      },
+      execute: async (args = {}) => {
+        const vert = args.vertical ? String(args.vertical).toLowerCase() : 'all';
+        const cat = args.category ? String(args.category) : 'all';
+        const workflows = CLIENT_AUTOMATIONS.filter((w) =>
+          (vert === 'all' || w.verticals.includes(vert)) &&
+          (cat === 'all' || w.category === cat)
+        );
+        return {
+          totalCatalog: CLIENT_AUTOMATIONS.length,
+          matched: workflows.length,
+          workflows,
+          layerCExclusions: [
+            'ai_voice_receptionist',
+            'missed_call_sms_bot',
+            'outbound_quote_followup_bot',
+            'outbound_reactivation_blast',
+            'crm_two_way_dispatch_write'
+          ]
+        };
+      }
     }
   ];
 

@@ -1802,6 +1802,223 @@ section { position: relative; }
   border: 1px solid var(--line);
 }
 
+/* Safe Client Automations Catalog (#automations) */
+.auto-hub {
+  margin-top: 2.5rem;
+  padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  border-radius: var(--radius);
+  background: var(--dusk);
+  color: var(--white);
+  border: 1px solid rgba(255, 253, 248, 0.14);
+  box-shadow: 0 28px 64px -32px rgba(24, 21, 17, 0.52);
+}
+.auto-hub__head {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  align-items: end;
+}
+.auto-hub__head h3 {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(1.45rem, 1.05rem + 1.8vw, 2.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--white);
+}
+.auto-hub__lede {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: rgba(255, 253, 248, 0.78);
+}
+.auto-filters {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line-light);
+  display: grid;
+  gap: 0.65rem;
+}
+.auto-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+.auto-filter-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-right: 0.25rem;
+}
+.auto-chip {
+  padding: 0.36rem 0.78rem;
+  border-radius: 99px;
+  border: 1px solid var(--line-light);
+  background: rgba(255, 253, 248, 0.05);
+  color: rgba(255, 253, 248, 0.84);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.auto-chip:hover { border-color: rgba(255, 253, 248, 0.4); color: var(--white); }
+.auto-chip.is-on {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+}
+.auto-chip--cat.is-on {
+  background: var(--pine);
+  border-color: #7cc08e;
+  color: var(--white);
+}
+.auto-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.auto-card {
+  padding: 1.05rem;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.05);
+  border: 1px solid rgba(255, 253, 248, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+.auto-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+}
+.auto-num {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+.auto-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.auto-pill {
+  padding: 0.16rem 0.5rem;
+  border-radius: 99px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(61, 86, 53, 0.46);
+  color: #cfead4;
+  border: 1px solid rgba(139, 224, 164, 0.28);
+}
+.auto-pill--l2 {
+  background: rgba(207, 161, 75, 0.18);
+  color: #f4d898;
+  border-color: rgba(207, 161, 75, 0.42);
+}
+.auto-pill--hipaa {
+  background: rgba(163, 50, 38, 0.28);
+  color: #ffc5bc;
+  border-color: rgba(226, 89, 68, 0.45);
+}
+.auto-card h4 {
+  font-family: var(--f-display);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--white);
+}
+.auto-card__cat {
+  font-size: 0.71rem;
+  color: rgba(255, 253, 248, 0.62);
+}
+.auto-card__detail {
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: rgba(255, 253, 248, 0.8);
+}
+.auto-card__outcome {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  border-top: 1px dashed rgba(255, 253, 248, 0.15);
+  font-size: 0.77rem;
+  color: #cfead4;
+  font-weight: 600;
+}
+.auto-card__tier {
+  font-size: 0.69rem;
+  color: rgba(255, 253, 248, 0.66);
+}
+.auto-actions-bar {
+  margin-top: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.auto-sprint-note {
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  background: rgba(207, 161, 75, 0.12);
+  border: 1px solid rgba(207, 161, 75, 0.34);
+  font-size: 0.8rem;
+  color: #f4d898;
+}
+.auto-redline {
+  margin-top: 1.35rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.auto-redline__box {
+  padding: 1.05rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 253, 248, 0.14);
+}
+.auto-redline__box--safe {
+  background: rgba(61, 86, 53, 0.28);
+  border-color: rgba(139, 224, 164, 0.3);
+}
+.auto-redline__box--excluded {
+  background: rgba(163, 50, 38, 0.2);
+  border-color: rgba(226, 89, 68, 0.34);
+}
+.auto-redline__box h4 {
+  font-family: var(--f-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 0.45rem;
+}
+.auto-redline__box ul {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: rgba(255, 253, 248, 0.84);
+}
+@media (max-width: 1040px) {
+  .auto-hub__head { grid-template-columns: 1fr; }
+  .auto-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .auto-redline { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .auto-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- SECTION 5: 5-STEP CUSTOMER JOURNEY ---------- */
 .journey { padding: var(--section) 0; }
 .journey__tabs {

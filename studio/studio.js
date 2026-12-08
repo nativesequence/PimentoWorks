@@ -1539,7 +1539,7 @@
             <ul>
               <li>Re-scan 5x5 Map Pack grid vs. locked baseline</li>
               <li>Verify GA4 call/form cost-per-booked-job</li>
-              <li>Review Growth Ledger outcomes &amp; next-quarter priorities</li>
+              <li>Activate safe Layer A/B CRM &amp; L2 office automations (zero Layer C spam bots)</li>
             </ul>
           </div>
         </div>
@@ -1550,6 +1550,46 @@
         <span>Reviewed by Christian Gregory &middot; hello@pimentoworks.com &middot; (678) 555-0142</span>
       </footer>
     `;
+  };
+
+  /* ---------- Client Growth Room Operational Automations (Option 2 Layer A + B) ---------- */
+  const renderPortalAutomations = () => {
+    const list = $('#portalAutoList');
+    const badge = $('#portalAutoBadge');
+    if (!list) return;
+    const isDental = activeKey === 'dental' || /dental|clinic|med|health/i.test(getDerived().r.name || '');
+    const prefix = liveReport ? 'Live Ready' : 'Demo Ready';
+    if (badge) {
+      badge.textContent = isDental ? `${prefix} · HIPAA Non-PHI Strict` : `${prefix} · Zero Spam Bots`;
+    }
+
+    const items = isDental
+      ? [
+          { title: 'Dentrix / Weave Native Booking & Pre-Visit Prep (CRM-Native)', gate: 'HIPAA BAA Rail' },
+          { title: 'HIPAA-Safe Review Reply Co-Pilot (Non-Confirming Templates)', gate: 'L2 1-Click Approval' },
+          { title: '7:30 AM Overnight New-Patient Request Triage Sheet', gate: 'L1 Internal Only' },
+          { title: 'Non-PHI Closed-Loop Call & Booking Attribution Sync', gate: 'L0 Read-Only Sync' }
+        ]
+      : activeKey === 'bakery'
+        ? [
+            { title: 'Catering & Custom Order Inquiry Instant Slack Alert', gate: 'L1 Internal Only' },
+            { title: 'Counter QR Review Trigger & 1-Click Reply Co-Pilot', gate: 'L2 1-Click Approval' },
+            { title: 'Fresh Daily Menu & EXIF-Stripped Storefront Photo Pipeline', gate: 'L2 1-Click Approval' },
+            { title: 'GA4 Order Link & Google Business Profile Edit Watch', gate: 'L0 24/7 Guardrail' }
+          ]
+        : [
+            { title: 'Unclosed Estimate Watchdog (>48h Stalled Quotes Digest + Drafts)', gate: 'L2 1-Click Approval' },
+            { title: 'Field-Photo-to-GBP & Neighborhood Proof Pipeline (EXIF Stripped)', gate: 'L2 1-Click Approval' },
+            { title: 'Crew-Capacity Ad Pacing & 7:30 AM Overnight Callback Sheet', gate: 'L1 / L2 Owner Gate' },
+            { title: 'Closed-Loop Read-Only Jobber / ServiceTitan Attribution Sync', gate: 'L0 Read-Only Sync' }
+          ];
+
+    list.innerHTML = items.map((it) => `
+      <div class="guard-row">
+        <span>${it.title}</span>
+        <span class="tag-label tag-label--demo">${it.gate}</span>
+      </div>
+    `).join('');
   };
 
   $('#printBriefBtn')?.addEventListener('click', () => {
@@ -1860,6 +1900,7 @@
     renderRoiAndDock();
     renderLab();
     renderSocial();
+    renderPortalAutomations();
     renderExecutivePrintSheet();
   };
 

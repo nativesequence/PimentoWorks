@@ -4,7 +4,10 @@ import {
   buildBusinessTwinSnapshot,
   analyzeMultiLocationRollup,
   buildAssistantServiceCatalog,
-  calculateEnterpriseIncentive
+  calculateEnterpriseIncentive,
+  CLIENT_AUTOMATION_CATALOG,
+  LAYER_C_EXCLUDED_SUMMARY,
+  getAutomationsForTier
 } from '../../domain/src/index.ts';
 import {
   buildAtlasLayer,
@@ -205,6 +208,36 @@ export function getBrowserDemoStore(): PlatformStore {
     dryRunNotes: 'Verified 0 historical conversions matched these 18 terms ($310/mo wasted spend identified).',
     status: 'pending',
     createdAt: '2026-12-07T15:30:00.000Z'
+  });
+
+  store.addApproval(OP, {
+    id: 'apr-l2-estimate',
+    tenantId: 't_peachtree_hvac',
+    locationId: 'loc_decatur',
+    actionType: 'unclosed_estimate_watchdog_draft',
+    authorityLevel: 'L2_PREPARE',
+    title: 'Approve 4 unclosed Decatur install quote follow-up drafts ($18,400 open > 48h)',
+    proposedDiff: 'Queue 4 owner-signed personalized estimate check-in emails for open Trane/Carrier replacement quotes (zero unsupervised SMS bots).',
+    estimatedSpendDeltaUsd: 0,
+    dryRunPassed: true,
+    dryRunNotes: 'Read-only Jobber quote scan passed; human click-to-send required for all 4 follow-ups.',
+    status: 'pending',
+    createdAt: '2026-12-08T07:00:00.000Z'
+  });
+
+  store.addApproval(OP, {
+    id: 'apr-l2-photo',
+    tenantId: 't_peachtree_hvac',
+    locationId: 'loc_tucker',
+    actionType: 'field_photo_gbp_pipeline_draft',
+    authorityLevel: 'L2_PREPARE',
+    title: 'Publish field-photo GBP post: Heat Pump Install in Avondale Estates (EXIF/PII stripped)',
+    proposedDiff: 'EXIF GPS & customer plate redacted -> publish 1 localized GBP project update + Tucker service card snippet.',
+    estimatedSpendDeltaUsd: 0,
+    dryRunPassed: true,
+    dryRunNotes: 'EXIF GPS coordinates removed; zero customer PII found in overlay or caption.',
+    status: 'pending',
+    createdAt: '2026-12-08T08:15:00.000Z'
   });
 
   store.saveWeeklyBrief(OP, {
@@ -441,7 +474,7 @@ export function getBrowserGrowthRoomOverview(tenantId: string) {
         adSpendMarkupPct: 0
       },
       completedWorkCount: ledger.length,
-      pendingDecisions: approvals.filter((a) => a.status === 'pending').slice(0, 2),
+      pendingDecisions: approvals.filter((a) => a.status === 'pending').slice(0, 4),
       roiAndPriorities: {
         calibratedContributionMonthlyUsd: twin.calibratedForecast.modeledContributionProfitMonthly,
         backtestSummary: backtest.accuracyBandNote,
@@ -458,7 +491,10 @@ export function getBrowserGrowthRoomOverview(tenantId: string) {
     experiments,
     multiLocation,
     serviceCatalog,
-    enterpriseIncentivePreview
+    enterpriseIncentivePreview,
+    activeAutomationCount: getAutomationsForTier(tenant.tier).length,
+    automationCatalog: CLIENT_AUTOMATION_CATALOG,
+    layerCExclusions: LAYER_C_EXCLUDED_SUMMARY
   };
 }
 
@@ -484,7 +520,12 @@ export function getBrowserOpsOverview() {
     tenants,
     margins: tenants.map((t) => store.getClientGrossMargin(OP, t.id)),
     pendingApprovals: tenants.flatMap((t) => store.listApprovals(OP, t.id).filter((a) => a.status === 'pending')),
-    benchmarks: store.listNetworkBenchmarks()
+    benchmarks: store.listNetworkBenchmarks(),
+    automationStats: {
+      totalSafeCatalog: CLIENT_AUTOMATION_CATALOG.length,
+      excludedLayerC: LAYER_C_EXCLUDED_SUMMARY.length
+    },
+    layerCExclusions: LAYER_C_EXCLUDED_SUMMARY
   };
 }
 
@@ -522,7 +563,12 @@ export function runBrowserOpsExecute(tenantId: string, approvalId: string) {
     id: `led-${randHex(3)}`,
     tenantId,
     locationId: approved.locationId,
-    pillar: approved.actionType === 'negative_keyword_hygiene' ? 'social' : 'maps',
+    pillar:
+      approved.actionType === 'negative_keyword_hygiene' || approved.actionType === 'field_photo_gbp_pipeline_draft'
+        ? 'social'
+        : approved.actionType === 'unclosed_estimate_watchdog_draft'
+          ? 'web'
+          : 'maps',
     hypothesis: `Policy-bounded execution for ${approved.title}`,
     approvalId: approved.id,
     approvedBy: approved.decidedBy || 'preauthorized_policy',

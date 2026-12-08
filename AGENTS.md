@@ -10,9 +10,10 @@ Before editing code or copy, read and obey all six canonical documents at the re
 1. `MASTER_BRIEF.md` (v2.1 canonical product, offer, and math specification)
 2. `AGENTS.md` (this file: workflow, editorial, safety, and release gate rules)
 3. `ARCHITECTURE.md` (current static layout, Stage 1A bridge, target monorepo, Postgres/PostGIS + R2 contracts)
-4. `DECISIONS.md` (locked brand tokens, pricing, V1 exclusions, architecture decisions)
+4. `DECISIONS.md` (locked brand tokens, pricing, Option 2 scope & Layer C exclusions, architecture decisions)
 5. `STATE.md` (current repo inventory, completed milestones, active blockers, next tasks)
 6. `POLICIES.md` (evidence taxonomy, Two-Layer Truth UI, tenant isolation, agent authority levels, client ownership)
+7. `AUTOMATIONS_BRIEF.md` (canonical 22-workflow Layer A + Layer B automation catalog and Layer C firewall)
 
 Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 
@@ -21,14 +22,14 @@ Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 ## 2. Hard Copy & Editorial Rules
 
 1. **Zero Em Dashes:** NEVER use em dashes (`U+2014` or HTML entity `&` + `mdash;`) anywhere in HTML, JS, CSS, TS, JSON copy, or Markdown documentation. Use commas, colons, parentheses, periods, or spaced hyphens (` - `) only where appropriate. Verify with `rg -n "\u2014" .` before committing.
-2. **Zero V1-Excluded Feature Claims:** NEVER advertise, imply, or include in demo presets:
+2. **Layer C V1 Exclusion Claims (Safe Layer A + Layer B Only):** Option 2 explicitly includes Layer A weekly guardrails and Layer B CRM-native and human-approved (`L2`) internal operational workflows (`AUTOMATIONS_BRIEF.md`). NEVER advertise, imply, or include **Layer C** autonomous consumer-facing capabilities in V1:
    - 24/7 AI/voice call reception or overflow reception
    - Automated missed-call SMS text-back bots
-   - Automated outbound quote/estimate follow-up bots
+   - Unsupervised automated outbound quote/estimate follow-up SMS bots
    - Automated outbound past-customer reactivation bots or automated SMS promo blasts
-   - Custom autonomous workflow agents or two-way CRM dispatch bots
+   - Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
 3. **Locked Offer & Pricing Fidelity:**
-   - Free Checkup Studio -> Foundation Sprint ($2,500-$4,500 one-time, 30 days) -> Growth ($2,500-$4,500/mo, default $3,000/mo) / Expansion ($5,000-$8,500+/mo) / Enterprise (Custom).
+   - Free Checkup Studio -> Foundation Sprint ($2,500-$4,500 one-time, 30 days) -> Growth ($2,500-$4,500/mo, default $3,000/mo) / Optional Workflow Automation Sprint ($2,500-$4,500 one-time) / Expansion ($5,000-$8,500+/mo) / Enterprise (Custom).
    - Media spend is always explicitly separated and paid directly to ad platforms with zero markup.
    - Never revert to legacy `$1,850/mo` pricing.
 4. **Honest Evidence Labeling:**

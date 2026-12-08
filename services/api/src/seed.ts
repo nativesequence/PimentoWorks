@@ -198,6 +198,36 @@ export function createSeededStore(): PlatformStore {
     createdAt: '2026-12-07T15:30:00.000Z'
   });
 
+  store.addApproval(OP, {
+    id: 'apr-l2-estimate',
+    tenantId: 't_peachtree_hvac',
+    locationId: 'loc_decatur',
+    actionType: 'unclosed_estimate_watchdog_draft',
+    authorityLevel: 'L2_PREPARE',
+    title: 'Approve 4 unclosed Decatur install quote follow-up drafts ($18,400 open > 48h)',
+    proposedDiff: 'Queue 4 owner-signed personalized estimate check-in emails for open Trane/Carrier replacement quotes (zero unsupervised SMS bots).',
+    estimatedSpendDeltaUsd: 0,
+    dryRunPassed: true,
+    dryRunNotes: 'Read-only Jobber quote scan passed; human click-to-send required for all 4 follow-ups.',
+    status: 'pending',
+    createdAt: '2026-12-08T07:00:00.000Z'
+  });
+
+  store.addApproval(OP, {
+    id: 'apr-l2-photo',
+    tenantId: 't_peachtree_hvac',
+    locationId: 'loc_tucker',
+    actionType: 'field_photo_gbp_pipeline_draft',
+    authorityLevel: 'L2_PREPARE',
+    title: 'Publish field-photo GBP post: Heat Pump Install in Avondale Estates (EXIF/PII stripped)',
+    proposedDiff: 'EXIF GPS & customer plate redacted -> publish 1 localized GBP project update + Tucker service card snippet.',
+    estimatedSpendDeltaUsd: 0,
+    dryRunPassed: true,
+    dryRunNotes: 'EXIF GPS coordinates removed; zero customer PII found in overlay or caption.',
+    status: 'pending',
+    createdAt: '2026-12-08T08:15:00.000Z'
+  });
+
   // Weekly Growth Brief
   generateWeeklyGrowthBrief({
     store,

@@ -286,3 +286,6 @@ export function calculateEnterpriseIncentive(
     totalMonthlyFeeUsd: Number((c.baseRetainerMonthlyUsd + cappedIncentive).toFixed(2))
   };
 }
+
+export * from './automations.ts';
+

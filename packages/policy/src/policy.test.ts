@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   assertTenantAccess,
   evaluateExecutionPolicy,
+  evaluateAutomationSafety,
   inspectAskPimentoPrompt,
   aggregateConsentedCohort,
   PolicyViolationError
@@ -83,6 +84,59 @@ describe('Policy-Bounded Execution Guards (L0-L3)', () => {
       rollbackPlan: 'Restore prior GBP text'
     });
     assert.equal(blockedDryRun.allowed, false);
+  });
+});
+
+describe('Option 2 Automation Safety Firewall (Layer A + B Allowed, Layer C Blocked)', () => {
+  it('blocks Layer C autonomous voice/SMS/outbound bots', () => {
+    for (const actionType of ['ai_voice_receptionist', 'missed_call_sms_bot', 'outbound_reactivation_blast']) {
+      const res = evaluateAutomationSafety({ actionType, authorityLevel: 'L2_PREPARE', approvalId: 'apr-1' });
+      assert.equal(res.allowed, false);
+      assert.equal(res.code, 'LAYER_C_FORBIDDEN');
+      assert.equal(res.layer, 'layer_c_excluded');
+    }
+  });
+
+  it('enforces HIPAA non_phi_strict firewall for dental and medical tenants', () => {
+    const phiBlocked = evaluateAutomationSafety({
+      actionType: 'review_reply_copilot_draft',
+      authorityLevel: 'L2_PREPARE',
+      vertical: 'dental',
+      containsPhi: true,
+      approvalId: 'apr-dental-1'
+    });
+    assert.equal(phiBlocked.allowed, false);
+    assert.equal(phiBlocked.code, 'HIPAA_PHI_BLOCKED');
+  });
+
+  it('requires human approvalId for customer-visible L2 drafts and allows approved Layer B + CRM-Native workflows', () => {
+    const needsApproval = evaluateAutomationSafety({
+      actionType: 'unclosed_estimate_watchdog_draft',
+      authorityLevel: 'L2_PREPARE',
+      vertical: 'hvac',
+      containsPhi: false
+    });
+    assert.equal(needsApproval.allowed, false);
+    assert.equal(needsApproval.code, 'HUMAN_APPROVAL_REQUIRED');
+
+    const approvedDraft = evaluateAutomationSafety({
+      actionType: 'field_photo_gbp_pipeline_draft',
+      authorityLevel: 'L2_PREPARE',
+      vertical: 'hvac',
+      containsPhi: false,
+      approvalId: 'apr-photo-99'
+    });
+    assert.equal(approvedDraft.allowed, true);
+    assert.equal(approvedDraft.code, 'LAYER_B_APPROVED');
+
+    const crmNative = evaluateAutomationSafety({
+      actionType: 'crm_native_post_invoice_review',
+      authorityLevel: 'CRM_NATIVE',
+      vertical: 'dental',
+      containsPhi: false
+    });
+    assert.equal(crmNative.allowed, true);
+    assert.equal(crmNative.code, 'CRM_NATIVE_ALLOWED');
   });
 });
 

@@ -121,4 +121,37 @@ describe('Platform HTTP API (Stages 1B-5 Integration & Negative Security)', () =
     assert.equal(suppressed.suppressed, true);
     assert.equal(suppressed.medianConversionLiftPct, null);
   });
+
+  it('serves the 22-workflow Option 2 catalog, Layer C exclusions, and Layer B L2 approval execution', async () => {
+    const store = createSeededStore();
+    const catRes = await handleApiRequest(new Request('http://local/api/automations/catalog'), store);
+    assert.equal(catRes.status, 200);
+    const catalog = (await catRes.json()) as any;
+    assert.equal(catalog.workflows.length, 22);
+    assert.equal(catalog.layerCExclusions.length, 5);
+
+    const ownerHeaders = { 'x-actor-tenant': 't_peachtree_hvac', 'x-actor-role': 'owner', 'Content-Type': 'application/json' };
+    const opHeaders = { 'x-actor-tenant': 'ops', 'x-actor-role': 'operator', 'Content-Type': 'application/json' };
+
+    const decideRes = await handleApiRequest(
+      new Request('http://local/api/growth-room/t_peachtree_hvac/approvals/apr-l2-estimate/decide', {
+        method: 'POST',
+        headers: ownerHeaders,
+        body: JSON.stringify({ decision: 'approved', decidedBy: 'owner@peachtreecomfort.example' })
+      }),
+      store
+    );
+    assert.equal(decideRes.status, 200);
+
+    const execL2Res = await handleApiRequest(
+      new Request('http://local/api/ops/approvals/t_peachtree_hvac/apr-l2-estimate/execute', {
+        method: 'POST',
+        headers: opHeaders
+      }),
+      store
+    );
+    assert.equal(execL2Res.status, 200);
+    const execL2 = (await execL2Res.json()) as any;
+    assert.equal(execL2.executed, true);
+  });
 });
