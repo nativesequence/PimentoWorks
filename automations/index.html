@@ -11,7 +11,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="../llms.txt" />
   <link rel="preload" href="../fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../styles.css?v=20261208-32" />
+  <link rel="stylesheet" href="../styles.css?v=20261208-34" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -164,7 +164,7 @@
             </div>
             <div class="ax-shortlist__btns">
               <button type="button" class="ax-clear-btn" id="autoShortlistClear">Clear</button>
-              <a class="btn btn--pimento btn--sm" href="../#start"><span>Scope these workflows &rarr;</span></a>
+              <button type="button" class="btn btn--pimento btn--sm" id="autoScopeOpen"><span>Scope these workflows &rarr;</span></button>
             </div>
           </div>
 
@@ -263,6 +263,67 @@
     </div>
   </dialog>
 
-  <script src="../app.js?v=20261208-32" defer></script>
+  <dialog class="scope-dialog" id="autoScopeDialog" aria-labelledby="autoScopeTitle">
+    <div class="scope-dialog__head">
+      <div>
+        <p class="book-dialog__k">Workflow Sprint Scope</p>
+        <h2 class="book-dialog__title" id="autoScopeTitle">Send your shortlisted workflows</h2>
+      </div>
+      <button type="button" class="book-dialog__close" id="autoScopeClose" aria-label="Close workflow scoping dialog">&times;</button>
+    </div>
+
+    <div class="scope-dialog__body">
+      <div class="scope-picked">
+        <div class="scope-picked__top">
+          <strong id="asPickedHeading">Selected workflows</strong>
+          <span class="scope-tier-pill" id="asTierHint">Workflow Automation Sprint</span>
+        </div>
+        <div class="scope-chips" id="asChips"></div>
+      </div>
+
+      <form class="scope-form" id="autoScopeForm" novalidate>
+        <div class="scope-form__row">
+          <label class="ffield">
+            <span>Business name or website</span>
+            <input type="text" id="asBiz" placeholder="yourbusiness.com" required />
+          </label>
+          <label class="ffield">
+            <span>Work email</span>
+            <input type="email" id="asEmail" placeholder="you@business.com" autocomplete="email" required />
+          </label>
+        </div>
+        <div class="scope-form__row">
+          <label class="ffield">
+            <span>Current CRM / software</span>
+            <select id="asCrm">
+              <option value="Jobber">Jobber</option>
+              <option value="ServiceTitan">ServiceTitan</option>
+              <option value="Housecall Pro">Housecall Pro</option>
+              <option value="HubSpot">HubSpot</option>
+              <option value="Dentrix / Weave">Dentrix / Weave</option>
+              <option value="Other / None yet">Other / None yet</option>
+            </select>
+          </label>
+          <label class="ffield">
+            <span>Anything else? <small>Optional</small></span>
+            <input type="text" id="asNotes" placeholder="Number of locations, timeline, etc." />
+          </label>
+        </div>
+        <div class="ts" data-turnstile-slot></div>
+        <p class="f-err" id="asErr" role="alert"></p>
+        <button type="submit" class="btn btn--pimento btn--block" id="asSubmit"><span>Send my workflow shortlist to Christian</span></button>
+      </form>
+
+      <div class="scope-done" id="autoScopeDone" hidden>
+        <h3>Shortlist received.</h3>
+        <p id="asDoneMsg">We received your selected workflows and will send back a clear scope and timeline within 1 business day.</p>
+        <button type="button" class="btn btn--ink btn--block" data-open-book>
+          <span>Or book 30 minutes with Christian now</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../app.js?v=20261208-34" defer></script>
 </body>
 </html>

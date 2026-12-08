@@ -1614,6 +1614,7 @@
         return;
       }
 
+      const expanded = new Set();
       autoGrid.innerHTML = list.map((w) => {
         const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
         const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
@@ -1632,7 +1633,8 @@
             </div>
             <h4>${w.title}</h4>
             <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <div class="ax-pipe">
+            <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
+            <div class="ax-pipe" hidden>
               <div class="ax-node">
                 <span class="ax-node__k">Trigger</span>
                 <p>${w.trigger}</p>
@@ -1644,7 +1646,7 @@
               </div>
             </div>
             <div class="ax-card__foot">
-              <p class="auto-card__outcome ax-outcome">${w.outcome}</p>
+              <button type="button" class="ax-details-btn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
               <button type="button" class="ax-pick-btn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
                 ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
               </button>
@@ -1652,6 +1654,18 @@
           </article>
         `;
       }).join('');
+
+      $$('[data-toggle-pipe]', autoGrid).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.ax-card');
+          const pipe = $('.ax-pipe', card);
+          if (!pipe) return;
+          const open = pipe.hidden;
+          pipe.hidden = !open;
+          btn.setAttribute('aria-expanded', String(open));
+          btn.innerHTML = open ? 'Hide details &#9652;' : 'How it works &#9662;';
+        });
+      });
 
       $$('[data-pick-auto]', autoGrid).forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1706,6 +1720,113 @@
       shortlist.clear();
       updateShortlistBar();
       renderAutos();
+    });
+
+    /* ---------- Workflow Sprint Scope Modal (#autoScopeDialog) ---------- */
+    const scopeDialog = $('#autoScopeDialog');
+    const scopeOpenBtn = $('#autoScopeOpen');
+    const scopeCloseBtn = $('#autoScopeClose');
+    const scopeForm = $('#autoScopeForm');
+    const scopeDone = $('#autoScopeDone');
+    const asChips = $('#asChips');
+    const asPickedHeading = $('#asPickedHeading');
+    const asTierHint = $('#asTierHint');
+    const asErr = $('#asErr');
+
+    const renderScopeModal = () => {
+      const items = CLIENT_AUTOMATIONS.filter((w) => shortlist.has(w.id));
+      if (asPickedHeading) {
+        asPickedHeading.textContent = `${items.length} ${items.length === 1 ? 'workflow' : 'workflows'} carried over`;
+      }
+      if (asTierHint) {
+        asTierHint.textContent = items.length >= 6
+          ? 'Expansion ($5,000-$8,500+/mo · All 22 included)'
+          : 'Workflow Automation Sprint ($2,500-$4,500 · 3 weeks)';
+      }
+      if (asChips) {
+        asChips.innerHTML = items.map((w) => `
+          <span class="scope-chip">
+            <b>#${w.number}</b> ${w.title}
+            <button type="button" data-rm-scope="${w.id}" aria-label="Remove ${w.title}">&times;</button>
+          </span>
+        `).join('');
+        $$('[data-rm-scope]', asChips).forEach((rm) => {
+          rm.addEventListener('click', () => {
+            shortlist.delete(rm.dataset.rmScope);
+            updateShortlistBar();
+            renderAutos();
+            if (shortlist.size === 0) scopeDialog?.close();
+            else renderScopeModal();
+          });
+        });
+      }
+    };
+
+    scopeOpenBtn?.addEventListener('click', () => {
+      if (!scopeDialog || shortlist.size === 0) return;
+      renderScopeModal();
+      if (scopeForm) scopeForm.hidden = false;
+      if (scopeDone) scopeDone.hidden = true;
+      if (asErr) asErr.textContent = '';
+      scopeDialog.showModal();
+      mountTurnstile(scopeForm, 'light');
+    });
+    scopeCloseBtn?.addEventListener('click', () => scopeDialog?.close());
+    scopeDialog?.addEventListener('click', (e) => {
+      if (e.target === scopeDialog) scopeDialog.close();
+    });
+
+    scopeForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const biz = $('#asBiz')?.value.trim() || '';
+      const email = $('#asEmail')?.value.trim() || '';
+      const crm = $('#asCrm')?.value || '';
+      const extra = $('#asNotes')?.value.trim() || '';
+      if (biz.length < 2) {
+        if (asErr) asErr.textContent = 'Please enter your business name or website.';
+        $('#asBiz')?.focus();
+        return;
+      }
+      if (!okEmail(email)) {
+        if (asErr) asErr.textContent = 'Please enter a valid work email.';
+        $('#asEmail')?.focus();
+        return;
+      }
+      if (asErr) asErr.textContent = '';
+      const items = CLIENT_AUTOMATIONS.filter((w) => shortlist.has(w.id));
+      const workflowList = items.map((w) => `#${w.number} ${w.title}`).join(', ');
+      const notes = [
+        `CRM: ${crm}`,
+        `Shortlisted (${items.length}): ${workflowList}`,
+        extra ? `Notes: ${extra}` : ''
+      ].filter(Boolean).join(' | ');
+
+      const btn = $('#asSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await postLead({
+          business: biz,
+          website: biz.includes('.') ? biz : '',
+          email,
+          notes,
+          source: 'automations-sprint-scope'
+        }, scopeForm);
+        if (!res.ok) {
+          if (asErr) asErr.textContent = res.error || 'Complete the quick check above and try again.';
+          if (btn) btn.disabled = false;
+          return;
+        }
+        if (scopeForm) scopeForm.hidden = true;
+        if (scopeDone) {
+          scopeDone.hidden = false;
+          const dm = $('#asDoneMsg');
+          if (dm) dm.textContent = `Sent ${items.length} shortlisted ${items.length === 1 ? 'workflow' : 'workflows'} (${crm}) for ${biz} to Christian. We will reply to ${email} within 1 business day.`;
+        }
+      } catch {
+        if (asErr) asErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     });
 
     expandBtn?.addEventListener('click', () => {
