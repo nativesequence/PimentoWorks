@@ -55,7 +55,7 @@
     const dur = (ms) => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
     const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     const form = $('#cfg');
-    try { form.edge.value = localStorage.getItem('pw-pipe-edge') || ''; form.key.value = sessionStorage.getItem('pw-pipe-key') || ''; } catch { /* ignore */ }
+    try { form.edge.value = localStorage.getItem('pw-pipe-edge') || 'https://pimento-studio-edge.christiangregory.workers.dev'; form.key.value = sessionStorage.getItem('pw-pipe-key') || ''; } catch { /* ignore */ }
     const load = async () => {
       const edge = form.edge.value.trim().replace(/\/$/, '');
       const key = form.key.value.trim();
