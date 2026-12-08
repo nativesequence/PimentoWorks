@@ -5276,6 +5276,277 @@ p, li { text-wrap: pretty; }
   .roi-mod__grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ==========================================================================
+   2026 Frontier Pricing Deck & Vendor Stack Replacer (#pricing .pr-*)
+   ========================================================================== */
+.pr-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+.pr-tabs { margin-top: 0 !important; }
+
+/* Tab 1: Interactive Plans Deck */
+.pr-grid {
+  container-type: inline-size;
+  margin-top: 2rem !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: stretch;
+}
+.pr-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 1.7rem !important;
+  border-radius: 24px !important;
+  border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent) !important;
+  background:
+    radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklch, var(--pimento) 8%, transparent), transparent 68%),
+    var(--white) !important;
+  box-shadow: 0 18px 40px -28px rgba(34, 31, 26, 0.2);
+  transition: transform 0.35s var(--ease), border-color 0.3s ease, box-shadow 0.35s var(--ease), opacity 0.25s ease;
+}
+.pr-grid:has(.pr-card:hover) .pr-card:not(:hover) {
+  opacity: 0.78;
+}
+.pr-card:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in oklch, var(--ink) 28%, transparent) !important;
+  box-shadow: 0 28px 56px -30px rgba(34, 31, 26, 0.32);
+}
+.pr-card--featured {
+  background:
+    radial-gradient(320px circle at var(--mx, 75%) var(--my, 15%), rgba(244, 209, 128, 0.16), transparent 65%),
+    radial-gradient(420px circle at 10% 100%, rgba(90, 163, 109, 0.16), transparent 60%),
+    #141713 !important;
+  color: #f5f1e6 !important;
+  border-color: rgba(244, 209, 128, 0.42) !important;
+  box-shadow: 0 34px 70px -30px rgba(20, 23, 19, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.pr-card--featured:hover {
+  border-color: rgba(244, 209, 128, 0.72) !important;
+}
+.pr-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pr-k { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pimento); }
+.pr-card--featured .pr-k { color: #f4d180; }
+.pr-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--ink) 7%, transparent);
+  color: var(--muted);
+}
+.pr-pill--gold {
+  background: rgba(244, 209, 128, 0.18);
+  border: 1px solid rgba(244, 209, 128, 0.45);
+  color: #f4d180;
+}
+.pr-card h3 {
+  margin-top: 0.85rem;
+  font-family: var(--f-display);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.pr-sub {
+  margin-top: 0.35rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.pr-card--featured .pr-sub { color: rgba(245, 241, 230, 0.72); }
+.pr-price {
+  margin-top: 1.05rem !important;
+  padding-bottom: 1.05rem;
+  border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+}
+.pr-card--featured .pr-price { border-bottom-color: rgba(255, 255, 255, 0.12); }
+.pr-list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 1.05rem 0 1.45rem !important;
+  display: grid;
+  gap: 0.58rem;
+  font-size: 0.88rem;
+}
+.pr-list li {
+  position: relative;
+  padding-left: 1.35rem;
+  line-height: 1.45;
+}
+.pr-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.38rem;
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: color-mix(in oklch, var(--pine) 18%, transparent);
+  border: 2px solid var(--pine);
+}
+.pr-card--featured .pr-list li::before {
+  background: rgba(143, 195, 154, 0.22);
+  border-color: #8fc39a;
+}
+.pr-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.78rem 1rem;
+  border-radius: 14px;
+  font-family: var(--f-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid color-mix(in oklch, var(--ink) 18%, transparent);
+  background: var(--paper-soft);
+  color: var(--ink);
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, color 0.22s ease;
+}
+.pr-cta:hover { background: var(--dusk); color: var(--white); border-color: var(--dusk); transform: translateY(-1px); }
+.pr-cta--primary {
+  background: var(--pimento);
+  border-color: var(--pimento);
+  color: var(--white);
+}
+.pr-cta--primary:hover { background: #b93a2d; border-color: #b93a2d; color: var(--white); }
+
+/* Tab 2: Vendor Stack Replacer */
+.pr-compare {
+  container-type: inline-size;
+  margin-top: 2rem !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.pr-bills-box {
+  background: var(--white) !important;
+  border: 1px solid color-mix(in oklch, var(--ink) 13%, transparent) !important;
+  border-radius: 24px !important;
+  padding: 1.5rem !important;
+  box-shadow: 0 20px 44px -32px rgba(34, 31, 26, 0.22);
+}
+.pr-bills-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.pr-bills-sub { font-size: 0.84rem; color: var(--muted); margin-top: 0.2rem; }
+.pr-vendor-badge {
+  font-family: var(--f-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--pine) 12%, transparent);
+  border: 1px solid color-mix(in oklch, var(--pine) 26%, transparent);
+  color: var(--pine);
+}
+.pr-stack-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.1rem;
+}
+.pr-sp {
+  padding: 0.38rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--paper-soft);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.pr-sp:hover { border-color: var(--ink); }
+.pr-sp.is-on { background: var(--dusk); border-color: var(--dusk); color: var(--white); }
+
+.pr-bill-row {
+  padding: 0.68rem 0.85rem !important;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: color-mix(in oklch, var(--paper-soft) 55%, transparent);
+  transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+}
+.pr-bill-row:not(.is-active) { opacity: 0.55; }
+.pr-bill-row.is-active {
+  background: var(--paper-soft);
+  border-color: color-mix(in oklch, var(--pine) 22%, transparent);
+}
+.pr-bills-list { display: grid; gap: 0.48rem; }
+
+/* Right Obsidian Impact Ledger */
+.pr-ledger {
+  background:
+    radial-gradient(460px circle at 92% 4%, rgba(207, 161, 75, 0.14), transparent 55%),
+    radial-gradient(440px circle at 8% 96%, rgba(90, 163, 109, 0.14), transparent 55%),
+    #141713 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 24px !important;
+  padding: 1.65rem !important;
+  box-shadow: 0 32px 68px -32px rgba(20, 23, 19, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.pr-ledger__bars {
+  display: grid;
+  gap: 0.7rem;
+  padding-bottom: 1rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pr-lbar__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.84rem;
+  color: rgba(245, 241, 230, 0.82);
+  margin-bottom: 0.3rem;
+}
+.pr-lbar__top strong { font-family: var(--f-display); font-size: 0.96rem; color: #f5f1e6; font-variant-numeric: tabular-nums; }
+.pr-lbar__track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.pr-lbar__track i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e27864, #d9ac52);
+  transition: width 0.35s var(--ease);
+}
+.pr-lbar__track i.is-pw {
+  background: linear-gradient(90deg, #5aa36d, #8fc39a);
+}
+
+@container (max-width: 900px) {
+  .pr-grid { grid-template-columns: minmax(0, 1fr); }
+  .pr-compare { grid-template-columns: minmax(0, 1fr); }
+}
+
+
 
 
 

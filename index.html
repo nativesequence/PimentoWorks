@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-22" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-23" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -948,74 +948,113 @@
     <!-- 8. PRICING (UNIFIED PLANS + EDITABLE COMPARE TAB, LOCKED ADR-003 PRICING) -->
     <section class="pricing-sec" id="pricing" aria-labelledby="pricingTitle">
       <div class="container">
-        <p class="eyebrow">Pricing</p>
-        <h2 class="home-h2" id="pricingTitle">One bill instead of <em>four vendors.</em></h2>
-
-        <div class="pill-tabs" role="tablist" aria-label="Pricing views">
-          <button type="button" role="tab" class="pill-tab is-on" id="pt-plans" aria-controls="pp-plans" aria-selected="true" data-ptab="plans">Plans</button>
-          <button type="button" role="tab" class="pill-tab" id="pt-compare" aria-controls="pp-compare" aria-selected="false" tabindex="-1" data-ptab="compare">Compare to what you pay now</button>
+        <div class="pr-head">
+          <div>
+            <p class="eyebrow">Pricing</p>
+            <h2 class="home-h2" id="pricingTitle">One bill instead of <em>four vendors.</em></h2>
+          </div>
+          <div class="pill-tabs pr-tabs" role="tablist" aria-label="Pricing views">
+            <button type="button" role="tab" class="pill-tab is-on" id="pt-plans" aria-controls="pp-plans" aria-selected="true" data-ptab="plans">Plans</button>
+            <button type="button" role="tab" class="pill-tab" id="pt-compare" aria-controls="pp-compare" aria-selected="false" tabindex="-1" data-ptab="compare">Compare to what you pay now</button>
+          </div>
         </div>
 
         <div id="pp-plans" role="tabpanel" aria-labelledby="pt-plans">
-          <div class="plans-grid">
-            <article class="plan-card">
-              <span class="plan-card__k">Step 1 &middot; 30 days</span>
+          <div class="plans-grid pr-grid" id="prPlansGrid">
+            <article class="plan-card pr-card">
+              <div class="pr-card__top">
+                <span class="plan-card__k pr-k">Step 1 &middot; 30 days</span>
+                <span class="pr-pill">One-time setup</span>
+              </div>
               <h3>Foundation Sprint</h3>
-              <p class="plan-card__price"><strong>$2,500-$4,500</strong> <span>one-time</span></p>
-              <ul>
+              <p class="pr-sub">Fix the leaks, verify tracking, and switch cleanly in 14 days.</p>
+              <p class="plan-card__price pr-price"><strong>$2,500-$4,500</strong> <span>one-time</span></p>
+              <ul class="pr-list">
                 <li>Fix wrong listings &amp; Google categories</li>
                 <li>Mobile speed, tap-to-call &amp; conversion UX</li>
                 <li>GA4 call &amp; form tracking verified</li>
                 <li>14-day zero-downtime switchover</li>
               </ul>
+              <a class="pr-cta" href="#start">Start with your free checkup &rarr;</a>
             </article>
 
-            <article class="plan-card plan-card--featured">
-              <span class="plan-card__k">Step 2 &middot; 1 location</span>
+            <article class="plan-card plan-card--featured pr-card pr-card--featured">
+              <div class="pr-card__top">
+                <span class="plan-card__k pr-k">Step 2 &middot; 1 location</span>
+                <span class="pr-pill pr-pill--gold">Most common</span>
+              </div>
               <h3>Growth</h3>
-              <p class="plan-card__price"><strong>$2,500-$4,500</strong><span>/mo</span></p>
-              <ul>
+              <p class="pr-sub">Your full local growth engine, managed weekly with L2 sign-off.</p>
+              <p class="plan-card__price pr-price"><strong>$2,500-$4,500</strong><span>/mo</span></p>
+              <ul class="pr-list">
                 <li>Maps, Local SEO &amp; AI search (GEO)</li>
                 <li>Website care, CRO &amp; paid ad management</li>
                 <li>Review co-pilot &amp; weekly Layer A guardrails</li>
                 <li>Growth Room &amp; monthly cost-per-booking scorecard</li>
               </ul>
+              <a class="pr-cta pr-cta--primary" href="#start">Get my free checkup &rarr;</a>
             </article>
 
-            <article class="plan-card">
-              <span class="plan-card__k">Step 2 &middot; 2 to 5 locations</span>
+            <article class="plan-card pr-card">
+              <div class="pr-card__top">
+                <span class="plan-card__k pr-k">Step 2 &middot; 2 to 5 locations</span>
+                <span class="pr-pill">Multi-location</span>
+              </div>
               <h3>Expansion</h3>
-              <p class="plan-card__price"><strong>$5,000-$8,500+</strong><span>/mo</span></p>
-              <ul>
+              <p class="pr-sub">Everything in Growth scaled across territories with location rollups.</p>
+              <p class="plan-card__price pr-price"><strong>$5,000-$8,500+</strong><span>/mo</span></p>
+              <ul class="pr-list">
                 <li>Everything in Growth, scaled per location</li>
                 <li>Dedicated location pages &amp; GBP management</li>
                 <li>Per-location cost-per-booking rollups</li>
                 <li>All 22 safe Layer A + Layer B workflows included</li>
               </ul>
+              <button type="button" class="pr-cta" data-open-book>Scope multi-location call &rarr;</button>
             </article>
           </div>
-          <p class="pricing-note">
+          <p class="pricing-note pr-note">
             6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint for Growth clients: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
           </p>
         </div>
 
         <div id="pp-compare" role="tabpanel" aria-labelledby="pt-compare" hidden>
-          <div class="compare-grid">
-            <div class="bills-box">
-              <p class="bills-box__title">What do you pay each month? Type your real amounts.</p>
-              <div class="bills-list" id="billsList">
-                <div class="bill-row"><label for="bill-0">SEO &amp; Google profile agency</label><div class="bill-in"><span>$</span><input id="bill-0" type="number" min="0" step="10" value="1200" /></div></div>
-                <div class="bill-row"><label for="bill-1">Paid ads management fee</label><div class="bill-in"><span>$</span><input id="bill-1" type="number" min="0" step="10" value="950" /></div></div>
-                <div class="bill-row"><label for="bill-2">Website hosting &amp; edits</label><div class="bill-in"><span>$</span><input id="bill-2" type="number" min="0" step="10" value="450" /></div></div>
-                <div class="bill-row"><label for="bill-3">Call tracking software</label><div class="bill-in"><span>$</span><input id="bill-3" type="number" min="0" step="10" value="350" /></div></div>
-                <div class="bill-row"><label for="bill-4">Review &amp; listing software</label><div class="bill-in"><span>$</span><input id="bill-4" type="number" min="0" step="10" value="299" /></div></div>
-                <div class="bill-row"><label for="bill-5">GA4 &amp; reporting freelancer</label><div class="bill-in"><span>$</span><input id="bill-5" type="number" min="0" step="10" value="250" /></div></div>
+          <div class="compare-grid pr-compare">
+            <div class="bills-box pr-bills-box">
+              <div class="pr-bills-head">
+                <div>
+                  <p class="bills-box__title">What do you pay each month?</p>
+                  <p class="pr-bills-sub">Pick a typical stack or type your real monthly bills.</p>
+                </div>
+                <span class="pr-vendor-badge" id="billsVendorCount">6 bills &rarr; 1 bill</span>
+              </div>
+              <div class="pr-stack-presets" role="group" aria-label="Load sample vendor stack">
+                <button type="button" class="pr-sp is-on" data-bill-preset="typical">Typical 4-vendor stack</button>
+                <button type="button" class="pr-sp" data-bill-preset="lean">Ads + tools only</button>
+                <button type="button" class="pr-sp" data-bill-preset="multi">Heavy agency stack</button>
+                <button type="button" class="pr-sp" data-bill-preset="zero">Clear all</button>
+              </div>
+              <div class="bills-list pr-bills-list" id="billsList">
+                <div class="bill-row pr-bill-row is-active"><label for="bill-0">SEO &amp; Google profile agency</label><div class="bill-in"><span>$</span><input id="bill-0" type="number" min="0" step="10" value="1200" /></div></div>
+                <div class="bill-row pr-bill-row is-active"><label for="bill-1">Paid ads management fee</label><div class="bill-in"><span>$</span><input id="bill-1" type="number" min="0" step="10" value="950" /></div></div>
+                <div class="bill-row pr-bill-row is-active"><label for="bill-2">Website hosting &amp; edits</label><div class="bill-in"><span>$</span><input id="bill-2" type="number" min="0" step="10" value="450" /></div></div>
+                <div class="bill-row pr-bill-row is-active"><label for="bill-3">Call tracking software</label><div class="bill-in"><span>$</span><input id="bill-3" type="number" min="0" step="10" value="350" /></div></div>
+                <div class="bill-row pr-bill-row is-active"><label for="bill-4">Review &amp; listing software</label><div class="bill-in"><span>$</span><input id="bill-4" type="number" min="0" step="10" value="299" /></div></div>
+                <div class="bill-row pr-bill-row is-active"><label for="bill-5">GA4 &amp; reporting freelancer</label><div class="bill-in"><span>$</span><input id="bill-5" type="number" min="0" step="10" value="250" /></div></div>
               </div>
             </div>
 
-            <aside class="bills-result" aria-live="polite">
-              <div class="bills-result__row"><span>What you pay now</span><strong id="billsCurrentTotal">$3,499/mo</strong></div>
-              <div class="bills-result__row"><span>Pimento Works retainer (from)</span><strong id="billsPwFee">$2,500/mo</strong></div>
+            <aside class="bills-result pr-ledger" aria-live="polite">
+              <div class="pr-ledger__bars">
+                <div class="pr-lbar">
+                  <div class="pr-lbar__top"><span>What you pay now</span><strong id="billsCurrentTotal">$3,499/mo</strong></div>
+                  <div class="pr-lbar__track"><i id="billsNowBar" style="width:100%"></i></div>
+                </div>
+                <div class="pr-lbar">
+                  <div class="pr-lbar__top"><span>Pimento Works retainer (from)</span><strong id="billsPwFee">$2,500/mo</strong></div>
+                  <div class="pr-lbar__track"><i class="is-pw" id="billsPwBar" style="width:71%"></i></div>
+                </div>
+              </div>
+
               <div class="bills-result__row bills-result__row--split"><span>Direct monthly bill savings</span><strong id="billsDirectDelta">+$999/mo</strong></div>
               <div class="bills-result__row"><span>Modeled profit from new booked jobs</span><strong id="billsJobProfit">+$4,752/mo</strong></div>
               <p class="bills-result__lbl" id="billsImpactLbl">Combined monthly bottom-line impact (modeled)</p>
@@ -1025,6 +1064,10 @@
                 <strong id="billsAnnual">+$69,012/yr</strong>
               </div>
               <p class="bills-result__body" id="billsBody">+$999/mo in direct bill savings ($3,499/mo minus $2,500/mo) + $4,752/mo in modeled profit from new booked jobs.</p>
+              <a class="btn btn--pimento" href="#start" style="margin-top: 1.05rem;">
+                <span>Run my real numbers</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+              </a>
               <p class="bills-result__note">Uses the retainer ($2,500/mo Growth default) and capacity-capped job profit from the calculator above. One-time Foundation Sprint ($2,500-$4,500) is separate.</p>
             </aside>
           </div>
@@ -1307,6 +1350,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-22" defer></script>
+  <script src="./app.js?v=20261208-23" defer></script>
 </body>
 </html>

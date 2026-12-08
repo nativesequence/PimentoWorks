@@ -1225,16 +1225,50 @@
     wireTablistKeys(pTabs, selectPTab);
   }
 
+  const prPlansGrid = $('#prPlansGrid');
+  if (prPlansGrid && !reduce) {
+    $$('.pr-card', prPlansGrid).forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+      });
+    });
+  }
+
   const billsList = $('#billsList');
   if (billsList) {
     const billInputs = $$('input[type="number"]', billsList);
+    const billPresetBtns = $$('[data-bill-preset]');
+    const BILL_PRESETS = {
+      typical: [1200, 950, 450, 350, 299, 250],
+      lean: [0, 850, 250, 200, 199, 0],
+      multi: [2200, 1650, 750, 500, 450, 450],
+      zero: [0, 0, 0, 0, 0, 0]
+    };
+
     updateBillsComparison = () => {
-      const sum = billInputs.reduce((acc, el) => acc + Math.max(0, Number(el.value) || 0), 0);
+      let activeBills = 0;
+      const sum = billInputs.reduce((acc, el) => {
+        const v = Math.max(0, Number(el.value) || 0);
+        if (v > 0) activeBills += 1;
+        el.closest('.pr-bill-row')?.classList.toggle('is-active', v > 0);
+        return acc + v;
+      }, 0);
       const billDiff = sum - currentRetainerFee;
       const combined = billDiff + currentJobProfit;
+      const maxBill = Math.max(sum, currentRetainerFee, 1);
+
+      const vcEl = $('#billsVendorCount');
+      if (vcEl) vcEl.textContent = activeBills === 0 ? '0 bills -> 1 bill' : `${activeBills} ${activeBills === 1 ? 'bill' : 'bills'} -> 1 bill`;
 
       $('#billsCurrentTotal').textContent = `${money(sum)}/mo`;
       $('#billsPwFee').textContent = `${money(currentRetainerFee)}/mo`;
+
+      const nowBar = $('#billsNowBar');
+      const pwBar = $('#billsPwBar');
+      if (nowBar) nowBar.style.width = `${Math.round((sum / maxBill) * 100)}%`;
+      if (pwBar) pwBar.style.width = `${Math.round((currentRetainerFee / maxBill) * 100)}%`;
 
       const deltaEl = $('#billsDirectDelta');
       if (deltaEl) {
@@ -1273,7 +1307,21 @@
         body.textContent = `At these numbers we would cost ${money(-combined)}/mo more even after modeled new jobs. We would tell you that plainly on the call.`;
       }
     };
-    billInputs.forEach((el) => el.addEventListener('input', updateBillsComparison));
+
+    billPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const vals = BILL_PRESETS[btn.dataset.billPreset];
+        if (!vals) return;
+        billPresetBtns.forEach((b) => b.classList.toggle('is-on', b === btn));
+        billInputs.forEach((el, i) => { el.value = String(vals[i] ?? 0); });
+        updateBillsComparison();
+      });
+    });
+
+    billInputs.forEach((el) => el.addEventListener('input', () => {
+      billPresetBtns.forEach((b) => b.classList.remove('is-on'));
+      updateBillsComparison();
+    }));
     updateBillsComparison();
   }
 
