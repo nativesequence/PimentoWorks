@@ -5820,6 +5820,177 @@ p, li { text-wrap: pretty; }
   .sw-uptime__dot { animation: none; }
 }
 
+/* ==========================================================================
+   2026 Frontier Diagnostic Dispatch Console (#start .st-*)
+   ========================================================================== */
+.st-sec {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(740px circle at 12% 18%, rgba(207, 161, 75, 0.2), transparent 56%),
+    radial-gradient(680px circle at 92% 88%, rgba(20, 23, 19, 0.58), transparent 60%),
+    linear-gradient(135deg, #982b20 0%, #7c2219 52%, #4a1914 100%) !important;
+}
+.st-sec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(245, 241, 230, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+.st-sec > .container { position: relative; z-index: 1; }
+.st-grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(2rem, 4.5vw, 4rem);
+  align-items: center;
+}
+
+.st-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.36rem 0.78rem;
+  border-radius: 999px;
+  background: rgba(20, 23, 19, 0.35);
+  border: 1px solid rgba(245, 241, 230, 0.22);
+  color: #f5f1e6;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.st-live-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8fc39a;
+  box-shadow: 0 0 0 3px rgba(143, 195, 154, 0.28);
+  animation: grPulse 2.1s infinite;
+}
+.st-book-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #f4d180;
+  cursor: pointer;
+}
+.st-book-btn:hover { color: #ffffff; }
+
+.st-scope {
+  margin-top: 1.45rem;
+  padding: 1.05rem 1.15rem;
+  border-radius: 18px;
+  background: rgba(20, 23, 19, 0.32);
+  border: 1px solid rgba(245, 241, 230, 0.16);
+  backdrop-filter: blur(8px);
+}
+.st-scope__k {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #f4d180;
+  margin: 0 0 0.65rem;
+}
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+.st-chips span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f5f1e6;
+  padding: 0.3rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(245, 241, 230, 0.1);
+  border: 1px solid rgba(245, 241, 230, 0.16);
+}
+.st-checks { margin-top: 1.3rem !important; }
+
+/* Right Column: Obsidian-Trimmed Dispatch Form Card */
+.st-card {
+  position: relative;
+  border-radius: 26px !important;
+  padding: clamp(1.5rem, 3vw, 2.2rem) !important;
+  background: var(--paper-soft) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  box-shadow:
+    0 38px 80px -28px rgba(20, 23, 19, 0.58),
+    0 0 0 6px rgba(20, 23, 19, 0.18) !important;
+}
+.st-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+}
+.st-card__k {
+  font-family: var(--f-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--pimento);
+}
+.st-card__safe {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--pine);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--pine) 11%, transparent);
+}
+.st-bars { margin-bottom: 1.15rem !important; }
+
+/* Live Target Readiness Readout */
+.st-target {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--ink) 5%, transparent);
+  border: 1px solid color-mix(in oklch, var(--ink) 11%, transparent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 0.2rem 0 0.85rem;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+.st-target__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.st-target.is-ready {
+  background: color-mix(in oklch, var(--pine) 11%, transparent);
+  border-color: color-mix(in oklch, var(--pine) 35%, transparent);
+  color: var(--pine);
+}
+.st-target.is-ready .st-target__dot {
+  background: #5aa36d;
+  box-shadow: 0 0 0 3px rgba(90, 163, 109, 0.24);
+}
+
+@container (max-width: 860px) {
+  .st-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-live-pill i { animation: none; }
+}
+
+
 
 
 

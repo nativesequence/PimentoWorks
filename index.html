@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-24" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-25" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -1252,21 +1252,39 @@
     </section>
 
     <!-- 12. 3-STEP PROGRESSIVE CHECKUP FORM -->
-    <section class="start-sec" id="start" aria-labelledby="startTitle">
+    <section class="start-sec st-sec" id="start" aria-labelledby="startTitle">
       <div class="container">
-        <div class="start-grid">
-          <div class="start-copy">
+        <div class="start-grid st-grid">
+          <div class="start-copy st-copy">
+            <span class="st-live-pill"><i aria-hidden="true"></i>Free Checkup Queue &middot; 2-Business-Day Turnaround</span>
             <h2 class="home-h2 home-h2--light" id="startTitle">Get your free checkup.</h2>
-            <p class="start-lede">About a minute. Delivered within 2 business days. Rather talk first? <a class="link-u" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book 30 minutes with Christian</a>.</p>
-            <ul class="start-checks">
+            <p class="start-lede st-lede">About a minute. Passive read-only inspection, zero spam, no logins needed. Rather talk first? <button type="button" class="link-u st-book-btn" data-open-book>Book 30 minutes with Christian</button>.</p>
+
+            <div class="st-scope">
+              <p class="st-scope__k">What we inspect passively for your shop</p>
+              <div class="st-chips">
+                <span>Google Maps 5&times;5</span>
+                <span>5 AI Surfaces (GEO)</span>
+                <span>Mobile Speed &amp; UX</span>
+                <span>14+ Directories</span>
+                <span>Review Velocity</span>
+                <span>Ads &amp; GA4 Tags</span>
+              </div>
+            </div>
+
+            <ul class="start-checks st-checks">
               <li>Private interactive Checkup Studio link built for your business</li>
               <li>Observed evidence across Maps, website, reviews, listings, AI search &amp; ads</li>
               <li>Capacity-capped 90-day scenario &amp; vendor consolidation math</li>
             </ul>
           </div>
 
-          <form class="start-form" id="startForm" novalidate>
-            <div class="start-bars" aria-hidden="true">
+          <form class="start-form st-card" id="startForm" novalidate>
+            <div class="st-card__top">
+              <span class="st-card__k">Diagnostic Dispatch</span>
+              <span class="st-card__safe">Passive read-only scan</span>
+            </div>
+            <div class="start-bars st-bars" aria-hidden="true">
               <i class="is-on"></i><i></i><i></i>
             </div>
 
@@ -1281,6 +1299,10 @@
                 <span>Work email</span>
                 <input type="email" name="email" id="femail" placeholder="you@business.com" autocomplete="email" required />
               </label>
+              <div class="st-target" id="fTargetPreview" aria-live="polite">
+                <i class="st-target__dot" aria-hidden="true"></i>
+                <span id="fTargetText">Enter your website &amp; email to queue your private Checkup Studio</span>
+              </div>
               <label class="hp" aria-hidden="true">Leave blank<input type="text" name="company_fax" tabindex="-1" autocomplete="off" /></label>
               <div class="ts" data-turnstile-slot></div>
               <p class="f-err" id="fErr" role="alert"></p>
@@ -1336,10 +1358,10 @@
             <div class="fstep fstep--done" data-fstep="4" tabindex="-1" hidden>
               <h3>Your checkup is underway.</h3>
               <p id="fDoneMsg">We&rsquo;ll email your interactive report within 2 business days. Want to walk through it together? Pick a time now.</p>
-              <a class="btn btn--ink btn--block" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
+              <button type="button" class="btn btn--ink btn--block" data-open-book>
                 <span>Book 30 minutes with Christian</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-              </a>
+              </button>
               <button type="button" class="link-u f-reset" id="fReset">Start over</button>
             </div>
           </form>
@@ -1429,6 +1451,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-24" defer></script>
+  <script src="./app.js?v=20261208-25" defer></script>
 </body>
 </html>

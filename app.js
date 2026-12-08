@@ -1390,6 +1390,26 @@
     fSite?.addEventListener('focus', () => mountTurnstile(startForm, 'light'), { once: true });
     fEmail?.addEventListener('focus', () => mountTurnstile(startForm, 'light'), { once: true });
 
+    const fTargetPreview = $('#fTargetPreview');
+    const fTargetText = $('#fTargetText');
+    const updateTargetPreview = () => {
+      if (!fTargetPreview || !fTargetText) return;
+      const siteVal = (fSite?.value || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+      const emailVal = (fEmail?.value || '').trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+      const ready = siteVal.length >= 3 && emailOk;
+      fTargetPreview.classList.toggle('is-ready', ready);
+      if (ready) {
+        fTargetText.textContent = `Ready to scan ${siteVal} · Passive read-only check`;
+      } else if (siteVal.length >= 3) {
+        fTargetText.textContent = `Target set: ${siteVal} · Add your work email to continue`;
+      } else {
+        fTargetText.textContent = 'Enter your website & email to queue your private Checkup Studio';
+      }
+    };
+    fSite?.addEventListener('input', updateTargetPreview);
+    fEmail?.addEventListener('input', updateTargetPreview);
+
     $$('[data-fpick]', startForm).forEach((btn) => {
       btn.addEventListener('click', () => {
         const label = btn.dataset.fpick;
