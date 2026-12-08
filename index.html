@@ -258,11 +258,11 @@
             </div>
           </div>
 
-          <!-- Right: Interactive Local Market Instrument (5x5 Map Radar · AI Search · Mobile X-Ray) -->
+          <!-- Right: Interactive Local Market Instrument (Google Maps · AI Search · Mobile Speed) -->
           <aside class="radar-card" id="heroRadarCard" aria-label="Interactive Local Checkup preview">
             <div class="radar-card__head">
               <div class="radar-card__biz">
-                <span class="radar-card__eyebrow">Peachtree Comfort HVAC &middot; Decatur, GA</span>
+                <span class="radar-card__eyebrow" id="radarBizLoc">Peachtree Comfort HVAC &middot; Decatur, GA</span>
                 <div class="radar-card__score-line">
                   <strong>51<span>/100</span></strong>
                   <em>36 local buyers/mo reaching rivals first</em>
@@ -272,28 +272,33 @@
             </div>
 
             <div class="radar-card__lenses" role="tablist" aria-label="Diagnostic preview lenses">
-              <button type="button" role="tab" class="radar-lens is-on" aria-selected="true" data-lens="map">5&times;5 Map Radar</button>
+              <button type="button" role="tab" class="radar-lens is-on" aria-selected="true" data-lens="map">Google Maps</button>
               <button type="button" role="tab" class="radar-lens" aria-selected="false" tabindex="-1" data-lens="ai">AI Search <b>0/5</b></button>
               <button type="button" role="tab" class="radar-lens" aria-selected="false" tabindex="-1" data-lens="web">Mobile <b>4.8s</b></button>
             </div>
 
-            <!-- Lens 1: Interactive 5x5 Map Pack Radar (Exact 25 pins from studio/data.js) -->
+            <!-- Lens 1: Interactive 25-Spot Google Maps Rank Grid -->
             <div class="radar-viewport" id="lensMap">
               <div class="radar-sweep" aria-hidden="true"></div>
               <div class="radar-roads" aria-hidden="true"></div>
-              <div class="radar-grid" id="heroRadarGrid" role="group" aria-label="25-point local map rank grid"></div>
+              <p class="radar-explain" id="radarExplain">Google Maps rank for <strong>&ldquo;ac repair near me&rdquo;</strong> at 25 spots within 2 miles. Tap any dot:</p>
+              <div class="radar-compass-wrap">
+                <span class="rc-dir rc-dir--n" aria-hidden="true">N &middot; 2 mi</span>
+                <div class="radar-grid" id="heroRadarGrid" role="group" aria-label="25-point local map rank grid"></div>
+                <span class="rc-dir rc-dir--s" aria-hidden="true">S &middot; 2 mi</span>
+              </div>
               <div class="radar-readout" id="heroRadarReadout" aria-live="polite">
-                <span class="radar-readout__pin is-mid" id="rrRank">#3</span>
+                <span class="radar-readout__pin is-top" id="rrRank">#3</span>
                 <div>
                   <strong id="rrPlace">Downtown Decatur HQ</strong>
-                  <small id="rrNote">Top 3 here, but outside Top 3 on 21 of 25 nearby intersections. Click any pin.</small>
+                  <small id="rrNote">In the Google Maps Top 3 here (where most calls go). Only 4 of 25 spots make Top 3.</small>
                 </div>
               </div>
             </div>
 
             <!-- Lens 2: AI Search Visibility (5 Surfaces including Claude) -->
             <div class="radar-viewport radar-viewport--list" id="lensAi" hidden>
-              <p class="rv-prompt">&ldquo;Best emergency AC repair near Decatur?&rdquo;</p>
+              <p class="rv-prompt" id="radarAiPrompt">&ldquo;Best emergency AC repair near Decatur?&rdquo;</p>
               <div class="rv-surfaces">
                 <div class="rv-surf"><span>ChatGPT</span><em class="is-miss">Not cited</em></div>
                 <div class="rv-surf"><span>Claude</span><em class="is-miss">Not cited</em></div>
@@ -316,9 +321,9 @@
 
             <div class="radar-card__foot">
               <div class="radar-legend">
-                <span><i class="is-top"></i>#1-3</span>
-                <span><i class="is-mid"></i>#4-7</span>
-                <span><i class="is-low"></i>#8+</span>
+                <span><i class="is-top"></i>Top 3 (calls)</span>
+                <span><i class="is-mid"></i>#4-7 (buried)</span>
+                <span><i class="is-low"></i>#8+ (invisible)</span>
               </div>
               <a class="radar-card__cta" href="./studio/?preset=hvac">Open Checkup Studio &rarr;</a>
             </div>

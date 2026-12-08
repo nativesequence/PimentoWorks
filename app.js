@@ -217,19 +217,27 @@
       9, 6, 6, 8, 11,
       11, 8, 9, 10, 12
     ];
-    const GRID_PLACES = [
+    let activeCity = 'Decatur';
+    let gridPlaces = [
       'N Druid Hills & Clairmont', 'Toco Hills Pkwy', 'Lawrenceville Hwy', 'Scott Blvd & N Decatur', 'N Decatur & DeKalb Ind',
       'Emory Village', 'Church St & Sycamore', 'Downtown Decatur HQ', 'Avondale Estates', 'Covington Hwy North',
       'Candler Park', 'W Ponce & Commerce', 'Agnes Scott / S Candler', 'Columbia Dr & College', 'Memorial Dr Corridor',
       'Kirkwood Village', 'Oakhurst Square', 'McDonough & W Trinity', 'Midway Woods', 'Belvedere Park',
       'East Lake Golf', '2nd Ave & Glenwood', 'Candler Rd & Glenwood', 'Snapfinger West', 'I-20 East Exit'
     ];
+    const buildLocalPlaces = (city) => [
+      `2 mi NW of ${city}`, `2 mi NNW of ${city}`, `2 mi North of ${city}`, `2 mi NNE of ${city}`, `2 mi NE of ${city}`,
+      `1 mi West of ${city}`, `1 mi NW of ${city}`, `North ${city} (1 mi)`, `1 mi NE of ${city}`, `1 mi East of ${city}`,
+      `West ${city}`, `Westside ${city}`, `Downtown ${city}`, `Eastside ${city}`, `East ${city}`,
+      `1 mi SW of ${city}`, `South-West ${city}`, `South ${city} (1 mi)`, `South-East ${city}`, `1 mi SE of ${city}`,
+      `2 mi SW of ${city}`, `2 mi SSW of ${city}`, `2 mi South of ${city}`, `2 mi SSE of ${city}`, `2 mi SE of ${city}`
+    ];
     const pinTier = (r) => (r <= 3 ? 'top' : r <= 7 ? 'mid' : 'low');
 
-    let activePin = 7; // Downtown Decatur HQ (#3)
+    let activePin = 12; // Center of town (#3)
     const renderRadar = () => {
       heroRadarGrid.innerHTML = GRID_RANKS.map((r, i) => `
-        <button type="button" class="r-pin r-pin--${pinTier(r)} ${i === activePin ? 'is-on' : ''}" data-pin="${i}" aria-label="${GRID_PLACES[i]}: ranked number ${r}">
+        <button type="button" class="r-pin r-pin--${pinTier(r)} ${i === activePin ? 'is-on' : ''}" data-pin="${i}" aria-label="${gridPlaces[i]}: ranked number ${r} on Google Maps">
           ${r}
         </button>
       `).join('');
@@ -243,11 +251,13 @@
         rrRank.textContent = `#${rank}`;
         rrRank.className = `radar-readout__pin is-${tier}`;
       }
-      if (rrPlace) rrPlace.textContent = GRID_PLACES[activePin];
+      if (rrPlace) rrPlace.textContent = gridPlaces[activePin];
       if (rrNote) {
         rrNote.textContent = rank <= 3
-          ? 'Inside the Google Maps Top 3 here. Only 4 of 25 nearby intersections hold Top 3.'
-          : `Outside Top 3 here (#${rank}). Nearby searchers click DeKalb Air Pros or Southside first.`;
+          ? `In the Google Maps Top 3 here (where most calls go). Only 4 of 25 spots around ${activeCity} make Top 3.`
+          : rank <= 7
+            ? `Ranked #${rank} here (buried below the Top 3). Most searchers tap a competitor before scrolling this far.`
+            : `Ranked #${rank} here (virtually invisible on phones). Nearby buyers call top-3 rivals instead.`;
       }
 
       $$('[data-pin]', heroRadarGrid).forEach((btn) => {
@@ -258,6 +268,24 @@
       });
     };
     renderRadar();
+
+    // Privacy-safe Cloudflare edge city localization (zero browser popup, keeps Demo Data label)
+    if (EDGE_API) {
+      fetch(`${EDGE_API}/api/geo`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((geo) => {
+          if (!geo || !geo.city || geo.city.toLowerCase() === 'decatur') return;
+          activeCity = geo.city;
+          const locLabel = geo.region ? `${geo.city}, ${geo.region}` : geo.city;
+          const bizLocEl = $('#radarBizLoc');
+          const aiPromptEl = $('#radarAiPrompt');
+          if (bizLocEl) bizLocEl.textContent = `Sample HVAC Shop · ${locLabel}`;
+          if (aiPromptEl) aiPromptEl.textContent = `\u201CBest emergency AC repair near ${geo.city}?\u201D`;
+          gridPlaces = buildLocalPlaces(geo.city);
+          renderRadar();
+        })
+        .catch(() => { /* silently keep Decatur, GA fixture */ });
+    }
 
     // 3-lens switcher (Map Radar / AI Search / Mobile Speed)
     const lenses = $$('[data-lens]', heroRadarCard);

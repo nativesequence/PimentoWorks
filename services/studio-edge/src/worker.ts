@@ -424,6 +424,25 @@ export async function handleStudioRequest(
   if (url.pathname === '/api/push/key') return handlePushKey(env, origin);
   if (url.pathname === '/api/ops/activity') return handleActivity(request, env, origin);
 
+  if (url.pathname === '/api/geo') {
+    const cf = (request as Request & { cf?: { city?: string; regionCode?: string; country?: string } }).cf;
+    const headers = new Headers({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Origin': origin,
+      Vary: 'Origin'
+    });
+    return new Response(
+      JSON.stringify({
+        city: typeof cf?.city === 'string' ? cf.city : '',
+        region: typeof cf?.regionCode === 'string' ? cf.regionCode : '',
+        country: typeof cf?.country === 'string' ? cf.country : ''
+      }),
+      { status: 200, headers }
+    );
+  }
+
   /* ---------- Tier 3 #11: Public Edge Consented Benchmarks (k >= 10 Enforced) ---------- */
   if (url.pathname === '/api/edge/benchmarks') {
     let rows = DEFAULT_EDGE_BENCHMARKS;
