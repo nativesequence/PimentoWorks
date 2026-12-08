@@ -3551,8 +3551,10 @@ p, li { text-wrap: pretty; }
 .js .phone-panel.is-results .ph-pop:nth-of-type(3) { transition-delay: 0.16s; }
 .js .phone-panel.is-results .ph-pop:nth-of-type(4) { transition-delay: 0.24s; }
 
-/* Compact Editorial Story Band */
-.story--compact { padding: clamp(3.5rem, 6vw, 5.5rem) 0; background: var(--white); border-bottom: 1px solid var(--line); }
+/* Folded Editorial Thesis Inside #how */
+.walk-story { max-width: 62rem; margin-bottom: 2.5rem; }
+.walk-story__text { font-size: clamp(1.85rem, 1.15rem + 2.4vw, 3.2rem) !important; margin: 0 !important; text-align: left !important; }
+.walk-story__body { margin: 1.25rem 0 0 !important; max-width: 62ch !important; text-align: left !important; }
 
 /* Text-only Founder Box (No Avatar Placeholder) */
 .founder-box--text { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
