@@ -11,7 +11,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="../llms.txt" />
   <link rel="preload" href="../fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../styles.css?v=20261208-16" />
+  <link rel="stylesheet" href="../styles.css?v=20261208-31" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -76,42 +76,68 @@
   </div>
 
   <main id="main">
-    <section class="subpage-hero paper">
+    <section class="subpage-hero ax-hero paper">
       <div class="container">
         <p class="eyebrow">Safe Client Automations &middot; Layer A + Layer B</p>
         <h1 class="subpage-title">22 operational workflows.<br /><em>Zero spam bots.</em></h1>
         <p class="subpage-lede">
           Every workflow we deploy runs either as an automated monitoring guardrail (Layer A) or inside the CRM you already pay for and human-approved L2 queues (Layer B). Nothing customer-facing goes out without your sign-off or your own compliant CRM rail.
         </p>
+
+        <div class="ax-pillars" aria-label="Automation safety architecture">
+          <div class="ax-pillar">
+            <span class="ax-pillar__k is-green">Layer A &middot; L0 / L1</span>
+            <strong>24/7 Guardrails &amp; Triage</strong>
+            <p>Uptime, GA4 tag health, instant Slack/email alerts, and 7:30 AM callback sheets.</p>
+          </div>
+          <div class="ax-pillar">
+            <span class="ax-pillar__k is-gold">Layer B &middot; L2 Queue</span>
+            <strong>1-Click Human Approval</strong>
+            <p>Review replies, estimate watchdogs, and field-photo posts wait in your Growth Room.</p>
+          </div>
+          <div class="ax-pillar">
+            <span class="ax-pillar__k is-green">Client-Owned CRM</span>
+            <strong>Native Trigger Rails</strong>
+            <p>Runs inside Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA Dentrix.</p>
+          </div>
+          <div class="ax-pillar ax-pillar--fire">
+            <span class="ax-pillar__k is-red">Layer C &middot; Blocked</span>
+            <strong>Zero Unsupervised Bots</strong>
+            <p>No AI voice receptionists, no missed-call SMS bots, no outbound spam blasts.</p>
+          </div>
+        </div>
+
         <div class="subpage-actions">
           <a class="btn btn--pimento" href="../#start">
             <span>Get my free checkup</span>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
           </a>
-          <a class="btn btn--outline" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
+          <button type="button" class="btn btn--outline" data-open-book>
             <span>Book 30 minutes with Christian</span>
-          </a>
+          </button>
         </div>
       </div>
     </section>
 
-    <section class="services" style="padding-top: 2rem;">
+    <section class="ax-catalog-sec" id="automations" aria-labelledby="autoHubTitle">
       <div class="container">
-        <section class="auto-hub" id="automations" aria-labelledby="autoHubTitle" style="margin-top: 0;">
-          <div class="auto-hub__head">
+        <div class="ax-console">
+          <div class="ax-console__head">
             <div>
-              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.55rem">Full Catalog &middot; Filter by Trade or Category</p>
-              <h2 id="autoHubTitle" style="font-family: var(--f-display); font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem); line-height: 1.1; color: #fffdf8;">Automate your office and marketing ops, without turning spam bots loose on your customers.</h2>
+              <span class="ax-live-pill"><i aria-hidden="true"></i>Full Catalog &middot; 22 Safe Workflows</span>
+              <h2 id="autoHubTitle">Filter by trade, category, or search any workflow.</h2>
             </div>
-            <p class="auto-hub__lede">
-              Every customer-facing workflow either runs inside the compliant CRM you already own (Jobber, ServiceTitan, Housecall Pro, HubSpot, Dentrix) or pauses for 1-click human approval in your Growth Room before anything leaves your shop.
-            </p>
+            <div class="ax-search-wrap">
+              <label class="sr-only" for="autoSearch">Search 22 workflows</label>
+              <input id="autoSearch" type="search" placeholder="Search triggers, CRMs, GA4, reviews..." autocomplete="off" />
+              <span class="ax-count" id="autoCount">22 / 22</span>
+            </div>
           </div>
 
-          <div class="auto-filters" aria-label="Filter safe client automations">
+          <div class="ax-filters" aria-label="Filter safe client automations">
             <div class="auto-filter-row" role="group" aria-label="Filter by business vertical">
-              <span class="auto-filter-label">Trade / Vertical</span>
-              <button type="button" class="auto-chip is-on" data-auto-vert="all">All 22 Workflows</button>
+              <span class="auto-filter-label">Trade</span>
+              <button type="button" class="auto-chip is-on" data-auto-vert="all">All Trades</button>
               <button type="button" class="auto-chip" data-auto-vert="hvac">HVAC / Plumbing</button>
               <button type="button" class="auto-chip" data-auto-vert="roofing">Roofing / Remodel</button>
               <button type="button" class="auto-chip" data-auto-vert="dental">Dental / Med Spa</button>
@@ -129,9 +155,20 @@
             </div>
           </div>
 
-          <div class="auto-grid" id="autoGrid" data-show-all="true" aria-live="polite"></div>
+          <div class="auto-grid ax-grid" id="autoGrid" data-show-all="true" aria-live="polite"></div>
 
-          <div class="auto-actions-bar">
+          <div class="ax-shortlist" id="autoShortlistBar" hidden>
+            <div class="ax-shortlist__info">
+              <strong id="autoShortlistCount">0 workflows shortlisted</strong>
+              <span id="autoShortlistNames">Click "+ Shortlist" on any card to scope your 3-week Workflow Automation Sprint.</span>
+            </div>
+            <div class="ax-shortlist__btns">
+              <button type="button" class="ax-clear-btn" id="autoShortlistClear">Clear</button>
+              <a class="btn btn--pimento btn--sm" href="../#start"><span>Scope these workflows &rarr;</span></a>
+            </div>
+          </div>
+
+          <div class="auto-actions-bar ax-sprint-bar">
             <div class="auto-sprint-note">
               <strong>Workflow Automation Sprint ($2,500-$4,500 one-time, 3 weeks):</strong> Optional add-on for single-location Growth clients to deploy 3-5 custom CRM &amp; L2 workflows, or included across all 22 workflows in <strong>Expansion ($5,000-$8,500+/mo)</strong>.
             </div>
@@ -140,9 +177,10 @@
             </a>
           </div>
 
-          <div class="auto-redline" aria-label="Included Layer A and B automations versus Layer C V1 exclusions">
-            <div class="auto-redline__box auto-redline__box--safe">
-              <h3>What We Automate Now (Layer A + Layer B)</h3>
+          <div class="auto-redline ax-firewall" aria-label="Included Layer A and B automations versus Layer C V1 exclusions">
+            <div class="auto-redline__box auto-redline__box--safe ax-fw-card ax-fw-card--safe">
+              <span class="ax-fw-badge is-safe">Deployed Now &middot; Layer A + Layer B</span>
+              <h3>What We Automate Today</h3>
               <ul>
                 <li>Instant Slack, Teams, or staff email lead triage and 7:30 AM callback sheets</li>
                 <li>Unclosed estimate watchdogs and review-reply co-pilots gated by 1-click L2 approval</li>
@@ -150,8 +188,9 @@
                 <li>CRM-native triggers and HIPAA <code>non_phi_strict</code> protection inside your own accounts</li>
               </ul>
             </div>
-            <div class="auto-redline__box auto-redline__box--excluded">
-              <h3>What We Keep Out of V1 (Layer C)</h3>
+            <div class="auto-redline__box auto-redline__box--excluded ax-fw-card ax-fw-card--block">
+              <span class="ax-fw-badge is-block">Firewall &middot; Layer C Excluded</span>
+              <h3>What We Keep Out of V1</h3>
               <ul>
                 <li>Zero 24/7 AI voice receptionists or automated call-answering bots</li>
                 <li>Zero automated missed-call SMS text-back bots or unconsented promo blasts</li>
@@ -160,7 +199,7 @@
               </ul>
             </div>
           </div>
-        </section>
+        </div>
       </div>
     </section>
   </main>
@@ -224,6 +263,6 @@
     </div>
   </dialog>
 
-  <script src="../app.js?v=20261208-16" defer></script>
+  <script src="../app.js?v=20261208-31" defer></script>
 </body>
 </html>

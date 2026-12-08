@@ -1572,42 +1572,107 @@
   if (autoGrid) {
     let activeVert = 'all';
     let activeCat = 'all';
+    let searchQuery = '';
     let showAllAuto = autoGrid.dataset.showAll === 'true';
+    const shortlist = new Set();
     const expandBtn = $('#autoExpandBtn');
+    const searchInput = $('#autoSearch');
+    const countEl = $('#autoCount');
+    const slBar = $('#autoShortlistBar');
+    const slCount = $('#autoShortlistCount');
+    const slNames = $('#autoShortlistNames');
+    const slClear = $('#autoShortlistClear');
+
+    const updateShortlistBar = () => {
+      if (!slBar) return;
+      const items = CLIENT_AUTOMATIONS.filter((w) => shortlist.has(w.id));
+      slBar.hidden = items.length === 0;
+      if (slCount) slCount.textContent = `${items.length} ${items.length === 1 ? 'workflow' : 'workflows'} shortlisted`;
+      if (slNames) {
+        const preview = items.slice(0, 3).map((w) => `#${w.number} ${w.title}`).join(' · ');
+        slNames.textContent = items.length > 3 ? `${preview} +${items.length - 3} more` : preview;
+      }
+    };
 
     const renderAutos = () => {
+      const q = searchQuery.trim().toLowerCase();
       const filtered = CLIENT_AUTOMATIONS.filter((w) => {
         const vertOk = activeVert === 'all' || w.verticals.includes(activeVert);
         const catOk = activeCat === 'all' || w.category === activeCat;
-        return vertOk && catOk;
+        const qOk = !q || `${w.title} ${w.category} ${w.trigger} ${w.action} ${w.outcome} ${w.authorityBadge} ${w.tierLabel}`.toLowerCase().includes(q);
+        return vertOk && catOk && qOk;
       });
-      const defaultSet = activeVert === 'all' && activeCat === 'all' && !showAllAuto;
+      const defaultSet = activeVert === 'all' && activeCat === 'all' && !q && !showAllAuto;
       const list = defaultSet ? filtered.filter((w) => w.featured).slice(0, 6) : filtered;
 
+      if (countEl) countEl.textContent = `${list.length} / ${CLIENT_AUTOMATIONS.length}`;
+
+      if (!list.length) {
+        autoGrid.innerHTML = `<div class="ax-empty"><strong>No workflows match "${searchQuery}"</strong><p>Try clearing the search or switching trade/category filters.</p></div>`;
+        return;
+      }
+
       autoGrid.innerHTML = list.map((w) => {
-        const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : 'auto-pill';
+        const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
+        const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
         const hipaaBadge = w.hipaaSafeMode && activeVert === 'dental'
           ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
+        const picked = shortlist.has(w.id);
         return `
-          <article class="auto-card" data-workflow-id="${w.id}">
-            <div class="auto-card__top">
-              <span class="auto-num">#${w.number}</span>
+          <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
+            <div class="auto-card__top ax-card__top">
+              <span class="auto-num ax-num">#${w.number}</span>
               <div class="auto-badges">
                 <span class="${authCls}">${w.authorityBadge}</span>
                 ${hipaaBadge}
               </div>
             </div>
             <h4>${w.title}</h4>
-            <p class="auto-card__cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <p class="auto-card__detail"><strong>Trigger:</strong> ${w.trigger} <strong>Action:</strong> ${w.action}</p>
-            <p class="auto-card__outcome">${w.outcome}</p>
+            <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
+            <div class="ax-pipe">
+              <div class="ax-node">
+                <span class="ax-node__k">Trigger</span>
+                <p>${w.trigger}</p>
+              </div>
+              <span class="ax-pipe__arrow" aria-hidden="true">&darr;</span>
+              <div class="ax-node ax-node--act">
+                <span class="ax-node__k">Action</span>
+                <p>${w.action}</p>
+              </div>
+            </div>
+            <div class="ax-card__foot">
+              <p class="auto-card__outcome ax-outcome">${w.outcome}</p>
+              <button type="button" class="ax-pick-btn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
+                ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
+              </button>
+            </div>
           </article>
         `;
       }).join('');
 
+      $$('[data-pick-auto]', autoGrid).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pickAuto;
+          if (shortlist.has(id)) shortlist.delete(id);
+          else shortlist.add(id);
+          updateShortlistBar();
+          renderAutos();
+        });
+      });
+
+      if (!reduce) {
+        $$('.ax-card', autoGrid).forEach((card) => {
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+            card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+          });
+        });
+      }
+
       if (expandBtn) {
-        const isFiltered = activeVert !== 'all' || activeCat !== 'all';
+        const isFiltered = activeVert !== 'all' || activeCat !== 'all' || !!q;
         expandBtn.hidden = isFiltered;
         expandBtn.setAttribute('aria-expanded', String(showAllAuto));
         expandBtn.querySelector('span').textContent = showAllAuto ? 'Show flagship 6' : `Show all ${CLIENT_AUTOMATIONS.length} workflows`;
@@ -1628,6 +1693,17 @@
         $$('[data-auto-cat]').forEach((b) => b.classList.toggle('is-on', b === btn));
         renderAutos();
       });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      renderAutos();
+    });
+
+    slClear?.addEventListener('click', () => {
+      shortlist.clear();
+      updateShortlistBar();
+      renderAutos();
     });
 
     expandBtn?.addEventListener('click', () => {

@@ -6167,6 +6167,355 @@ p, li { text-wrap: pretty; }
   .pb-phases { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ==========================================================================
+   2026 Frontier Safe Automations Ops Console (/automations/ .ax-*)
+   ========================================================================== */
+.ax-pillars {
+  margin-top: 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.ax-pillar {
+  padding: 1.05rem 1.1rem;
+  border-radius: 18px;
+  background: var(--white);
+  border: 1px solid rgba(28, 34, 25, 0.12);
+  box-shadow: 0 14px 32px -24px rgba(28, 34, 25, 0.2);
+}
+.ax-pillar--fire {
+  background: #141713;
+  color: #f5f1e6;
+  border-color: rgba(226, 89, 68, 0.42);
+}
+.ax-pillar__k {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 999px;
+  margin-bottom: 0.5rem;
+}
+.ax-pillar__k.is-green { background: color-mix(in oklch, var(--pine) 13%, transparent); color: var(--pine); }
+.ax-pillar__k.is-gold { background: color-mix(in oklch, var(--gold) 22%, transparent); color: #7a5812; }
+.ax-pillar__k.is-red { background: rgba(226, 89, 68, 0.2); color: #f38c79; }
+.ax-pillar strong { display: block; font-family: var(--f-display); font-size: 1rem; margin-bottom: 0.28rem; }
+.ax-pillar p { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--muted); }
+.ax-pillar--fire p { color: rgba(245, 241, 230, 0.74); }
+
+/* Obsidian Catalog Section */
+.ax-catalog-sec {
+  background:
+    radial-gradient(820px circle at 88% 6%, rgba(207, 161, 75, 0.12), transparent 55%),
+    radial-gradient(760px circle at 10% 92%, rgba(90, 163, 109, 0.12), transparent 55%),
+    #111410;
+  color: #f5f1e6;
+  padding: clamp(3rem, 5vw, 4.5rem) 0;
+}
+.ax-console {
+  container-type: inline-size;
+}
+.ax-console__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ax-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f4d180;
+  margin-bottom: 0.55rem;
+}
+.ax-live-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5aa36d;
+  box-shadow: 0 0 0 3px rgba(90, 163, 109, 0.28);
+}
+.ax-console__head h2 {
+  font-family: var(--f-display);
+  font-size: clamp(1.55rem, 1.2rem + 1.2vw, 2.2rem);
+  line-height: 1.1;
+  color: #fffdf8;
+  margin: 0;
+}
+.ax-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: min(100%, 340px);
+}
+.ax-search-wrap input {
+  width: 100%;
+  padding: 0.68rem 4.6rem 0.68rem 0.95rem;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f5f1e6;
+  font-size: 0.88rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.ax-search-wrap input::placeholder { color: rgba(245, 241, 230, 0.44); }
+.ax-search-wrap input:focus { outline: none; border-color: #f4d180; background: rgba(255, 255, 255, 0.09); }
+.ax-count {
+  position: absolute;
+  right: 0.65rem;
+  font-family: var(--f-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 0.18rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(244, 209, 128, 0.16);
+  color: #f4d180;
+}
+.ax-filters {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+/* 2026 Frontier Pipeline Cards */
+.ax-grid {
+  margin-top: 1.65rem !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1.05rem !important;
+}
+.ax-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem !important;
+  border-radius: 20px !important;
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 30%), rgba(244, 209, 128, 0.11), transparent 68%),
+    rgba(255, 255, 255, 0.038) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transition: transform 0.28s var(--ease), border-color 0.25s ease, box-shadow 0.28s var(--ease), opacity 0.25s ease;
+}
+.ax-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #5aa36d, rgba(90, 163, 109, 0.15));
+}
+.ax-card.is-l2::before { background: linear-gradient(90deg, #f4d180, rgba(244, 209, 128, 0.18)); }
+.ax-card.is-l3::before { background: linear-gradient(90deg, #e27864, #f4d180); }
+.ax-grid:has(.ax-card:hover) .ax-card:not(:hover) { opacity: 0.78; }
+.ax-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.ax-card.is-picked {
+  border-color: rgba(244, 209, 128, 0.65) !important;
+  background:
+    radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), rgba(244, 209, 128, 0.15), transparent 68%),
+    rgba(244, 209, 128, 0.06) !important;
+}
+.ax-num {
+  font-family: var(--f-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f4d180;
+  padding: 0.16rem 0.45rem;
+  border-radius: 7px;
+  background: rgba(244, 209, 128, 0.12);
+}
+.auto-pill--l3 {
+  background: rgba(226, 120, 100, 0.16) !important;
+  border-color: rgba(226, 120, 100, 0.4) !important;
+  color: #f3a191 !important;
+}
+.ax-card h4 {
+  margin-top: 0.85rem !important;
+  font-family: var(--f-display);
+  font-size: 1.08rem !important;
+  font-weight: 800;
+  color: #fffdf8 !important;
+  line-height: 1.25;
+}
+.ax-cat {
+  margin-top: 0.28rem !important;
+  font-size: 0.75rem !important;
+  color: rgba(245, 241, 230, 0.56) !important;
+}
+
+/* Visual 2-Node Trigger -> Action Pipeline */
+.ax-pipe {
+  margin: 0.85rem 0 0.95rem;
+  display: grid;
+  gap: 0.22rem;
+}
+.ax-node {
+  padding: 0.58rem 0.72rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.ax-node--act {
+  background: rgba(90, 163, 109, 0.08);
+  border-color: rgba(143, 195, 154, 0.22);
+}
+.ax-card.is-l2 .ax-node--act {
+  background: rgba(244, 209, 128, 0.07);
+  border-color: rgba(244, 209, 128, 0.22);
+}
+.ax-node__k {
+  display: inline-block;
+  font-size: 0.62rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #f4d180;
+  margin-bottom: 0.18rem;
+}
+.ax-node--act .ax-node__k { color: #9fe0ad; }
+.ax-card.is-l2 .ax-node--act .ax-node__k { color: #f4d180; }
+.ax-node p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.44;
+  color: rgba(245, 241, 230, 0.86);
+}
+.ax-pipe__arrow {
+  justify-self: center;
+  font-size: 0.72rem;
+  line-height: 1;
+  color: rgba(245, 241, 230, 0.42);
+}
+
+.ax-card__foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.ax-outcome {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  font-size: 0.77rem !important;
+  font-weight: 700;
+  color: #9fe0ad !important;
+  line-height: 1.35;
+}
+.ax-pick-btn {
+  flex: none;
+  padding: 0.34rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f1e6;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.ax-pick-btn:hover { border-color: #f4d180; color: #f4d180; }
+.ax-pick-btn.is-picked {
+  background: #f4d180;
+  border-color: #f4d180;
+  color: #141713;
+}
+
+/* Sticky Shortlist Bar */
+.ax-shortlist {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  margin-top: 1.4rem;
+  padding: 0.95rem 1.2rem;
+  border-radius: 18px;
+  background: rgba(20, 23, 19, 0.94);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 209, 128, 0.5);
+  box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.ax-shortlist[hidden] { display: none !important; }
+.ax-shortlist__info { display: grid; gap: 0.15rem; }
+.ax-shortlist__info strong { font-family: var(--f-display); font-size: 0.96rem; color: #f4d180; }
+.ax-shortlist__info span { font-size: 0.78rem; color: rgba(245, 241, 230, 0.78); }
+.ax-shortlist__btns { display: flex; align-items: center; gap: 0.6rem; }
+.ax-clear-btn {
+  padding: 0.48rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(245, 241, 230, 0.76);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ax-clear-btn:hover { border-color: #f5f1e6; color: #f5f1e6; }
+
+.ax-empty {
+  grid-column: 1 / -1;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+}
+.ax-empty strong { display: block; font-family: var(--f-display); font-size: 1.1rem; color: #f5f1e6; }
+.ax-empty p { margin: 0.35rem 0 0; font-size: 0.86rem; color: rgba(245, 241, 230, 0.65); }
+
+/* Firewall Cards */
+.ax-firewall { margin-top: 1.75rem !important; }
+.ax-fw-card { border-radius: 22px !important; padding: 1.55rem !important; }
+.ax-fw-badge {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  margin-bottom: 0.65rem;
+}
+.ax-fw-badge.is-safe { background: rgba(90, 163, 109, 0.18); border: 1px solid rgba(90, 163, 109, 0.38); color: #9fe0ad; }
+.ax-fw-badge.is-block { background: rgba(226, 89, 68, 0.18); border: 1px solid rgba(226, 89, 68, 0.38); color: #f38c79; }
+
+@media (max-width: 960px) {
+  .ax-pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .ax-pillars { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 980px) {
+  .ax-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@container (max-width: 640px) {
+  .ax-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+
 
 
 
