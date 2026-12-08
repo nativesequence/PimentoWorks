@@ -43,7 +43,8 @@ export interface RegionalBenchmarkRow {
 }
 
 export interface WorkerEnv extends IntakeEnv, Omit<TrackEnv, 'STUDIO_REPORTS_BUCKET'>, Omit<AskEnv, 'STUDIO_REPORTS_BUCKET'>, PushEnv {
-  STUDIO_REPORTS_BUCKET: R2BucketLike;
+  /** Optional until R2 is switched on; private report links answer "not found" without it. */
+  STUDIO_REPORTS_BUCKET?: R2BucketLike;
   STUDIO_SIGNING_SECRET: string;
   ALLOWED_ORIGIN?: string;
   BENCHMARKS_JSON?: string;
@@ -586,7 +587,7 @@ export async function handleStudioRequest(
   const prefix = `tenants/${claims.tenantId}/reports/${claims.reportId}`;
 
   if (url.pathname === '/api/report') {
-    const obj = await env.STUDIO_REPORTS_BUCKET.get(`${prefix}/report.redacted.json`);
+    const obj = await env.STUDIO_REPORTS_BUCKET?.get(`${prefix}/report.redacted.json`);
     if (!obj) {
       return new Response(JSON.stringify({ error: 'Report not found' }), {
         status: 404,
@@ -608,7 +609,7 @@ export async function handleStudioRequest(
         headers: buildSecurityHeaders(origin)
       });
     }
-    const obj = await env.STUDIO_REPORTS_BUCKET.get(`${prefix}/${artifactName}`);
+    const obj = await env.STUDIO_REPORTS_BUCKET?.get(`${prefix}/${artifactName}`);
     if (!obj) {
       return new Response(JSON.stringify({ error: 'Artifact not found' }), {
         status: 404,

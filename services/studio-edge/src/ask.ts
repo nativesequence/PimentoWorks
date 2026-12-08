@@ -15,7 +15,8 @@ export interface AskEnv {
   ASK_DAILY_BUDGET_USD?: string;
   ASK_MODEL?: string;
   STUDIO_SIGNING_SECRET: string;
-  STUDIO_REPORTS_BUCKET: R2BucketLike;
+  /** Optional until R2 is switched on; private report links answer "not found" without it. */
+  STUDIO_REPORTS_BUCKET?: R2BucketLike;
 }
 
 /** The subset of the SDK client this route uses, so tests can pass a fake. */
@@ -129,7 +130,7 @@ export async function handleAsk(
   if (token) {
     const claims = await verifyStudioToken(token, env.STUDIO_SIGNING_SECRET, Math.floor(now.getTime() / 1000));
     if (!claims) return json(401, { status: 'error', error: 'Invalid or expired link' }, origin);
-    const obj = await env.STUDIO_REPORTS_BUCKET.get(`tenants/${claims.tenantId}/reports/${claims.reportId}/report.redacted.json`);
+    const obj = await env.STUDIO_REPORTS_BUCKET?.get(`tenants/${claims.tenantId}/reports/${claims.reportId}/report.redacted.json`);
     if (!obj) return json(404, { status: 'error', error: 'Report not found' }, origin);
     report = JSON.parse(await obj.text());
   } else {

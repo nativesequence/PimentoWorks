@@ -10,9 +10,11 @@ name = "pimento-studio-edge"
 main = "src/worker.ts"
 compatibility_date = "2026-12-01"
 
-[[r2_buckets]]
-binding = "STUDIO_REPORTS_BUCKET"
-bucket_name = "pimento-studio-reports-private"
+# Private checkup reports. Optional: turn R2 on in the dashboard, create the bucket, then uncomment.
+# Without it, intake, alerts, AI answers on the public demo and push all work; private links answer "not found".
+# [[r2_buckets]]
+# binding = "STUDIO_REPORTS_BUCKET"
+# bucket_name = "pimento-studio-reports-private"
 
 # Create with `npx wrangler d1 create pimento-edge`, paste the id, then apply schema.sql.
 [[d1_databases]]

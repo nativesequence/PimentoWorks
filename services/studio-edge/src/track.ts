@@ -13,7 +13,8 @@ export interface TrackEnv {
   NOTIFY_FROM?: string;
   NOTIFY_TO?: string;
   STUDIO_SIGNING_SECRET: string;
-  STUDIO_REPORTS_BUCKET: R2BucketLike;
+  /** Optional until R2 is switched on; private report links answer "not found" without it. */
+  STUDIO_REPORTS_BUCKET?: R2BucketLike;
   ADMIN_KEY?: string;
   STUDIO_PUBLIC_URL?: string;
 }
@@ -55,7 +56,7 @@ const fmtMin = (ms: number) => {
 
 async function businessNameFor(env: TrackEnv, tenantId: string, reportId: string): Promise<string> {
   try {
-    const obj = await env.STUDIO_REPORTS_BUCKET.get(`tenants/${tenantId}/reports/${reportId}/report.redacted.json`);
+    const obj = await env.STUDIO_REPORTS_BUCKET?.get(`tenants/${tenantId}/reports/${reportId}/report.redacted.json`);
     if (!obj) return reportId;
     const parsed = JSON.parse(await obj.text()) as { business?: { name?: string } };
     return clean(parsed.business?.name, 120) || reportId;
