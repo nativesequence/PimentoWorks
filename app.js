@@ -1576,8 +1576,19 @@
     let activeCat = 'all';
     let searchQuery = '';
     let showAllAuto = autoGrid.dataset.showAll === 'true';
+    const AUTO_CATEGORIES = [
+      { key: 'Speed-to-Lead & Intake', num: '01', desc: 'Route new inquiries to your team in under 60 seconds with zero lost leads.' },
+      { key: 'Estimate & Pipeline Recovery', num: '02', desc: 'Surface stalled quotes, high-ticket follow-ups, and native CRM booking rails.' },
+      { key: 'Reputation & Reviews', num: '03', desc: 'Prepare draft review replies, flag negative ratings, and track crew shout-outs.' },
+      { key: 'Field Proof & GEO', num: '04', desc: 'Turn job photos, seasonal demand, and local rankings into weekly proof.' },
+      { key: '24/7 Revenue Guardrails', num: '05', desc: 'Catch broken forms, dropped tags, GBP edits, and ad-spend waste early.' },
+      { key: 'Attribution & Briefs', num: '06', desc: 'Connect ad clicks and Maps calls to booked revenue in a 2-minute Monday brief.' }
+    ];
+    const openCats = new Set(['Speed-to-Lead & Intake']);
     const shortlist = new Set();
     const expandBtn = $('#autoExpandBtn');
+    const toggleAllBtn = $('#autoToggleAll');
+    const toolbarHint = $('#autoToolbarHint');
     const searchInput = $('#autoSearch');
     const countEl = $('#autoCount');
     const slBar = $('#autoShortlistBar');
@@ -1819,7 +1830,7 @@
         }
       };
 
-      autoGrid.innerHTML = list.map((w) => {
+      const renderCard = (w) => {
         const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
         const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
         const hipaaBadge = w.hipaaSafeMode && activeVert === 'dental'
@@ -1872,7 +1883,79 @@
             </div>
           </article>
         `;
-      }).join('');
+      };
+
+      const useGrouped = showAllAuto && autoGrid.dataset.showAll === 'true';
+      autoGrid.classList.toggle('ax-grid--grouped', useGrouped);
+
+      if (useGrouped) {
+        const autoOpenAll = !!q || activeCat !== 'all';
+        const groups = AUTO_CATEGORIES
+          .map((cat) => ({ cat, items: list.filter((w) => w.category === cat.key) }))
+          .filter((g) => g.items.length > 0);
+
+        autoGrid.innerHTML = groups.map(({ cat, items }) => {
+          const isOpen = autoOpenAll || openCats.has(cat.key);
+          const countTxt = `${items.length} ${items.length === 1 ? 'workflow' : 'workflows'}`;
+          return `
+            <section class="ax-group${isOpen ? ' is-open' : ''}" data-ax-group="${cat.key}">
+              <button type="button" class="ax-group__head" data-ax-toggle="${cat.key}" aria-expanded="${isOpen}">
+                <span class="ax-group__num">${cat.num}</span>
+                <span class="ax-group__meta">
+                  <strong>${cat.key}</strong>
+                  <span>${cat.desc}</span>
+                </span>
+                <span class="ax-group__right">
+                  <span class="ax-group__count">${countTxt}</span>
+                  <span class="ax-group__chev" aria-hidden="true">&#9662;</span>
+                </span>
+              </button>
+              <div class="ax-group__body"${isOpen ? '' : ' hidden'}>
+                <div class="ax-group__grid">
+                  ${items.map(renderCard).join('')}
+                </div>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        const syncToolbar = () => {
+          const groupEls = $$('.ax-group', autoGrid);
+          const openCount = groupEls.filter((g) => g.classList.contains('is-open')).length;
+          const totalGroups = groupEls.length;
+          const allOpen = totalGroups > 0 && openCount === totalGroups;
+          if (toggleAllBtn) {
+            toggleAllBtn.hidden = totalGroups <= 1;
+            toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+            toggleAllBtn.textContent = allOpen ? 'Collapse all' : `Expand all ${totalGroups}`;
+          }
+          if (toolbarHint) {
+            toolbarHint.textContent = totalGroups === 1
+              ? `Showing 1 category (${list.length} ${list.length === 1 ? 'workflow' : 'workflows'})`
+              : `${openCount} of ${totalGroups} categories open · Click any header to toggle`;
+          }
+        };
+
+        $$('[data-ax-toggle]', autoGrid).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.axToggle;
+            const grp = btn.closest('.ax-group');
+            const body = $('.ax-group__body', grp);
+            if (!grp || !body) return;
+            const willOpen = !grp.classList.contains('is-open');
+            grp.classList.toggle('is-open', willOpen);
+            body.hidden = !willOpen;
+            btn.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) openCats.add(key);
+            else openCats.delete(key);
+            syncToolbar();
+          });
+        });
+
+        syncToolbar();
+      } else {
+        autoGrid.innerHTML = list.map(renderCard).join('');
+      }
 
       $$('.ax-card', autoGrid).forEach((card) => {
         card.addEventListener('mouseenter', () => playCardScene(card));
@@ -1920,6 +2003,17 @@
       }
     };
 
+    toggleAllBtn?.addEventListener('click', () => {
+      const groupEls = $$('.ax-group', autoGrid);
+      const allOpen = groupEls.length > 0 && groupEls.every((g) => g.classList.contains('is-open'));
+      if (allOpen) {
+        openCats.clear();
+      } else {
+        groupEls.forEach((g) => openCats.add(g.dataset.axGroup));
+      }
+      renderAutos();
+    });
+
     $$('[data-auto-vert]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeVert = btn.dataset.autoVert;
@@ -1932,6 +2026,7 @@
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.autoCat;
         $$('[data-auto-cat]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        if (activeCat !== 'all') openCats.add(activeCat);
         renderAutos();
       });
     });

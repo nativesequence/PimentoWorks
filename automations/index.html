@@ -11,7 +11,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="../llms.txt" />
   <link rel="preload" href="../fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../styles.css?v=20261208-44" />
+  <link rel="stylesheet" href="../styles.css?v=20261208-45" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -153,6 +153,11 @@
               <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="24/7 Revenue Guardrails">24/7 Guardrails</button>
               <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Attribution & Briefs">Attribution &amp; Briefs</button>
             </div>
+          </div>
+
+          <div class="ax-toolbar" id="autoToolbar">
+            <span class="ax-toolbar__hint" id="autoToolbarHint">Grouped into 6 categories &middot; Click any header to expand</span>
+            <button type="button" class="ax-toggle-all" id="autoToggleAll" aria-expanded="false">Expand all 6</button>
           </div>
 
           <div class="auto-grid ax-grid" id="autoGrid" data-show-all="true" aria-live="polite"></div>
@@ -301,6 +306,6 @@
     </div>
   </dialog>
 
-  <script src="../app.js?v=20261208-44" defer></script>
+  <script src="../app.js?v=20261208-45" defer></script>
 </body>
 </html>
