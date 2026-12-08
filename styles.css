@@ -1286,6 +1286,24 @@ section { position: relative; }
 .savings-row strong { font-family: var(--f-display); font-size: 1.55rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .savings-row--old strong { color: #ff9a8b; text-decoration: line-through; text-decoration-thickness: 2px; }
 .savings-row--pw strong { color: var(--gold); }
+.retainer-tune {
+  display: grid; gap: 0.4rem;
+  padding: 0.75rem 0.9rem; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line-light);
+}
+.retainer-tune__top {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem;
+  font-size: 0.78rem; color: rgba(255, 255, 255, 0.8);
+}
+.retainer-tune__top output { font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+.retainer-tune input[type="range"] { width: 100%; accent-color: var(--gold); }
+.retainer-tune small { font-size: 0.72rem; color: rgba(255, 255, 255, 0.65); }
+.sprint-callout {
+  padding: 0.75rem 0.95rem; border-radius: 12px;
+  background: rgba(207, 161, 75, 0.12); border: 1px solid rgba(207, 161, 75, 0.32);
+  font-size: 0.78rem; color: rgba(255, 255, 255, 0.86); line-height: 1.45;
+}
+.sprint-callout strong { color: var(--gold); }
 
 .savings-highlight {
   padding: 1.25rem; border-radius: 16px;

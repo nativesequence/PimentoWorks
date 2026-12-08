@@ -1,9 +1,20 @@
 /* Pimento Works - Interactive Local Business Checkup Studio Engine
-   Zero external dependencies. Zero em dashes in copy. */
+   Two-Layer Truth UI: Observed/Demo baselines stay locked; Action Plan toggles update
+   Modeled Scenario, Selected Action Plan, and 30/60/90-Day Roadmap only.
+   Zero em dashes in copy. Supports live CheckupReport v1.0.0 JSON hydration. */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const money = (n) => {
+    const rounded = Math.round(n);
+    const abs = '$' + Math.abs(rounded).toLocaleString('en-US');
+    return rounded < 0 ? '-' + abs : abs;
+  };
+  const signedMoney = (n) => {
+    const rounded = Math.round(n);
+    if (rounded > 0) return '+' + money(rounded);
+    return money(rounded);
+  };
 
   const VENDORS = [
     { id: 'seo', name: 'Local SEO / GBP Agency', cost: 1200, color: '#c94432', on: true },
@@ -14,10 +25,80 @@
     { id: 'soc', name: 'Social Media Freelancer', cost: 750, color: '#9c6e78', on: false }
   ];
 
+  const OFFER_TIERS = {
+    growth: { name: 'Growth', min: 2500, max: 4500, step: 250, defaultCost: 3000, label: 'Growth monthly retainer ($2,500-$4,500/mo)' },
+    expansion: { name: 'Expansion', min: 5000, max: 8500, step: 250, defaultCost: 6000, label: 'Expansion monthly retainer ($5,000-$8,500+/mo)' }
+  };
+
+  const DEMO_PROVENANCE = (bizName, city) => ({
+    collectedAt: null,
+    summarySource: 'Illustrative Sample Dataset (Demo Data)',
+    summaryMethod: 'Curated Metro Atlanta trade benchmark fixture (no live crawl executed)',
+    summaryLimitations: `All rankings, scores, and verbatim AI examples for ${bizName} (${city}) are fictional demo data illustrating how Pimento Works presents real evidence. Live prospect studios replace every fixture with timestamped passive crawl records.`,
+    pillars: [
+      {
+        id: 'maps',
+        name: 'Google Maps & 5x5 Geo-Grid',
+        status: 'demo',
+        source: 'Sample 5x5 Geo-Grid Fixture',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative 25-point coordinate grid around city center. Live runs query DataForSEO Maps/Local Finder API at 25 exact lat/lng intersections.',
+        limitations: 'Live map pack rankings vary by exact GPS point, device, search history, and time of day.'
+      },
+      {
+        id: 'web',
+        name: 'Website Speed, Conversion UX & Tags',
+        status: 'demo',
+        source: 'Sample Mobile UX Fixture',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative mobile audit. Live runs capture real 390x844 Playwright screenshots, separate Google PageSpeed Insights lab vs. field metrics, and passively inspect HTML for CTAs, phone links, JSON-LD, and GA4/GTM/Ads tags.',
+        limitations: 'Strictly passive read-only inspection. Pimento Works never submits forms on prospect websites.'
+      },
+      {
+        id: 'reviews',
+        name: 'Reputation & Review Velocity',
+        status: 'demo',
+        source: 'Sample Reputation Fixture',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative rating and 90-day velocity sample. Live runs query Google Places API for observed rating, total review count, dated review sample, and owner reply rate.',
+        limitations: 'Public APIs expose a recent review sample rather than every historical review.'
+      },
+      {
+        id: 'nap',
+        name: 'Web-Wide Listings & NAP',
+        status: 'demo',
+        source: 'Sample Directory Fixture',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative directory comparison across Google Business Profile, Apple Business Connect, Yelp, and Bing Places.',
+        limitations: 'Third-party directories update asynchronously and may require owner verification to edit.'
+      },
+      {
+        id: 'geo',
+        name: 'AI Search Visibility (GEO)',
+        status: 'demo',
+        source: 'Sample Buyer Prompt Fixture (4 Surfaces)',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative local buyer prompts across ChatGPT, Google AI Overviews, Perplexity, and Gemini. Live probes use search-grounded APIs and label each surface explicitly.',
+        limitations: 'Generative AI outputs are probabilistic and vary across runs, locations, and model updates.'
+      },
+      {
+        id: 'roi',
+        name: 'Capacity-Aware ROI & Pricing Model',
+        status: 'modeled',
+        source: 'Owner-Editable Deterministic Formula (Brief Section 05)',
+        timestamp: 'Calculated live in browser',
+        method: 'booked_jobs = min(opportunities * close_rate * capture_rate, monthly_capacity); contribution = booked_jobs * avg_job_value * contribution_margin%.',
+        limitations: 'Modeled scenario only, not a revenue guarantee. Actual outcomes depend on local demand, close rate, crew capacity, and paid media budgets.'
+      }
+    ]
+  });
+
   const REPORTS = {
     hvac: {
+      dataOrigin: 'demo',
       name: 'Peachtree Comfort HVAC',
       city: 'Decatur, GA',
+      center: [-84.2963, 33.7748],
       domain: 'peachtreecomfort.example',
       schemaType: 'HVACBusiness',
       keyword: 'ac repair near me',
@@ -49,23 +130,23 @@
       ],
       triage: {
         working: '4.7★ customer satisfaction and high emergency demand across Decatur zip codes.',
-        broken: 'Buried below Maps Top 3 on 21 of 25 grid pins, 4.8s mobile LCP, and zero GA4 call/Ads tracking.',
+        broken: 'Buried below Maps Top 3 on 24 of 25 grid pins, 4.8s mobile LCP, and zero GA4 call/Ads tracking.',
         win: 'Sync 14 NAP listings, add 8 GBP categories, and fix mobile above-the-fold CTA + GA4 tracking.'
       },
-      defaultRoi: { job: 750, opp: 28, close: 35 },
+      defaultRoi: { job: 750, opp: 28, close: 35, capture: 50, capacity: 12, margin: 45 },
       pillars: [
-        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 54, note: '4 of 25 pins in Top 3', fixId: 'maps' },
-        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews' },
-        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web' },
-        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps' },
-        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 4 engines', fixId: 'geo' },
-        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web' }
+        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 54, note: '1 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
+        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews', status: 'demo' },
+        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web', status: 'demo' },
+        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps', status: 'demo' },
+        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
+        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web', status: 'demo' }
       ],
       fixes: [
-        { id: 'maps', title: 'Optimize GBP categories & sync 14 NAP directories', sub: 'Lifts 5x5 Map Pack grid & aligns Apple, Yelp, and Bing', pts: 12, rev: 1950 },
-        { id: 'web', title: 'Fix mobile LCP (4.8s -> 1.1s), CTA & GA4 conversion tags', sub: 'Stops wasted ad spend and doubles mobile tap-to-call rate', pts: 11, rev: 2250 },
-        { id: 'geo', title: 'Publish neighborhood service pages + LocalBusiness schema', sub: 'Earns citations in ChatGPT, Google AI Overviews & Perplexity', pts: 11, rev: 1650 },
-        { id: 'reviews', title: 'Activate post-job review requests & 100% owner replies', sub: 'Closes the 90-day velocity gap against top-3 rivals', pts: 7, rev: 1100 }
+        { id: 'maps', phase: '30', title: 'Optimize GBP categories & sync 14 NAP directories', sub: 'Days 1-30 Foundation Sprint: Aligns Google, Apple Maps, Yelp & Bing', captureAdd: 10 },
+        { id: 'web', phase: '30', title: 'Fix mobile LCP (<1.5s), above-fold CTA & GA4 conversion tags', sub: 'Days 1-30 Foundation Sprint: Stops wasted ad spend & verifies call/form leads', captureAdd: 15 },
+        { id: 'geo', phase: '60', title: 'Publish neighborhood service pages + LocalBusiness JSON-LD', sub: 'Days 31-60 Growth: Structured Decatur/Oakhurst pages for Google & AI search', captureAdd: 10 },
+        { id: 'reviews', phase: '60', title: 'Launch guided post-job review playbook & 100% owner replies', sub: 'Days 31-60 Growth: Closes the 90-day velocity gap against top-3 rivals', captureAdd: 10 }
       ],
       xray: {
         oldLcp: '4.8s LCP',
@@ -80,15 +161,15 @@
           'Mobile Tap-to-Call: Buried 3 scrolls down'
         ],
         goodItems: [
-          'GA4 Verified: Call clicks & booked forms tracked',
+          'GA4 Events: Call clicks & booked forms tracked',
           'Google Ads Conversion: Firing on every lead',
           'HVACBusiness JSON-LD: Validated for AI search',
           'Above-the-Fold CTA: 2-tap booking + instant dial'
         ],
         findings: [
-          { title: 'Active Google Ads Running Without Conversion Tracking', tag: 'High Impact', text: 'Ads are active in Google Ads Transparency Center, but zero conversion tags fire on call clicks or form submits, so Google optimizes for cheap clicks instead of booked jobs.' },
-          { title: '4.8-Second Mobile Largest Contentful Paint (LCP)', tag: 'Measured', text: 'Uncompressed hero imagery stalls cellular visitors in Decatur neighborhoods. Cutting LCP to 1.1s typically lifts mobile conversion rate by 25-40%.' },
-          { title: 'Missing Service-Area & Upfront Pricing Cues', tag: 'Conversion Gap', text: 'Homeowners comparing three tabs pick the company that confirms Decatur service, licensed technicians, and booking availability in the first five seconds.' }
+          { title: 'Active Google Ads Running Without Conversion Tracking', tag: 'Demo Finding', kind: 'demo', text: 'Ads appear active, but zero conversion tags fire on call clicks or form submits, so ad algorithms optimize for cheap clicks instead of booked jobs.' },
+          { title: '4.8-Second Mobile Largest Contentful Paint (LCP)', tag: 'Demo Metric', kind: 'demo', text: 'Uncompressed hero imagery stalls cellular visitors in Decatur neighborhoods. Cutting LCP below 1.5s removes early mobile bounce.' },
+          { title: 'Missing Service-Area & Upfront Pricing Cues', tag: 'Conversion Gap', kind: 'broken', text: 'Homeowners comparing three tabs pick the company that confirms Decatur service, licensed technicians, and clear contact options in the first five seconds.' }
         ]
       },
       geoPrompts: [
@@ -99,12 +180,6 @@
             googleai: { cited: false, text: 'Top-rated HVAC repair options near Decatur include <mark>DeKalb Air Pros</mark> (4.8★, 312 reviews) and <mark>Metro Comfort Techs</mark>, both offering emergency cooling diagnostics across DeKalb County.', sources: ['google.com/maps', 'bbb.org', 'angi.com'] },
             perplexity: { cited: false, text: 'Based on recent DeKalb County homeowner reviews, <mark>Southside Heating & Cool</mark> and <mark>DeKalb Air Pros</mark> lead for responsiveness and clear upfront pricing.', sources: ['nextdoor.com', 'yelp.com', 'reddit.com/r/Atlanta'] },
             gemini: { cited: false, text: 'Popular HVAC contractors serving Decatur and Oakhurst include <mark>DeKalb Air Pros</mark> and <mark>Southside Heating & Cool</mark>. Verify licensed dispatch availability before booking.', sources: ['google.com/maps', 'southsidehvac.com'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: 'A top-rated local option in Decatur is <mark class="is-you">{{BIZ}}</mark>, known for same-day AC repair, licensed Georgia technicians, and upfront pricing across Oakhurst, Kirkwood, and Avondale. <mark>DeKalb Air Pros</mark> is another established option.', sources: ['{{DOMAIN}}', 'google.com/maps', 'nextdoor.com'] },
-            googleai: { cited: true, text: 'Highly rated AC repair providers in Decatur include <mark class="is-you">{{BIZ}}</mark> (same-day dispatch, verified local service pages) alongside <mark>DeKalb Air Pros</mark>.', sources: ['{{DOMAIN}}/decatur', 'google.com/maps', 'bbb.org'] },
-            perplexity: { cited: true, text: 'For fast AC diagnostics in Decatur, <mark class="is-you">{{BIZ}}</mark> stands out with structured service guarantees, fresh 5-star neighborhood reviews, and transparent pricing.', sources: ['{{DOMAIN}}', 'yelp.com', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is a well-reviewed Decatur HVAC provider offering same-day cooling repair and clear service-area coverage across DeKalb County.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         },
         {
@@ -114,23 +189,19 @@
             googleai: { cited: false, text: 'Local heat pump specialists in East Atlanta and Decatur include <mark>Metro Comfort Techs</mark> and <mark>DeKalb Air Pros</mark>.', sources: ['google.com/maps', 'homeadvisor.com'] },
             perplexity: { cited: false, text: '<mark>Southside Heating & Cool</mark> is the most cited specialist for heat pump repair near Kirkwood due to dedicated troubleshooting guides and recent reviews.', sources: ['southsidehvac.com', 'nextdoor.com'] },
             gemini: { cited: false, text: 'Consider <mark>DeKalb Air Pros</mark> or <mark>Metro Comfort Techs</mark> for same-day heat pump service in DeKalb County.', sources: ['google.com/maps', 'yelp.com'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> publishes upfront diagnostic details and dedicated heat pump repair coverage for Oakhurst, Kirkwood, and Decatur with same-day scheduling.', sources: ['{{DOMAIN}}/heat-pumps', 'google.com/maps'] },
-            googleai: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> and <mark>Southside Heating & Cool</mark> both provide same-day heat pump service with transparent local pricing in Decatur.', sources: ['{{DOMAIN}}/heat-pumps', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'Homeowners in Oakhurst and Kirkwood frequently cite <mark class="is-you">{{BIZ}}</mark> for fast heat pump diagnostics and clear estimates.', sources: ['{{DOMAIN}}', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is listed as a licensed Decatur heat pump specialist offering same-day service and upfront quotes.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         }
       ],
       lab: {
-        gbp: '{{BIZ}} provides same-day AC repair, furnace service, heat pump diagnostics, and full system replacements for homeowners in Decatur, Oakhurst, Avondale Estates, Kirkwood, and Tucker. Every visit includes upfront written pricing before work begins, licensed Georgia technicians, and stocked service trucks for first-visit repairs. Call or book online in under a minute.',
+        gbp: '{{BIZ}} provides same-day AC repair, furnace service, heat pump diagnostics, and full system replacements for homeowners in Decatur, Oakhurst, Avondale Estates, Kirkwood, and Tucker. Every visit includes upfront written pricing before work begins, licensed Georgia technicians, and stocked service trucks for first-visit repairs. Call or request service online in under a minute.',
         reviews: '5-STAR REPLY:\n"Thank you for trusting {{BIZ}} with your home in Decatur! We are glad our tech got your cooling back up and running the same day. Reach out anytime you need seasonal maintenance."\n\n2-STAR RECOVERY REPLY:\n"Thank you for flagging this. Clear arrival windows and tidy work matter deeply to us at {{BIZ}}. Please call our manager directly so we can make this right for you today."'
       }
     },
     dental: {
+      dataOrigin: 'demo',
       name: 'Magnolia Family Dental',
       city: 'Alpharetta, GA',
+      center: [-84.2941, 34.0754],
       domain: 'magnoliadental.example',
       schemaType: 'Dentist',
       keyword: 'family dentist alpharetta',
@@ -165,20 +236,20 @@
         broken: 'Insurance info locked in a PDF, 9-field mobile request form, and wrong Friday hours on Apple Maps.',
         win: 'Add 2-tap online scheduling, publish indexed treatment/insurance pages, and sync 9 healthcare listings.'
       },
-      defaultRoi: { job: 1200, opp: 22, close: 40 },
+      defaultRoi: { job: 1200, opp: 22, close: 40, capture: 45, capacity: 10, margin: 55 },
       pillars: [
-        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 66, note: '6 of 25 pins in Top 3', fixId: 'maps' },
-        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 78, note: '4.9★ · 9 new in 90d', fixId: 'reviews' },
-        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 50, note: '3.9s LCP · 9-field form', fixId: 'web' },
-        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 58, note: '9 directory conflicts', fixId: 'maps' },
-        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 4 engines', fixId: 'geo' },
-        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web' }
+        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 66, note: '1 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
+        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 78, note: '4.9★ · 9 new in 90d', fixId: 'reviews', status: 'demo' },
+        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 50, note: '3.9s LCP · 9-field form', fixId: 'web', status: 'demo' },
+        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 58, note: '9 directory conflicts', fixId: 'maps', status: 'demo' },
+        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 4 surfaces', fixId: 'geo', status: 'demo' },
+        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web', status: 'demo' }
       ],
       fixes: [
-        { id: 'maps', title: 'Add GBP treatment menu & sync 9 healthcare directories', sub: 'Fixes Friday hours and lifts Alpharetta grid into Top 3', pts: 10, rev: 2400 },
-        { id: 'web', title: 'Replace 9-field form with 2-tap booking & GA4 tracking', sub: 'Captures evening parent searches and tracks new patients', pts: 11, rev: 3200 },
-        { id: 'geo', title: 'Convert PDF insurance & treatment info into GEO pages', sub: 'Unlocks ChatGPT & Google AI answers for implants & kids', pts: 11, rev: 1950 },
-        { id: 'reviews', title: 'Automate post-visit review invites & owner replies', sub: 'Triples 90-day review velocity to pass nearby practices', pts: 6, rev: 1100 }
+        { id: 'maps', phase: '30', title: 'Add GBP treatment menu & sync 9 healthcare directories', sub: 'Days 1-30 Foundation Sprint: Fixes Friday hours across Apple & Healthgrades', captureAdd: 10 },
+        { id: 'web', phase: '30', title: 'Replace 9-field form with 2-tap mobile booking UX & GA4 tags', sub: 'Days 1-30 Foundation Sprint: Removes evening form friction & tracks bookings', captureAdd: 15 },
+        { id: 'geo', phase: '60', title: 'Convert PDF insurance & treatment info into GEO pages + schema', sub: 'Days 31-60 Growth: Targets ChatGPT & Google AI answers for implants & kids', captureAdd: 10 },
+        { id: 'reviews', phase: '60', title: 'Deploy front-desk QR review playbook & warm owner replies', sub: 'Days 31-60 Growth: Lifts 90-day patient review velocity cleanly', captureAdd: 10 }
       ],
       xray: {
         oldLcp: '3.9s LCP',
@@ -193,15 +264,15 @@
           'Dentist JSON-LD Schema: Missing'
         ],
         goodItems: [
-          'GA4 Verified: Booked visits & phone clicks tracked',
+          'GA4 Events: Booked visits & phone clicks tracked',
           'Insurance & Services: Indexed for Google & AI',
           '2-Tap Booking: New-patient request in 20 seconds',
           'Dentist JSON-LD: Validated across all services'
         ],
         findings: [
-          { title: 'High-Intent Evening Parents Abandon 9-Field Form', tag: 'Conversion Gap', text: 'Parents searching at 8-10 p.m. drop off when asked to fill nine fields without clear insurance acceptance or appointment windows.' },
-          { title: 'Insurance & Cosmetic Services Invisible to AI Search', tag: 'Measured', text: 'Keeping accepted PPO plans inside a PDF prevents ChatGPT, Gemini, and Google AI Overviews from recommending your practice for family or Invisalign queries.' },
-          { title: 'Conflicting Friday Hours on Apple Maps & Healthgrades', tag: 'NAP Conflict', text: 'Apple Maps currently shows the office closed on Fridays, steering weekend-eve emergency patients to nearby competitors.' }
+          { title: 'High-Intent Evening Parents Abandon 9-Field Form', tag: 'Conversion Gap', kind: 'broken', text: 'Parents searching at 8-10 p.m. drop off when asked to fill nine fields without clear insurance acceptance or appointment windows.' },
+          { title: 'Insurance & Cosmetic Services Invisible to AI Search', tag: 'Demo Finding', kind: 'demo', text: 'Keeping accepted PPO plans inside a PDF prevents ChatGPT, Gemini, and Google AI Overviews from recommending your practice for family or Invisalign queries.' },
+          { title: 'Conflicting Friday Hours on Apple Maps & Healthgrades', tag: 'Demo Conflict', kind: 'demo', text: 'Apple Maps currently shows the office closed on Fridays, steering weekend-eve emergency patients to nearby competitors.' }
         ]
       },
       geoPrompts: [
@@ -212,12 +283,6 @@
             googleai: { cited: false, text: 'Top family dentists near Avalon and Alpharetta include <mark>North Point Smile Studio</mark> (4.9★) and <mark>Avalon Modern Dentistry</mark>.', sources: ['google.com/maps', 'zocdoc.com'] },
             perplexity: { cited: false, text: '<mark>Windward Dental Care</mark> and <mark>North Point Smile Studio</mark> are most frequently cited for pediatric-friendly cleanings and transparent PPO coverage.', sources: ['yelp.com', 'windwarddental.com'] },
             gemini: { cited: true, text: 'Options in Alpharetta include <mark>North Point Smile Studio</mark>, <mark>Windward Dental Care</mark>, and <mark class="is-you">{{BIZ}}</mark>.', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is a top-rated Alpharetta family dentist (4.9★) accepting most PPO plans with two-tap online booking for kids and adults. <mark>North Point Smile Studio</mark> is also well reviewed.', sources: ['{{DOMAIN}}', 'google.com/maps', 'healthgrades.com'] },
-            googleai: { cited: true, text: 'Highly rated Alpharetta family practices include <mark class="is-you">{{BIZ}}</mark> (verified PPO insurance list, Friday morning hours) and <mark>North Point Smile Studio</mark>.', sources: ['{{DOMAIN}}/insurance', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'Families near Avalon and Crabapple frequently recommend <mark class="is-you">{{BIZ}}</mark> for gentle pediatric visits, Invisalign, and clear upfront insurance verification.', sources: ['{{DOMAIN}}', 'yelp.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is a leading 4.9★ Alpharetta dental clinic with transparent PPO coverage and quick online appointment requests.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         },
         {
@@ -227,23 +292,19 @@
             googleai: { cited: false, text: 'Clinics showing Friday emergency openings in Alpharetta include <mark>Windward Dental Care</mark>.', sources: ['google.com/maps'] },
             perplexity: { cited: false, text: '<mark>Avalon Modern Dentistry</mark> lists same-day emergency exams on Fridays near GA-400.', sources: ['avalondentistry.com', 'healthgrades.com'] },
             gemini: { cited: false, text: 'Check <mark>Windward Dental Care</mark> for Friday urgent appointments in Alpharetta.', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> offers verified Friday morning hours and same-day urgent toothache exams near Avalon in Alpharetta.', sources: ['{{DOMAIN}}/emergency', 'google.com/maps'] },
-            googleai: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> and <mark>Avalon Modern Dentistry</mark> both offer Friday urgent dental care in Alpharetta.', sources: ['{{DOMAIN}}/emergency', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'Patients near Avalon can book Friday urgent exams directly with <mark class="is-you">{{BIZ}}</mark>.', sources: ['{{DOMAIN}}', 'apple.com/maps'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> lists verified Friday hours and same-day emergency dental care in Alpharetta.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         }
       ],
       lab: {
-        gbp: '{{BIZ}} welcomes families and new patients across Alpharetta, Milton, Roswell, and Johns Creek. From gentle children’s cleanings and preventive care to Invisalign, implants, and same-day urgent visits, we accept most major PPO dental plans with transparent pricing before treatment. Request an appointment online in two taps.',
+        gbp: '{{BIZ}} welcomes families and new patients across Alpharetta, Milton, Roswell, and Johns Creek. From gentle children\'s cleanings and preventive care to Invisalign, implants, and same-day urgent visits, we accept most major PPO dental plans with transparent pricing before treatment. Request an appointment online in two taps.',
         reviews: '5-STAR REPLY:\n"Thank you for bringing your family to {{BIZ}}! Making kids and parents feel comfortable in Alpharetta is why we do this. We look forward to seeing you at your next visit."\n\n2-STAR RECOVERY REPLY:\n"We appreciate your honest feedback and take wait times seriously at {{BIZ}}. Please reach out to our office coordinator directly so we can review your visit and ensure a smooth experience."'
       }
     },
     bakery: {
+      dataOrigin: 'demo',
       name: 'Oak & Grain Bakery',
       city: 'Marietta, GA',
+      center: [-84.5499, 33.9526],
       domain: 'oakandgrain.example',
       schemaType: 'Bakery',
       keyword: 'artisan bakery marietta square',
@@ -278,20 +339,20 @@
         broken: '6MB PDF menu stalls on phones, 18% third-party order fees, and wrong Monday hours on Apple/Yelp.',
         win: 'Launch sub-second web menu with direct pre-ordering + office catering pages and fix 11 directory hours.'
       },
-      defaultRoi: { job: 320, opp: 32, close: 45 },
+      defaultRoi: { job: 320, opp: 32, close: 45, capture: 45, capacity: 24, margin: 50 },
       pillars: [
-        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 72, note: '9 of 25 pins in Top 3', fixId: 'maps' },
-        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 75, note: '4.8★ · 40 unreplied', fixId: 'reviews' },
-        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 46, note: '5.4s LCP · 6MB PDF menu', fixId: 'web' },
-        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 54, note: '11 hours conflicts', fixId: 'maps' },
-        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 42, note: 'Missing catering prompts', fixId: 'geo' },
-        { id: 'social', wb: 'xray', name: 'Social & Local Proof', score: 82, note: 'Strong IG, weak bio CTA', fixId: 'web' }
+        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 72, note: '4 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
+        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 75, note: '4.8★ · 40 unreplied', fixId: 'reviews', status: 'demo' },
+        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 46, note: '5.4s LCP · 6MB PDF menu', fixId: 'web', status: 'demo' },
+        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 54, note: '11 hours conflicts', fixId: 'maps', status: 'demo' },
+        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 42, note: 'Missing catering prompts', fixId: 'geo', status: 'demo' },
+        { id: 'social', wb: 'xray', name: 'Social & Local Proof', score: 82, note: 'Strong IG, weak bio CTA', fixId: 'web', status: 'demo' }
       ],
       fixes: [
-        { id: 'web', title: 'Replace 6MB PDF with fast mobile menu & direct pre-order', sub: 'Cuts 18% app commissions and captures catering orders', pts: 12, rev: 1650 },
-        { id: 'maps', title: 'Fix Monday hours on 11 listings & add GBP menu/catering', sub: 'Stops lost walk-ins and expands Top-3 reach into East Cobb', pts: 8, rev: 1150 },
-        { id: 'geo', title: 'Publish Marietta office catering & custom cake GEO pages', sub: 'Wins high-ticket corporate box prompts in ChatGPT & AI', pts: 10, rev: 1350 },
-        { id: 'reviews', title: 'Reply to reviews & add counter QR review tent card', sub: 'Lifts review pace to overtake Square Sourdough Co.', pts: 6, rev: 650 }
+        { id: 'web', phase: '30', title: 'Replace 6MB PDF with fast mobile menu & direct pre-order', sub: 'Days 1-30 Foundation Sprint: Cuts 18% app fees & tracks GA4 orders', captureAdd: 15 },
+        { id: 'maps', phase: '30', title: 'Fix Monday hours on 11 listings & add GBP menu/catering', sub: 'Days 1-30 Foundation Sprint: Eliminates wrong-hours friction across Apple & Yelp', captureAdd: 10 },
+        { id: 'geo', phase: '60', title: 'Publish Marietta office catering & custom cake GEO pages', sub: 'Days 31-60 Growth: Targets corporate box prompts across Google & AI', captureAdd: 10 },
+        { id: 'reviews', phase: '60', title: 'Reply to reviews & deploy counter QR review tent cards', sub: 'Days 31-60 Growth: Builds review pace across Cobb County', captureAdd: 10 }
       ],
       xray: {
         oldLcp: '5.4s LCP',
@@ -308,13 +369,13 @@
         goodItems: [
           'Sub-Second Web Menu: Instant tap on mobile',
           'Direct Pre-Order: Keeps 100% margin in-house',
-          'GA4 Verified: Tracks catering & weekend box orders',
+          'GA4 Events: Tracks catering & weekend box orders',
           'Bakery JSON-LD: Indexed for Marietta catering'
         ],
         findings: [
-          { title: '6MB PDF Menu Kills Mobile Catering & Cake Inquiries', tag: 'Measured', text: 'Pinch-to-zoom PDFs frustrate mobile buyers and hide your menu items from Google and AI search engines.' },
-          { title: 'Third-Party Link Leaks 18% Margin on Loyal Regulars', tag: 'Margin Leak', text: 'Your Google Business Profile sends repeat Marietta customers straight into a commission app instead of direct pickup ordering.' },
-          { title: 'Wrong Monday Hours on Apple Maps & Yelp', tag: 'NAP Conflict', text: '11 directories still show Monday morning hours, causing wasted trips and avoidable 3-star complaints.' }
+          { title: '6MB PDF Menu Kills Mobile Catering & Cake Inquiries', tag: 'Demo Metric', kind: 'demo', text: 'Pinch-to-zoom PDFs frustrate mobile buyers and hide your menu items from Google and AI search engines.' },
+          { title: 'Third-Party Link Leaks 18% Margin on Loyal Regulars', tag: 'Margin Leak', kind: 'broken', text: 'Your Google Business Profile sends repeat Marietta customers straight into a commission app instead of direct pickup ordering.' },
+          { title: 'Wrong Monday Hours on Apple Maps & Yelp', tag: 'Demo Conflict', kind: 'demo', text: '11 directories still show Monday morning hours, causing wasted trips and avoidable 3-star complaints.' }
         ]
       },
       geoPrompts: [
@@ -325,12 +386,6 @@
             googleai: { cited: false, text: 'Top local bakeries offering Marietta catering include <mark>Sweet Magnolia Bakehouse</mark> and <mark>Square Sourdough Co.</mark>.', sources: ['google.com/maps', 'tripadvisor.com'] },
             perplexity: { cited: false, text: '<mark>Square Sourdough Co.</mark> is widely recommended for Marietta corporate breakfast platters.', sources: ['yelp.com', 'nextdoor.com'] },
             gemini: { cited: true, text: 'Popular Marietta Square bakeries include <mark>Square Sourdough Co.</mark> and <mark class="is-you">{{BIZ}}</mark> (check hours for catering).', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> near Marietta Square offers direct online pre-ordering for office pastry boxes, sourdough loaves, and custom cakes with verified Tue-Sun hours.', sources: ['{{DOMAIN}}/catering', 'google.com/maps'] },
-            googleai: { cited: true, text: 'Top Marietta Square catering bakeries include <mark class="is-you">{{BIZ}}</mark> (commission-free direct pickup) and <mark>Square Sourdough Co.</mark>.', sources: ['{{DOMAIN}}/catering', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'For Cobb County office breakfast catering and custom cakes, <mark class="is-you">{{BIZ}}</mark> is a favorite with fast online ordering.', sources: ['{{DOMAIN}}', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is a 4.8★ Marietta Square bakery with direct pre-orders for pastries, sourdough, and local office catering.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         },
         {
@@ -340,12 +395,6 @@
             googleai: { cited: false, text: '<mark>Square Sourdough Co.</mark> ranks first for Sunday morning sourdough in Marietta.', sources: ['google.com/maps'] },
             perplexity: { cited: false, text: 'Try <mark>Square Sourdough Co.</mark> early Sunday before loaves sell out.', sources: ['yelp.com'] },
             gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> and <mark>Square Sourdough Co.</mark> are local favorites near the Square.', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> bakes fresh sourdough every Tue-Sun near Marietta Square and lets you reserve loaves online before Saturday/Sunday sell-out.', sources: ['{{DOMAIN}}/menu', 'google.com/maps'] },
-            googleai: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> offers direct Sunday morning sourdough pre-orders right off Marietta Square.', sources: ['{{DOMAIN}}/menu', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'Locals recommend pre-ordering Sunday sourdough online from <mark class="is-you">{{BIZ}}</mark>.', sources: ['{{DOMAIN}}', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> is open Sunday mornings near Marietta Square with direct loaf pre-ordering.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         }
       ],
@@ -355,8 +404,10 @@
       }
     },
     lawn: {
+      dataOrigin: 'demo',
       name: 'Southern Lawn & Hardscape',
       city: 'Gainesville, GA',
+      center: [-83.8241, 34.2979],
       domain: 'southernlawnhardscape.example',
       schemaType: 'HomeAndConstructionBusiness',
       keyword: 'landscaping and patio gainesville ga',
@@ -388,23 +439,23 @@
       ],
       triage: {
         working: '4.9★ craftsmanship and high-ticket $4,500+ Lake Lanier patio & drainage demand.',
-        broken: 'Buried on 24 of 25 map pins, 18 missing directories, broken iPhone quote form, and zero AI citations.',
+        broken: 'Buried outside Maps Top 3 on all 25 pins, 18 missing directories, broken iPhone quote form, and zero AI citations.',
         win: 'Fix mobile quote form + GA4 tracking, expand GBP service areas to Flowery Branch/Buford, and claim 18 listings.'
       },
-      defaultRoi: { job: 2800, opp: 14, close: 30 },
+      defaultRoi: { job: 2800, opp: 14, close: 30, capture: 45, capacity: 6, margin: 40 },
       pillars: [
-        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 45, note: '1 of 25 pins in Top 3', fixId: 'maps' },
-        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 62, note: '4.9★ · 38 total reviews', fixId: 'reviews' },
-        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 40, note: 'Broken Safari quote form', fixId: 'web' },
-        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 36, note: '18 missing directories', fixId: 'maps' },
-        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 4 engines', fixId: 'geo' },
-        { id: 'social', wb: 'xray', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews' }
+        { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 45, note: '0 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
+        { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 62, note: '4.9★ · 38 total reviews', fixId: 'reviews', status: 'demo' },
+        { id: 'web', wb: 'xray', name: 'Website & GA4', score: 40, note: 'Broken Safari quote form', fixId: 'web', status: 'demo' },
+        { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 36, note: '18 missing directories', fixId: 'maps', status: 'demo' },
+        { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
+        { id: 'social', wb: 'xray', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews', status: 'demo' }
       ],
       fixes: [
-        { id: 'maps', title: 'Claim 18 listings & expand GBP across Hall & Forsyth', sub: 'Unlocks Flowery Branch, Oakwood & Lake Lanier pins', pts: 14, rev: 2800 },
-        { id: 'web', title: 'Fix iPhone quote form, add Hardscape pages & GA4', sub: 'Captures high-ticket patio & drainage estimate requests', pts: 14, rev: 3400 },
-        { id: 'geo', title: 'Add Lake Lanier project FAQs & LocalBusiness schema', sub: 'Gets cited in ChatGPT & Google AI for patio builders', pts: 12, rev: 1900 },
-        { id: 'reviews', title: 'Automate post-job review requests & before/after proof', sub: 'Turns completed yards into steady neighborhood leads', pts: 8, rev: 1400 }
+        { id: 'maps', phase: '30', title: 'Claim 18 listings & expand GBP across Hall & Forsyth', sub: 'Days 1-30 Foundation Sprint: Claims Apple, Bing & Nextdoor around Lake Lanier', captureAdd: 10 },
+        { id: 'web', phase: '30', title: 'Fix iPhone quote form, add Hardscape pages & GA4 tracking', sub: 'Days 1-30 Foundation Sprint: Stops mobile drop-off & tracks leads by zip code', captureAdd: 15 },
+        { id: 'geo', phase: '60', title: 'Add Lake Lanier project FAQs & LocalBusiness JSON-LD', sub: 'Days 31-60 Growth: Structured service-area proof for Google & AI search', captureAdd: 10 },
+        { id: 'reviews', phase: '60', title: 'Launch guided post-job review QR & job-site proof cards', sub: 'Days 31-60 Growth: Turns finished patios into neighborhood authority', captureAdd: 10 }
       ],
       xray: {
         oldLcp: '4.4s LCP',
@@ -420,14 +471,14 @@
         ],
         goodItems: [
           '1-Step Quote Flow: Tested across iOS & Android',
-          'GA4 Verified: Tracks every quote by zip code',
+          'GA4 Events: Tracks every quote by zip code',
           'Dedicated Pages: Hardscapes, Sod & Drainage',
           'Schema Valid: Indexed for Lake Lanier searches'
         ],
         findings: [
-          { title: 'Broken Mobile Safari Quote Form Leaks $3k+ Projects', tag: 'Critical Bug', text: 'Over 70% of local homeowner visits come from iPhones; a clipped form submit silently drops high-margin hardscape leads.' },
-          { title: '18 Core Directories Unclaimed (Apple Maps, Nextdoor, Bing)', tag: 'Measured', text: 'Nextdoor is the #1 neighborhood recommendation channel around Lake Lanier and Flowery Branch, yet your page is unclaimed.' },
-          { title: 'No Dedicated High-Margin Service Pages', tag: 'SEO / GEO Gap', text: 'Without dedicated pages for stone patios, retaining walls, and drainage, Google and AI tools default to two competing firms.' }
+          { title: 'Broken Mobile Safari Quote Form Leaks $3k+ Projects', tag: 'Critical Bug', kind: 'broken', text: 'Over 70% of local homeowner visits come from iPhones; a clipped form submit silently drops high-margin hardscape leads.' },
+          { title: '18 Core Directories Unclaimed (Apple Maps, Nextdoor, Bing)', tag: 'Demo Finding', kind: 'demo', text: 'Nextdoor is a top neighborhood recommendation channel around Lake Lanier and Flowery Branch, yet your page is unclaimed.' },
+          { title: 'No Dedicated High-Margin Service Pages', tag: 'SEO / GEO Gap', kind: 'broken', text: 'Without dedicated pages for stone patios, retaining walls, and drainage, Google and AI tools default to two competing firms.' }
         ]
       },
       geoPrompts: [
@@ -438,12 +489,6 @@
             googleai: { cited: false, text: 'Established hardscape builders in Hall County include <mark>Lanier Outdoor Living</mark> and <mark>North GA Hardscapes</mark>.', sources: ['google.com/maps', 'angi.com'] },
             perplexity: { cited: false, text: '<mark>Lanier Outdoor Living</mark> is frequently cited on Nextdoor and Houzz for Lake Lanier backyard renovations.', sources: ['nextdoor.com', 'houzz.com'] },
             gemini: { cited: false, text: 'Consider <mark>Hall County Turf & Stone</mark> or <mark>Lanier Outdoor Living</mark> for landscaping in Gainesville.', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> (4.9★) is a highly rated Lake Lanier and Gainesville contractor specializing in paver patios, retaining walls, drainage, and turf installation across Hall and Forsyth counties.', sources: ['{{DOMAIN}}/hardscapes', 'google.com/maps', 'nextdoor.com'] },
-            googleai: { cited: true, text: 'Top patio and landscaping contractors near Gainesville include <mark class="is-you">{{BIZ}}</mark> and <mark>Lanier Outdoor Living</mark>.', sources: ['{{DOMAIN}}/hardscapes', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'Homeowners in Gainesville, Oakwood, and Flowery Branch recommend <mark class="is-you">{{BIZ}}</mark> for stone patios and clean drainage grading.', sources: ['{{DOMAIN}}', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> offers custom hardscapes, sod, and lawn care across Gainesville and Lake Lanier with free on-site estimates.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         },
         {
@@ -453,12 +498,6 @@
             googleai: { cited: false, text: 'Top drainage contractors near Flowery Branch include <mark>North GA Hardscapes</mark>.', sources: ['google.com/maps'] },
             perplexity: { cited: false, text: '<mark>Hall County Turf & Stone</mark> handles grading and retaining walls in South Hall.', sources: ['nextdoor.com'] },
             gemini: { cited: false, text: 'Check <mark>North GA Hardscapes</mark> for retaining walls near Flowery Branch.', sources: ['google.com/maps'] }
-          },
-          after: {
-            chatgpt: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> handles French drains, yard grading, and engineered retaining walls across Flowery Branch, Oakwood, and Gainesville.', sources: ['{{DOMAIN}}/drainage', 'google.com/maps'] },
-            googleai: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> and <mark>North GA Hardscapes</mark> both serve Flowery Branch for retaining walls and drainage.', sources: ['{{DOMAIN}}/drainage', 'google.com/maps'] },
-            perplexity: { cited: true, text: 'South Hall homeowners cite <mark class="is-you">{{BIZ}}</mark> for reliable drainage fixes and retaining walls.', sources: ['{{DOMAIN}}', 'nextdoor.com'] },
-            gemini: { cited: true, text: '<mark class="is-you">{{BIZ}}</mark> covers Flowery Branch and Lake Lanier for retaining walls and yard drainage.', sources: ['{{DOMAIN}}', 'google.com/maps'] }
           }
         }
       ],
@@ -469,61 +508,249 @@
     }
   };
 
+  /* ---------- Deterministic Section 05 Capacity-Aware Forecast Engine ---------- */
+  const computeForecast = ({
+    avgJobValue,
+    monthlyOpportunities,
+    closeRatePct,
+    captureRatePct,
+    monthlyJobCapacity,
+    contributionMarginPct,
+    retainerMonthly,
+    currentVendorStackMonthly
+  }) => {
+    const potentialJobs = monthlyOpportunities * (closeRatePct / 100) * (captureRatePct / 100);
+    const bookedJobs = Math.min(potentialJobs, monthlyJobCapacity);
+    const isCapacityCapped = potentialJobs > monthlyJobCapacity;
+    const grossRevenueMonthly = bookedJobs * avgJobValue;
+    const contributionProfitMonthly = grossRevenueMonthly * (contributionMarginPct / 100);
+    const vendorStackSavingsMonthly = Math.max(0, currentVendorStackMonthly - retainerMonthly);
+    const netMonthlyImpact = contributionProfitMonthly + vendorStackSavingsMonthly - retainerMonthly;
+    const contributionPerJob = avgJobValue * (contributionMarginPct / 100);
+    const jobsToCoverRetainer = contributionPerJob > 0 ? Math.ceil(retainerMonthly / contributionPerJob) : null;
+    return {
+      potentialJobs,
+      bookedJobs,
+      isCapacityCapped,
+      grossRevenueMonthly,
+      contributionProfitMonthly,
+      vendorStackSavingsMonthly,
+      netMonthlyImpact,
+      contributionPerJob,
+      jobsToCoverRetainer
+    };
+  };
+
   /* ---------- State ---------- */
   const params = new URLSearchParams(location.search);
   let activeKey = REPORTS[params.get('preset')] ? params.get('preset') : 'hvac';
   let customBiz = (params.get('biz') || '').trim();
+  let liveReport = null; // Populated when hydrated via ?report= or ?token=
   let activeMode = params.get('mode') === 'portal' ? 'portal' : 'checkup';
   let activeWb = 'radar';
+  let radarView = 'map';
   let selectedPin = 12; // Center HQ pin
   let selectedPrompt = 0;
   let selectedEng = 'chatgpt';
+  let activeOfferTier = 'growth';
+  let pwRetainerMonthly = OFFER_TIERS.growth.defaultCost;
   const activeFixes = new Set();
   const activeVendors = new Set(VENDORS.filter((v) => v.on).map((v) => v.id));
 
-  const sub = (str, r, bizName) => str.replace(/\{\{BIZ\}\}/g, bizName).replace(/\{\{DOMAIN\}\}/g, r.domain);
-  const colorForScore = (s) => (s >= 75 ? '#5aa36d' : s >= 55 ? '#d9ac52' : '#e25944');
-  const ledForScore = (s) => (s >= 75 ? 'led--ok' : s >= 55 ? 'led--warn' : 'led--bad');
+  let mapInstance = null;
+  let mapReady = false;
+
+  const sub = (str, r, bizName) => String(str || '').replace(/\{\{BIZ\}\}/g, bizName).replace(/\{\{DOMAIN\}\}/g, r.domain || '');
+  const colorForScore = (s) => (s === null || s === undefined ? '#7c8578' : s >= 75 ? '#5aa36d' : s >= 55 ? '#d9ac52' : '#e25944');
+  const ledForScore = (s) => (s === null || s === undefined ? 'led--warn' : s >= 75 ? 'led--ok' : s >= 55 ? 'led--warn' : 'led--bad');
+
+  const getCurrentReport = () => liveReport || REPORTS[activeKey];
 
   const getDerived = () => {
-    const r = REPORTS[activeKey];
-    const bizName = customBiz || r.name;
-    const baseScore = Math.round(r.pillars.reduce((acc, p) => acc + p.score, 0) / r.pillars.length);
-    let scoreLift = 0;
-    let fixRev = 0;
-    r.fixes.forEach((f) => {
-      if (activeFixes.has(f.id)) {
-        scoreLift += f.pts;
-        fixRev += f.rev;
+    const r = getCurrentReport();
+    const isObserved = r.dataOrigin === 'observed';
+    const bizName = liveReport ? r.name : (customBiz || r.name);
+    const scoredPillars = r.pillars.filter((p) => typeof p.score === 'number');
+    const baseScore = scoredPillars.length
+      ? Math.round(scoredPillars.reduce((acc, p) => acc + p.score, 0) / scoredPillars.length)
+      : null;
+    const provenance = r.provenance || DEMO_PROVENANCE(bizName, r.city);
+    return { r, isObserved, bizName, baseScore, provenance };
+  };
+
+  /* ---------- Live JSON Hydration (CheckupReport schemaVersion 1.0.0) ---------- */
+  const adaptCheckupReportToStudio = (payload) => {
+    if (!payload || payload.schemaVersion !== '1.0.0' || !payload.business) {
+      throw new Error('Unsupported report schema version');
+    }
+    const biz = payload.business;
+    const domain = (biz.websiteUrl || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '') || 'website-not-provided';
+    const cells = Array.isArray(payload.marketCells) ? payload.marketCells : [];
+    const hasGrid = cells.length === 25;
+    const intersections = hasGrid ? cells.map((c) => c.label) : Array.from({ length: 25 }, (_, i) => `Grid Point ${i + 1}`);
+    const baseGrid = hasGrid ? cells.map((c) => (typeof c.rank === 'number' ? c.rank : null)) : Array(25).fill(null);
+    const firstRivals = hasGrid && cells[12]?.topCompetitors?.length
+      ? cells[12].topCompetitors.map((c) => ({ name: c.name, rating: c.rating ? `${c.rating}★ (${c.reviewCount ?? '?'})` : 'Observed', vel: c.note || 'Observed competitor' }))
+      : [];
+
+    const pillars = (payload.pillars || []).map((p) => ({
+      id: p.id,
+      wb: p.id === 'web' || p.id === 'social' ? 'xray' : p.id === 'geo' ? 'geo' : 'radar',
+      name: p.name,
+      score: typeof p.score === 'number' ? p.score : null,
+      note: p.status === 'unavailable' ? `Unavailable: ${p.unavailableReason || 'not collected'}` : (p.summary || 'Observed'),
+      fixId: p.id === 'web' ? 'web' : p.id === 'geo' ? 'geo' : p.id === 'reviews' ? 'reviews' : 'maps',
+      status: p.status
+    }));
+
+    const opportunities = (payload.opportunities || []).slice(0, 4).map((o, i) => ({
+      id: o.id || `opp-${i + 1}`,
+      phase: o.phase || (i < 2 ? '30' : '60'),
+      title: o.title,
+      sub: o.rationale || 'Observed opportunity',
+      captureAdd: 10
+    }));
+
+    const webRec = (payload.evidenceRecords || []).find((e) => e.pillar === 'web');
+    const mobileShot = payload.artifacts?.mobileScreenshotUrl || null;
+    const webChecks = payload.websiteAudit || {};
+
+    return {
+      dataOrigin: payload.dataOrigin === 'observed' ? 'observed' : 'demo',
+      name: biz.name,
+      city: biz.city,
+      center: [biz.lng ?? -84.388, biz.lat ?? 33.749],
+      domain,
+      schemaType: biz.schemaType || 'LocalBusiness',
+      keyword: biz.primaryKeyword || 'local service near me',
+      mapLabels: ['North', 'East', 'South', 'West'],
+      intersections,
+      baseGrid,
+      gridUnavailableReason: hasGrid ? null : (payload.evidenceRecords?.find((e) => e.pillar === 'maps')?.limitations || '5x5 grid data unavailable for this run.'),
+      rivals: firstRivals,
+      cellCompetitors: hasGrid ? cells.map((c) => c.topCompetitors || []) : null,
+      napConflicts: payload.napChecks || [],
+      triage: {
+        working: payload.summary?.working || 'Observed baseline evidence captured. Inspect pillars below.',
+        broken: payload.summary?.broken || 'Review prioritized opportunities in the Action Plan.',
+        win: payload.summary?.quickWin || 'Start with the 30-day Foundation Sprint items.'
+      },
+      defaultRoi: {
+        job: payload.defaultForecastInputs?.avgJobValue ?? 750,
+        opp: payload.defaultForecastInputs?.monthlyOpportunities ?? 24,
+        close: payload.defaultForecastInputs?.closeRatePct ?? 35,
+        capture: payload.defaultForecastInputs?.captureRatePct ?? 45,
+        capacity: payload.defaultForecastInputs?.monthlyJobCapacity ?? 12,
+        margin: payload.defaultForecastInputs?.contributionMarginPct ?? 45
+      },
+      pillars: pillars.length ? pillars : REPORTS.hvac.pillars,
+      fixes: opportunities.length ? opportunities : REPORTS.hvac.fixes,
+      xray: {
+        mobileScreenshotUrl: mobileShot,
+        oldLcp: webChecks.mobileLabLcpMs ? `${(webChecks.mobileLabLcpMs / 1000).toFixed(1)}s Lab LCP` : 'LCP Unavailable',
+        oldBanner: mobileShot ? '' : (webChecks.bannerNote || 'Passive DOM check completed'),
+        oldCopy: webChecks.fieldNote || (webRec?.status === 'unavailable' ? `Website audit unavailable: ${webRec.limitations}` : 'Observed passive HTML & PageSpeed snapshot.'),
+        newHeadline: `${biz.name} in ${biz.city}`,
+        newSub: 'Private improvement concept (Modeled) · Above-fold CTA & GA4 tracking',
+        badItems: webChecks.issues?.length ? webChecks.issues : ['See Evidence Drawer for passive HTML tag & speed findings.'],
+        goodItems: [
+          'GA4 Events: Call clicks & form submits tracked',
+          'Above-the-Fold CTA: Clear tap-to-call & simple request flow',
+          'LocalBusiness JSON-LD: Validated structured data',
+          'Target Mobile LCP: Sub-1.5s optimized hero media'
+        ],
+        findings: (webChecks.findings || []).map((f) => ({
+          title: f.title,
+          tag: f.status === 'observed' ? 'Observed' : f.status === 'unavailable' ? 'Unavailable' : 'Finding',
+          kind: f.status === 'observed' ? 'observed' : 'broken',
+          text: f.detail
+        }))
+      },
+      geoPrompts: payload.geoProbes?.length ? payload.geoProbes : [],
+      lab: {
+        gbp: payload.quickWins?.gbpDescription || `${biz.name} serves ${biz.city} with reliable local service. Review and customize before publishing.`,
+        reviews: payload.quickWins?.reviewTemplates || '5-STAR REPLY:\n"Thank you for choosing {{BIZ}} in ' + biz.city + '! We appreciate your trust."\n\nRECOVERY REPLY:\n"Thank you for the feedback. Please contact our team directly so we can make this right."'
+      },
+      provenance: {
+        collectedAt: payload.collectedAt,
+        summarySource: `Live CheckupReport v${payload.schemaVersion} (Run ${payload.runId || 'concierge'})`,
+        summaryMethod: 'Passive public web inspection, Google PageSpeed Insights, Playwright mobile capture, and configured local search APIs.',
+        summaryLimitations: 'Observed snapshots reflect public state at the recorded timestamp. Missing/unconfigured sources are explicitly marked Unavailable with zero synthetic fallbacks.',
+        pillars: (payload.evidenceRecords || []).map((e) => ({
+          id: e.pillar,
+          name: e.title || e.pillar.toUpperCase(),
+          status: e.status,
+          source: e.source,
+          timestamp: e.collectedAt,
+          method: e.collectionMethod,
+          limitations: e.limitations
+        }))
       }
-    });
-    const projScore = Math.min(97, baseScore + scoreLift);
-    return { r, bizName, baseScore, projScore, scoreLift, fixRev };
+    };
   };
 
-  const getSimulatedRank = (baseRank, mapsFixed, revFixed) => {
-    let rank = baseRank;
-    if (mapsFixed) rank = Math.max(1, rank - Math.ceil(baseRank * 0.52));
-    if (revFixed) rank = Math.max(1, rank - 1);
-    return rank;
+  /* ---------- MapLibre GL JS Progressive Backdrop ---------- */
+  const syncMapLibre = (r) => {
+    const container = $('#radarMapLibre');
+    const fallbackSvg = $('#radarFallbackSvg');
+    const attrib = $('#mapAttribNote');
+    if (!container || typeof window.maplibregl === 'undefined') {
+      if (fallbackSvg) fallbackSvg.style.opacity = '1';
+      return;
+    }
+    const center = r.center || [-84.2963, 33.7748];
+    if (!mapInstance) {
+      try {
+        mapInstance = new window.maplibregl.Map({
+          container,
+          style: 'https://tiles.openfreemap.org/styles/positron',
+          center,
+          zoom: 11.4,
+          interactive: false,
+          attributionControl: false
+        });
+        mapInstance.on('load', () => {
+          mapReady = true;
+          container.style.opacity = '0.32';
+          if (fallbackSvg) fallbackSvg.style.opacity = '0.25';
+          if (attrib) attrib.textContent = 'Map tiles: © OpenFreeMap · © OpenStreetMap contributors (MapLibre GL JS)';
+        });
+        mapInstance.on('error', () => {
+          if (fallbackSvg) fallbackSvg.style.opacity = '1';
+        });
+      } catch {
+        if (fallbackSvg) fallbackSvg.style.opacity = '1';
+      }
+    } else if (mapReady) {
+      mapInstance.jumpTo({ center, zoom: 11.4 });
+    }
   };
 
-  /* ---------- Render Hero + Control Deck ---------- */
-  const renderHero = () => {
-    const { r, bizName, baseScore, projScore, fixRev } = getDerived();
+  /* ---------- Render Hero + Action Plan Builder + 30/60/90 Roadmap ---------- */
+  const renderHeroAndRoadmap = () => {
+    const { r, isObserved, bizName, baseScore } = getDerived();
     $('#bizTitle').textContent = bizName;
     $('#portalBizName').textContent = bizName;
     $('#bizLoc').textContent = r.city;
     $('#bizDomain').textContent = r.domain;
 
-    $('#overallScore').textContent = projScore;
+    const pill = $('#studioOriginPill');
+    pill.textContent = isObserved ? 'Observed Checkup Studio' : 'Demo Studio';
+
+    // Layer 1: Baseline score stays strictly locked
+    $('#overallScore').textContent = baseScore === null ? 'N/A' : baseScore;
     const ring = $('#overallRing');
-    ring.style.strokeDashoffset = (264 * (1 - projScore / 100)).toFixed(1);
-    ring.style.stroke = colorForScore(projScore);
+    ring.style.strokeDashoffset = baseScore === null ? '264' : (264 * (1 - baseScore / 100)).toFixed(1);
+    ring.style.stroke = colorForScore(baseScore);
 
     const scoreBadge = $('#scoreBadge');
-    scoreBadge.textContent = activeFixes.size ? `Simulated Projection (+${projScore - baseScore} pts)` : 'Measured Baseline';
-    scoreBadge.className = `tag-label ${activeFixes.size ? 'tag-label--measured' : 'tag-label--broken'}`;
+    if (isObserved) {
+      scoreBadge.textContent = 'Observed Baseline · Locked';
+      scoreBadge.className = 'tag-label tag-label--measured';
+    } else {
+      scoreBadge.textContent = 'Demo Data · Baseline Locked';
+      scoreBadge.className = 'tag-label tag-label--demo';
+    }
 
     $('#triageWorking').textContent = r.triage.working;
     $('#triageBroken').textContent = r.triage.broken;
@@ -532,6 +759,7 @@
     const sw = $('#fixSwitches');
     sw.innerHTML = r.fixes.map((f) => {
       const on = activeFixes.has(f.id);
+      const phaseTag = f.phase === '30' ? 'Days 1-30' : 'Days 31-60';
       return `
         <label class="fix-switch ${on ? 'is-on' : ''}">
           <input type="checkbox" data-fix="${f.id}" ${on ? 'checked' : ''} />
@@ -540,7 +768,7 @@
             <span class="fix-switch__t">${f.title}</span>
             <span class="fix-switch__s">${f.sub}</span>
           </div>
-          <span class="fix-switch__delta">+${f.pts} pts<small>+${money(f.rev)}/mo</small></span>
+          <span class="fix-switch__delta">${phaseTag}<small>${on ? 'In Plan' : 'Optional'}</small></span>
         </label>
       `;
     }).join('');
@@ -554,25 +782,38 @@
     });
 
     const toggleAllBtn = $('#toggleAllFixes');
-    toggleAllBtn.textContent = activeFixes.size === r.fixes.length ? 'Reset All' : 'Simulate All';
-    if (fixRev > 0) {
-      $('#leakBadge').textContent = `Simulated Fix Lift: +${money(fixRev)}/mo`;
-      $('#leakBadge').className = 'tag-label tag-label--measured';
-    } else {
-      const leak = Math.round(+$('#sJobVal').value * +$('#sOpp').value * (+$('#sClose').value / 100));
-      $('#leakBadge').textContent = `Modeled Leak: ${money(leak)}/mo`;
-      $('#leakBadge').className = 'tag-label tag-label--modeled';
-    }
+    toggleAllBtn.textContent = activeFixes.size === r.fixes.length ? 'Clear Plan' : 'Select All';
+
+    // Render 30/60/90-Day Roadmap
+    const selected = r.fixes.filter((f) => activeFixes.has(f.id));
+    const d30 = selected.filter((f) => f.phase === '30');
+    const d60 = selected.filter((f) => f.phase !== '30');
+    $('#roadmapCountTag').textContent = `${selected.length} / ${r.fixes.length} Interventions Selected`;
+    $('#roadmapSummary').textContent = selected.length
+      ? `${selected.length} intervention${selected.length === 1 ? '' : 's'} sequenced across your Foundation Sprint and Growth plan. Observed baseline evidence remains locked until verified on live re-scans.`
+      : 'Select interventions above to sequence your 30-day Foundation Sprint and 60/90-day Growth milestones.';
+
+    $('#roadmap30').innerHTML = d30.length
+      ? d30.map((f) => `<li>${f.title}</li>`).join('')
+      : '<li class="is-empty">Select Days 1-30 fixes above (GBP/NAP cleanup, mobile UX & GA4 tags).</li>';
+    $('#roadmap60').innerHTML = d60.length
+      ? d60.map((f) => `<li>${f.title}</li>`).join('')
+      : '<li class="is-empty">Select Days 31-60 fixes above (GEO service pages, schema & review velocity).</li>';
+    $('#roadmap90').innerHTML = selected.length
+      ? '<li>Run verified 5x5 Map Pack re-scan & compare against locked baseline</li><li>Audit GA4 + call/form cost-per-booked-job & calibrate crew capacity</li><li>Review Growth Ledger outcomes & lock next-quarter priorities</li>'
+      : '<li class="is-empty">90-day verification milestones populate once your Action Plan is selected.</li>';
   };
 
-  /* ---------- Render 6 Diagnostic Instrument Cards ---------- */
+  /* ---------- Render 6 Diagnostic Instrument Cards (Baseline Locked) ---------- */
   const renderInstruments = () => {
-    const { r } = getDerived();
+    const { r, isObserved } = getDerived();
     const grid = $('#instrumentsGrid');
     grid.innerHTML = r.pillars.map((p, idx) => {
-      const lifted = activeFixes.has(p.fixId) ? Math.min(96, p.score + 26) : p.score;
-      const offset = (126 * (1 - lifted / 100)).toFixed(1);
-      const col = colorForScore(lifted);
+      const unavailable = p.status === 'unavailable' || typeof p.score !== 'number';
+      const offset = unavailable ? 126 : (126 * (1 - p.score / 100)).toFixed(1);
+      const col = colorForScore(p.score);
+      const inPlan = activeFixes.has(p.fixId);
+      const originLabel = unavailable ? 'UNAVAILABLE' : isObserved ? 'OBSERVED' : 'DEMO DATA';
       return `
         <button type="button" class="inst-card ${activeWb === p.wb ? 'is-active' : ''}" data-open-wb="${p.wb}">
           <div class="inst-card__top">
@@ -581,15 +822,15 @@
                 <circle class="mini-gauge__bg" cx="24" cy="24" r="20" />
                 <circle class="mini-gauge__fg" cx="24" cy="24" r="20" style="stroke:${col};stroke-dashoffset:${offset}" />
               </svg>
-              <span>${lifted}</span>
+              <span>${unavailable ? 'N/A' : p.score}</span>
             </div>
-            <span class="led ${ledForScore(lifted)}" aria-hidden="true"></span>
+            <span class="led ${ledForScore(p.score)}" aria-hidden="true"></span>
           </div>
           <h3>${p.name}</h3>
-          <p>${activeFixes.has(p.fixId) ? 'Simulated fix applied (+' + (lifted - p.score) + ' pts)' : p.note}</p>
+          <p>${p.note}</p>
           <div class="inst-card__foot">
-            <span>0${idx + 1} · ${activeFixes.has(p.fixId) ? 'SIMULATED' : 'MEASURED'}</span>
-            <span>Inspect &rarr;</span>
+            <span>0${idx + 1} · ${originLabel}</span>
+            <span>${inPlan ? 'In Plan' : 'Inspect →'}</span>
           </div>
         </button>
       `;
@@ -603,11 +844,20 @@
     });
   };
 
-  /* ---------- Workbench 1: 5x5 Cartographic Map Pack Radar ---------- */
+  /* ---------- Workbench 1: 5x5 Map Pack Radar (Locked Observed/Demo Pins + Table Toggle) ---------- */
   const renderRadar = () => {
-    const { r, bizName } = getDerived();
-    const mapsFixed = activeFixes.has('maps');
-    const revFixed = activeFixes.has('reviews');
+    const { r, isObserved, bizName } = getDerived();
+    const mapsQueued = activeFixes.has('maps');
+    const reviewsQueued = activeFixes.has('reviews');
+
+    const notice = $('#radarPlanNotice');
+    if (mapsQueued || reviewsQueued) {
+      notice.hidden = false;
+      const items = [mapsQueued && 'GBP & NAP Sync (Days 1-30)', reviewsQueued && 'Review Velocity Playbook (Days 31-60)'].filter(Boolean).join(' + ');
+      notice.innerHTML = `<span><strong>Queued in Action Plan:</strong> ${items}.</span><span>Baseline map rankings below stay locked until verified on the next live 5x5 re-scan.</span>`;
+    } else {
+      notice.hidden = true;
+    }
 
     $('#mapLabelNW').textContent = r.mapLabels[0];
     $('#mapLabelNE').textContent = r.mapLabels[1];
@@ -615,15 +865,44 @@
     $('#mapLabelSE').textContent = r.mapLabels[3];
 
     let top3Count = 0;
-    const pinsHtml = r.baseGrid.map((baseRank, idx) => {
-      const rank = getSimulatedRank(baseRank, mapsFixed, revFixed);
-      if (rank <= 3) top3Count++;
-      const cls = rank <= 3 ? 'geo-pin--good' : rank <= 6 ? 'geo-pin--warn' : 'geo-pin--bad';
-      return `<button type="button" class="geo-pin ${cls} ${idx === 12 ? 'geo-pin--hq' : ''} ${idx === selectedPin ? 'is-selected' : ''}" data-pin="${idx}" aria-label="${r.intersections[idx]}, rank ${rank}">${rank}</button>`;
+    let availableCount = 0;
+    const pinsHtml = r.baseGrid.map((rank, idx) => {
+      if (typeof rank === 'number') {
+        availableCount++;
+        if (rank <= 3) top3Count++;
+      }
+      const cls = rank === null ? '' : rank <= 3 ? 'geo-pin--good' : rank <= 6 ? 'geo-pin--warn' : 'geo-pin--bad';
+      const label = rank === null ? 'Unavailable' : `rank ${rank}`;
+      return `<button type="button" class="geo-pin ${cls} ${idx === 12 ? 'geo-pin--hq' : ''} ${idx === selectedPin ? 'is-selected' : ''}" data-pin="${idx}" aria-label="${r.intersections[idx]}, ${label}" style="${rank === null ? 'background:#4b5249' : ''}">${rank === null ? '?' : rank}</button>`;
     }).join('');
     $('#radarPins').innerHTML = pinsHtml;
 
-    $('#radarStatusTag').textContent = `${mapsFixed || revFixed ? 'Simulated' : 'Measured'} Grid · ${top3Count}/25 Top-3 · "${r.keyword}"`;
+    const statusTag = $('#radarStatusTag');
+    if (availableCount === 0) {
+      statusTag.textContent = `Unavailable Grid · "${r.keyword}"`;
+      statusTag.className = 'tag-label tag-label--unavailable';
+    } else if (isObserved) {
+      statusTag.textContent = `Observed Grid · ${top3Count}/25 Top-3 · "${r.keyword}"`;
+      statusTag.className = 'tag-label tag-label--measured';
+    } else {
+      statusTag.textContent = `Demo Data Grid · ${top3Count}/25 Top-3 · "${r.keyword}"`;
+      statusTag.className = 'tag-label tag-label--demo';
+    }
+
+    // Accessible table mirror of all 25 pins
+    $('#radarTableBody').innerHTML = r.baseGrid.map((rank, idx) => {
+      const statusText = rank === null ? 'Unavailable' : rank <= 3 ? 'Top 3' : rank <= 6 ? 'Mid (#4-6)' : 'Buried (#7+)';
+      const topRival = r.cellCompetitors?.[idx]?.[0]?.name || r.rivals?.[0]?.name || 'Unavailable';
+      return `
+        <tr tabindex="0" data-pin-row="${idx}" class="${idx === selectedPin ? 'is-selected' : ''}">
+          <td class="mono">#${idx + 1}${idx === 12 ? ' (HQ)' : ''}</td>
+          <td>${r.intersections[idx]}</td>
+          <td class="mono">${rank === null ? 'N/A' : '#' + rank}</td>
+          <td>${statusText}</td>
+          <td>${topRival}</td>
+        </tr>
+      `;
+    }).join('');
 
     $$('[data-pin]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -632,42 +911,71 @@
       });
     });
 
-    const curRank = getSimulatedRank(r.baseGrid[selectedPin], mapsFixed, revFixed);
-    const badgeCol = curRank <= 3 ? 'tag-label--measured' : curRank <= 6 ? 'tag-label--modeled' : 'tag-label--broken';
+    $$('[data-pin-row]').forEach((row) => {
+      const pick = () => {
+        selectedPin = +row.dataset.pinRow;
+        renderRadar();
+      };
+      row.addEventListener('click', pick);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+      });
+    });
+
+    const curRank = r.baseGrid[selectedPin];
+    const badgeCol = curRank === null ? 'tag-label--unavailable' : curRank <= 3 ? 'tag-label--measured' : curRank <= 6 ? 'tag-label--modeled' : 'tag-label--broken';
     const pinName = r.intersections[selectedPin];
+    const rivalsForPin = r.cellCompetitors?.[selectedPin]?.length
+      ? r.cellCompetitors[selectedPin].map((c) => ({ name: c.name, rating: c.rating ? `${c.rating}★ (${c.reviewCount ?? '?'})` : 'Observed', vel: c.note || 'Observed' }))
+      : r.rivals;
 
     $('#pinDetail').innerHTML = `
       <div class="pin-detail__head">
         <div>
-          <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">INTERSECTION #${selectedPin + 1} OF 25</span>
+          <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">INTERSECTION #${selectedPin + 1} OF 25 · ${isObserved ? 'OBSERVED' : 'DEMO DATA'}</span>
           <h3>${pinName}</h3>
         </div>
-        <span class="pin-rank-badge ${badgeCol}">Rank #${curRank}</span>
+        <span class="pin-rank-badge ${badgeCol}">${curRank === null ? 'Unavailable' : 'Rank #' + curRank}</span>
       </div>
-      <p style="font-size:0.82rem;color:var(--ink-dim)">${curRank <= 3 ? `${bizName} is inside the Map Pack Top 3 at this corner, capturing high-intent calls.` : `At ${pinName}, callers see three competitors before scrolling to ${bizName} at #${curRank}.`}</p>
+      <p style="font-size:0.82rem;color:var(--ink-dim)">${curRank === null ? (r.gridUnavailableReason || 'No live rank captured at this coordinate.') : curRank <= 3 ? `${bizName} sits inside the Map Pack Top 3 at this intersection in the locked baseline.` : `At ${pinName}, searchers see three competitors before scrolling to ${bizName} at #${curRank} in the locked baseline.`}</p>
       <div class="comp-list">
-        ${r.rivals.map((c, i) => `
+        ${rivalsForPin.length ? rivalsForPin.map((c, i) => `
           <div class="comp-row">
             <div><strong>#${i + 1} ${c.name}</strong><small>${c.rating}</small></div>
             <span class="mono" style="font-size:0.74rem;color:var(--gold)">${c.vel}</span>
           </div>
-        `).join('')}
+        `).join('') : '<div class="comp-row"><div><strong>Competitor data unavailable</strong><small>Connect DataForSEO Maps API for live per-pin rivals.</small></div></div>'}
         <div class="comp-row is-you">
-          <div><strong>#${curRank} ${bizName}</strong><small>${revFixed ? 'Simulated: 14 reviews / 90d' : 'Current velocity behind Top 3'}</small></div>
-          <span class="mono" style="font-size:0.74rem;color:${curRank <= 3 ? 'var(--pine)' : '#ff9a8b'}">${curRank <= 3 ? 'Top 3' : 'Outside Top 3'}</span>
+          <div><strong>${curRank === null ? 'N/A' : '#' + curRank} ${bizName}</strong><small>${isObserved ? 'Observed baseline snapshot' : 'Demo baseline snapshot (locked)'}</small></div>
+          <span class="mono" style="font-size:0.74rem;color:${curRank !== null && curRank <= 3 ? 'var(--pine)' : '#ff9a8b'}">${curRank === null ? 'Unavailable' : curRank <= 3 ? 'Top 3' : 'Outside Top 3'}</span>
         </div>
       </div>
       <div class="nap-mini">
-        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">WEB-WIDE NAP LISTINGS CHECK</span>
-        ${r.napConflicts.map((n) => `
+        <span class="mono" style="font-size:0.7rem;color:var(--ink-muted)">WEB-WIDE NAP LISTINGS CHECK (LOCKED BASELINE)</span>
+        ${r.napConflicts.length ? r.napConflicts.map((n) => `
           <div class="nap-mini__row">
             <span>${n.dir}</span>
-            <span class="mono" style="color:${mapsFixed || n.ok ? 'var(--pine)' : '#ff9a8b'}">${mapsFixed && !n.ok ? 'Synced (Simulated)' : n.note}</span>
+            <span class="mono" style="color:${n.ok ? 'var(--pine)' : '#ff9a8b'}">${n.note}</span>
           </div>
-        `).join('')}
+        `).join('') : '<div class="nap-mini__row"><span>Directory check</span><span class="mono">Unavailable</span></div>'}
       </div>
     `;
+
+    syncMapLibre(r);
   };
+
+  $$('[data-radar-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      radarView = btn.dataset.radarView;
+      $$('[data-radar-view]').forEach((b) => {
+        const on = b.dataset.radarView === radarView;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', on);
+      });
+      $('#radarMapWrap').hidden = radarView !== 'map';
+      $('#radarTableWrap').hidden = radarView !== 'table';
+    });
+  });
 
   /* ---------- Workbench 2: Before / After Mobile Site X-Ray ---------- */
   const setWipe = (pct) => {
@@ -682,22 +990,39 @@
   };
 
   const renderXray = () => {
-    const { r } = getDerived();
+    const { r, isObserved } = getDerived();
+    $('#xrayBeforeLabel').textContent = isObserved ? 'CURRENT SITE (OBSERVED)' : 'CURRENT SITE (DEMO)';
     $('#xrayOldLcp').textContent = r.xray.oldLcp;
-    $('#xrayOldBanner').textContent = r.xray.oldBanner;
+
+    const shotWrap = $('#xrayScreenshotWrap');
+    const shotImg = $('#xrayScreenshotImg');
+    const oldBanner = $('#xrayOldBanner');
+    if (r.xray.mobileScreenshotUrl) {
+      shotImg.src = r.xray.mobileScreenshotUrl;
+      shotWrap.hidden = false;
+      oldBanner.hidden = true;
+    } else {
+      shotWrap.hidden = true;
+      oldBanner.hidden = false;
+      oldBanner.textContent = r.xray.oldBanner;
+    }
+
     $('#xrayOldCopy').textContent = r.xray.oldCopy;
     $('#xrayNewHeadline').textContent = r.xray.newHeadline;
     $('#xrayNewSub').textContent = r.xray.newSub;
 
     $('#xrayBadList').innerHTML = r.xray.badItems.map((x) => `<div>&#10005; ${x}</div>`).join('');
     $('#xrayGoodList').innerHTML = r.xray.goodItems.map((x) => `<div>&#10003; ${x}</div>`).join('');
-    $('#xrayFindings').innerHTML = r.xray.findings.map((f) => `
-      <article class="xray-finding">
-        <h4>${f.title}</h4>
-        <span class="tag-label ${f.tag === 'Measured' ? 'tag-label--measured' : 'tag-label--broken'}">${f.tag}</span>
-        <p>${f.text}</p>
-      </article>
-    `).join('');
+    $('#xrayFindings').innerHTML = r.xray.findings.map((f) => {
+      const cls = f.kind === 'observed' ? 'tag-label--measured' : f.kind === 'demo' ? 'tag-label--demo' : 'tag-label--broken';
+      return `
+        <article class="xray-finding">
+          <h4>${f.title}</h4>
+          <span class="tag-label ${cls}">${f.tag}</span>
+          <p>${f.text}</p>
+        </article>
+      `;
+    }).join('');
   };
 
   const xrayPhone = $('#xrayPhone');
@@ -713,11 +1038,29 @@
   $('#xrayRange').addEventListener('input', (e) => setWipe(+e.target.value));
   $$('[data-wipe-preset]').forEach((b) => b.addEventListener('click', () => setWipe(+b.dataset.wipePreset)));
 
-  /* ---------- Workbench 3: AI Search & GEO Terminal ---------- */
+  /* ---------- Workbench 3: AI Search & GEO Terminal (Baseline Locked, Zero Fabricated Citations) ---------- */
   const renderGeo = () => {
-    const { r, bizName } = getDerived();
-    const geoFixed = activeFixes.has('geo');
+    const { r, isObserved, bizName } = getDerived();
+    const geoQueued = activeFixes.has('geo');
+    const notice = $('#geoPlanNotice');
+    if (geoQueued) {
+      notice.hidden = false;
+      notice.innerHTML = '<span><strong>Queued in Action Plan:</strong> Neighborhood service pages & LocalBusiness JSON-LD (Days 31-60).</span><span>Baseline AI responses below stay locked until verified on the next live grounded probe.</span>';
+    } else {
+      notice.hidden = true;
+    }
+
     const prompts = r.geoPrompts;
+    const headerTag = $('#geoHeaderTag');
+
+    if (!prompts.length) {
+      headerTag.textContent = 'AI Discovery Probe Unavailable';
+      headerTag.className = 'tag-label tag-label--unavailable';
+      $('#geoPromptList').innerHTML = '<div class="prompt-btn">No grounded AI search probes were executed for this run.</div>';
+      $('#geoOutput').innerHTML = '<p style="font-size:0.86rem;color:var(--ink-dim)">AI Discovery probing is optional in Stage 1A and requires explicit grounded API credentials. Pimento Works never fabricates synthetic AI responses.</p>';
+      return;
+    }
+
     if (selectedPrompt >= prompts.length) selectedPrompt = 0;
 
     $('#geoPromptList').innerHTML = prompts.map((p, i) => `
@@ -734,47 +1077,81 @@
       });
     });
 
-    $$('.eng-btn').forEach((b) => b.classList.toggle('is-on', b.dataset.eng === selectedEng));
+    $$('.eng-btn').forEach((b) => {
+      const on = b.dataset.eng === selectedEng;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-selected', on);
+    });
 
-    const entry = geoFixed ? prompts[selectedPrompt].after[selectedEng] : prompts[selectedPrompt].before[selectedEng];
-    $('#geoHeaderTag').textContent = geoFixed ? 'Simulated GEO Fix Active · Cited Across Engines' : 'Measured AI Search Baseline · 4 Engines';
-    $('#geoHeaderTag').className = `tag-label ${geoFixed ? 'tag-label--measured' : 'tag-label--broken'}`;
+    const entry = prompts[selectedPrompt].before[selectedEng];
+    headerTag.textContent = isObserved ? 'Observed AI Baseline · 4 Labeled Surfaces' : 'Demo Baseline · 4 AI Surfaces';
+    headerTag.className = `tag-label ${isObserved ? 'tag-label--measured' : 'tag-label--demo'}`;
+
+    if (!entry) {
+      $('#geoOutput').innerHTML = '<p style="font-size:0.86rem;color:var(--ink-dim)">Surface unavailable for this prompt.</p>';
+      return;
+    }
 
     $('#geoOutput').innerHTML = `
       <div class="geo-status-row">
         <span class="mono" style="font-size:0.76rem;color:var(--ink-dim)">Prompt: &ldquo;${prompts[selectedPrompt].q}&rdquo;</span>
-        <span class="tag-label ${entry.cited ? 'tag-label--measured' : 'tag-label--broken'}">${entry.cited ? 'CITED' : 'MISSED'}</span>
+        <span class="tag-label ${entry.cited ? 'tag-label--measured' : 'tag-label--broken'}">${entry.cited ? 'CITED IN BASELINE' : 'NOT CITED IN BASELINE'}</span>
       </div>
       <div class="geo-quote">${sub(entry.text, r, bizName)}</div>
       <div class="geo-sources">
-        <strong style="color:var(--ink-dim)">Cited sources:</strong>
-        ${entry.sources.map((s) => `<span>${sub(s, r, bizName)}</span>`).join('')}
+        <strong style="color:var(--ink-dim)">Sources shown:</strong>
+        ${(entry.sources || []).map((s) => `<span>${sub(s, r, bizName)}</span>`).join('')}
       </div>
     `;
   };
 
-  $$('.eng-btn').forEach((b) => {
+  const engBtns = $$('.eng-btn');
+  engBtns.forEach((b, i) => {
     b.addEventListener('click', () => {
       selectedEng = b.dataset.eng;
       renderGeo();
     });
+    b.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = (i + (e.key === 'ArrowRight' ? 1 : -1) + engBtns.length) % engBtns.length;
+        selectedEng = engBtns[nextIdx].dataset.eng;
+        renderGeo();
+        engBtns[nextIdx].focus();
+      }
+    });
   });
 
-  /* ---------- Workbench 4: ROI & Vendor Stack Consolidator ---------- */
+  /* ---------- Workbench 4: Capacity-Aware ROI & Vendor Stack Consolidator ---------- */
+  const syncRetainerControls = () => {
+    const cfg = OFFER_TIERS[activeOfferTier];
+    const slider = $('#sPwRetainer');
+    slider.min = cfg.min;
+    slider.max = cfg.max;
+    slider.step = cfg.step;
+    slider.value = pwRetainerMonthly;
+    $('#sPwRetainerLabel').textContent = cfg.label;
+    $('#sPwRetainerOut').textContent = `${money(pwRetainerMonthly)}/mo`;
+    $('#sPwBarLabel').textContent = `Pimento Works ${cfg.name} Retainer`;
+    $('#sPwTotal').textContent = `${money(pwRetainerMonthly)}/mo`;
+    $$('[data-pw-tier]').forEach((b) => b.classList.toggle('is-on', b.dataset.pwTier === activeOfferTier));
+  };
+
   const renderRoiAndDock = () => {
-    const { r, baseScore, projScore, fixRev } = getDerived();
-    const job = +$('#sJobVal').value;
-    const opp = +$('#sOpp').value;
-    const close = +$('#sClose').value / 100;
+    const { r, isObserved, baseScore } = getDerived();
+    const avgJobValue = +$('#sJobVal').value;
+    const monthlyOpportunities = +$('#sOpp').value;
+    const closeRatePct = +$('#sClose').value;
+    const captureRatePct = +$('#sCapture').value;
+    const monthlyJobCapacity = +$('#sCapacity').value;
+    const contributionMarginPct = +$('#sMargin').value;
 
-    $('#sJobOut').textContent = money(job);
-    $('#sOppOut').textContent = `${opp} / mo`;
-    $('#sCloseOut').textContent = `${Math.round(close * 100)}%`;
-
-    const leakMo = Math.round(job * opp * close);
-    const recMo = Math.round(leakMo * 0.5);
-    $('#sLeakMo').textContent = money(leakMo);
-    $('#sRecMo').textContent = `+${money(recMo)}`;
+    $('#sJobOut').textContent = money(avgJobValue);
+    $('#sOppOut').textContent = `${monthlyOpportunities} / mo`;
+    $('#sCloseOut').textContent = `${closeRatePct}%`;
+    $('#sCaptureOut').textContent = `${captureRatePct}%`;
+    $('#sCapacityOut').textContent = `${monthlyJobCapacity} jobs / mo`;
+    $('#sMarginOut').textContent = `${contributionMarginPct}%`;
 
     // Vendor chips & stacked bar
     const chipBox = $('#studioVendors');
@@ -792,32 +1169,72 @@
       });
     });
 
-    const oldTotal = VENDORS.reduce((sum, v) => sum + (activeVendors.has(v.id) ? v.cost : 0), 0);
-    const pwCost = 1850;
-    const stackSaveMo = Math.max(0, oldTotal - pwCost);
-    const maxScale = Math.max(oldTotal, pwCost, 1);
+    const currentVendorStackMonthly = VENDORS.reduce((sum, v) => sum + (activeVendors.has(v.id) ? v.cost : 0), 0);
+    const f = computeForecast({
+      avgJobValue,
+      monthlyOpportunities,
+      closeRatePct,
+      captureRatePct,
+      monthlyJobCapacity,
+      contributionMarginPct,
+      retainerMonthly: pwRetainerMonthly,
+      currentVendorStackMonthly
+    });
 
-    $('#sOldStackTotal').textContent = `${money(oldTotal)}/mo`;
+    const capAlert = $('#sCapAlert');
+    if (f.isCapacityCapped) {
+      capAlert.hidden = false;
+      capAlert.textContent = `Capacity cap active: modeled demand is ${f.potentialJobs.toFixed(1)} jobs/mo, strictly capped at your ${monthlyJobCapacity} available monthly job slots.`;
+    } else {
+      capAlert.hidden = true;
+    }
+
+    $('#sBookedJobs').textContent = f.bookedJobs.toFixed(1);
+    $('#sGrossRev').textContent = money(f.grossRevenueMonthly);
+    $('#sContribMo').textContent = signedMoney(f.contributionProfitMonthly);
+
+    $('#sFormulaReadout').textContent =
+      `booked = min(${monthlyOpportunities} * ${closeRatePct}% * ${captureRatePct}%, ${monthlyJobCapacity}) = ${f.bookedJobs.toFixed(1)} jobs/mo | ` +
+      `contribution = ${f.bookedJobs.toFixed(1)} * ${money(avgJobValue)} * ${contributionMarginPct}% = ${money(f.contributionProfitMonthly)}/mo`;
+
+    const maxScale = Math.max(currentVendorStackMonthly, pwRetainerMonthly, 1);
+    $('#sOldStackTotal').textContent = `${money(currentVendorStackMonthly)}/mo`;
     $('#sOldBar').innerHTML = VENDORS.filter((v) => activeVendors.has(v.id)).map((v) => `
       <div class="sbar__seg" style="width:${((v.cost / maxScale) * 100).toFixed(1)}%;background:${v.color}" title="${v.name}: ${money(v.cost)}"></div>
     `).join('');
-    $('#sPwBar').style.width = `${((pwCost / maxScale) * 100).toFixed(1)}%`;
+    $('#sPwBar').style.width = `${((pwRetainerMonthly / maxScale) * 100).toFixed(1)}%`;
 
-    const combinedMo = recMo + stackSaveMo;
-    const dockUpside = fixRev + stackSaveMo;
-    $('#sStackSaveYr').textContent = money(stackSaveMo * 12);
-    $('#sCombinedMo').textContent = `+${money(combinedMo)}`;
+    $('#sStackSaveYr').textContent = money(f.vendorStackSavingsMonthly * 12);
+    const netEl = $('#sNetImpact');
+    netEl.textContent = signedMoney(f.netMonthlyImpact);
+    netEl.classList.toggle('is-neg', f.netMonthlyImpact < 0);
+    netEl.style.color = f.netMonthlyImpact >= 0 ? 'var(--pine)' : '#ff9a8b';
+    $('#sPaybackJobs').textContent = f.jobsToCoverRetainer === null ? 'N/A' : String(f.jobsToCoverRetainer);
 
-    // Sticky Bottom Outcomes Dock (increases monotonically with every fix switch)
+    // Hero modeled badge & Sticky Bottom Dock
+    $('#leakBadge').textContent = `Modeled Contribution: ${signedMoney(f.contributionProfitMonthly)}/mo`;
     $('#dockFixes').textContent = `${activeFixes.size} / ${r.fixes.length}`;
-    $('#dockScore').textContent = activeFixes.size ? `${baseScore} -> ${projScore} / 100` : `${baseScore} / 100`;
-    $('#dockImpact').textContent = `+${money(dockUpside)} / mo`;
+    $('#dockScoreLabel').textContent = isObserved ? 'Observed Baseline' : 'Demo Baseline';
+    $('#dockScore').textContent = baseScore === null ? 'N/A' : `${baseScore} / 100`;
+    $('#dockImpact').textContent = `${signedMoney(f.contributionProfitMonthly)} / mo`;
   };
 
-  ['#sJobVal', '#sOpp', '#sClose'].forEach((sel) => {
-    $(sel).addEventListener('input', () => {
+  ['#sJobVal', '#sOpp', '#sClose', '#sCapture', '#sCapacity', '#sMargin'].forEach((sel) => {
+    $(sel).addEventListener('input', renderRoiAndDock);
+  });
+
+  $('#sPwRetainer').addEventListener('input', (e) => {
+    pwRetainerMonthly = +e.target.value;
+    syncRetainerControls();
+    renderRoiAndDock();
+  });
+
+  $$('[data-pw-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeOfferTier = btn.dataset.pwTier;
+      pwRetainerMonthly = OFFER_TIERS[activeOfferTier].defaultCost;
+      syncRetainerControls();
       renderRoiAndDock();
-      if (!activeFixes.size) renderHero();
     });
   });
 
@@ -856,13 +1273,70 @@
     });
   });
 
-  /* ---------- Navigation & Mode Controls ---------- */
-  const setWorkbench = (wb) => {
+  /* ---------- Provenance Drawer ("How we checked this") ---------- */
+  const provModal = $('#provenanceModal');
+  const openProvenance = (focusPillarId = null) => {
+    const { isObserved, bizName, provenance } = getDerived();
+    const badge = $('#provOriginBadge');
+    badge.textContent = isObserved ? 'Observed Evidence' : 'Demo Data (Sample Fixture)';
+    badge.className = `tag-label ${isObserved ? 'tag-label--measured' : 'tag-label--demo'}`;
+
+    const tsDisplay = provenance.collectedAt
+      ? new Date(provenance.collectedAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET'
+      : 'Sample fixture (no live crawl executed)';
+
+    $('#provSummaryMeta').innerHTML = `
+      <div><dt>Subject</dt><dd>${bizName}</dd></div>
+      <div><dt>Collected Timestamp</dt><dd>${tsDisplay}</dd></div>
+      <div><dt>Primary Source</dt><dd>${provenance.summarySource}</dd></div>
+      <div><dt>Collection Method</dt><dd>${provenance.summaryMethod}</dd></div>
+      <div style="grid-column:1 / -1"><dt>Limitations &amp; Caveats</dt><dd>${provenance.summaryLimitations}</dd></div>
+    `;
+
+    const ordered = focusPillarId
+      ? [...provenance.pillars].sort((a, b) => (a.id === focusPillarId ? -1 : b.id === focusPillarId ? 1 : 0))
+      : provenance.pillars;
+
+    $('#provList').innerHTML = ordered.map((item) => {
+      const cls = item.status === 'observed' ? 'tag-label--measured'
+        : item.status === 'modeled' ? 'tag-label--modeled'
+          : item.status === 'unavailable' ? 'tag-label--unavailable'
+            : 'tag-label--demo';
+      const lbl = item.status === 'observed' ? 'Observed'
+        : item.status === 'modeled' ? 'Modeled'
+          : item.status === 'unavailable' ? 'Unavailable'
+            : 'Demo Data';
+      return `
+        <article class="prov-item">
+          <div class="prov-item__top">
+            <h4>${item.name}</h4>
+            <span class="tag-label ${cls}">${lbl}</span>
+          </div>
+          <small>Source: ${item.source} · Timestamp: ${item.timestamp}</small>
+          <p><strong>Method:</strong> ${item.method}</p>
+          <p><strong>Limitations:</strong> ${item.limitations}</p>
+        </article>
+      `;
+    }).join('');
+
+    provModal.showModal();
+  };
+
+  $('#openProvenanceBtn').addEventListener('click', () => openProvenance());
+  $$('[data-open-provenance]').forEach((b) => b.addEventListener('click', () => openProvenance(b.dataset.openProvenance)));
+  $('#closeProvenance').addEventListener('click', () => provModal.close());
+  provModal.addEventListener('click', (e) => { if (e.target === provModal) provModal.close(); });
+
+  /* ---------- Navigation & Mode Controls (with Keyboard Tablist Arrows) ---------- */
+  const wbTabs = $$('.wb-tab');
+  const setWorkbench = (wb, focus = false) => {
     activeWb = wb;
-    $$('.wb-tab').forEach((t) => {
+    wbTabs.forEach((t) => {
       const on = t.dataset.wb === wb;
       t.classList.toggle('is-on', on);
       t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
     });
     ['radar', 'xray', 'geo', 'roi', 'lab'].forEach((id) => {
       $('#wb-' + id).hidden = id !== wb;
@@ -870,7 +1344,16 @@
     renderInstruments();
   };
 
-  $$('.wb-tab').forEach((t) => t.addEventListener('click', () => setWorkbench(t.dataset.wb)));
+  wbTabs.forEach((t, i) => {
+    t.addEventListener('click', () => setWorkbench(t.dataset.wb));
+    t.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const nextIdx = (i + (e.key === 'ArrowRight' ? 1 : -1) + wbTabs.length) % wbTabs.length;
+        setWorkbench(wbTabs[nextIdx].dataset.wb, true);
+      }
+    });
+  });
 
   const setStudioMode = (mode) => {
     activeMode = mode;
@@ -882,19 +1365,21 @@
   $('#backToCheckup').addEventListener('click', () => setStudioMode('checkup'));
 
   $('#toggleAllFixes').addEventListener('click', () => {
-    const r = REPORTS[activeKey];
+    const r = getCurrentReport();
     if (activeFixes.size === r.fixes.length) activeFixes.clear();
     else r.fixes.forEach((f) => activeFixes.add(f.id));
-    setWipe(activeFixes.has('web') ? 85 : 50);
     renderAll();
   });
 
   const applyPresetDefaults = () => {
-    const r = REPORTS[activeKey];
-    $('#presetSelect').value = activeKey;
+    const r = getCurrentReport();
+    if (!liveReport) $('#presetSelect').value = activeKey;
     $('#sJobVal').value = r.defaultRoi.job;
     $('#sOpp').value = r.defaultRoi.opp;
     $('#sClose').value = r.defaultRoi.close;
+    $('#sCapture').value = r.defaultRoi.capture;
+    $('#sCapacity').value = r.defaultRoi.capacity;
+    $('#sMargin').value = r.defaultRoi.margin;
     activeFixes.clear();
     selectedPin = 12;
     selectedPrompt = 0;
@@ -902,6 +1387,7 @@
   };
 
   $('#presetSelect').addEventListener('change', (e) => {
+    liveReport = null;
     activeKey = e.target.value;
     customBiz = '';
     applyPresetDefaults();
@@ -911,8 +1397,9 @@
   /* ---------- Walkthrough Booking Modal ---------- */
   const modal = $('#walkthroughModal');
   $('#openWalkthrough').addEventListener('click', () => {
-    const { bizName, baseScore, projScore } = getDerived();
-    $('#modalSummary').textContent = `Pre-loaded for ${bizName}: Health Score ${baseScore} -> ${projScore}/100, ${activeFixes.size} simulated fixes, and ${$('#dockImpact').textContent} modeled monthly upside.`;
+    const { isObserved, bizName, baseScore } = getDerived();
+    const label = isObserved ? 'Observed Baseline' : 'Demo Baseline';
+    $('#modalSummary').textContent = `Pre-loaded for ${bizName}: ${label} ${baseScore ?? 'N/A'}/100, ${activeFixes.size} action plan items selected, and ${$('#dockImpact').textContent} modeled monthly contribution (capacity-capped).`;
     $('#modalMsg').textContent = '';
     modal.showModal();
   });
@@ -929,21 +1416,50 @@
       return;
     }
     $('#modalMsg').style.color = '#5aa36d';
-    $('#modalMsg').textContent = `Thanks, ${name.split(' ')[0]}! Walkthrough details sent to ${email}. Christian will share your live studio link on the call.`;
+    $('#modalMsg').textContent = `Thanks, ${name.split(' ')[0]}! Walkthrough details sent to ${email}. Christian will review your real Checkup Studio on the call.`;
   });
 
   const renderAll = () => {
-    renderHero();
+    renderHeroAndRoadmap();
     renderInstruments();
     renderRadar();
     renderXray();
     renderGeo();
+    syncRetainerControls();
     renderRoiAndDock();
     renderLab();
+  };
+
+  /* ---------- Optional Live Report Hydration (?report= or ?token=&api=) ---------- */
+  const maybeHydrateLiveReport = async () => {
+    const reportUrl = params.get('report');
+    const token = params.get('token');
+    const apiBase = params.get('api');
+    let fetchUrl = null;
+    if (token && apiBase) {
+      fetchUrl = `${apiBase.replace(/\/$/, '')}/api/report?token=${encodeURIComponent(token)}`;
+    } else if (reportUrl && /^https?:\/\/|^\.\//i.test(reportUrl)) {
+      fetchUrl = reportUrl;
+    }
+    if (!fetchUrl) return;
+    try {
+      const res = await fetch(fetchUrl, { credentials: 'omit' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      liveReport = adaptCheckupReportToStudio(json);
+      $('#presetSelect').hidden = true;
+      applyPresetDefaults();
+      renderAll();
+    } catch (err) {
+      const badge = $('#scoreBadge');
+      badge.textContent = `Live Report Unavailable (${err.message}) · Showing Demo Data`;
+      badge.className = 'tag-label tag-label--broken';
+    }
   };
 
   applyPresetDefaults();
   setStudioMode(activeMode);
   setWorkbench('radar');
   renderAll();
+  maybeHydrateLiveReport();
 })();

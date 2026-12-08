@@ -473,18 +473,18 @@
       broken: [
         { title: 'Invisible Below Maps Top 3 & AI Search', text: 'Sitting at #6 on Maps and absent from ChatGPT/Gemini hands high-ticket installs to rivals.' },
         { title: '14 Mismatched Web Listings', text: 'Wrong suite and old phone numbers on Apple Maps, Yelp, and Bing suppress map authority.' },
-        { title: 'After-Hours Calls Hitting Voicemail', text: 'Zero missed-call text-back or GA4 call attribution means paid clicks slip away overnight.' }
+        { title: 'Slow Mobile UX & Missing GA4 Tracking', text: '4.8s mobile load and zero call/form conversion tracking mean paid clicks cannot be tied to booked jobs.' }
       ],
       wins: [
         { title: 'Sync 14 Directories & GBP Categories', text: 'Add missing HVAC categories, weekly photo posts, and lock NAP across Apple, Yelp & Bing.' },
-        { title: 'Turn On 30-Sec Missed-Call Text-Back', text: 'Catch on-the-job and after-hours calls automatically and route straight to booking.' },
+        { title: 'Fix Mobile Conversion UX & GA4 Tracking', text: 'Cut mobile LCP under 2s, put tap-to-call above the fold, and verify call/form attribution.' },
         { title: 'Deploy Local Service Pages + GEO Schema', text: 'Publish Decatur, Tucker & Kirkwood pages structured so Google and AI engines cite you.' }
       ],
       fixes: [
-        { id: 'f1', title: 'Fix 14 mismatched web listings & optimize GBP categories', sub: 'Lifts Google Maps & Apple Maps authority across your drive radius', scoreBoost: 11, revGain: 1650 },
-        { id: 'f2', title: 'Activate 24/7 missed-call text-back & overflow reception', sub: 'Captures after-hours & on-the-roof calls before they dial the next shop', scoreBoost: 9, revGain: 2950 },
-        { id: 'f3', title: 'Launch AI Search (GEO) schema & neighborhood service pages', sub: 'Gets you cited in ChatGPT, Gemini, Perplexity & Google AI Overviews', scoreBoost: 12, revGain: 1500 },
-        { id: 'f4', title: 'Turn on automated post-job review requests & GA4 call tracking', sub: 'Adds 10+ fresh reviews/mo and ties every booked job to its channel', scoreBoost: 8, revGain: 1200 }
+        { id: 'f1', title: 'Fix 14 mismatched web listings & optimize GBP categories', sub: 'Foundation Sprint (Days 1-30): Aligns Google, Apple Maps, Yelp & Bing', scoreBoost: 11, revGain: 1650 },
+        { id: 'f2', title: 'Rebuild mobile conversion UX, tap-to-call & GA4 call tracking', sub: 'Foundation Sprint (Days 1-30): Fixes 4.8s load & ties ad spend to real jobs', scoreBoost: 10, revGain: 2450 },
+        { id: 'f3', title: 'Launch AI Search (GEO) schema & neighborhood service pages', sub: 'Growth (Days 31-60): Targets citations across ChatGPT, Gemini & Google AI', scoreBoost: 12, revGain: 1500 },
+        { id: 'f4', title: 'Launch guided review velocity playbook & 100% owner replies', sub: 'Growth (Days 31-60): Closes the 90-day review gap against top-3 rivals', scoreBoost: 8, revGain: 1200 }
       ]
     },
     dental: {
@@ -529,11 +529,11 @@
         {
           id: 'reviews', name: 'Reviews', score: 82, note: '4.9★ · 112 total',
           title: 'Reviews & Patient Proof',
-          desc: 'Patients love the practice, but only 1 in 15 appointments gets an automated follow-up text invite to leave a review.',
+          desc: 'Patients love the practice, but there is no consistent front-desk QR review playbook or regular owner reply cadence.',
           checks: [
             { ok: true, text: '4.9-star Google rating with heartfelt parent reviews' },
             { ok: true, text: 'Zero negative reviews in the past 12 months' },
-            { ok: false, text: 'No automated review request tied to practice software' }
+            { ok: false, text: 'No structured front-desk review playbook or reply workflow' }
           ],
           mockType: 'reviews',
           rating: '4.9 ★',
@@ -578,7 +578,7 @@
           checks: [
             { ok: true, text: 'Warm, authentic office culture comes through' },
             { ok: false, text: 'No short-form Reels explaining treatments or insurance' },
-            { ok: false, text: 'DMs asking about teeth whitening wait 2+ days for replies' }
+            { ok: false, text: 'Social bio links point to a slow generic homepage' }
           ],
           mockType: 'social',
           socialStats: [
@@ -594,20 +594,20 @@
         { title: 'High Lifetime Patient Value', text: 'Each recovered family household represents thousands in recurring annual care.' }
       ],
       broken: [
-        { title: '9-Field Form & Zero After-Hours Capture', text: 'Evening researchers drop off without booking and front desk misses morning call spikes.' },
+        { title: '9-Field Form & Missing Conversion Tracking', text: 'Evening researchers drop off without requesting an appointment and paid clicks are unattributed.' },
         { title: 'Insurance & Services Hidden in PDFs', text: 'Search engines and AI assistants cannot read your accepted plans or cosmetic offerings.' },
         { title: 'Disconnected Agency & Software Bills', text: 'Paying separate SEO, web, and review-software vendors without unified patient attribution.' }
       ],
       wins: [
-        { title: 'Add Two-Tap Booking & After-Hours Reception', text: 'Let parents book cleanings or urgent visits at 9 p.m. with instant SMS confirmation.' },
-        { title: 'Publish Indexed Service & Insurance Pages', text: 'Unlock Maps #1–3 and ChatGPT/Gemini citations for Invisalign, implants & family care.' },
+        { title: 'Launch Two-Tap Mobile Request Form & GA4', text: 'Let parents request cleanings or urgent visits in 20 seconds with full GA4 and call attribution.' },
+        { title: 'Publish Indexed Service & Insurance Pages', text: 'Unlock Maps #1-3 and ChatGPT/Gemini citations for Invisalign, implants & family care.' },
         { title: 'Sync 9 Healthcare & Local Directories', text: 'Align Friday hours and clinician details across Apple Maps, Healthgrades, and Yelp.' }
       ],
       fixes: [
-        { id: 'f1', title: 'Add 2-tap online booking + after-hours patient assistant', sub: 'Captures evening parent inquiries & missed lunch-hour calls automatically', scoreBoost: 11, revGain: 3800 },
-        { id: 'f2', title: 'Optimize GBP treatment menu & sync 9 healthcare directories', sub: 'Pushes practice from #4 into the Alpharetta Maps Top 3', scoreBoost: 10, revGain: 2400 },
-        { id: 'f3', title: 'Convert PDF info into GEO-ready treatment & insurance pages', sub: 'Earns citations in ChatGPT, Gemini & Google AI Overviews', scoreBoost: 11, revGain: 1850 },
-        { id: 'f4', title: 'Automate post-visit review texts & consolidate SaaS stack', sub: 'Boosts review velocity 4× and trims overlapping software fees', scoreBoost: 7, revGain: 1350 }
+        { id: 'f1', title: 'Replace 9-field form with 2-tap mobile booking UX & GA4 tags', sub: 'Foundation Sprint (Days 1-30): Removes evening form friction & tracks new patients', scoreBoost: 11, revGain: 3200 },
+        { id: 'f2', title: 'Optimize GBP treatment menu & sync 9 healthcare directories', sub: 'Foundation Sprint (Days 1-30): Fixes Friday hours & lifts Alpharetta Maps signals', scoreBoost: 10, revGain: 2400 },
+        { id: 'f3', title: 'Convert PDF info into GEO-ready treatment & insurance pages', sub: 'Growth (Days 31-60): Targets citations in ChatGPT, Gemini & Google AI Overviews', scoreBoost: 11, revGain: 1850 },
+        { id: 'f4', title: 'Deploy front-desk QR review playbook & consolidate vendor stack', sub: 'Growth (Days 31-60): Accelerates 5-star review velocity & cuts overlapping SaaS', scoreBoost: 7, revGain: 1350 }
       ]
     },
     bakery: {
@@ -668,7 +668,7 @@
           title: 'Web-Wide Directory & Hours Accuracy',
           desc: 'Apple Maps and TripAdvisor still show old Monday-open hours, causing frustrated morning walk-ins.',
           checks: [
-            { ok: true, text: 'Google Maps hours reflect current Tue–Sun schedule' },
+            { ok: true, text: 'Google Maps hours reflect current Tue-Sun schedule' },
             { ok: false, text: 'Apple Maps & Yelp still show Open Mondays' },
             { ok: false, text: 'Catering category missing on 9 local directories' }
           ],
@@ -701,36 +701,36 @@
           checks: [
             { ok: true, text: 'Strong Instagram Reels engagement across Cobb County' },
             { ok: true, text: 'Consistent 3x/week visual storytelling' },
-            { ok: false, text: 'DMs for custom cake quotes sit unanswered during baking rush' }
+            { ok: false, text: 'Bio link lacks a fast direct catering and pre-order menu' }
           ],
           mockType: 'social',
           socialStats: [
             { label: 'Instagram', val: 'High engagement · Missing direct order-ahead link' },
             { label: 'TikTok / Reels', val: 'Strong local views · Needs neighborhood geo-tags' },
-            { label: 'SMS Club', val: 'Not yet capturing repeat regulars for weekday specials' }
+            { label: 'Google Updates', val: 'Seasonal menu posts not published on GBP' }
           ]
         }
       ],
       working: [
         { title: 'Strong Instagram Craft & Local Love', text: 'Your product visuals and 4.8-star taste reputation already win over Marietta regulars.' },
         { title: 'Top-3 Maps Foothold', text: 'Already visible for weekend pastry walks, ready to capture higher-margin catering.' },
-        { title: 'Repeat Foot Traffic', text: 'Loyal Saturday crowd is an untapped list for weekday lunch and holiday pre-orders.' }
+        { title: 'Repeat Foot Traffic', text: 'Loyal Saturday crowd creates strong local word-of-mouth around Marietta Square.' }
       ],
       broken: [
         { title: '6MB PDF Menu & Third-Party Commission Drain', text: 'Slow mobile menu and 18% delivery app cuts quietly erode margin every week.' },
         { title: 'Wrong Monday Hours on Apple Maps & Yelp', text: 'Outdated hours across 11 directories turn away first-time morning customers.' },
-        { title: 'Missed Catering & Custom Cake DMs/Calls', text: 'High-ticket orders go unanswered when the team is on the ovens.' }
+        { title: 'Hidden Catering & Custom Cake Inquiry Path', text: 'No dedicated mobile catering page or GA4 tracking for corporate box orders.' }
       ],
       wins: [
         { title: 'Launch Sub-Second Web Menu & Direct Pre-Order', text: 'Replace the heavy PDF and route GBP + Instagram clicks straight to commission-free ordering.' },
-        { title: 'Add Catering & Cake Inquiry Assistant', text: 'Auto-respond to phone, web, and Instagram cake inquiries with pricing and pickup slots.' },
-        { title: 'Fix Hours Across 11 Listings + Counter Review QR', text: 'Eliminate wrong-hours friction and climb to #1 on Marietta Square Maps.' }
+        { title: 'Publish Marietta Catering & Custom Cake Pages', text: 'Capture corporate pastry box inquiries with a fast 2-step form and GA4 conversion tracking.' },
+        { title: 'Fix Hours Across 11 Listings + Counter Review QR', text: 'Eliminate wrong-hours friction and strengthen Marietta Square Maps authority.' }
       ],
       fixes: [
-        { id: 'f1', title: 'Replace PDF with fast mobile menu & commission-free pre-orders', sub: 'Recovers third-party fees & boosts mobile checkout speed', scoreBoost: 11, revGain: 1450 },
-        { id: 'f2', title: 'Turn on automated catering & custom-cake inquiry assistant', sub: 'Captures high-ticket orders while your team is baking', scoreBoost: 9, revGain: 1650 },
-        { id: 'f3', title: 'Fix 11 directory hours & add Bakery/Catering GEO schema', sub: 'Wins Marietta office catering searches on Google & AI', scoreBoost: 8, revGain: 950 },
-        { id: 'f4', title: 'Activate counter QR reviews & weekday SMS regular offers', sub: 'Fills slower Tuesday–Thursday mornings automatically', scoreBoost: 6, revGain: 750 }
+        { id: 'f1', title: 'Replace PDF with fast mobile menu & commission-free pre-orders', sub: 'Foundation Sprint (Days 1-30): Recovers 18% app fees & speeds mobile checkout', scoreBoost: 11, revGain: 1450 },
+        { id: 'f2', title: 'Launch dedicated Marietta catering & custom-cake pages + GA4', sub: 'Growth (Days 31-60): Captures high-ticket corporate box & cake orders', scoreBoost: 9, revGain: 1650 },
+        { id: 'f3', title: 'Fix 11 directory hours & add Bakery/Catering GEO schema', sub: 'Foundation Sprint (Days 1-30): Fixes wrong Monday hours across Apple & Yelp', scoreBoost: 8, revGain: 950 },
+        { id: 'f4', title: 'Deploy counter QR review cards & owner reply templates', sub: 'Growth (Days 31-60): Builds steady review velocity across Cobb County', scoreBoost: 6, revGain: 750 }
       ]
     },
     lawn: {
@@ -749,7 +749,7 @@
           checks: [
             { ok: true, text: '4.9-star quality reputation among existing homeowners' },
             { ok: false, text: 'Service area only lists Gainesville, missing Flowery Branch & Buford' },
-            { ok: false, text: 'Before/after patio photos never geotagged or uploaded to GBP' }
+            { ok: false, text: 'Before/after patio photos never uploaded to GBP' }
           ],
           mockType: 'maps',
           mockRows: [
@@ -765,21 +765,21 @@
           checks: [
             { ok: true, text: 'Phone number visible on desktop' },
             { ok: false, text: 'No dedicated high-margin hardscape or drainage pages' },
-            { ok: false, text: 'Quote form breaks on iPhone Safari and lacks confirmation text' }
+            { ok: false, text: 'Quote form breaks on iPhone Safari and lacks GA4 event tracking' }
           ],
           mockType: 'web',
           speed: '4.4s load · Broken quote submit on mobile',
-          ctaNote: 'No project gallery or estimate scheduler',
+          ctaNote: 'No project gallery or clear mobile estimate form',
           ga4Note: 'Zero visibility into which zip codes bring big jobs'
         },
         {
           id: 'reviews', name: 'Reviews', score: 63, note: '4.9★ · 38 total',
           title: 'Reviews & Proof',
-          desc: 'Every homeowner loves the finished yard, yet only 38 reviews exist from 400+ completed jobs because no automated ask runs after final invoice.',
+          desc: 'Every homeowner loves the finished yard, yet only 38 reviews exist from 400+ completed jobs because no consistent review ask runs after completion.',
           checks: [
             { ok: true, text: 'Near-perfect 4.9-star rating' },
             { ok: false, text: 'Low review volume compared to top-3 competitors (140+)' },
-            { ok: false, text: 'No automated review trigger after job completion' }
+            { ok: false, text: 'No structured post-job review playbook or QR handout' }
           ],
           mockType: 'reviews',
           rating: '4.9 ★',
@@ -830,7 +830,7 @@
           socialStats: [
             { label: 'Facebook', val: 'Strong homeowner audience · Unworked quote comments' },
             { label: 'Instagram', val: 'Missing before/after hardscape highlight reels' },
-            { label: 'Street Mailers', val: 'Zero neighbor door-hanger follow-ups around job sites' }
+            { label: 'Street Mailers', val: 'Zero trackable QR door hangers around active job sites' }
           ]
         }
       ],
@@ -840,20 +840,20 @@
         { title: 'Word-of-Mouth Neighborhoods', text: 'Every finished job sits right next door to 10 more prospects with identical yards.' }
       ],
       broken: [
-        { title: 'Crew Can’t Answer Calls on Mowers', text: '10+ calls a week hit voicemail while crews are running equipment, losing estimates fast.' },
-        { title: 'Ranked #8 on Maps & Broken Mobile Form', text: 'Missing Flowery Branch/Buford coverage and a broken iPhone form kill online quotes.' },
-        { title: 'Zero Estimate Follow-Up System', text: 'Sent quotes sit in email with no polite Day-2 or Day-5 check-in.' }
+        { title: 'Broken Mobile Safari Form & Zero GA4 Tracking', text: 'Homeowners on iPhone cannot submit patio requests cleanly, and ad clicks have zero attribution.' },
+        { title: 'Ranked #8 on Maps & 18 Missing Directories', text: 'Missing Flowery Branch/Buford service areas and unclaimed Apple/Nextdoor profiles suppress visibility.' },
+        { title: 'No Dedicated High-Margin Service Pages', text: 'Single-page template hides stone patios, retaining walls, and drainage from Google and AI search.' }
       ],
       wins: [
-        { title: 'Turn On Missed-Call Text + Quote Follow-Up', text: 'Text back every missed call in 30 seconds and follow up on sent estimates automatically.' },
-        { title: 'Rebuild Fast Site with Hardscape & Town Pages', text: 'Capture Gainesville, Flowery Branch, and Buford searches plus GA4 job tracking.' },
-        { title: 'Claim 18 Listings & Automate Post-Job Reviews', text: 'Climb into the Maps Top 3 and pair with street-level QR door hangers.' }
+        { title: 'Fix iPhone Quote Form & GA4 Call Tracking', text: 'Repair mobile conversion UX and track every estimate request by service and zip code.' },
+        { title: 'Rebuild Fast Site with Hardscape & Town Pages', text: 'Capture Gainesville, Flowery Branch, and Buford searches with LocalBusiness schema.' },
+        { title: 'Claim 18 Listings & Launch Post-Job Review QR', text: 'Expand GBP coverage across Hall County and pair with street-level QR door hangers.' }
       ],
       fixes: [
-        { id: 'f1', title: 'Activate 30-sec missed-call text-back & automated quote follow-up', sub: 'Recovers leads missed while crews are running loud equipment', scoreBoost: 12, revGain: 3400 },
-        { id: 'f2', title: 'Launch fast site with Hardscape, Drainage & Lake Lanier pages', sub: 'Fixes broken mobile quote form & unlocks high-ticket search traffic', scoreBoost: 14, revGain: 2300 },
-        { id: 'f3', title: 'Sync 18 directories, expand GBP radius & add GEO schema', sub: 'Moves you from #8 toward the Top 3 across Hall & Forsyth counties', scoreBoost: 13, revGain: 1850 },
-        { id: 'f4', title: 'Automate post-job review invites & job-site neighbor QR hangers', sub: 'Turns every finished yard into 3–5 new neighborhood inquiries', scoreBoost: 9, revGain: 1150 }
+        { id: 'f1', title: 'Fix broken iPhone quote form & deploy GA4/call attribution', sub: 'Foundation Sprint (Days 1-30): Stops mobile lead drop-off & verifies ad ROI', scoreBoost: 12, revGain: 2900 },
+        { id: 'f2', title: 'Launch fast site with Hardscape, Drainage & Lake Lanier pages', sub: 'Growth (Days 31-60): Unlocks high-ticket patio & drainage search demand', scoreBoost: 14, revGain: 2300 },
+        { id: 'f3', title: 'Sync 18 directories, expand GBP radius & add GEO schema', sub: 'Foundation Sprint (Days 1-30): Claims Apple, Bing & Nextdoor across Hall County', scoreBoost: 13, revGain: 1850 },
+        { id: 'f4', title: 'Launch guided review playbook & job-site QR door hangers', sub: 'Growth (Days 31-60): Builds 5-star velocity & neighborhood proof', scoreBoost: 9, revGain: 1150 }
       ]
     }
   };
@@ -942,42 +942,39 @@
   };
 
   const renderStudio = () => {
-    const { base, displayName, baseScore, currentScore, revGain, remainingLeak } = getCurrentStudio();
+    const { base, displayName, baseScore, revGain } = getCurrentStudio();
 
-    // Update header & score ring
+    // Update header & score ring (Demo Baseline stays locked; never mutated by toggles)
     $('#studioBizName').textContent = displayName;
     $('#studioBizLoc').textContent = `${base.city} \u00B7 ${base.category}`;
-    $('#studioScore').textContent = currentScore;
+    $('#studioScore').textContent = baseScore;
 
     const ring = $('#scoreRingFg');
     const circ = 264;
-    ring.style.strokeDashoffset = (circ * (1 - currentScore / 100)).toFixed(1);
-    ring.style.stroke = barColor(currentScore);
+    ring.style.strokeDashoffset = (circ * (1 - baseScore / 100)).toFixed(1);
+    ring.style.stroke = barColor(baseScore);
 
     const leakEl = $('#studioBizLeak');
     if (revGain > 0) {
       leakEl.classList.add('is-improved');
-      leakEl.textContent = `Simulated recovery: +${money(revGain)} / mo (${money(remainingLeak)}/mo leak left)`;
+      leakEl.textContent = `Modeled Demo Plan: +${money(revGain)} / mo editable upside (${checkedFixes.size} selected)`;
     } else {
       leakEl.classList.remove('is-improved');
-      leakEl.textContent = `Estimated revenue leaking: ${money(base.baseLeak)} / mo`;
+      leakEl.textContent = `Modeled Demo Scenario: ${money(base.baseLeak)} / mo editable upside`;
     }
 
-    // Render 6 pillar cards
+    // Render 6 pillar cards (Demo Baseline scores stay locked)
     const strip = $('#pillarsStrip');
-    strip.innerHTML = base.pillars.map((p, idx) => {
-      const boosted = Math.min(98, p.score + (checkedFixes.size ? Math.round((currentScore - baseScore) * 0.85) : 0));
-      return `
-        <button type="button" class="pillar-chip ${activeMode === 'inspect' && idx === activePillarIdx ? 'is-on' : ''}" data-pillar="${idx}">
-          <div class="pillar-chip__top">
-            <span class="pillar-chip__name">${p.name}</span>
-            <span class="pillar-chip__score ${scoreClass(boosted)}">${boosted}</span>
-          </div>
-          <div class="pillar-bar"><i style="width:${boosted}%;background:${barColor(boosted)}"></i></div>
-          <span class="pillar-chip__note">${p.note}</span>
-        </button>
-      `;
-    }).join('');
+    strip.innerHTML = base.pillars.map((p, idx) => `
+      <button type="button" class="pillar-chip ${activeMode === 'inspect' && idx === activePillarIdx ? 'is-on' : ''}" data-pillar="${idx}">
+        <div class="pillar-chip__top">
+          <span class="pillar-chip__name">${p.name}</span>
+          <span class="pillar-chip__score ${scoreClass(p.score)}">${p.score}</span>
+        </div>
+        <div class="pillar-bar"><i style="width:${p.score}%;background:${barColor(p.score)}"></i></div>
+        <span class="pillar-chip__note">${p.note}</span>
+      </button>
+    `).join('');
 
     $$('.pillar-chip', strip).forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -994,7 +991,7 @@
     $('#listBroken').innerHTML = base.broken.map((w) => `<li><strong>${w.title}</strong>${w.text}</li>`).join('');
     $('#listWins').innerHTML = base.wins.map((w) => `<li><strong>${w.title}</strong>${w.text}</li>`).join('');
 
-    // View 2: Interactive Fix Studio
+    // View 2: Interactive Action Plan (Demo Scenario)
     const simList = $('#simList');
     simList.innerHTML = base.fixes.map((f) => {
       const on = checkedFixes.has(f.id);
@@ -1005,7 +1002,7 @@
             <span class="sim-item__title">${f.title}</span>
             <span class="sim-item__sub">${f.sub}</span>
           </div>
-          <span class="sim-item__gain">+${money(f.revGain)}/mo<small>+${f.scoreBoost} pts</small></span>
+          <span class="sim-item__gain">+${money(f.revGain)}/mo<small>Modeled</small></span>
         </label>
       `;
     }).join('');
@@ -1018,19 +1015,15 @@
       });
     });
 
-    $('#simProjScore').textContent = `${currentScore} / 100`;
+    $('#simProjScore').textContent = `${baseScore} / 100`;
     $('#simProjRev').textContent = revGain > 0 ? `+${money(revGain)}` : '$0';
     $('#simSummaryNote').textContent = revGain > 0
-      ? `Applying ${checkedFixes.size} quick win${checkedFixes.size > 1 ? 's' : ''} lifts ${displayName} from ${baseScore} to ${currentScore}/100 and recovers roughly ${money(revGain * 12)}/year in missed local demand.`
-      : `Toggle any quick win on the left to model how fixing visibility, web listings, and missed-call capture recovers monthly revenue for ${displayName}.`;
+      ? `Demo Action Plan (${checkedFixes.size} item${checkedFixes.size > 1 ? 's' : ''} selected) models ${money(revGain)}/mo in editable upside for ${displayName}. Open the full Studio to apply crew capacity caps and contribution margin.`
+      : `Select any quick win on the left to build a modeled demo scenario across Maps visibility, directory cleanup, mobile conversion UX, and GA4 attribution for ${displayName}.`;
 
-    // View 3: Channel Inspector
+    // View 3: Channel Inspector (Demo Baseline locked)
     const p = base.pillars[activePillarIdx];
-    const pBoosted = Math.min(98, p.score + (checkedFixes.size ? Math.round((currentScore - baseScore) * 0.85) : 0));
-    const scoreText = checkedFixes.size
-      ? `Projected: ${pBoosted}/100 (up from ${p.score})`
-      : `Score: ${p.score}/100`;
-    $('#inspectEyebrow').textContent = `Channel 0${activePillarIdx + 1} \u00B7 ${p.name} (${scoreText})`;
+    $('#inspectEyebrow').textContent = `Demo Channel 0${activePillarIdx + 1} \u00B7 ${p.name} (Baseline: ${p.score}/100)`;
     $('#inspectTitle').textContent = p.title;
     $('#inspectDesc').textContent = p.desc;
     $('#inspectChecks').innerHTML = p.checks.map((c) => `
@@ -1130,15 +1123,17 @@
 
     const recLow = Math.round((totalLeak * 0.4) / 50) * 50;
     const recHigh = Math.round((totalLeak * 0.6) / 50) * 50;
-    const jobsToCover = Math.max(1, Math.ceil(1850 / job));
+    const growthDefaultRetainer = 3000;
+    const assumedMargin = 0.45;
+    const jobsToCover = Math.max(1, Math.ceil(growthDefaultRetainer / Math.max(1, job * assumedMargin)));
 
     $('#calcTotalLeak').textContent = `${money(totalLeak)} / mo`;
-    $('#calcYearLeak').textContent = `${money(totalLeak * 12)} per year left on the table`;
+    $('#calcYearLeak').textContent = `${money(totalLeak * 12)} per year in editable demo demand`;
     $('#calcLeakCalls').textContent = `${money(callLeak)} / mo`;
     $('#calcLeakMaps').textContent = `${money(mapsLeak)} / mo`;
     $('#calcLeakWeb').textContent = `${money(webLeak)} / mo`;
     $('#calcRecoveryRange').textContent = `${money(recLow)} \u2013 ${money(recHigh)} / mo`;
-    $('#calcPayback').innerHTML = `Recovering just <strong>${jobsToCover} booked ${jobsToCover === 1 ? 'job' : 'jobs'} a month</strong> covers a full done-for-you Pimento Works retainer.`;
+    $('#calcPayback').innerHTML = `At a $3,000/mo Growth retainer (45% contribution margin), <strong>${jobsToCover} booked ${jobsToCover === 1 ? 'job' : 'jobs'} a month</strong> covers the program. Media spend is billed direct with zero markup.`;
   };
 
   [jobIn, missedIn, closeIn, mapsIn].forEach((el) => el.addEventListener('input', updateCalc));
@@ -1163,15 +1158,34 @@
     { id: 'seo', name: 'Local SEO & Google Profile Agency', sub: 'Rankings, GBP & location pages', single: 1200, multi: 2400, on: true },
     { id: 'ads', name: 'Paid Ads Management Fee', sub: 'Google Ads, LSA & Meta management', single: 950, multi: 1800, on: true },
     { id: 'web', name: 'Website Hosting & Maintenance', sub: 'Hosting, edits, speed & security', single: 450, multi: 850, on: true },
-    { id: 'crm', name: 'Call Tracking, CRM & Text-Back', sub: 'CallRail, GoHighLevel, Podium, etc.', single: 350, multi: 650, on: true },
-    { id: 'rev', name: 'Review & Reputation Software', sub: 'Automated review & listing tools', single: 299, multi: 550, on: true },
-    { id: 'ga4', name: 'GA4 & Reporting Freelancer', sub: 'Analytics, dashboards & call attribution', single: 250, multi: 450, on: true },
+    { id: 'trk', name: 'Call Tracking & Attribution SaaS', sub: 'CallRail, WhatConverts & tracking tools', single: 350, multi: 650, on: true },
+    { id: 'rev', name: 'Review & Reputation Software', sub: 'Review monitoring & listing tools', single: 299, multi: 550, on: true },
+    { id: 'ga4', name: 'GA4 & Reporting Freelancer', sub: 'Analytics, dashboards & attribution', single: 250, multi: 450, on: true },
     { id: 'soc', name: 'Social Media & Video Freelancer', sub: 'Monthly reels, posts & local stories', single: 800, multi: 1400, on: false },
     { id: 'nap', name: 'Directory & Citation Sync SaaS', sub: 'Yext, BrightLocal or Uberall fees', single: 150, multi: 350, on: false }
   ];
 
+  const TIER_CONFIG = {
+    single: { name: 'Growth', min: 2500, max: 4500, step: 250, defaultCost: 3000, label: 'Growth retainer range ($2,500-$4,500/mo)' },
+    multi: { name: 'Expansion', min: 5000, max: 8500, step: 250, defaultCost: 6000, label: 'Expansion retainer range ($5,000-$8,500+/mo)' }
+  };
+
   let locTier = 'single';
+  let pwCost = TIER_CONFIG.single.defaultCost;
   const selectedVendors = new Set(VENDORS.filter((v) => v.on).map((v) => v.id));
+  const retainerRangeEl = $('#pwRetainerRange');
+
+  const syncRetainerSlider = () => {
+    const cfg = TIER_CONFIG[locTier];
+    if (!retainerRangeEl) return;
+    retainerRangeEl.min = cfg.min;
+    retainerRangeEl.max = cfg.max;
+    retainerRangeEl.step = cfg.step;
+    retainerRangeEl.value = pwCost;
+    $('#pwTierLabel').textContent = `Pimento Works ${cfg.name} retainer`;
+    $('#pwRetainerRangeLabel').textContent = cfg.label;
+    $('#pwRetainerOut').textContent = `${money(pwCost)}/mo`;
+  };
 
   const renderVendors = () => {
     const grid = $('#vendorGrid');
@@ -1199,29 +1213,37 @@
     });
 
     const totalOld = VENDORS.reduce((sum, v) => sum + (selectedVendors.has(v.id) ? (locTier === 'single' ? v.single : v.multi) : 0), 0);
-    const pwCost = locTier === 'single' ? 1850 : 3250;
     const diff = totalOld - pwCost;
 
     $('#vendorCount').textContent = selectedVendors.size;
     $('#vendorTotal').textContent = `${money(totalOld)}/mo`;
     $('#pwTotal').textContent = `${money(pwCost)}/mo`;
+    if ($('#pwRetainerOut')) $('#pwRetainerOut').textContent = `${money(pwCost)}/mo`;
 
     if (diff > 0) {
       $('#savingsYear').textContent = `${money(diff * 12)} / yr`;
-      $('#savingsNote').textContent = `That is ${money(diff)}/mo back on your bottom line before counting a single newly recovered customer. Ad spend is paid direct to Google and Meta with zero markup.`;
+      $('#savingsNote').textContent = `That is ${money(diff)}/mo back on your bottom line before counting a single newly booked job. Starts with a 30-day Foundation Sprint ($2,500-$4,500 one-time); ad spend is billed direct with zero markup.`;
     } else {
       $('#savingsYear').textContent = `1 Unified System`;
-      $('#savingsNote').textContent = `You replace ${selectedVendors.size || 'separate'} disconnected tools with one senior team, 24/7 lead capture, and live GA4 attribution under one flat monthly retainer.`;
+      $('#savingsNote').textContent = `Replace ${selectedVendors.size || 'separate'} disconnected tools with one senior partner, conversion UX, and GA4 job-level attribution. Starts with a 30-day Foundation Sprint ($2,500-$4,500 one-time); ad spend is separate with zero markup.`;
     }
   };
+
+  retainerRangeEl?.addEventListener('input', () => {
+    pwCost = +retainerRangeEl.value;
+    renderVendors();
+  });
 
   $$('.tier-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       locTier = btn.dataset.tier;
+      pwCost = TIER_CONFIG[locTier].defaultCost;
       $$('.tier-btn').forEach((x) => x.classList.toggle('is-on', x === btn));
+      syncRetainerSlider();
       renderVendors();
     });
   });
+  syncRetainerSlider();
   renderVendors();
 
   /* =========================================================================

@@ -1,0 +1,67 @@
+# Architectural & Product Decisions (`DECISIONS.md`)
+
+Canonical decision log for Pimento Works. Locked decisions require explicit founder approval to revisit.
+
+---
+
+## ADR-001: Locked Brand Identity & Design Tokens
+- **Status:** Locked
+- **Context:** Pimento Works pairs Southern craft warmth on the public marketing site with precision diagnostic instrumentation in the Checkup Studio.
+- **Decision:**
+  - **Public Editorial Palette (`styles.css`):** Warm Paper `#f2e8d2` (`--paper`), Soft Paper `#faf5e8` (`--paper-soft`), Espresso Ink `#221f1a` (`--ink`), Dusk Dark `#1c2219` (`--dusk`), Pimento Red `#a33226` / `#c44234` (`--pimento` / `--pimento-hi`), Deep Pine Green `#3d5635` (`--pine`), Mustard Gold `#cfa14b` (`--gold`).
+  - **Studio Diagnostic Palette (`studio/studio.css`):** Deep Charcoal `#141713` (`--bg`), Instrument Surface `#1c201a` (`--surface`), Raised Surface `#242921` (`--surface-2`), Warm Ink `#f5f1e6` (`--ink`), Pimento `#c94432` / `#e25944`, Pine `#5aa36d`, Gold `#d9ac52`.
+  - **Self-Hosted Typography (`/fonts/`):** `Cabinet Grotesk` (display 500/700/800), `Satoshi` (body 400/500/700), `Gambetta` (editorial serif italic), `Caveat` (handwritten annotations on public site), system monospace for tabular telemetry.
+  - **Editorial Rule:** Zero em dashes across all copy and documentation.
+
+---
+
+## ADR-002: V1 Scope Boundaries & Explicit Exclusions
+- **Status:** Locked
+- **Context:** Early drafts advertised AI receptionists, missed-call text-back, and custom workflow agents, which create high TCPA/compliance risk, operational fragility, and scope creep before the core managed growth engine is proven.
+- **Decision:** V1 focuses strictly on measurable local visibility, conversion UX, reputation velocity, paid local media management, GA4/call/form attribution (plus read-only CRM measurement where supported), and the interactive Checkup Studio / Growth Room with weekly guardrails. AI receptionists, missed-call SMS text-back bots, automated outbound quote follow-up bots, automated customer reactivation bots, and autonomous custom workflow agents are explicitly excluded from V1.
+
+---
+
+## ADR-003: Locked Offer Ladder & Pricing Architecture
+- **Status:** Locked
+- **Context:** Legacy `$1,850/mo` pricing underpriced senior-led delivery and blurred onboarding work with recurring growth operations.
+- **Decision:**
+  - **Free Checkup Studio:** Private interactive diagnostic wedge.
+  - **Foundation Sprint:** `$2,500 - $4,500` one-time (30 days) for core fixes, GBP/NAP cleanup, conversion UX, and GA4/call tracking.
+  - **Growth:** `$2,500 - $4,500/mo` (default `$3,000/mo` in calculators, editable within range) for single-location ongoing managed growth.
+  - **Expansion:** `$5,000 - $8,500+/mo` (default `$6,000/mo` in multi-location comparisons) for 2-5 locations or accelerated multi-channel velocity.
+  - **Enterprise:** Custom pricing for 6+ locations / regional brands.
+  - **Media Spend:** Always paid directly by the client to Google/Meta with zero markup and separated from retainer fees.
+
+---
+
+## ADR-004: Two-Layer Truth UI & Epistemic Integrity
+- **Status:** Locked
+- **Context:** Mixing fictional demo numbers with "Measured" labels or letting interactive toggles fabricate fake `#1` map pins and fake AI citations undermines credibility with discerning local business owners.
+- **Decision:**
+  - Every metric carries an explicit epistemic classification (`Demo Data`, `Observed`, `Modeled`, `Verified`, `Unavailable`).
+  - Fictional presets are strictly labeled `Demo Data`.
+  - Observed/Demo baseline views (5x5 map pins, NAP conflicts, AI verbatim responses, baseline pillar scores) stay **locked** when users toggle interventions.
+  - Toggles update only the **Modeled Scenario**, **Selected Action Plan**, and **30/60/90-Day Roadmap**.
+  - Every Studio includes an inspectable **"How we checked this"** drawer exposing source, timestamp, collection method, and limitations.
+
+---
+
+## ADR-005: Capacity-Aware, Margin-Adjusted ROI Math
+- **Status:** Locked
+- **Context:** Naive revenue calculators exaggerate upside for capacity-constrained trades businesses (e.g., an HVAC crew with only 12 open job slots per month cannot monetize 40 extra leads, and top-line revenue ignores parts/labor costs).
+- **Decision:** All ROI calculators in `studio/` and `packages/schemas` enforce `bookedJobs = min(potentialJobs, monthlyJobCapacity)` and compute **contribution profit** via an editable `contributionMarginPct` slider, deducting the selected Pimento Works retainer honestly for net monthly impact.
+
+---
+
+## ADR-006: Single-DB PostgreSQL + PostGIS + Cloudflare R2
+- **Status:** Locked (Target Stage 1B+ Architecture)
+- **Context:** Splitting transactional data, geo-grid spatial queries, and append-only audit logs across multiple databases increases complexity and tenant-isolation risk.
+- **Decision:** Standardize on **PostgreSQL + PostGIS** as the single source of truth for tenants, businesses, locations, evidence records, 5x5 market cells, opportunities, reports, invitations, and the append-only Growth Ledger. Store binary artifacts (screenshots, redacted JSON snapshots, exports) in **Cloudflare R2** under strict tenant prefixes served via signed, expiring URLs with `X-Robots-Tag: noindex, nofollow`.
+
+---
+
+## ADR-007: Progressive Migration from Static Bridge to Monorepo
+- **Status:** Locked
+- **Context:** Validating the Checkup Studio sales wedge with 5-10 real Metro Atlanta businesses must happen before investing weeks in a full React + Postgres platform rewrite.
+- **Decision:** Keep the zero-build static root site (`index.html`, `styles.css`, `app.js`, `studio/`) intact through Stage 0 and Stage 1A. Build versioned TypeScript + Zod contracts (`packages/schemas`), a lean CLI collector (`tools/collector`), and a signed-link edge worker (`services/studio-edge`) to hydrate live JSON into the existing Studio and upgrade Map Radar to MapLibre GL JS + accessible table toggle. Graduate to the full monorepo (`apps/web`, `apps/ops`, `services/*`, `packages/*`) only after Stage 1A pilot exit gates pass.
