@@ -11,7 +11,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="../llms.txt" />
   <link rel="preload" href="../fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="../styles.css?v=20261208-16" />
+  <link rel="stylesheet" href="../styles.css?v=20261208-27" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -236,7 +236,7 @@
     </section>
 
     <!-- SAMPLE PLAYBOOKS (EXPLICITLY LABELED AS SAMPLE PLANS) -->
-    <section class="work" id="playbooks" aria-labelledby="workTitle">
+    <section class="work pb-sec" id="playbooks" aria-labelledby="workTitle">
       <div class="container">
         <header class="section-head section-head--row">
           <div>
@@ -250,55 +250,90 @@
         </header>
       </div>
 
-      <div class="rail" id="rail" tabindex="0" aria-label="Sample local growth playbooks, scroll horizontally">
-        <article class="case">
-          <div class="case__meta">
-            <span class="tag">Sample Plan &middot; Home Services</span>
-            <h3>HVAC &amp; Lawn Care Group</h3>
-            <p>Consolidate separate SEO, web, and ad retainers into one system: Google Maps top-3 work, Local Services Ads, mobile conversion CRO, and verified GA4 call attribution.</p>
-            <span class="case__kpi">Sample Plan &middot; Cost Per Booked Job</span>
+      <div class="rail pb-rail" id="rail" tabindex="0" aria-label="Sample local growth playbooks, click any card to inspect its 90-day blueprint">
+        <button type="button" class="pb-card is-on" data-pb="0" aria-pressed="true">
+          <div class="pb-card__top">
+            <span class="pb-tag">Home Services</span>
+            <span class="pb-kpi">Cost / Booked Job</span>
           </div>
-        </article>
+          <h3>HVAC &amp; Lawn Care Group</h3>
+          <p>Consolidate separate SEO, web, and ad retainers into one system: Google Maps top-3 work, Local Services Ads, mobile CRO, and verified GA4 call attribution.</p>
+          <span class="pb-card__foot">Inspect 90-day blueprint &darr;</span>
+        </button>
 
-        <article class="case">
-          <div class="case__meta">
-            <span class="tag">Sample Plan &middot; Dental &amp; Medical</span>
-            <h3>Two-Location Family Practice</h3>
-            <p>Unify website speed, GA4 booking attribution, bilingual English/Spanish campaigns, HIPAA-safe non-PHI review replies, and AI search schema across ChatGPT, Claude, Gemini, Perplexity, and Google AI.</p>
-            <span class="case__kpi">Sample Plan &middot; Unified Attribution</span>
+        <button type="button" class="pb-card" data-pb="1" aria-pressed="false">
+          <div class="pb-card__top">
+            <span class="pb-tag">Dental &amp; Medical</span>
+            <span class="pb-kpi">Unified Attribution</span>
           </div>
-        </article>
+          <h3>Two-Location Family Practice</h3>
+          <p>Unify website speed, GA4 booking attribution, bilingual English/Spanish campaigns, HIPAA-safe non-PHI review replies, and AI search schema across 5 surfaces.</p>
+          <span class="pb-card__foot">Inspect 90-day blueprint &darr;</span>
+        </button>
 
-        <article class="case">
-          <div class="case__meta">
-            <span class="tag">Sample Plan &middot; Bakery &amp; Retail</span>
-            <h3>Neighborhood Bakery</h3>
-            <p>Clean mismatched directory hours across Apple Maps and Yelp, refresh Google Business Profile weekly, and build dedicated catering order pages with GA4 conversion tracking.</p>
-            <span class="case__kpi">Sample Plan &middot; Local Foot Traffic</span>
+        <button type="button" class="pb-card" data-pb="2" aria-pressed="false">
+          <div class="pb-card__top">
+            <span class="pb-tag">Bakery &amp; Retail</span>
+            <span class="pb-kpi">Local Foot Traffic</span>
           </div>
-        </article>
+          <h3>Neighborhood Bakery</h3>
+          <p>Clean mismatched directory hours across Apple Maps and Yelp, refresh Google Business Profile weekly, and build dedicated catering order pages with GA4 tracking.</p>
+          <span class="pb-card__foot">Inspect 90-day blueprint &darr;</span>
+        </button>
 
-        <article class="case">
-          <div class="case__meta">
-            <span class="tag">Sample Plan &middot; Salon &amp; Barber</span>
-            <h3>Multi-Chair Barbershop</h3>
-            <p>Two-tap mobile booking site, counter QR review velocity routine, and full Google Business Profile category and photo optimization.</p>
-            <span class="case__kpi">Sample Plan &middot; Review Velocity</span>
+        <button type="button" class="pb-card" data-pb="3" aria-pressed="false">
+          <div class="pb-card__top">
+            <span class="pb-tag">Salon &amp; Barber</span>
+            <span class="pb-kpi">Review Velocity</span>
           </div>
-        </article>
+          <h3>Multi-Chair Barbershop</h3>
+          <p>Two-tap mobile booking site, counter QR review velocity routine, and full Google Business Profile category and weekly photo optimization.</p>
+          <span class="pb-card__foot">Inspect 90-day blueprint &darr;</span>
+        </button>
 
-        <article class="case">
-          <div class="case__meta">
-            <span class="tag">Sample Plan &middot; Restaurant</span>
-            <h3>Corner Taqueria &amp; Catering</h3>
-            <p>Sub-second mobile menu replacing slow PDFs, dedicated catering inquiry pages with GA4 tracking, and bilingual local search across Savannah and Chatham County.</p>
-            <span class="case__kpi">Sample Plan &middot; Catering Leads</span>
+        <button type="button" class="pb-card" data-pb="4" aria-pressed="false">
+          <div class="pb-card__top">
+            <span class="pb-tag">Restaurant</span>
+            <span class="pb-kpi">Catering Leads</span>
           </div>
-        </article>
+          <h3>Corner Taqueria &amp; Catering</h3>
+          <p>Sub-second mobile menu replacing slow PDFs, dedicated catering inquiry pages with GA4 tracking, and bilingual local search across Savannah and Chatham County.</p>
+          <span class="pb-card__foot">Inspect 90-day blueprint &darr;</span>
+        </button>
       </div>
 
       <div class="container">
-        <p class="sample-badge"><strong>Sample Plans (Demo Data)</strong> These are illustrative 90-day playbooks showing how we structure local engagements, not published client case studies.</p>
+        <div class="pb-drawer" id="pbDrawer" aria-live="polite">
+          <div class="pb-drawer__head">
+            <div>
+              <span class="pb-drawer__eyebrow" id="pbEyebrow">Sample Playbook (Demo Data) &middot; Home Services</span>
+              <h3 class="pb-drawer__title" id="pbTitle">HVAC &amp; Lawn Care Group</h3>
+            </div>
+            <div class="pb-drawer__actions">
+              <a class="btn btn--pimento btn--sm" id="pbStudioLink" href="../studio/?preset=hvac">
+                <span>Open live Studio demo</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="pb-phases">
+            <div class="pb-phase">
+              <span class="pb-phase__k">Days 1-30 &middot; Foundation Sprint</span>
+              <p id="pbD30">Fix 14 directory conflicts, rebuild mobile landing page under 1.2s LCP, verify GA4 call &amp; form attribution, and complete 14-day zero-downtime vendor switchover.</p>
+            </div>
+            <div class="pb-phase">
+              <span class="pb-phase__k">Days 31-60 &middot; Maps &amp; AI Search</span>
+              <p id="pbD60">Publish city &amp; emergency service pages, add LocalBusiness JSON-LD schema for ChatGPT, Claude, Gemini, Perplexity &amp; Google AI, and launch L2 review replies.</p>
+            </div>
+            <div class="pb-phase">
+              <span class="pb-phase__k">Days 61-90 &middot; Scale &amp; Scorecard</span>
+              <p id="pbD90">Shift ad budget toward lowest cost-per-booked-job neighborhoods, run weekly Layer A spend guardrails, and review monthly booked-job unit economics.</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="sample-badge"><strong>Sample Plans (Demo Data)</strong> These are illustrative 90-day playbooks showing how we structure local engagements, not published client case studies. Click any card above to inspect its blueprint or open the matching Checkup Studio demo.</p>
       </div>
     </section>
   </main>
@@ -362,6 +397,6 @@
     </div>
   </dialog>
 
-  <script src="../app.js?v=20261208-16" defer></script>
+  <script src="../app.js?v=20261208-27" defer></script>
 </body>
 </html>

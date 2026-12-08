@@ -1759,4 +1759,90 @@
       try { navigator.modelContext.registerTool(tool); } catch {}
     });
   }
+
+  /* ---------- Interactive 90-Day Playbook Blueprint Drawer (about/index.html) ---------- */
+  const pbDrawer = $('#pbDrawer');
+  const pbCards = $$('.pb-card');
+  if (pbDrawer && pbCards.length) {
+    const PB_DATA = [
+      {
+        eyebrow: 'Sample Playbook (Demo Data) · Home Services',
+        title: 'HVAC & Lawn Care Group',
+        href: '../studio/?preset=hvac',
+        cta: 'Open live HVAC Studio demo',
+        d30: 'Fix 14 directory conflicts, rebuild mobile landing page under 1.2s LCP, verify GA4 call & form attribution, and complete 14-day zero-downtime vendor switchover.',
+        d60: 'Publish city & emergency service pages, add LocalBusiness JSON-LD schema for ChatGPT, Claude, Gemini, Perplexity & Google AI, and launch L2 review replies.',
+        d90: 'Shift ad budget toward lowest cost-per-booked-job neighborhoods, run weekly Layer A spend guardrails, and review monthly booked-job unit economics.'
+      },
+      {
+        eyebrow: 'Sample Playbook (Demo Data) · Dental & Medical',
+        title: 'Two-Location Family Practice',
+        href: '../studio/?preset=dental',
+        cta: 'Open live Dental Studio demo',
+        d30: 'Separate location GBP profiles, verify GA4 appointment request tracking, launch bilingual EN/ES landing pages, and enforce strict non-PHI review reply templates.',
+        d60: 'Build dedicated procedure pages (implants, pediatrics, emergency) with MedicalClinic schema across all 5 AI search surfaces and clean citation mismatches.',
+        d90: 'Track new-patient cost by location and language channel, cut non-converting search terms weekly, and review capacity-capped chair utilization.'
+      },
+      {
+        eyebrow: 'Sample Playbook (Demo Data) · Bakery & Retail',
+        title: 'Neighborhood Bakery',
+        href: '../studio/?preset=bakery',
+        cta: 'Open live Bakery Studio demo',
+        d30: 'Lock canonical hours across Google, Apple Maps, and Yelp, replace slow PDF menus with fast mobile HTML, and launch a 2-tap catering inquiry page.',
+        d60: 'Refresh GBP weekly with fresh pastry & seasonal catering photos, deploy local schema for AI food recommendations, and set up counter QR review routine.',
+        d90: 'Measure walk-in direction requests alongside catering form conversions, expand seasonal high-margin catering pages, and track repeat local visibility.'
+      },
+      {
+        eyebrow: 'Sample Playbook (Demo Data) · Salon & Barber',
+        title: 'Multi-Chair Barbershop',
+        href: '../studio/?preset=lawn',
+        cta: 'Open live Sample Studio demo',
+        d30: 'Deploy sub-second 2-tap mobile booking site, optimize GBP primary/secondary categories and service menu, and clean duplicate local listings.',
+        d60: 'Roll out chair-side QR review routine with 100% human-approved owner replies, add neighborhood service pages, and publish weekly cut-gallery updates.',
+        d90: 'Track booked appointments by neighborhood, fill mid-week chair gaps with targeted local search ads, and review cost-per-booked-chair monthly.'
+      },
+      {
+        eyebrow: 'Sample Playbook (Demo Data) · Restaurant',
+        title: 'Corner Taqueria & Catering',
+        href: '../studio/?preset=bakery',
+        cta: 'Open live Sample Studio demo',
+        d30: 'Replace slow PDF menu with instant mobile menu, launch dedicated corporate & event catering pages with GA4 tracking, and lock Google & Apple Maps hours.',
+        d60: 'Publish bilingual English/Spanish local pages across Savannah & Chatham County, add Restaurant + Menu schema for AI search, and launch weekly GBP updates.',
+        d90: 'Grow high-ticket catering inquiries with verified conversion tracking, monitor review velocity weekly, and report exact cost per catering lead.'
+      }
+    ];
+
+    const selectPb = (idx) => {
+      const d = PB_DATA[idx];
+      if (!d) return;
+      pbCards.forEach((c, i) => {
+        const on = i === idx;
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      if ($('#pbEyebrow')) $('#pbEyebrow').textContent = d.eyebrow;
+      if ($('#pbTitle')) $('#pbTitle').textContent = d.title;
+      if ($('#pbD30')) $('#pbD30').textContent = d.d30;
+      if ($('#pbD60')) $('#pbD60').textContent = d.d60;
+      if ($('#pbD90')) $('#pbD90').textContent = d.d90;
+      const link = $('#pbStudioLink');
+      if (link) {
+        link.href = d.href;
+        const sp = $('span', link);
+        if (sp) sp.textContent = d.cta;
+      }
+    };
+
+    pbCards.forEach((c, i) => {
+      c.addEventListener('click', () => selectPb(i));
+      if (!reduce) {
+        c.addEventListener('pointermove', (e) => {
+          const r = c.getBoundingClientRect();
+          c.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          c.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        });
+      }
+    });
+  }
 })();
+

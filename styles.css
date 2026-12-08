@@ -5999,6 +5999,172 @@ p, li { text-wrap: pretty; }
   .st-live-pill i { animation: none; }
 }
 
+/* ==========================================================================
+   2026 Frontier Sample Playbook Deck & 90-Day Blueprint Drawer (about/)
+   ========================================================================== */
+.pb-rail {
+  display: flex !important;
+  gap: 1.05rem !important;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 0.5rem clamp(1.25rem, 5vw, 4rem) 1.5rem !important;
+}
+.pb-card {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 min(82vw, 340px);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  padding: 1.45rem;
+  border-radius: 22px;
+  border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 16px 36px -26px rgba(34, 31, 26, 0.22);
+  transition: transform 0.32s var(--ease), border-color 0.25s ease, box-shadow 0.32s var(--ease), opacity 0.25s ease, background 0.25s ease;
+}
+.pb-rail:has(.pb-card:hover) .pb-card:not(:hover):not(.is-on) { opacity: 0.76; }
+.pb-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in oklch, var(--ink) 28%, transparent);
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--gold) 20%, transparent), transparent 68%),
+    var(--white);
+}
+.pb-card.is-on {
+  background:
+    radial-gradient(280px circle at var(--mx, 80%) var(--my, 15%), rgba(244, 209, 128, 0.16), transparent 65%),
+    radial-gradient(300px circle at 10% 95%, rgba(90, 163, 109, 0.16), transparent 62%),
+    #141713;
+  color: #f5f1e6;
+  border-color: rgba(244, 209, 128, 0.5);
+  box-shadow: 0 28px 56px -28px rgba(20, 23, 19, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.pb-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pb-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--pine);
+}
+.pb-card.is-on .pb-tag { color: #9fe0ad; }
+.pb-kpi {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--gold) 20%, transparent);
+  color: #6d4f10;
+}
+.pb-card.is-on .pb-kpi {
+  background: rgba(244, 209, 128, 0.18);
+  border: 1px solid rgba(244, 209, 128, 0.4);
+  color: #f4d180;
+}
+.pb-card h3 {
+  margin: 0.85rem 0 0;
+  font-family: var(--f-display);
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+.pb-card p {
+  margin: 0.55rem 0 1.15rem;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.pb-card.is-on p { color: rgba(245, 241, 230, 0.78); }
+.pb-card__foot {
+  margin-top: auto;
+  font-family: var(--f-display);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--pine);
+}
+.pb-card.is-on .pb-card__foot { color: #f4d180; }
+
+/* Live 30/60/90-Day Blueprint Drawer */
+.pb-drawer {
+  container-type: inline-size;
+  margin-top: 0.5rem;
+  margin-bottom: 1.4rem;
+  padding: clamp(1.35rem, 2.8vw, 2rem);
+  border-radius: 24px;
+  background:
+    radial-gradient(540px circle at 92% 0%, rgba(207, 161, 75, 0.14), transparent 55%),
+    radial-gradient(500px circle at 8% 100%, rgba(90, 163, 109, 0.14), transparent 55%),
+    #141713;
+  color: #f5f1e6;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 32px 68px -32px rgba(20, 23, 19, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.pb-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.pb-drawer__eyebrow {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f4d180;
+}
+.pb-drawer__title {
+  margin: 0.25rem 0 0;
+  font-family: var(--f-display);
+  font-size: clamp(1.3rem, 1.05rem + 0.8vw, 1.75rem);
+  color: #f5f1e6;
+}
+.pb-phases {
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+.pb-phase {
+  padding: 1rem 1.05rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.pb-phase__k {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9fe0ad;
+  margin-bottom: 0.45rem;
+}
+.pb-phase p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.52;
+  color: rgba(245, 241, 230, 0.86);
+}
+@container (max-width: 800px) {
+  .pb-phases { grid-template-columns: minmax(0, 1fr); }
+}
+
+
 
 
 
