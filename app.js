@@ -1066,17 +1066,17 @@
 
       if (combined >= 0) {
         if (lbl) lbl.textContent = 'Combined monthly bottom-line impact (modeled)';
-        head.textContent = `+${money(combined)} / mo`;
+        head.innerHTML = `+${money(combined)}/mo <span class="bills-result__yr">(+${money(combined * 12)}/yr)</span>`;
         if (billDiff > 0) {
-          body.textContent = `${money(billDiff)}/mo in direct bill savings (${money(billDiff * 12)}/yr) plus ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs (${money(combined * 12)}/yr total).`;
+          body.textContent = `+${money(billDiff)}/mo in direct bill savings (${money(sum)}/mo minus ${money(currentRetainerFee)}/mo) + ${money(currentJobProfit)}/mo in modeled profit from new booked jobs.`;
         } else if (billDiff === 0) {
-          body.textContent = `Same monthly bill, plus ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs (${money(combined * 12)}/yr).`;
+          body.textContent = `Same monthly bill, plus +${money(currentJobProfit)}/mo in modeled profit from new booked jobs.`;
         } else {
-          body.textContent = `Our retainer is ${money(-billDiff)}/mo more than your current bills, offset by ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs.`;
+          body.textContent = `Our retainer is ${money(-billDiff)}/mo more than your current bills, offset by +${money(currentJobProfit)}/mo in modeled profit from new booked jobs.`;
         }
       } else {
         if (lbl) lbl.textContent = 'Net monthly difference (modeled)';
-        head.textContent = `${money(combined)} / mo`;
+        head.innerHTML = `${money(combined)}/mo <span class="bills-result__yr">(${money(combined * 12)}/yr)</span>`;
         body.textContent = `At these numbers we would cost ${money(-combined)}/mo more even after modeled new jobs. We would tell you that plainly on the call.`;
       }
     };
