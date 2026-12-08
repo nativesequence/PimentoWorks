@@ -2044,26 +2044,46 @@
     });
   }
 
-  /* ---------- Floating Frosted-Glass Header Dock (.site-header.is-scrolled) ---------- */
+  /* ---------- Floating Frosted-Glass Header Dock + Jump-to-Top Button ---------- */
   const siteHeader = $('#header');
-  if (siteHeader) {
+  const bttBtn = $('#backToTop');
+  const bttRingFg = $('#bttRingFg');
+  const BTT_CIRC = 2 * Math.PI * 19; // ~119.38
+  if (bttRingFg) {
+    bttRingFg.style.strokeDasharray = `${BTT_CIRC}`;
+    bttRingFg.style.strokeDashoffset = `${BTT_CIRC}`;
+  }
+  if (siteHeader || bttBtn) {
     let headerTick = false;
-    const syncHeader = () => {
+    const syncScrollChrome = () => {
       headerTick = false;
       const y = window.scrollY || 0;
-      siteHeader.classList.toggle('is-scrolled', y > 28);
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
-      siteHeader.style.setProperty('--scroll-pct', `${pct.toFixed(1)}%`);
+      const frac = Math.min(1, Math.max(0, y / maxScroll));
+      if (siteHeader) {
+        siteHeader.classList.toggle('is-scrolled', y > 28);
+        siteHeader.style.setProperty('--scroll-pct', `${(frac * 100).toFixed(1)}%`);
+      }
+      if (bttBtn) {
+        const show = y > 480;
+        bttBtn.hidden = !show;
+        bttBtn.classList.toggle('is-vis', show);
+        if (bttRingFg) {
+          bttRingFg.style.strokeDashoffset = `${(BTT_CIRC * (1 - frac)).toFixed(1)}`;
+        }
+      }
     };
     window.addEventListener('scroll', () => {
       if (!headerTick) {
         headerTick = true;
-        requestAnimationFrame(syncHeader);
+        requestAnimationFrame(syncScrollChrome);
       }
     }, { passive: true });
-    window.addEventListener('resize', syncHeader, { passive: true });
-    syncHeader();
+    window.addEventListener('resize', syncScrollChrome, { passive: true });
+    bttBtn?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
+    syncScrollChrome();
   }
 })();
 

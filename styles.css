@@ -6808,6 +6808,74 @@ p, li { text-wrap: pretty; }
   .scope-form__row { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Floating Frosted-Glass Jump-to-Top Button */
+.btt-btn {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 1.75rem);
+  bottom: clamp(1rem, 2.5vw, 1.75rem);
+  z-index: 55;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(252, 248, 240, 0.78);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  color: var(--ink);
+  box-shadow:
+    0 16px 36px -14px rgba(20, 23, 19, 0.42),
+    0 0 0 1px rgba(28, 34, 25, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(12px) scale(0.92);
+  transition: opacity 0.28s var(--ease), transform 0.28s var(--ease), background-color 0.2s ease, color 0.2s ease;
+}
+.btt-btn[hidden] { display: none !important; }
+.btt-btn.is-vis { opacity: 1; transform: translateY(0) scale(1); }
+.btt-btn:hover {
+  background: #141713;
+  color: #f5f1e6;
+  border-color: rgba(244, 209, 128, 0.5);
+  transform: translateY(-3px) scale(1.04);
+}
+.btt-ring {
+  position: absolute;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.btt-ring__bg {
+  fill: none;
+  stroke: rgba(28, 34, 25, 0.08);
+  stroke-width: 2.2;
+}
+.btt-ring__fg {
+  fill: none;
+  stroke: var(--pimento);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+.btt-btn:hover .btt-ring__fg { stroke: #f4d180; }
+.btt-arrow {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  position: relative;
+  z-index: 1;
+}
+
+
 
 
 

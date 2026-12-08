@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-36" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-37" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -1458,6 +1458,14 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-33" defer></script>
+  <button type="button" class="btt-btn" id="backToTop" aria-label="Jump to top" hidden>
+    <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
+      <circle class="btt-ring__bg" cx="22" cy="22" r="19" />
+      <circle class="btt-ring__fg" id="bttRingFg" cx="22" cy="22" r="19" />
+    </svg>
+    <svg class="btt-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-5 5 5-5 5 5" /></svg>
+  </button>
+
+  <script src="./app.js?v=20261208-37" defer></script>
 </body>
 </html>
