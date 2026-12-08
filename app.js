@@ -1062,11 +1062,15 @@
       const head = $('#billsHeadline');
       const body = $('#billsBody');
       const lbl = $('#billsImpactLbl');
+      const annEl = $('#billsAnnual');
+      const annBox = $('#billsAnnualBox');
       head.classList.toggle('is-more', combined < 0);
+      if (annBox) annBox.classList.toggle('is-more', combined < 0);
 
       if (combined >= 0) {
         if (lbl) lbl.textContent = 'Combined monthly bottom-line impact (modeled)';
-        head.innerHTML = `+${money(combined)}/mo <span class="bills-result__yr">(+${money(combined * 12)}/yr)</span>`;
+        head.textContent = `+${money(combined)}/mo`;
+        if (annEl) annEl.textContent = `+${money(combined * 12)}/yr`;
         if (billDiff > 0) {
           body.textContent = `+${money(billDiff)}/mo in direct bill savings (${money(sum)}/mo minus ${money(currentRetainerFee)}/mo) + ${money(currentJobProfit)}/mo in modeled profit from new booked jobs.`;
         } else if (billDiff === 0) {
@@ -1076,7 +1080,8 @@
         }
       } else {
         if (lbl) lbl.textContent = 'Net monthly difference (modeled)';
-        head.innerHTML = `${money(combined)}/mo <span class="bills-result__yr">(${money(combined * 12)}/yr)</span>`;
+        head.textContent = `${money(combined)}/mo`;
+        if (annEl) annEl.textContent = `${money(combined * 12)}/yr`;
         body.textContent = `At these numbers we would cost ${money(-combined)}/mo more even after modeled new jobs. We would tell you that plainly on the call.`;
       }
     };
