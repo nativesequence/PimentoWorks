@@ -1,5 +1,6 @@
 # Cloudflare Worker template for the Pimento Works edge (Studio gateway, intake, read receipts, AI answers, push alerts).
-# Copy to wrangler.toml (do not commit secrets). Secrets go in with `npx wrangler secret put NAME`:
+# Easiest: run `node services/studio-edge/scripts/setup.mjs`, which creates wrangler.toml from this file and stores the secrets.
+# By hand: copy to wrangler.toml (do not commit secrets). Secrets go in with `npx wrangler secret put NAME`:
 #   STUDIO_SIGNING_SECRET   signs private checkup links (required)
 #   ADMIN_KEY               owner key for /pipeline/ and /api/ops/* (32+ random characters)
 #   TURNSTILE_SECRET        Cloudflare Turnstile secret (optional, turns on the bot check)
