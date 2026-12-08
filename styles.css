@@ -4046,23 +4046,24 @@ p, li { text-wrap: pretty; }
   padding: 1.05rem 1.15rem 1.15rem;
   border-radius: 18px;
   border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent);
-  background:
-    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--pimento) 9%, transparent), transparent 65%),
-    color-mix(in oklch, var(--paper-soft) 84%, var(--white));
-  transition: transform 0.35s var(--ease), border-color 0.3s ease, background-color 0.3s ease, box-shadow 0.35s var(--ease), opacity 0.25s ease;
+  background: color-mix(in oklch, var(--paper-soft) 88%, var(--white));
+  transition: transform 0.35s var(--ease), border-color 0.3s ease, background 0.3s ease, box-shadow 0.35s var(--ease), opacity 0.25s ease;
   cursor: pointer;
 }
 .wf-steps:has(.wf-step:hover) .wf-step:not(:hover):not(.is-on) {
-  opacity: 0.72;
+  opacity: 0.74;
 }
 .wf-step:hover {
   transform: translateY(-2px);
   border-color: color-mix(in oklch, var(--ink) 28%, transparent);
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--gold) 18%, transparent), transparent 68%),
+    var(--white);
   box-shadow: 0 14px 32px -22px rgba(28, 34, 25, 0.28);
 }
 .wf-step.is-on {
   background:
-    radial-gradient(280px circle at var(--mx, 30%) var(--my, 20%), color-mix(in oklch, var(--pimento) 10%, transparent), transparent 70%),
+    radial-gradient(280px circle at var(--mx, 30%) var(--my, 20%), color-mix(in oklch, var(--gold) 16%, transparent), transparent 70%),
     var(--white);
   border-color: color-mix(in oklch, var(--pimento) 65%, transparent);
   box-shadow: 0 22px 44px -26px rgba(163, 50, 38, 0.28), 0 0 0 1px color-mix(in oklch, var(--pimento) 18%, transparent);
@@ -5305,17 +5306,18 @@ p, li { text-wrap: pretty; }
   padding: 1.7rem !important;
   border-radius: 24px !important;
   border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent) !important;
-  background:
-    radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklch, var(--pimento) 8%, transparent), transparent 68%),
-    var(--white) !important;
+  background: var(--white) !important;
   box-shadow: 0 18px 40px -28px rgba(34, 31, 26, 0.2);
-  transition: transform 0.35s var(--ease), border-color 0.3s ease, box-shadow 0.35s var(--ease), opacity 0.25s ease;
+  transition: transform 0.35s var(--ease), border-color 0.3s ease, box-shadow 0.35s var(--ease), opacity 0.25s ease, background 0.3s ease;
 }
 .pr-grid:has(.pr-card:hover) .pr-card:not(:hover) {
   opacity: 0.78;
 }
 .pr-card:hover {
   transform: translateY(-5px);
+  background:
+    radial-gradient(280px circle at var(--mx, 50%) var(--my, 30%), color-mix(in oklch, var(--gold) 18%, transparent), transparent 68%),
+    var(--white) !important;
   border-color: color-mix(in oklch, var(--ink) 28%, transparent) !important;
   box-shadow: 0 28px 56px -30px rgba(34, 31, 26, 0.32);
 }
@@ -5598,16 +5600,17 @@ p, li { text-wrap: pretty; }
   padding: 1.05rem 1.15rem !important;
   border-radius: 18px !important;
   border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent) !important;
-  background:
-    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--pimento) 8%, transparent), transparent 65%),
-    color-mix(in oklch, var(--paper-soft) 86%, var(--white)) !important;
+  background: var(--paper-soft) !important;
   cursor: pointer;
-  transition: transform 0.3s var(--ease), border-color 0.25s ease, box-shadow 0.3s var(--ease), opacity 0.25s ease;
+  transition: transform 0.3s var(--ease), border-color 0.25s ease, box-shadow 0.3s var(--ease), opacity 0.25s ease, background 0.25s ease;
 }
-.sw-rail:has(.sw-step:hover) .sw-step:not(:hover):not(.is-on) { opacity: 0.74; }
+.sw-rail:has(.sw-step:hover) .sw-step:not(:hover):not(.is-on) { opacity: 0.78; }
 .sw-step:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in oklch, var(--ink) 26%, transparent) !important;
+  border-color: color-mix(in oklch, var(--pine) 40%, transparent) !important;
+  background:
+    radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--gold) 18%, transparent), transparent 68%),
+    var(--white) !important;
 }
 .sw-step.is-on {
   background:
@@ -5624,9 +5627,9 @@ p, li { text-wrap: pretty; }
   font-family: var(--f-display);
   font-size: 0.76rem;
   font-weight: 800;
-  color: var(--pimento);
-  background: color-mix(in oklch, var(--pimento) 10%, var(--paper));
-  border: 1px solid color-mix(in oklch, var(--pimento) 22%, transparent);
+  color: var(--pine);
+  background: color-mix(in oklch, var(--pine) 10%, var(--paper));
+  border: 1px solid color-mix(in oklch, var(--pine) 22%, transparent);
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 .sw-step.is-on .sw-step__day {
@@ -5710,17 +5713,23 @@ p, li { text-wrap: pretty; }
   color: #9fe0ad;
 }
 .sw-vault__tag { font-size: 0.7rem; font-weight: 700; color: #f4d180; text-transform: uppercase; letter-spacing: 0.05em; }
-.sw-vault h3 { font-family: var(--f-display); font-size: 1.4rem; color: #f5f1e6; margin: 0; }
+.sw-vault h3 { font-family: var(--f-display); font-size: 1.4rem; color: #f5f1e6 !important; margin: 0; }
+.trust-card.sw-vault .sw-vault__list,
 .sw-vault__list {
   list-style: none !important;
   padding: 0 !important;
   margin: 0.95rem 0 1.25rem !important;
   display: grid;
-  gap: 0.62rem;
-  font-size: 0.88rem;
-  color: rgba(245, 241, 230, 0.84);
+  gap: 0.68rem;
+  font-size: 0.9rem;
+  color: rgba(245, 241, 230, 0.92) !important;
 }
-.sw-vault__list li { position: relative; padding-left: 1.35rem; line-height: 1.48; }
+.trust-card.sw-vault .sw-vault__list li {
+  position: relative;
+  padding-left: 1.35rem;
+  line-height: 1.5;
+  color: rgba(245, 241, 230, 0.92) !important;
+}
 .sw-vault__list li::before {
   content: '';
   position: absolute;
