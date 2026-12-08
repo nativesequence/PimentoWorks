@@ -2041,17 +2041,16 @@ section { position: relative; }
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Fluid typographic balance & tactile editorial paper grain */
+/* Fluid typographic balance & crisp frosted header */
 h1, h2, .section-title, .intro__line { text-wrap: balance; }
 p, li { text-wrap: pretty; }
-.hero__grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
-  opacity: 0.65;
-  mix-blend-mode: multiply;
+.header.is-scrolled {
+  background: rgba(242, 232, 210, 0.94);
 }
 @supports (color: color-mix(in oklch, red 50%, white)) {
   .status-card {
-    background: color-mix(in oklch, var(--paper-soft) 92%, var(--gold) 8%);
+    background: color-mix(in oklch, var(--espresso) 92%, var(--dusk) 8%);
+    color: var(--white);
   }
   .studio-shell {
     border-color: color-mix(in oklch, var(--white) 14%, var(--gold) 10%);
