@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-20" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-21" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -555,40 +555,82 @@
           </p>
         </div>
 
-        <div class="checkup-card">
-          <div class="checkup-card__top">
-            <div>
-              <h3 class="checkup-card__biz" id="previewBizTitle">Peachtree Comfort HVAC</h3>
-              <p class="checkup-card__meta">Decatur, GA &middot; Sample report (Overall 51 / 100) &middot; Demo Data</p>
+        <div class="checkup-card ck-studio">
+          <div class="ck-head">
+            <div class="ck-head__left">
+              <div class="ck-dial" style="--score: 51" aria-label="Overall sample score 51 out of 100">
+                <div class="ck-dial__inner">
+                  <strong>51</strong>
+                  <span>/100</span>
+                </div>
+              </div>
+              <div>
+                <div class="ck-badges">
+                  <span class="ck-live-pill"><i aria-hidden="true"></i>Checkup Studio Preview</span>
+                  <span class="ck-demo-pill">Demo Data &middot; Baseline Locked</span>
+                </div>
+                <h3 class="checkup-card__biz ck-biz" id="previewBizTitle">Peachtree Comfort HVAC</h3>
+                <p class="checkup-card__meta ck-meta">Decatur, GA &middot; 6-pillar diagnostic snapshot</p>
+              </div>
             </div>
-            <div class="checkup-name-try">
-              <label for="previewNameInput">Try it with your name</label>
-              <input id="previewNameInput" type="text" placeholder="Your business name" autocomplete="off" />
+            <div class="checkup-name-try ck-try">
+              <label for="previewNameInput">Preview with your shop name</label>
+              <input id="previewNameInput" type="text" placeholder="Type your business name..." autocomplete="off" />
             </div>
           </div>
 
-          <div class="pill-tabs" role="tablist" aria-label="Sample checkup views">
-            <button type="button" role="tab" class="pill-tab is-on" id="ct-report" aria-controls="cp-report" aria-selected="true" data-ctab="report">The report (6 pillars)</button>
-            <button type="button" role="tab" class="pill-tab" id="ct-plan" aria-controls="cp-plan" aria-selected="false" tabindex="-1" data-ctab="plan">The 30-day plan</button>
+          <div class="ck-toolbar">
+            <div class="pill-tabs ck-tabs" role="tablist" aria-label="Sample checkup views">
+              <button type="button" role="tab" class="pill-tab is-on" id="ct-report" aria-controls="cp-report" aria-selected="true" data-ctab="report">The report (6 pillars)</button>
+              <button type="button" role="tab" class="pill-tab" id="ct-plan" aria-controls="cp-plan" aria-selected="false" tabindex="-1" data-ctab="plan">The 30-day plan</button>
+            </div>
+            <span class="ck-hint" id="ckTabHint">Click any pillar to inspect the finding &amp; Day-1 fix</span>
           </div>
 
           <div class="checkup-panel" id="cp-report" role="tabpanel" aria-labelledby="ct-report">
-            <div class="pillar-grid" id="previewPillarGrid"></div>
-          </div>
-
-          <div class="checkup-panel" id="cp-plan" role="tabpanel" aria-labelledby="ct-plan" hidden>
-            <div class="wins-grid">
-              <div class="wins-list" id="previewWinsList"></div>
-              <div class="wins-summary">
-                <p class="wins-summary__lbl">Modeled upside from the moves you picked</p>
-                <p class="wins-summary__val"><strong id="previewWinsTotal">$6,800</strong><span> /mo</span></p>
-                <p class="wins-summary__note">Demo baseline stays locked at 51/100. Your real report uses your observed numbers and crew capacity.</p>
+            <div class="pillar-grid ck-pillars" id="previewPillarGrid"></div>
+            <div class="ck-inspector" id="ckInspector" aria-live="polite">
+              <div class="ck-inspector__head">
+                <span class="ck-inspector__k" id="ckInspTitle">AI Search (GEO) &middot; 32 / 100</span>
+                <span class="ck-inspector__sev is-bad" id="ckInspSev">Critical gap</span>
+              </div>
+              <div class="ck-inspector__cols">
+                <div>
+                  <small>Observed (Demo Data)</small>
+                  <p id="ckInspObs">Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.</p>
+                </div>
+                <div>
+                  <small>30-Day Foundation Sprint Fix</small>
+                  <p id="ckInspFix">Publish structured city &amp; service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div class="checkup-capture">
-            <form class="checkup-capture__form" id="previewEmailForm" novalidate>
+          <div class="checkup-panel" id="cp-plan" role="tabpanel" aria-labelledby="ct-plan" hidden>
+            <div class="wins-grid ck-wins-grid">
+              <div class="wins-list ck-wins-list" id="previewWinsList"></div>
+              <div class="wins-summary ck-summary">
+                <p class="wins-summary__lbl ck-summary__lbl">Modeled upside from selected moves</p>
+                <p class="wins-summary__val ck-summary__val"><strong id="previewWinsTotal">$6,800</strong><span>/mo</span></p>
+                <div class="ck-annual-pill">
+                  <span>Annualized upside</span>
+                  <strong id="previewWinsAnnual">+$81,600/yr</strong>
+                </div>
+                <div class="ck-meter">
+                  <div class="ck-meter__top">
+                    <span id="previewWinsCount">4 of 4 moves active</span>
+                    <span id="previewWinsPct">100%</span>
+                  </div>
+                  <div class="ck-meter__track"><i id="previewWinsBar" style="width:100%"></i></div>
+                </div>
+                <p class="wins-summary__note ck-summary__note">Demo baseline stays locked at 51/100. Toggles only update the Modeled Scenario. Your real report uses your observed numbers and crew capacity.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkup-capture ck-capture">
+            <form class="checkup-capture__form ck-form" id="previewEmailForm" novalidate>
               <label for="previewEmailInput">This is Demo Data. Get your real checkup:</label>
               <div class="checkup-capture__row">
                 <input id="previewEmailInput" type="email" placeholder="you@business.com" autocomplete="email" required />
@@ -597,7 +639,7 @@
               <div class="ts" data-turnstile-slot></div>
               <p class="checkup-capture__msg" id="previewEmailMsg" role="status"></p>
             </form>
-            <a class="link-u checkup-studio-link" id="previewStudioLink" href="./studio/?preset=hvac">Open the full sample Studio &rarr;</a>
+            <a class="link-u checkup-studio-link ck-studio-link" id="previewStudioLink" href="./studio/?preset=hvac">Open the full sample Studio &rarr;</a>
           </div>
         </div>
       </div>
@@ -1229,6 +1271,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-20" defer></script>
+  <script src="./app.js?v=20261208-21" defer></script>
 </body>
 </html>

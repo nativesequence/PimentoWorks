@@ -709,46 +709,124 @@
   if (previewPillarGrid && previewWinsList) {
     // Exact pillar scores from studio/data.js (average = 51)
     const PILLARS = [
-      { name: 'Google Maps & GBP', score: 54, note: '4 of 25 nearby intersections in top 3' },
-      { name: 'Reviews & Velocity', score: 66, note: '4.7 stars, only 2 new in 90 days' },
-      { name: 'Website & GA4', score: 48, note: '4.8s mobile LCP, no call tracking' },
-      { name: 'Listings & NAP', score: 44, note: '14 directory conflicts' },
-      { name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 5 AI surfaces' },
-      { name: 'Social & Active Ads', score: 62, note: 'Active ads, no conversion tag' }
+      {
+        name: 'Google Maps & GBP', score: 54, sev: 'Needs work',
+        note: '4 of 25 nearby intersections in top 3',
+        obs: 'Only 4 of 25 nearby 2-mile grid points rank in the Google Maps Top 3 for "ac repair near me."',
+        fix: 'Fix primary/secondary GBP categories, publish service areas, and add weekly geo-tagged job photos.'
+      },
+      {
+        name: 'Reviews & Velocity', score: 66, sev: 'Fair',
+        note: '4.7 stars, only 2 new in 90 days',
+        obs: 'Strong 4.7-star lifetime rating, but only 2 new reviews in the last 90 days and 11 unanswered owner replies.',
+        fix: 'Launch a human-approved post-job review routine and 100% owner reply cadence inside the Growth Room.'
+      },
+      {
+        name: 'Website & GA4', score: 48, sev: 'Needs work',
+        note: '4.8s mobile LCP, no call tracking',
+        obs: 'Mobile page loads in 4.8s with no sticky tap-to-call bar and zero GA4 phone or form conversion tracking.',
+        fix: 'Rebuild core landing page under 1.2s mobile LCP, add 1-tap call/book buttons, and verify GA4 + call tracking.'
+      },
+      {
+        name: 'Listings & NAP', score: 44, sev: 'Critical gap',
+        note: '14 directory conflicts',
+        obs: '14 mismatched phone numbers, old suite addresses, and inconsistent business hours across major local directories.',
+        fix: 'Clean and lock canonical Name, Address, Phone, and hours across top aggregators and trade directories.'
+      },
+      {
+        name: 'AI Search (GEO)', score: 32, sev: 'Critical gap',
+        note: 'Cited in 0 of 5 AI surfaces',
+        obs: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.',
+        fix: 'Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.'
+      },
+      {
+        name: 'Social & Active Ads', score: 62, sev: 'Fair',
+        note: 'Active ads, no conversion tag',
+        obs: 'Active Google Ads spend detected, but calls and booked jobs are not fed back as verified conversion events.',
+        fix: 'Connect verified call & form conversions to Google Ads and trim wasted non-service-area clicks weekly.'
+      }
     ];
     // 4 quick wins checked by default -> sum = $6,800/mo
     const WINS = [
-      { title: 'Fix 14 wrong listings & optimize GBP categories', value: 1650, on: true },
-      { title: 'Speed up mobile site, add tap-to-call & GA4 call tracking', value: 2450, on: true },
-      { title: 'Publish Decatur & Oakhurst service pages + GEO schema', value: 1500, on: true },
-      { title: 'Start post-job review routine & 100% owner replies', value: 1200, on: true }
+      { title: 'Fix 14 wrong listings & optimize GBP categories', eta: 'Days 1-7', value: 1650, on: true },
+      { title: 'Speed up mobile site, add tap-to-call & GA4 call tracking', eta: 'Days 5-14', value: 2450, on: true },
+      { title: 'Publish Decatur & Oakhurst service pages + GEO schema', eta: 'Days 10-21', value: 1500, on: true },
+      { title: 'Start post-job review routine & 100% owner replies', eta: 'Days 14-30', value: 1200, on: true }
     ];
 
     const scoreTone = (s) => (s >= 60 ? 'is-good' : s >= 45 ? 'is-mid' : 'is-bad');
-    const barBg = (s) => (s >= 60 ? 'var(--pine)' : s >= 45 ? '#b8831c' : 'var(--pimento)');
+    const barBg = (s) => (s >= 60 ? '#5aa36d' : s >= 45 ? '#d9ac52' : '#e25944');
+    let activePillarIdx = 4; // Start highlighting biggest gap (AI Search 32)
 
-    previewPillarGrid.innerHTML = PILLARS.map((p) => `
-      <div class="p-card">
+    const updateInspector = (idx) => {
+      activePillarIdx = idx;
+      const p = PILLARS[idx];
+      if (!p) return;
+      $$('.ck-pillar', previewPillarGrid).forEach((el, i) => {
+        el.classList.toggle('is-active', i === idx);
+        el.setAttribute('aria-pressed', String(i === idx));
+      });
+      const t = $('#ckInspTitle');
+      const s = $('#ckInspSev');
+      const o = $('#ckInspObs');
+      const f = $('#ckInspFix');
+      if (t) t.textContent = `${p.name} · ${p.score} / 100`;
+      if (s) { s.textContent = p.sev; s.className = `ck-inspector__sev ${scoreTone(p.score)}`; }
+      if (o) o.textContent = p.obs;
+      if (f) f.textContent = p.fix;
+    };
+
+    previewPillarGrid.innerHTML = PILLARS.map((p, i) => `
+      <button type="button" class="p-card ck-pillar${i === activePillarIdx ? ' is-active' : ''}" data-pidx="${i}" aria-pressed="${i === activePillarIdx}">
         <div class="p-card__top">
           <strong>${p.name}</strong>
           <span class="p-card__score ${scoreTone(p.score)}">${p.score}</span>
         </div>
-        <div class="p-card__bar"><i style="width:${p.score}%;background:${barBg(p.score)}"></i></div>
-        <p class="p-card__note">${p.note}</p>
-      </div>
+        <div class="p-card__bar ck-bar"><i style="width:${p.score}%;background:${barBg(p.score)}"></i></div>
+        <div class="ck-pillar__foot">
+          <p class="p-card__note">${p.note}</p>
+          <span class="ck-sev ${scoreTone(p.score)}">${p.sev}</span>
+        </div>
+      </button>
     `).join('');
 
+    $$('.ck-pillar', previewPillarGrid).forEach((btn, i) => {
+      btn.addEventListener('click', () => updateInspector(i));
+      btn.addEventListener('pointermove', (e) => {
+        if (reduce) return;
+        const r = btn.getBoundingClientRect();
+        btn.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        btn.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+    updateInspector(activePillarIdx);
+
+    const maxWins = WINS.reduce((s, w) => s + w.value, 0);
     const renderWins = () => {
       previewWinsList.innerHTML = WINS.map((w, i) => `
-        <label class="win-row">
-          <input type="checkbox" data-win-idx="${i}" ${w.on ? 'checked' : ''} />
-          <span class="win-row__title">${w.title}</span>
+        <label class="win-row ck-win${w.on ? ' is-on' : ''}">
+          <input type="checkbox" class="ck-win__cb" data-win-idx="${i}" ${w.on ? 'checked' : ''} />
+          <span class="ck-switch" aria-hidden="true"><i></i></span>
+          <span class="ck-win__copy">
+            <span class="win-row__title">${w.title}</span>
+            <small class="ck-win__eta">${w.eta}</small>
+          </span>
           <span class="win-row__val">+${money(w.value)}/mo</span>
         </label>
       `).join('');
       const total = WINS.reduce((sum, w) => sum + (w.on ? w.value : 0), 0);
+      const count = WINS.filter((w) => w.on).length;
+      const pct = Math.round((total / maxWins) * 100);
       const totalEl = $('#previewWinsTotal');
+      const annEl = $('#previewWinsAnnual');
+      const cntEl = $('#previewWinsCount');
+      const pctEl = $('#previewWinsPct');
+      const barEl = $('#previewWinsBar');
       if (totalEl) totalEl.textContent = money(total);
+      if (annEl) annEl.textContent = `+${money(total * 12)}/yr`;
+      if (cntEl) cntEl.textContent = `${count} of ${WINS.length} moves active`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
       $$('[data-win-idx]', previewWinsList).forEach((cb) => {
         cb.addEventListener('change', () => {
           WINS[+cb.dataset.winIdx].on = cb.checked;
