@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pimento Works | Modern Growth That Works for Local Businesses</title>
-  <meta name="description" content="Pimento Works is a done-for-you local growth partner in metro Atlanta. We bundle Local SEO, Google Maps, AI search (GEO), ads, website, GA4, and automated monitoring into one accountable retainer that recovers lost revenue and cuts agency bloat." />
-  <meta property="og:title" content="Pimento Works | Modern Growth That Works" />
-  <meta property="og:description" content="New-school engine. Old-school accountability. Find where local revenue is leaking, replace four agencies and six software tools with one managed system, and put booked customers back on your calendar." />
+  <title>Pimento Works | More Booked Jobs for Local Businesses</title>
+  <meta name="description" content="Pimento Works is a done-for-you local growth partner in metro Atlanta. We run Google Maps, Local SEO, AI search (GEO), website conversion, ads, reviews, and GA4 attribution as one accountable system." />
+  <meta property="og:title" content="Pimento Works | More Booked Jobs from People Already Searching for You" />
+  <meta property="og:description" content="Stop paying four vendors and still missing leads. Start with a free 6-pillar Local Business Checkup and see what each booked job actually costs." />
   <meta property="og:image" content="./images/pimento-field.jpg" />
   <meta name="theme-color" content="#f2e8d2" />
   <link rel="icon" href="./brand/mark.svg" type="image/svg+xml" />
@@ -20,7 +20,7 @@
     "prerender": [
       {
         "source": "list",
-        "urls": ["./studio/", "./fieldnotes/"],
+        "urls": ["./studio/", "./growth-room/", "./automations/", "./about/", "./fieldnotes/"],
         "eagerness": "moderate"
       }
     ]
@@ -49,6 +49,7 @@
           "addressCountry": "US"
         },
         "telephone": "+1-770-750-5607",
+        "email": "hello@pimentoworks.com",
         "knowsLanguage": ["en", "es"],
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
@@ -59,13 +60,13 @@
               "name": "Free Checkup Studio",
               "price": "0",
               "priceCurrency": "USD",
-              "description": "Private 6-pillar interactive local diagnostic report reviewing Maps, Website CRO, Reviews, Listings/NAP, AI Search (GEO), and Paid Media."
+              "description": "Private 6-pillar interactive local diagnostic report reviewing Maps, Website CRO, Reviews, Listings/NAP, AI Search (GEO), and Social/Ads."
             },
             {
               "@type": "Offer",
               "name": "Foundation Sprint (30 Days)",
               "priceSpecification": { "@type": "PriceSpecification", "minPrice": 2500, "maxPrice": 4500, "priceCurrency": "USD" },
-              "description": "One-time 30-day sprint to fix core visibility leaks, GBP/NAP conflicts, mobile conversion UX, and GA4 call/form tracking."
+              "description": "One-time 30-day sprint to fix core visibility leaks, GBP/NAP conflicts, mobile conversion UX, GA4 call/form tracking, and 14-day zero-downtime vendor switchover."
             },
             {
               "@type": "Offer",
@@ -77,7 +78,7 @@
               "@type": "Offer",
               "name": "Expansion Retainer (2-5 Locations)",
               "priceSpecification": { "@type": "UnitPriceSpecification", "minPrice": 5000, "maxPrice": 8500, "priceCurrency": "USD", "unitText": "MONTH" },
-              "description": "Multi-location managed growth with per-location cost-per-booking scorecards."
+              "description": "Multi-location managed growth with per-location cost-per-booking scorecards and all 22 safe Layer A + Layer B operational workflows."
             }
           ]
         }
@@ -87,18 +88,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How is Pimento Works priced, and how does the Foundation Sprint work?",
+            "name": "How can one partner cost less than the vendors I have?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Every engagement begins with a free Checkup Studio walkthrough. If you move forward, we start with a 30-day Foundation Sprint ($2,500-$4,500 one-time). Ongoing managed retainers are Growth ($2,500-$4,500/mo for 1 location), Expansion ($5,000-$8,500+/mo for 2-5 locations), or Enterprise (custom). Paid media spend is always separate with zero markup."
+              "text": "We run diagnostics, monitoring, and reporting with our own automated systems, so you stop paying for overlapping software tools and separate account managers. Paid media spend is always billed directly to Google and Meta with zero markup."
             }
           },
           {
             "@type": "Question",
-            "name": "Who owns the website, GA4, Google Business Profile, and ad accounts?",
+            "name": "What is inside the free Local Business Checkup?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero agency markup."
+              "text": "We audit six areas for each location: Google Maps and Business Profile, website speed and conversion friction, review volume and velocity, web-wide directory accuracy, AI search answers across four surfaces, and social and ad presence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do you handle lead follow-up and automations?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We deploy 22 safe Layer A and Layer B operational workflows: instant internal team lead alerts, 7:30 AM callback sheets, unclosed estimate watchdogs, and review-reply co-pilots gated by 1-click approval inside your own CRM. We keep unsupervised spam bots and 24/7 AI voice receptionists out of V1."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who owns my website, GA4, Google Business Profile, and ad accounts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business's name from day one."
             }
           }
         ]
@@ -132,112 +149,53 @@
   }
   </script>
 </head>
-<body>
+<body class="home-v2">
   <a class="skip" href="#main">Skip to content</a>
 
-  <!-- HEADER -->
-  <header class="header" id="header">
-    <span class="header__progress" aria-hidden="true"></span>
-    <a class="brand" href="#top" aria-label="Pimento Works home">
-      <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
-        <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
-        <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
-      </svg>
-      <span class="brand__name">pimento works<i>.</i></span>
-    </a>
-
-    <nav class="capsule" aria-label="Primary">
-      <a href="#studio">Checkup Studio</a>
-      <a href="#calculator">Revenue Leak</a>
-      <a href="#consolidation">One-Stop Shop</a>
-      <div class="nav-dd" id="servicesDropdown">
-        <a href="#services" class="nav-dd__trigger" id="servicesTrigger" aria-expanded="false" aria-controls="servicesMenu">
-          <span>Services</span>
-          <svg class="nav-dd__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
-        </a>
-        <div class="nav-dd__panel" id="servicesMenu" role="region" aria-label="Managed services menu">
-          <div class="nav-dd__col">
-            <p class="nav-dd__head">Get Found</p>
-            <a class="nav-dd__item" href="#svc-visibility"><span class="nav-dd__code">D.01</span><span>Local SEO and Google Maps</span></a>
-            <a class="nav-dd__item" href="#svc-visibility"><span class="nav-dd__code">D.02</span><span>AI search visibility (GEO)</span></a>
-            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.03</span><span>Google and Meta ads</span></a>
-          </div>
-          <div class="nav-dd__col">
-            <p class="nav-dd__head">Get Chosen</p>
-            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.04</span><span>Websites that convert</span></a>
-            <a class="nav-dd__item" href="#svc-brand"><span class="nav-dd__code">D.05</span><span>Reviews and reputation</span></a>
-            <a class="nav-dd__item" href="#svc-brand"><span class="nav-dd__code">D.06</span><span>Video and local stories</span></a>
-          </div>
-          <div class="nav-dd__col">
-            <p class="nav-dd__head">Get Booked</p>
-            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.07</span><span>GA4 and call tracking</span></a>
-            <a class="nav-dd__item" href="#svc-portal"><span class="nav-dd__code">D.08</span><span>Live Outcomes Portal</span></a>
-            <a class="nav-dd__item" href="#consolidation"><span class="nav-dd__code">O.01</span><span>30-day Foundation Sprint</span></a>
-            <a class="nav-dd__item" href="#automations"><span class="nav-dd__code">O.02</span><span>Safe client automations (22)</span></a>
-          </div>
-          <a class="nav-dd__card" href="#plan">
-            <span class="nav-dd__tag">Free</span>
-            <strong>Local Business Checkup</strong>
-            <span>Where each location ranks in Maps, what AI says about you, and where leads leak. Two minutes to request.</span>
-            <span class="nav-dd__cta">Get the checkup &rarr;</span>
-          </a>
-        </div>
-      </div>
-      <a href="#work">Work</a>
-      <a href="#faq">FAQ</a>
-    </nav>
-
-    <div class="header__actions">
-      <a class="header__phone link-u" href="tel:+17707505607">(770) 750-5607</a>
-      <a class="btn btn--ink btn--sm magnetic" href="#plan">
-        <span>Free Checkup</span>
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+  <!-- 1. STICKY HEADER -->
+  <header class="site-header" id="header">
+    <div class="site-header__inner">
+      <a class="brand" href="#top" aria-label="Pimento Works home">
+        <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
+          <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
+        </svg>
+        <span class="brand__name">pimento works<i>.</i></span>
       </a>
-      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-        <span></span><span></span>
-      </button>
+
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#how">How it works</a>
+        <a href="#checkup">Free checkup</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="site-header__actions">
+        <a class="site-header__book link-u" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book a call</a>
+        <a class="btn btn--pimento btn--sm" href="#start">
+          <span>Get my free checkup</span>
+        </a>
+        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- FULLSCREEN MENU -->
+  <!-- MOBILE / FULLSCREEN MENU -->
   <div class="menu" id="menu" aria-hidden="true">
     <div class="menu__body">
       <nav class="menu__nav" aria-label="Full navigation">
-        <a href="#studio" data-i="01">Checkup Studio</a>
-        <a href="#calculator" data-i="02">Revenue Recovery</a>
-        <a href="#consolidation" data-i="03">One-Stop Shop</a>
-        <a href="#services" data-i="04">Managed Services</a>
-        <a href="#work" data-i="05">Selected Work</a>
-        <a href="#about" data-i="06">About &amp; Reach</a>
-        <a href="#faq" data-i="07">FAQ</a>
+        <a href="#how" data-i="01">How it works</a>
+        <a href="#checkup" data-i="02">Free checkup</a>
+        <a href="#cost" data-i="03">What it&rsquo;s costing you</a>
+        <a href="#pricing" data-i="04">Pricing</a>
+        <a href="#faq" data-i="05">FAQ</a>
+        <a href="./automations/" data-i="06">Safe Automations (22)</a>
+        <a href="./about/" data-i="07">About &amp; Georgia Reach</a>
+        <a href="./studio/" data-i="08">Sample Studio</a>
       </nav>
-
-      <div class="menu__side">
-        <div class="menu__cols">
-          <div>
-            <p class="menu__head">Visibility &amp; Traffic</p>
-            <a href="#services">Google Maps &amp; Local SEO</a>
-            <a href="#services">AI Search Visibility (GEO)</a>
-            <a href="#services">Google &amp; Meta Ads</a>
-            <a href="#services">Web-Wide Listings &amp; Reviews</a>
-          </div>
-          <div>
-            <p class="menu__head">Conversion &amp; Attribution</p>
-            <a href="#services">Conversion &amp; Website CRO</a>
-            <a href="#services">Reputation &amp; Review Velocity</a>
-            <a href="#services">GA4 &amp; Job-Level Attribution</a>
-            <a href="#services">Live Outcomes Portal &amp; Guardrails</a>
-          </div>
-        </div>
-        <a class="menu__feature" href="#plan">
-          <span class="menu__tag">Free Diagnostic</span>
-          <strong>Local Business Checkup</strong>
-          <span>We audit your Google Maps, website, reviews, web listings, AI search answers, and social pages, then hand you an interactive studio report with your fastest revenue wins.</span>
-          <em>Request your free checkup &rarr;</em>
-        </a>
-      </div>
     </div>
-
     <div class="menu__meta">
       <p>Based in metro Atlanta, Georgia<br />Serving local and multi-location businesses across Georgia and the Southeast</p>
       <p><a class="link-u" href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a><br /><a class="link-u" href="tel:+17707505607">(770) 750-5607</a></p>
@@ -245,1406 +203,718 @@
   </div>
 
   <main id="main">
-    <!-- HERO -->
-    <section class="hero" id="top">
-      <div class="hero__warmth" aria-hidden="true"></div>
-      <div class="hero__grain" aria-hidden="true"></div>
-
-      <div class="hero__inner">
-        <p class="eyebrow">New-School Engine &middot; Old-School Accountability &middot; Metro Atlanta</p>
-        <h1 class="kinetic" aria-label="Modern growth that works.">
-          <span class="kinetic__line" aria-hidden="true"><span class="kinetic__word">modern</span></span>
-          <span class="kinetic__line kinetic__line--indent" aria-hidden="true"><span class="kinetic__word">growth</span></span>
-          <span class="kinetic__line" aria-hidden="true"><span class="kinetic__word">that w<span class="orb" id="orb"><svg viewBox="0 0 100 100"><path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/><path class="pim__stem" d="M50 27C47 13 53 6 64 3"/></svg></span>rks.</span></span>
-        </h1>
-
-        <div class="hero__side">
-          <p class="hero__lede">
-            Stop paying four agencies and six software tools who point fingers when the phone stops ringing. Pimento Works runs your Google Maps, Local SEO, AI search (GEO), website, ads, reviews, and GA4 attribution as one done-for-you system, built to plug revenue leaks and put booked jobs back on your calendar.
-          </p>
-          <div class="hero__cta">
-            <a class="btn btn--pimento magnetic" href="#plan">
-              <span>Get Your Free Business Checkup</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-            </a>
-            <a class="btn btn--outline" href="./studio/">
-              <span>Open Live Sample Studio &rarr;</span>
-            </a>
-          </div>
-
-          <div class="quick-scan" aria-label="8-second passive website quick scan">
-            <div class="quick-scan__head">
-              <span class="quick-scan__k">8-Second Passive Quick Scan</span>
-              <span class="quick-scan__pill" id="quickScanModePill">Read-Only · Zero Form Submits</span>
-            </div>
-            <form class="quick-scan__form" id="quickScanForm" novalidate>
-              <label class="sr" for="quickScanInput">Your business website URL</label>
-              <input id="quickScanInput" type="text" inputmode="url" placeholder="yourbusiness.com" autocomplete="url" />
-              <button type="submit" class="quick-scan__btn">Run Passive Scan</button>
-            </form>
-            <div class="quick-scan__out" id="quickScanOut" aria-live="polite" hidden>
-              <div class="quick-scan__status">
-                <span class="quick-scan__badge quick-scan__badge--off" id="quickScanBadge">Checking</span>
-                <span class="mono" id="quickScanHost" style="font-size:0.72rem;color:rgba(245,241,230,0.7)"></span>
-              </div>
-              <ul class="quick-scan__steps" id="quickScanSteps"></ul>
-              <div class="quick-scan__actions">
-                <button type="button" class="quick-scan__act-primary" id="quickScanPrefillBtn">Request Full 6-Pillar Report &rarr;</button>
-                <a class="quick-scan__act-ghost" id="quickScanStudioLink" href="./studio/">Inspect Sample Studio</a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <aside class="status-card" aria-label="One partner, four business outcomes">
-          <div class="status-card__head">
-            <span>One Partner. Every Channel.</span>
-            <span class="status-card__badge">Done For You</span>
-          </div>
-          <ul>
-            <li class="is-on"><span>Get Found</span><b>Google Maps Top 3, Local SEO &amp; AI Search</b></li>
-            <li><span>Convert</span><b>Fast website, local ads &amp; clean GA4 tracking</b></li>
-            <li><span>Track</span><b>Live Interactive Studio &amp; Client Outcomes Portal</b></li>
-            <li><span>Save</span><b>Replace 4+ vendors with one flat retainer</b></li>
-          </ul>
-        </aside>
-      </div>
-
-      <div class="hero__badges">
-        <div class="hero__marquee" aria-label="Local industries we serve">
-          <div class="hero__track">
-            <span>HVAC, Plumbing &amp; Roofing</span>
-            <span>Dental &amp; Medical Clinics</span>
-            <span>Lawn &amp; Home Services</span>
-            <span>Law Firms</span>
-            <span>Restaurants &amp; Bakeries</span>
-            <span>Barbers, Salons &amp; Med Spas</span>
-            <span>Multi-Location Groups</span>
-            <span aria-hidden="true">HVAC, Plumbing &amp; Roofing</span>
-            <span aria-hidden="true">Dental &amp; Medical Clinics</span>
-            <span aria-hidden="true">Lawn &amp; Home Services</span>
-            <span aria-hidden="true">Law Firms</span>
-            <span aria-hidden="true">Restaurants &amp; Bakeries</span>
-            <span aria-hidden="true">Barbers, Salons &amp; Med Spas</span>
-            <span aria-hidden="true">Multi-Location Groups</span>
-          </div>
-        </div>
-        <p class="hero__facts">
-          <span>You own every account</span>
-          <span>90-day start, then month-to-month</span>
-          <span>English &amp; Spanish</span>
-        </p>
-      </div>
-    </section>
-
-    <!-- BRAND INTRO: ONE HUMBLE RED PEPPER -->
-    <section class="intro paper" id="intro" aria-labelledby="introTitle">
+    <!-- 2. HERO + LIVE SAMPLE REPORT CARD + QUICK SCAN -->
+    <section class="home-hero paper" id="top">
       <div class="container">
-        <div class="intro__statement">
-          <p class="intro__kicker">Every great spread starts with</p>
-          <h2 class="intro__line" id="introTitle">
-            one
-            <span class="annot">
-              <svg class="annot__caret" viewBox="0 0 40 20" aria-hidden="true"><path d="M4 16 20 4l16 12" /></svg>
-              <span class="annot__word">humble</span>
-            </span>
-            <span class="script">red pepper</span><svg class="scribble" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 28c60-14 140-20 286-10" /></svg>
-          </h2>
-          <p class="intro__body">Pimento cheese is the South&rsquo;s favorite thing to share, and it starts with a few simple ingredients put together right. Marketing works the same way. We take the pieces every local business already has, from reviews and a Google profile to a website and a phone line, and make them work together for every location across metro Atlanta.</p>
-        </div>
-
-        <div class="focus">
-          <p class="focus__label">What we focus on</p>
-          <div class="focus__grid">
-            <article class="rise">
-              <h3>Local first.</h3>
-              <p>We build for the drive radius around each location: the neighborhoods, the search terms, and the competitors on your block.</p>
-            </article>
-            <article class="rise">
-              <h3>Bookings, not traffic.</h3>
-              <p>We are judged by calls answered and customers booked, not by rankings, impressions, or follower counts.</p>
-            </article>
-            <article class="rise">
-              <h3>What each one cost.</h3>
-              <p>Every month you see the count and the cost: per booked customer, per location, per channel.</p>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW WE FILL A CALENDAR: STICKY PHONE MOCKUPS -->
-    <section class="fill paper" id="fill" aria-labelledby="fillTitle">
-      <div class="container">
-        <header class="section-head">
-          <p class="eyebrow">How we fill a calendar</p>
-          <h2 class="section-title" id="fillTitle">Five things that happen<br /><em>before the phone rings.</em></h2>
-        </header>
-
-        <div class="fill__grid">
-          <ol class="fill__steps">
-            <li class="fill__step is-on" data-m="0">
-              <span>01</span>
-              <h3>Found in the Maps top three.</h3>
-              <p>A complete Google Business Profile, a real page for every location, and a steady stream of fresh reviews.</p>
-            </li>
-            <li class="fill__step" data-m="1">
-              <span>02</span>
-              <h3>Named when people ask AI.</h3>
-              <p>When someone asks ChatGPT, Gemini, or Perplexity who to hire nearby, the answer should be you, with a link.</p>
-            </li>
-            <li class="fill__step" data-m="2">
-              <span>03</span>
-              <h3>A site that answers first.</h3>
-              <p>Prices, service areas, reviews, and a one-step form, before the visitor opens a competitor&rsquo;s tab.</p>
-            </li>
-            <li class="fill__step" data-m="3">
-              <span>04</span>
-              <h3>Every call &amp; form tracked.</h3>
-              <p>Call tracking, fast mobile routing, and verified GA4 conversion tags so you know which channel booked the job.</p>
-            </li>
-            <li class="fill__step" data-m="4">
-              <span>05</span>
-              <h3>One number that matters.</h3>
-              <p>Booked customers and cost per booking, by location, every month. No traffic charts.</p>
-            </li>
-          </ol>
-
-          <div class="fill__stage">
-            <div class="device" aria-hidden="true">
-              <!-- 01 Maps -->
-              <div class="mock mock--maps is-on" data-m="0">
-                <div class="mock__search">
-                  <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
-                  <span class="mock__typed-wrap"><span class="mock__typed" data-type="dentist in midtown atlanta">dentist in midtown atlanta</span><span class="mock__caret" aria-hidden="true"></span></span>
-                </div>
-                <div class="mock__map">
-                  <i style="left:22%;top:42%"></i>
-                  <i style="left:58%;top:30%"></i>
-                  <i class="is-you" style="left:44%;top:62%"></i>
-                </div>
-                <div class="mock__row is-you">
-                  <b>1</b>
-                  <div>
-                    <strong>Your practice</strong>
-                    <small><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.9 &middot; Open now</small>
-                  </div>
-                  <em>Top pick</em>
-                </div>
-                <div class="mock__row">
-                  <b>2</b>
-                  <div>
-                    <strong>Competitor dental</strong>
-                    <small>&#9733;&#9733;&#9733;&#9733; 4.3 &middot; Closes 5 p.m.</small>
-                  </div>
-                </div>
-                <div class="mock__row">
-                  <b>3</b>
-                  <div>
-                    <strong>Another office</strong>
-                    <small>&#9733;&#9733;&#9733; 3.8</small>
-                  </div>
-                </div>
-              </div>
-
-              <!-- 02 AI Search -->
-              <div class="mock mock--ai" data-m="1">
-                <div class="bubble bubble--q"><span class="mock__typed" data-type="Who’s the best HVAC company in Decatur?">Who&rsquo;s the best HVAC company in Decatur?</span><span class="mock__caret" aria-hidden="true"></span></div>
-                <div class="bubble bubble--a">
-                  <span class="ai-dot"></span>
-                  <p>A well-reviewed option is <b>Your business</b>. They offer same-day repair across DeKalb County, upfront pricing, and a 4.9-star rating.</p>
-                  <span class="cite">yourbusiness.com</span>
-                </div>
-                <div class="mock__chips">
-                  <span>ChatGPT</span><span>Gemini</span><span>Perplexity</span><span>Google AI</span>
-                </div>
-              </div>
-
-              <!-- 03 Converting Site -->
-              <div class="mock mock--page" data-m="2">
-                <div class="browser"><i></i><i></i><i></i><span class="mock__typed" data-type="yourbusiness.com/decatur">yourbusiness.com/decatur</span><span class="mock__caret" aria-hidden="true"></span></div>
-                <h4>Same-day AC repair in Decatur</h4>
-                <div class="mock__chips">
-                  <span>Upfront pricing</span><span>Licensed</span><span>4.9 &#9733;</span>
-                </div>
-                <div class="mock__form">
-                  <label>Service<b>Repair</b></label>
-                  <label>When<b>Today</b></label>
-                </div>
-                <div class="mock__btns">
-                  <span class="b1">Book a visit</span>
-                  <span class="b2">Call now</span>
-                </div>
-              </div>
-
-              <!-- 04 Incoming Call & Attribution -->
-              <div class="mock mock--call" data-m="3">
-                <div class="call-box">
-                  <div class="call-box__ring">
-                    <svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
-                  </div>
-                  <b>Tracked call</b>
-                  <small>Google Ads &middot; Decatur</small>
-                </div>
-                <div class="route">
-                  <span class="route__dot"></span>
-                  <span>Routed to Decatur team &middot; logged in <b class="route__t">0:08</b></span>
-                </div>
-                <div class="route route--sms">
-                  <span class="route__dot"></span>
-                  <span>GA4 + Google Ads conversion verified automatically</span>
-                </div>
-              </div>
-
-              <!-- 05 Monthly Report -->
-              <div class="mock mock--report" data-m="4">
-                <p class="mock__title">Monthly report <em>Sample</em></p>
-                <table>
-                  <thead>
-                    <tr><th>Location</th><th>Leads</th><th>Booked</th><th>Cost / booking</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>Decatur</td><td>48</td><td>21</td><td>$62</td></tr>
-                    <tr><td>Marietta</td><td>37</td><td>15</td><td>$71</td></tr>
-                    <tr><td>Alpharetta</td><td>29</td><td>13</td><td>$58</td></tr>
-                  </tbody>
-                </table>
-                <div class="bars">
-                  <i style="--h:82%"></i>
-                  <i style="--h:58%"></i>
-                  <i style="--h:50%"></i>
-                  <i style="--h:70%"></i>
-                  <i style="--h:94%"></i>
-                </div>
-              </div>
-            </div>
-
-            <!-- Mobile portrait pinned switcher & readable caption (never sliced behind phone) -->
-            <div class="fill__mobile-meta">
-              <div class="fill__pills" role="tablist" aria-label="Five steps before the phone rings">
-                <button type="button" role="tab" class="is-on" aria-selected="true" data-m-btn="0">01 Maps</button>
-                <button type="button" role="tab" aria-selected="false" data-m-btn="1">02 AI</button>
-                <button type="button" role="tab" aria-selected="false" data-m-btn="2">03 Site</button>
-                <button type="button" role="tab" aria-selected="false" data-m-btn="3">04 Calls</button>
-                <button type="button" role="tab" aria-selected="false" data-m-btn="4">05 Report</button>
-              </div>
-              <div class="fill__caption" id="fillCaption" aria-live="polite">
-                <span id="fillCapNum">01</span>
-                <h3 id="fillCapTitle">Found in the Maps top three.</h3>
-                <p id="fillCapBody">A complete Google Business Profile, a real page for every location, and a steady stream of fresh reviews.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- STORY: SCROLL-REVEALED SENTENCE -->
-    <section class="story" id="story" aria-label="From search to booked">
-      <div class="container">
-        <p class="story__text" id="storyText">
-          It starts with a search <span class="script">&ldquo;near me&rdquo;</span> which leads to a call <span class="annot-inline">picked up on the second ring</span> so we can fix the <s class="story__strike">traffic</s> <span class="story__swap">booking</span> problem and ends with a full calendar. <span class="script script--sm">every week</span>
-        </p>
-        <p class="story__body">Most local businesses hire one company for the website, another for ads, a third for SEO, and someone&rsquo;s nephew for social. Customers slip through the gaps between them. We run every step, from the first search to the booked job, and answer for the number at the bottom.</p>
-      </div>
-    </section>
-
-    <!-- SEE IT WORK: AUTO-CYCLING DARK BROWSER DEMO -->
-    <section class="see" id="see" aria-labelledby="seeTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">See it work</p>
-            <h2 class="section-title" id="seeTitle">From a search<br /><em>to a booked customer.</em></h2>
-          </div>
-          <p class="section-aside">People now find a business three ways: Google Maps, a website, and the answer an AI assistant gives them. We work on all three, and on the phone call that comes next.</p>
-        </header>
-
-        <div class="demo rise" data-demo>
-          <div class="demo__chrome"><i></i><i></i><i></i><span>How we fill a calendar</span></div>
-          <div class="demo__body">
-            <div class="demo__copy">
-              <div class="demo__slides">
-                <div class="demo__slide is-on" data-slide="0"><h3>Found in the Maps top three.</h3><p>A complete Google Business Profile, a real page for every location, and a steady stream of fresh reviews.</p></div>
-                <div class="demo__slide" data-slide="1"><h3>Named when people ask AI.</h3><p>When someone asks ChatGPT, Gemini, or Google&rsquo;s AI answers who to call nearby, the answer should be you, with a link.</p></div>
-                <div class="demo__slide" data-slide="2"><h3>A site that answers first.</h3><p>Prices, service areas, reviews, and booking in two taps, before the visitor opens a competitor&rsquo;s tab.</p></div>
-                <div class="demo__slide" data-slide="3"><h3>Every call tracked &amp; routed.</h3><p>Call tracking, fast mobile routing, and verified GA4 attribution so you know which channel booked the job.</p></div>
-                <div class="demo__slide" data-slide="4"><h3>One page that matters.</h3><p>New customers and what each one cost, by channel, every month. No vanity traffic charts.</p></div>
-              </div>
-            </div>
-            <div class="demo__screen" aria-hidden="true">
-              <div class="scr scr--0 is-on">
-                <div class="d-search"><span class="d-search__icon"></span><span class="d-search__q" data-type="barber near me open now">barber near me open now</span></div>
-                <div class="d-map"><i class="d-pin d-pin--you">Your shop</i><i class="d-pin"></i><i class="d-pin"></i><svg viewBox="0 0 300 120" preserveAspectRatio="none"><path d="M0 80 C60 60 90 100 150 70 S240 30 300 50"/><path d="M40 0 L90 120"/><path d="M210 0 L180 120"/></svg></div>
-                <div class="d-rank"><b>1</b><div><strong>Your shop</strong><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &middot; Open now</span></div><em>Top pick</em></div>
-                <div class="d-rank d-rank--ghost"><b>2</b><div><i></i><i></i></div></div>
-              </div>
-              <div class="scr scr--1">
-                <div class="d-bubble d-bubble--q">Who&rsquo;s a good HVAC company in Marietta?</div>
-                <div class="d-bubble d-bubble--a"><span class="d-dot"></span>A well-reviewed option is <mark>Your business</mark>. They offer same-day repair across Cobb County.<small>yourbusiness.com</small></div>
-              </div>
-              <div class="scr scr--2">
-                <div class="d-browser"><span>yourbusiness.com/athens</span></div>
-                <div class="d-site"><strong>Same-day AC repair in Athens</strong><div class="d-tags"><i>Upfront pricing</i><i>Se habla espa&ntilde;ol</i><i>4.9 &#9733;</i></div><div class="d-site__btns"><b>Book a visit</b><b class="ghost">Call now</b></div></div>
-              </div>
-              <div class="scr scr--3">
-                <div class="d-call"><strong>Incoming call</strong><span>Local Services Ads &middot; Gainesville</span><div class="d-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-                <div class="d-toast"><span class="d-dot d-dot--ok"></span>Answered in 0:08 &middot; estimate booked for Thursday</div>
-              </div>
-              <div class="scr scr--4">
-                <table class="d-report"><caption>Monthly scorecard <em>Sample</em></caption><thead><tr><th>Channel</th><th>Calls</th><th>Booked</th><th>Cost each</th></tr></thead><tbody><tr><td>Google Maps</td><td>48</td><td>21</td><td>$14</td></tr><tr><td>Google Ads</td><td>37</td><td>15</td><td>$41</td></tr><tr><td>Door hangers</td><td>19</td><td>8</td><td>$33</td></tr></tbody></table>
-              </div>
-            </div>
-          </div>
-          <div class="demo__tabs" role="tablist" aria-label="Demo steps">
-            <button type="button" role="tab" class="is-on" aria-selected="true" data-tab="0">Maps<i></i></button>
-            <button type="button" role="tab" aria-selected="false" data-tab="1">AI search<i></i></button>
-            <button type="button" role="tab" aria-selected="false" data-tab="2">Website<i></i></button>
-            <button type="button" role="tab" aria-selected="false" data-tab="3">Calls<i></i></button>
-            <button type="button" role="tab" aria-selected="false" data-tab="4">Scorecard<i></i></button>
-            <button type="button" class="demo__pause" aria-label="Pause demo" aria-pressed="false" data-pause><svg viewBox="0 0 12 12"><path class="i-pause" d="M3 2v8M9 2v8"/><path class="i-play" d="M3 2l7 4-7 4z"/></svg></button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 1: INTERACTIVE LOCAL BUSINESS CHECKUP STUDIO -->
-    <section class="studio-sec" id="studio" aria-labelledby="studioTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">The Local Business Checkup</p>
-            <h2 class="section-title" id="studioTitle">One full checkup.<br /><em>An interactive studio for your team.</em></h2>
-          </div>
-          <p class="section-aside">
-            Before you spend another dollar on marketing, our checkup scans six places local customers judge you: Google Maps, your website, reviews, web-wide listings, AI search answers, and social pages. You get one clean report showing what is working, what is broken, and the fastest revenue wins.
-          </p>
-        </header>
-
-        <div class="studio-shell rise" id="studioApp">
-          <!-- Top Bar: Industry Presets + Custom Preview -->
-          <div class="studio-bar">
-            <div class="studio-presets" role="group" aria-label="Sample Georgia business reports">
-              <span class="studio-presets__lbl">Sample report:</span>
-              <button type="button" class="preset-btn is-on" data-preset="hvac">HVAC &middot; Decatur</button>
-              <button type="button" class="preset-btn" data-preset="dental">Dental &middot; Alpharetta</button>
-              <button type="button" class="preset-btn" data-preset="bakery">Bakery &middot; Marietta</button>
-              <button type="button" class="preset-btn" data-preset="lawn">Lawn &middot; Gainesville</button>
-            </div>
-            <form class="studio-custom" id="studioPreviewForm">
-              <label class="sr" for="customBizInput">Preview with your business name</label>
-              <input id="customBizInput" type="text" placeholder="Type your business name to preview..." autocomplete="off" />
-              <button type="submit" class="btn btn--gold btn--sm"><span>Preview</span></button>
-            </form>
-          </div>
-
-          <!-- Report Score Header & Studio Mode Switcher -->
-          <div class="studio-head">
-            <div class="score-ring" aria-label="Overall local health score">
-              <svg viewBox="0 0 100 100" aria-hidden="true">
-                <circle class="score-ring__bg" cx="50" cy="50" r="42" />
-                <circle class="score-ring__fg" id="scoreRingFg" cx="50" cy="50" r="42" />
-              </svg>
-              <div class="score-ring__val">
-                <strong id="studioScore">58</strong>
-                <small>/ 100</small>
-              </div>
-            </div>
-
-            <div class="studio-biz">
-              <h3 id="studioBizName">Peachtree Comfort HVAC</h3>
-              <p class="studio-biz__meta">
-                <span id="studioBizLoc">Decatur, GA &middot; Home Services</span>
-                <span id="studioBizScope">Demo Data &middot; Interactive Sample (6 pillars)</span>
-                <button type="button" class="truth-anchor-btn" popovertarget="homeTruthPopover" aria-label="Explain Two-Layer Truth data labels">Why Demo Data?</button>
-              </p>
-              <div id="homeTruthPopover" class="truth-popover" popover>
-                <div class="truth-popover__head">
-                  <strong>Two-Layer Truth Standard</strong>
-                  <button type="button" class="truth-popover__close" popovertarget="homeTruthPopover" popovertargetaction="hide" aria-label="Close">&times;</button>
-                </div>
-                <p>Pimento Works never labels sample numbers as measured results or fabricates simulated rankings.</p>
-                <ul>
-                  <li><strong>Demo Data:</strong> Illustrative Georgia business fixtures used for public exploration.</li>
-                  <li><strong>Observed:</strong> Real timestamped passive checks on your actual site and listings.</li>
-                  <li><strong>Modeled:</strong> Editable capacity-capped scenarios that never alter locked baselines.</li>
-                </ul>
-              </div>
-              <p class="studio-biz__leak" id="studioBizLeak">Modeled Demo Scenario: $7,800 / mo editable upside</p>
-            </div>
-
-            <div class="studio-modes" role="tablist" aria-label="Report studio views">
-              <button type="button" role="tab" class="mode-btn is-on" id="modeReport" aria-selected="true" data-mode="report">Clean Report</button>
-              <button type="button" role="tab" class="mode-btn" id="modeSim" aria-selected="false" data-mode="sim">Action Plan</button>
-              <button type="button" role="tab" class="mode-btn" id="modeInspect" aria-selected="false" data-mode="inspect">Channel Inspector</button>
-            </div>
-          </div>
-
-          <!-- 6 Audited Pillars Strip -->
-          <div class="pillars-strip" id="pillarsStrip" role="group" aria-label="Audited local channels"></div>
-
-          <!-- Dynamic Studio View Container -->
-          <div class="studio-body">
-            <!-- VIEW 1: Clean Report (Working / Broken / Quick Wins) -->
-            <div id="viewReport" class="report-grid" role="tabpanel" aria-labelledby="modeReport">
-              <div class="report-col report-col--working">
-                <div class="report-col__h"><span>What&rsquo;s Working</span><span id="countWorking">3</span></div>
-                <ul class="report-list" id="listWorking"></ul>
-              </div>
-              <div class="report-col report-col--broken">
-                <div class="report-col__h"><span>What&rsquo;s Broken</span><span id="countBroken">3</span></div>
-                <ul class="report-list" id="listBroken"></ul>
-              </div>
-              <div class="report-col report-col--wins">
-                <div class="report-col__h"><span>30-Day Quick Wins</span><span id="countWins">3</span></div>
-                <ul class="report-list" id="listWins"></ul>
-              </div>
-            </div>
-
-            <!-- VIEW 2: Interactive Action Plan Scenario (Demo Mode) -->
-            <div id="viewSim" class="sim-grid" role="tabpanel" aria-labelledby="modeSim" hidden>
-              <div>
-                <p class="eyebrow" style="margin-bottom:0.65rem">Select quick wins to build a modeled demo scenario</p>
-                <div class="sim-list" id="simList"></div>
-              </div>
-              <aside class="sim-summary">
-                <h4>Modeled Demo Scenario (Editable)</h4>
-                <div class="sim-metrics">
-                  <div class="sim-metric">
-                    <span>Demo Baseline</span>
-                    <strong id="simProjScore">58 / 100</strong>
-                  </div>
-                  <div class="sim-metric">
-                    <span>Modeled Upside / Mo</span>
-                    <strong id="simProjRev">$0</strong>
-                  </div>
-                </div>
-                <p id="simSummaryNote">Check any quick win on the left to build a modeled demo scenario across Maps visibility, directory cleanup, mobile conversion UX, and GA4 attribution.</p>
-                <a class="btn btn--gold btn--block" href="#plan" id="simCtaBtn">
-                  <span>Run This Checkup on My Real Business</span>
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-                </a>
-              </aside>
-            </div>
-
-            <!-- VIEW 3: Deep-Dive Channel Inspector -->
-            <div id="viewInspect" class="inspect-grid" role="tabpanel" aria-labelledby="modeInspect" hidden>
-              <div class="inspect-copy">
-                <p class="eyebrow" id="inspectEyebrow">Channel 01 &middot; Google Maps</p>
-                <h4 id="inspectTitle">Google Maps &amp; Business Profile</h4>
-                <p id="inspectDesc"></p>
-                <ul class="inspect-checks" id="inspectChecks"></ul>
-              </div>
-              <div class="inspect-visual" id="inspectVisual" aria-live="polite"></div>
-            </div>
-          </div>
-
-          <!-- Studio Footer -->
-          <div class="studio-foot">
-            <p><strong>Want the full workbench?</strong> Open the dedicated interactive studio with the clickable 5x5 Map Pack Radar, Before/After Mobile X-Ray, AI Search Terminal, and Take-Home Quick Wins Lab.</p>
-            <div style="display:flex;flex-wrap:wrap;gap:0.55rem">
-              <a class="btn btn--ink btn--sm" href="./studio/" id="launchFullStudioBtn">
-                <span>Launch Full Studio</span>
+        <div class="home-hero__grid">
+          <div class="home-hero__copy">
+            <p class="eyebrow">Metro Atlanta &middot; Done-for-you local growth</p>
+            <h1 class="home-hero__h1">More booked jobs from people <em>already searching</em> for you.</h1>
+            <p class="home-hero__lede">
+              Most local businesses pay four vendors and still miss leads. We run your Google Maps, website, ads, reviews, and GA4 tracking as one system, and report one number: what each booked job cost.
+            </p>
+            <div class="home-hero__ctas">
+              <a class="btn btn--pimento" href="#start">
+                <span>Get my free checkup</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
               </a>
-              <a class="btn btn--pimento btn--sm" href="#plan" id="studioRequestBtn">
-                <span>Get My Real Report Free</span>
+              <a class="btn btn--outline" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
+                <span>Book 30 minutes with Christian</span>
               </a>
             </div>
+            <p class="home-hero__micro">Free. Delivered within 2 business days. No call required.</p>
+
+            <!-- 8-Second Passive Quick Scan + Inline Email Capture -->
+            <div class="qscan" aria-label="8-second passive website check">
+              <div class="qscan__head">
+                <label for="quickScanInput">Check your website in 8 seconds</label>
+                <span class="qscan__pill" id="quickScanModePill">Read-only &middot; Nothing gets submitted</span>
+              </div>
+              <form class="qscan__form" id="quickScanForm" novalidate>
+                <input id="quickScanInput" type="text" inputmode="url" placeholder="yourbusiness.com" autocomplete="url" />
+                <button type="submit" class="qscan__submit">Run the check</button>
+              </form>
+              <div class="qscan__out" id="quickScanOut" aria-live="polite" hidden>
+                <div class="qscan__status">
+                  <span class="qscan__badge qscan__badge--off" id="quickScanBadge">Checking</span>
+                  <span class="qscan__host" id="quickScanHost"></span>
+                </div>
+                <ul class="qscan__steps" id="quickScanSteps"></ul>
+                <form class="qscan__capture" id="quickScanEmailForm" novalidate hidden>
+                  <label for="quickScanEmail">Want the full 6-pillar checkup with Maps, reviews, and AI search?</label>
+                  <div class="qscan__capture-row">
+                    <input id="quickScanEmail" type="email" placeholder="you@business.com" autocomplete="email" required />
+                    <button type="submit" class="btn btn--pimento btn--sm"><span>Send my checkup</span></button>
+                  </div>
+                  <div class="ts" data-turnstile-slot></div>
+                  <p class="qscan__msg" id="quickScanEmailMsg" role="status"></p>
+                </form>
+                <div class="qscan__links">
+                  <button type="button" class="link-u qscan__prefill" id="quickScanPrefillBtn">Or use the full checkup form</button>
+                  <a class="link-u" id="quickScanStudioLink" href="./studio/?preset=hvac">Open Sample Studio</a>
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
 
-    <!-- SECTION 2: REVENUE LEAKAGE & RECOVERY CALCULATOR -->
-    <section class="calc-sec" id="calculator" aria-labelledby="calcTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow eyebrow--gold">Sell the Outcome, Not the Hype</p>
-            <h2 class="section-title section-title--light" id="calcTitle">See what weak visibility and site friction<br /><em>actually cost you.</em></h2>
-          </div>
-          <p class="section-aside section-aside--light">
-            Business owners do not want to buy software or buzzwords. You want to know how much local demand is slipping to competitors every month, and how fast one accountable partner can help capture it. Adjust the editable numbers below to match your shop.
-          </p>
-        </header>
-
-        <div class="calc-grid">
-          <div class="calc-inputs rise">
-            <div>
-              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.65rem">Start with an editable demo benchmark</p>
-              <div class="calc-presets" role="group" aria-label="Industry presets">
-                <button type="button" class="calc-preset is-on" data-calc-preset="hvac">HVAC / Plumbing</button>
-                <button type="button" class="calc-preset" data-calc-preset="dental">Dental / Med Spa</button>
-                <button type="button" class="calc-preset" data-calc-preset="roofing">Roofing / Remodel</button>
-                <button type="button" class="calc-preset" data-calc-preset="auto">Auto / Local Shop</button>
+          <!-- Right: Live Sample Report Card (Aligned with studio/data.js: Overall 51) -->
+          <aside class="hero-report" aria-label="Sample local checkup report">
+            <div class="hero-report__top">
+              <span class="hero-report__kicker">Sample report</span>
+              <div class="hero-report__badges">
+                <span class="hero-report__demo">Demo data</span>
+                <button type="button" class="truth-anchor-btn" popovertarget="homeTruthPopover" aria-label="Explain Two-Layer Truth data labels">Why Demo Data?</button>
               </div>
             </div>
 
-            <div class="slider-field">
-              <div class="slider-field__top">
-                <label for="calcJobVal">Average job or new-customer value</label>
-                <output id="calcJobOut" for="calcJobVal">$750</output>
+            <div id="homeTruthPopover" class="truth-popover" popover>
+              <div class="truth-popover__head">
+                <strong>Two-Layer Truth Standard</strong>
+                <button type="button" class="truth-popover__close" popovertarget="homeTruthPopover" popovertargetaction="hide" aria-label="Close">&times;</button>
               </div>
-              <input id="calcJobVal" type="range" min="150" max="5000" step="50" value="750" />
-              <small>Include typical ticket size or first-year customer value.</small>
+              <p>Pimento Works never labels sample numbers as measured results or fabricates simulated rankings.</p>
+              <ul>
+                <li><strong>Demo Data:</strong> Illustrative Georgia business fixtures used for public exploration.</li>
+                <li><strong>Observed:</strong> Real timestamped passive checks on your actual site and listings.</li>
+                <li><strong>Modeled:</strong> Editable capacity-capped scenarios that never alter locked baselines.</li>
+              </ul>
             </div>
 
-            <div class="slider-field">
-              <div class="slider-field__top">
-                <label for="calcMissed">High-intent local leads lost per week to visibility &amp; UX friction</label>
-                <output id="calcMissedOut" for="calcMissed">8 / wk</output>
+            <div class="hero-report__score-row">
+              <div class="hero-ring" aria-label="Sample overall score 51 out of 100">
+                <svg viewBox="0 0 124 124" aria-hidden="true">
+                  <circle class="hero-ring__bg" cx="62" cy="62" r="52" />
+                  <circle class="hero-ring__fg" id="heroRingFg" cx="62" cy="62" r="52" />
+                </svg>
+                <div class="hero-ring__val">
+                  <strong id="heroRingScore">51</strong>
+                  <span>/ 100</span>
+                </div>
               </div>
-              <input id="calcMissed" type="range" min="2" max="30" step="1" value="8" />
-              <small>Homeowners choosing top-3 Maps rivals, abandoning slow mobile pages, or hitting broken forms.</small>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-field__top">
-                <label for="calcClose">Close rate on qualified inbound inquiries</label>
-                <output id="calcCloseOut" for="calcClose">40%</output>
-              </div>
-              <input id="calcClose" type="range" min="15" max="70" step="5" value="40" />
-              <small>Most local service businesses close 35% to 55% of qualified inbound calls and form requests.</small>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-field__top">
-                <label for="calcCapacity">Open crew / chair capacity per month</label>
-                <output id="calcCapacityOut" for="calcCapacity">12 jobs / mo</output>
-              </div>
-              <input id="calcCapacity" type="range" min="2" max="50" step="1" value="12" />
-              <small>Strict cap: we never model more booked jobs than your team can fulfill.</small>
-            </div>
-
-            <div class="slider-field">
-              <div class="slider-field__top">
-                <label for="calcMargin">Contribution margin after parts &amp; labor</label>
-                <output id="calcMarginOut" for="calcMargin">45%</output>
-              </div>
-              <input id="calcMargin" type="range" min="20" max="80" step="5" value="45" />
-              <small>Honest profit after direct labor, materials, and field costs (not top-line revenue).</small>
-            </div>
-
-            <label class="calc-toggle">
-              <input type="checkbox" id="calcMapsGap" checked />
               <div>
-                <b>Currently outside Google Maps Top 3 or missing from AI search</b>
-                <span>Adds conservative local search demand currently going to top-ranked competitors nearby.</span>
-              </div>
-            </label>
-          </div>
-
-          <div class="calc-output rise">
-            <div class="calc-leak-box">
-              <p class="calc-leak-box__lbl">Modeled Monthly Demand at Risk (Editable)</p>
-              <p class="calc-leak-box__big" id="calcTotalLeak">$14,400 / mo</p>
-              <p class="calc-leak-box__yr" id="calcYearLeak">$172,800 per year left on the table</p>
-            </div>
-
-            <ul class="calc-breakdown">
-              <li><span>Mobile site friction &amp; abandoned inquiries</span><strong id="calcLeakCalls">$9,600 / mo</strong></li>
-              <li><span>Lost Google Maps Top 3 &amp; AI search clicks</span><strong id="calcLeakMaps">$3,600 / mo</strong></li>
-              <li><span>Unattributed ads &amp; broken conversion tags</span><strong id="calcLeakWeb">$1,200 / mo</strong></li>
-            </ul>
-
-            <div class="calc-cap-alert" id="calcCapAlert" role="status" hidden></div>
-
-            <div class="calc-recovery">
-              <span>Modeled 90-Day Contribution Recovery (Capacity-Capped)</span>
-              <strong id="calcRecoveryRange">$2,600 - $3,900 / mo</strong>
-              <p id="calcPayback">At a $3,000/mo Growth retainer (45% contribution margin), <strong>9 booked jobs a month</strong> covers the program. Media spend is billed direct with zero markup.</p>
-            </div>
-
-            <a class="btn btn--pimento btn--block" href="#plan">
-              <span>Audit My Real Numbers (Free)</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="calc-quote rise">
-          <p>&ldquo;You do not need another AI dashboard to log into at 9 p.m. You need your name at the top of the map, a fast mobile site that converts, and honest numbers showing what each booked job cost.&rdquo;</p>
-          <a class="btn btn--outline-light" href="#consolidation"><span>See What You Save By Consolidating</span></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 3: ONE-STOP-SHOP CONSOLIDATION -->
-    <section class="consolidate-sec paper" id="consolidation" aria-labelledby="consTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">One-Stop-Shop Consolidation</p>
-            <h2 class="section-title" id="consTitle">Fire the patchwork.<br /><em>Put money back on the bottom line.</em></h2>
-          </div>
-          <p class="section-aside">
-            Most local companies pay one agency for SEO, another for ads, a web shop for edits, a freelancer for reporting, plus overlapping software subscriptions. We start with a 30-day Foundation Sprint ($2,500-$4,500 one-time), then run your entire local growth engine under one accountable monthly retainer.
-          </p>
-        </header>
-
-        <div class="stack-calc rise">
-          <div class="vendor-panel">
-            <div class="vendor-panel__head">
-              <h3>Check what you pay for today</h3>
-              <div class="tier-switch" role="group" aria-label="Pimento Works offer tier">
-                <button type="button" class="tier-btn is-on" data-tier="single">Growth (1 Loc)</button>
-                <button type="button" class="tier-btn" data-tier="multi">Expansion (2&ndash;5 Loc)</button>
-              </div>
-            </div>
-            <div class="vendor-grid" id="vendorGrid"></div>
-          </div>
-
-          <aside class="savings-card" aria-live="polite">
-            <p class="eyebrow eyebrow--gold" style="margin-bottom:0">Bottom-Line Comparison</p>
-            <div class="savings-compare">
-              <div class="savings-row savings-row--old">
-                <span>Your current patchwork (<b id="vendorCount">6</b> bills)</span>
-                <strong id="vendorTotal">$3,499/mo</strong>
-              </div>
-              <div class="savings-row savings-row--pw">
-                <span id="pwTierLabel">Pimento Works Growth retainer</span>
-                <strong id="pwTotal">$3,000/mo</strong>
+                <h2 class="hero-report__biz">Peachtree Comfort HVAC</h2>
+                <p class="hero-report__meta">Decatur, GA &middot; fictional sample</p>
+                <p class="hero-report__alert"><strong>About 36 people a month</strong> who need AC repair reach a rival first.</p>
               </div>
             </div>
 
-            <div class="retainer-tune">
-              <div class="retainer-tune__top">
-                <label for="pwRetainerRange" id="pwRetainerRangeLabel">Growth retainer range ($2,500-$4,500/mo)</label>
-                <output id="pwRetainerOut" for="pwRetainerRange">$3,000/mo</output>
+            <div class="hero-report__rows">
+              <div class="hero-report__row">
+                <strong class="is-good">Working</strong>
+                <span>4.7 stars and strong demand in Decatur zip codes</span>
               </div>
-              <input id="pwRetainerRange" type="range" min="2500" max="4500" step="250" value="3000" />
-              <small>6+ locations? Enterprise programs are custom-scoped.</small>
+              <div class="hero-report__row">
+                <strong class="is-bad">Broken</strong>
+                <span>Top 3 on the map at only 4 of 25 nearby intersections</span>
+              </div>
+              <div class="hero-report__row">
+                <strong class="is-gold">First move</strong>
+                <span>Fix 14 wrong listings, add GBP categories, and wire GA4 call tracking</span>
+              </div>
             </div>
 
-            <div class="sprint-callout">
-              <strong>Starts with a 30-Day Foundation Sprint ($2,500-$4,500 one-time):</strong> fixes GBP/NAP conflicts, mobile conversion UX, and GA4 call/form tracking before ongoing Growth kicks in. Ad spend is paid direct to Google &amp; Meta with zero markup.
+            <div class="hero-report__foot">
+              <a class="link-u" href="#checkup">See the whole sample report</a>
+              <a class="link-u" href="./studio/?preset=hvac">Open full Studio &rarr;</a>
             </div>
-
-            <div class="savings-highlight">
-              <span>Estimated Retainer Savings Back to Your Bottom Line</span>
-              <strong id="savingsYear">$5,988 / yr</strong>
-              <p id="savingsNote">That is $499/mo saved before counting a single newly booked customer. Media spend is always separate and billed direct with zero markup.</p>
-            </div>
-
-            <div class="savings-pills">
-              <span>1 monthly invoice</span>
-              <span>1 shared scoreboard</span>
-              <span>Zero finger-pointing</span>
-              <span>Zero ad-spend markup</span>
-            </div>
-
-            <a class="btn btn--gold btn--block" href="#plan">
-              <span>Get a Custom Consolidation Quote</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-            </a>
           </aside>
         </div>
 
-        <!-- Comparison Table -->
-        <div class="compare-box rise">
-          <div class="compare-table" role="table" aria-label="Patchwork agencies compared with Pimento Works">
-            <div class="table__row table__row--head" role="row">
-              <span role="columnheader"><span class="sr">Category</span></span>
-              <span role="columnheader">Patchwork Agencies &amp; SaaS</span>
-              <span role="columnheader" class="us">Pimento Works</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Who owns the result</span>
-              <span role="cell"><i class="no"></i>3 to 5 vendors blaming each other</span>
-              <span role="cell" class="us"><i class="yes"></i>One senior partner answering for booked revenue</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">SEO, GEO, Ads &amp; GA4</span>
-              <span role="cell"><i class="no"></i>Separate retainers, disconnected data</span>
-              <span role="cell" class="us"><i class="yes"></i>Bundled into one accountable, evidence-first engine</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Conversion UX &amp; attribution</span>
-              <span role="cell"><i class="no"></i>&ldquo;Out of scope.&rdquo; Slow forms and unmeasured calls</span>
-              <span role="cell" class="us"><i class="yes"></i>Fast mobile conversion UX, call/form tracking &amp; read-only CRM attribution</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Reporting</span>
-              <span role="cell"><i class="no"></i>40-page PDFs of clicks and impressions</span>
-              <span role="cell" class="us"><i class="yes"></i>Live interactive studio + cost per booked job</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Account ownership</span>
-              <span role="cell"><i class="no"></i>Held hostage if you leave</span>
-              <span role="cell" class="us"><i class="yes"></i>100% yours: domain, site, GA4, GBP &amp; ad accounts</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Operational automations</span>
-              <span role="cell"><i class="no"></i>CRM automations never turned on, or pitched risky spam bots</span>
-              <span role="cell" class="us"><i class="yes"></i>22 safe CRM-native &amp; human-approved (L2) workflows in your own accounts</span>
-            </div>
-            <div class="table__row" role="row">
-              <span role="rowheader">Commitment</span>
-              <span role="cell"><i class="no"></i>12-month lock-ins + ad-spend markup</span>
-              <span role="cell" class="us"><i class="yes"></i>30-day Foundation Sprint, 90-day start, then month-to-month</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- 14-Day Zero-Downtime Vendor Takeover / Switchover Plan -->
-        <div class="switchover rise" id="switchover" aria-labelledby="switchoverTitle">
-          <div class="switchover__head">
-            <div>
-              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.55rem">Zero-Downtime Switchover</p>
-              <h3 id="switchoverTitle">How we take over from 4 vendors in 14 days without dropping a single call.</h3>
-            </div>
-            <p class="switchover__lede">
-              Firing a web shop, SEO firm, and ads agency feels risky when your phone depends on them. We audit, mirror, and verify everything in parallel before you cancel a single invoice.
-            </p>
-          </div>
-
-          <ol class="switchover__grid">
-            <li class="switchover__step">
-              <span class="switchover__day">Days 1-3</span>
-              <h4>Ownership &amp; Access Audit</h4>
-              <p>Verify domain registrar/DNS, Google Business Profile primary ownership, GA4, Google Ads, Meta Business Manager, and call-tracking numbers so nothing stays trapped under an old agency login.</p>
-            </li>
-            <li class="switchover__step">
-              <span class="switchover__day">Days 4-7</span>
-              <h4>Parallel Build &amp; Tag Verification</h4>
-              <p>Stage mobile speed fixes, high-converting page repairs, and verified GA4/call tags in a private environment while your live site and phone lines continue running untouched.</p>
-            </li>
-            <li class="switchover__step">
-              <span class="switchover__day">Days 8-11</span>
-              <h4>Zero-Gap Cutover</h4>
-              <p>Switch DNS and tracking tags during off-peak hours with continuous uptime checks, preserve existing phone numbers and historical ad data, and test every call and form path.</p>
-            </li>
-            <li class="switchover__step">
-              <span class="switchover__day">Days 12-14</span>
-              <h4>Clean Vendor Offboarding</h4>
-              <p>Hand you a line-by-line cancellation checklist for overlapping agencies and redundant SaaS subscriptions, then flip your Checkup Studio into your live monthly Client Growth Room.</p>
-            </li>
-          </ol>
-
-          <div class="switchover__foot">
-            <div class="switchover__pills">
-              <span>Zero dropped calls or forms</span>
-              <span>100% accounts stay in your name</span>
-              <span>Historical ad data preserved</span>
-            </div>
-            <a class="btn btn--gold" href="#plan">
-              <span>Plan My Zero-Downtime Switchover</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-            </a>
-          </div>
-        </div>
+        <!-- 3. TRUST STRIP -->
+        <ul class="trust-strip" aria-label="Core client guarantees">
+          <li>You own every account, from day one</li>
+          <li>90-day start, then month-to-month</li>
+          <li>Ad spend paid straight to Google and Meta, zero markup</li>
+          <li>English &amp; Spanish</li>
+        </ul>
       </div>
     </section>
 
-    <!-- SECTION 4: COMPLETELY DONE-FOR-YOU MANAGED SERVICES -->
-    <section class="services" id="services" aria-labelledby="svcTitle">
+    <!-- 4. HOW A CUSTOMER FINDS YOU (SINGLE UNIFIED 5-STEP WALKTHROUGH) -->
+    <section class="walk-sec" id="how" aria-labelledby="howTitle">
       <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">Done-For-You Managed Services</p>
-            <h2 class="section-title" id="svcTitle">Everything you need,<br /><em>built, automated, and managed.</em></h2>
-          </div>
-          <p class="section-aside">
-            We handle the strategy, the build, the automation behind the scenes, and the weekly tuning. You stay focused on serving customers while one flat program keeps your visibility high and your pipeline moving.
-          </p>
-        </header>
+        <p class="eyebrow">How a customer finds you</p>
+        <h2 class="home-h2" id="howTitle">Most businesses don&rsquo;t have a traffic problem. <em>They have a booking problem.</em></h2>
 
-        <div class="stack">
-          <!-- Panel 1 -->
-          <article class="panel" id="svc-visibility" style="--tint: #F4E0BA">
-            <div class="panel__text">
-              <span class="panel__num">01 / 04</span>
-              <h3>SEO, Maps &amp; AI Visibility</h3>
-              <ul class="chips">
-                <li>Google Business Profile</li>
-                <li>Local SEO</li>
-                <li>AI Search (GEO)</li>
-                <li>Web-Wide Citations</li>
-                <li>Review Engine</li>
-              </ul>
-              <p>Show up in the Google Maps top three, fix broken directory listings across the web, and make sure ChatGPT, Gemini, and Perplexity name your business first when neighbors ask who to hire. Our backend monitors rankings, citations, and reviews automatically so nothing drifts.</p>
-              <p class="panel__outcome"><b>Outcome we own:</b> Top-3 map visibility, steady 5-star review velocity, and verified AI search citations.</p>
-              <a class="more" href="#plan">Check my visibility &rarr;</a>
-            </div>
-            <figure class="panel__media">
-              <img src="./images/barber.jpg" alt="A neighborhood barber smiling with a regular customer in a warmly lit Georgia shop" width="1536" height="1024" />
-            </figure>
-          </article>
-
-          <!-- Panel 2 -->
-          <article class="panel" id="svc-conversion" style="--tint: #F1D3C8">
-            <div class="panel__text">
-              <span class="panel__num">02 / 04</span>
-              <h3>Websites, Ads &amp; GA4 Attribution</h3>
-              <ul class="chips">
-                <li>High-Converting Website</li>
-                <li>Google &amp; Local Services Ads</li>
-                <li>Meta Lead Ads</li>
-                <li>GA4 &amp; Call Tracking</li>
-                <li>Monthly Scorecard</li>
-              </ul>
-              <p>A fast, plain-spoken website built to turn visitors into booked jobs, paired with tight-radius ads aimed at the high-margin services you actually want more of. Everything is wired cleanly into GA4 and call tracking so every dollar is tied to a real booking.</p>
-              <p class="panel__outcome"><b>Outcome we own:</b> Higher site conversion rate and exact cost per booked customer, by channel and location.</p>
-              <a class="more" href="#plan">Fix my conversion &rarr;</a>
-            </div>
-            <figure class="panel__media">
-              <img src="./images/dentist.jpg" alt="A welcoming dental clinic front desk greeting a mother and child at golden hour" width="1536" height="1024" />
-            </figure>
-          </article>
-
-          <!-- Panel 3: Live Outcomes Portal & Automated Weekly Guardrails -->
-          <article class="panel" id="svc-portal" style="--tint: #DAE4D0">
-            <div class="panel__text">
-              <span class="panel__num">03 / 04</span>
-              <h3>Live Outcomes Portal &amp; Guardrails</h3>
-              <ul class="chips">
-                <li>Interactive Client Portal</li>
-                <li>Monthly 5x5 Map Re-Scans</li>
-                <li>GA4 &amp; Ads Tag Watch</li>
-                <li>Review Velocity &amp; Alerts</li>
-                <li>GBP Edit Protection</li>
-              </ul>
-              <p>The exact interactive Checkup Studio URL we build for your diagnostic flips into your live monthly Client Outcomes Portal once we start. Our automated backend watches site uptime, GA4 and Ads conversion tags, broken forms, 1-3 star reviews, and unauthorized Google profile edits every week.</p>
-              <p class="panel__outcome"><b>Outcome we own:</b> Total visibility into booked calls, cost per lead, and zero silent tracking breakages.</p>
-              <a class="more" href="./studio/?mode=portal">Preview Client Portal &rarr;</a>
-            </div>
-            <figure class="panel__media">
-              <img src="./images/landscaper.jpg" alt="A Georgia home services owner checking booked jobs on his phone beside his truck at sunset" width="1536" height="1024" />
-            </figure>
-          </article>
-
-          <!-- Panel 4: Conversion UX, Read-Only Attribution & Local Brand -->
-          <article class="panel" id="svc-brand" style="--tint: #EFE1C8">
-            <div class="panel__text">
-              <span class="panel__num">04 / 04</span>
-              <h3>Conversion UX, Attribution &amp; Local Brand</h3>
-              <ul class="chips">
-                <li>Conversion &amp; Website CRO</li>
-                <li>Reputation &amp; Review Velocity</li>
-                <li>Read-Only CRM Attribution</li>
-                <li>Video Reels &amp; Print Mailers</li>
-                <li>Multi-Location Rollups</li>
-              </ul>
-              <p>We connect marketing to real job revenue without locking you into bloated software: tightening mobile conversion paths, wiring read-only CRM measurement (Jobber, ServiceTitan, Housecall Pro, or Dentrix where supported) so you see cost per completed job, accelerating compliant 5-star review velocity, and pairing digital reach with real local video, signage, and trackable QR mailers.</p>
-              <p class="panel__outcome"><b>Outcome we own:</b> Verified cost per completed job, higher mobile conversion rates, and a brand neighbors recognize on sight.</p>
-              <a class="more" href="#work">See local work &rarr;</a>
-            </div>
-            <figure class="panel__media">
-              <img src="./images/taqueria.jpg" alt="A chef plating fresh tacos at a lively local restaurant counter" width="1536" height="1024" />
-            </figure>
-          </article>
-        </div>
-
-        <section class="auto-hub rise" id="automations" aria-labelledby="autoHubTitle">
-          <div class="auto-hub__head">
-            <div>
-              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.55rem">Safe Client Automations &middot; Layer A + Layer B</p>
-              <h3 id="autoHubTitle">Automate your office and marketing ops, without turning spam bots loose on your customers.</h3>
-            </div>
-            <p class="auto-hub__lede">
-              Every customer-facing workflow either runs inside the compliant CRM you already pay for (Jobber, ServiceTitan, Housecall Pro, HubSpot, Dentrix) or pauses for 1-click human approval before anything leaves your shop.
-            </p>
-          </div>
-
-          <div class="auto-filters" aria-label="Filter safe client automations">
-            <div class="auto-filter-row" role="group" aria-label="Filter by business vertical">
-              <span class="auto-filter-label">Trade / Vertical</span>
-              <button type="button" class="auto-chip is-on" data-auto-vert="all">All 22 Workflows</button>
-              <button type="button" class="auto-chip" data-auto-vert="hvac">HVAC / Plumbing</button>
-              <button type="button" class="auto-chip" data-auto-vert="roofing">Roofing / Remodel</button>
-              <button type="button" class="auto-chip" data-auto-vert="dental">Dental / Med Spa</button>
-              <button type="button" class="auto-chip" data-auto-vert="auto">Auto / Local Shop</button>
-            </div>
-            <div class="auto-filter-row" role="group" aria-label="Filter by workflow category">
-              <span class="auto-filter-label">Category</span>
-              <button type="button" class="auto-chip auto-chip--cat is-on" data-auto-cat="all">All Categories</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Speed-to-Lead & Intake">Speed-to-Lead</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Estimate & Pipeline Recovery">Estimate Recovery</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Reputation & Reviews">Reviews</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Field Proof & GEO">Field Content &amp; GEO</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="24/7 Revenue Guardrails">24/7 Guardrails</button>
-              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Attribution & Briefs">Attribution &amp; Briefs</button>
-            </div>
-          </div>
-
-          <div class="auto-grid" id="autoGrid" aria-live="polite"></div>
-
-          <div class="auto-actions-bar">
-            <div class="auto-sprint-note">
-              <strong>Workflow Automation Sprint ($2,500-$4,500 one-time, 3 weeks):</strong> Optional add-on for single-location Growth clients to deploy 3-5 custom CRM &amp; L2 workflows, or included across all 22 workflows in <strong>Expansion ($5,000-$8,500+/mo)</strong>.
-            </div>
-            <button type="button" class="btn btn--light btn--sm" id="autoExpandBtn" aria-expanded="false">
-              <span>Show all 22 workflows</span>
-            </button>
-          </div>
-
-          <div class="auto-redline" aria-label="Included Layer A and B automations versus Layer C V1 exclusions">
-            <div class="auto-redline__box auto-redline__box--safe">
-              <h4>What We Automate Now (Layer A + Layer B)</h4>
-              <ul>
-                <li>Instant Slack/Teams/email internal lead triage &amp; 7:30 AM callback sheets</li>
-                <li>Unclosed estimate watchdogs &amp; review-reply co-pilots gated by 1-click L2 approval</li>
-                <li>EXIF-stripped job photos turned into Google Business Profile &amp; social proof</li>
-                <li>CRM-native triggers &amp; HIPAA <code>non_phi_strict</code> protection inside your own accounts</li>
-              </ul>
-            </div>
-            <div class="auto-redline__box auto-redline__box--excluded">
-              <h4>What We Refuse to Automate in V1 (Layer C)</h4>
-              <ul>
-                <li>Zero 24/7 AI voice receptionists or automated call-answering bots</li>
-                <li>Zero automated missed-call SMS text-back bots or unconsented promo blasts</li>
-                <li>Zero unsupervised outbound quote-chasing SMS bots without human sign-off</li>
-                <li>Zero two-way CRM dispatch write-back or PHI-exposing medical workflows</li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <p class="also-strip">
-          Included in every managed program:
-          <span>Interactive Checkup Studio access</span>
-          <span>Automated weekly health monitoring</span>
-          <span>Hosting &amp; site updates</span>
-          <span>Zero ad-spend markup</span>
-          <span>Direct founding-partner calls</span>
-        </p>
-      </div>
-    </section>
-
-    <!-- SECTION 5: 5-STEP CUSTOMER JOURNEY -->
-    <section class="journey paper" id="how" aria-labelledby="journeyTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow">Where Revenue Leaks</p>
-            <h2 class="section-title" id="journeyTitle">From &ldquo;near me&rdquo;<br /><em>to a paid, repeat customer.</em></h2>
-          </div>
-          <p class="section-aside">
-            A homeowner searches at 9 p.m., opens three businesses in tabs, calls the first one that looks trustworthy, and books whoever makes it easiest to verify and contact. Businesses leak demand at every step. We plug all five.
-          </p>
-        </header>
-
-        <div class="journey__tabs" role="tablist" aria-label="Customer journey steps">
-          <button type="button" role="tab" id="jt1" aria-controls="jp1" aria-selected="true"><i>1</i>Search</button>
-          <button type="button" role="tab" id="jt2" aria-controls="jp2" aria-selected="false" tabindex="-1"><i>2</i>Compare</button>
-          <button type="button" role="tab" id="jt3" aria-controls="jp3" aria-selected="false" tabindex="-1"><i>3</i>Reach Out</button>
-          <button type="button" role="tab" id="jt4" aria-controls="jp4" aria-selected="false" tabindex="-1"><i>4</i>Book</button>
-          <button type="button" role="tab" id="jt5" aria-controls="jp5" aria-selected="false" tabindex="-1"><i>5</i>Repeat</button>
-          <span class="journey__bar" id="jbar" aria-hidden="true"></span>
-        </div>
-
-        <div class="journey__panels">
-          <div role="tabpanel" id="jp1" aria-labelledby="jt1" class="jp">
-            <p class="jp__lead">They search &ldquo;AC repair near me&rdquo; on Google Maps or ask ChatGPT who to trust.</p>
-            <div class="jp__cols">
-              <div class="jp__lost"><h4>Where revenue leaks</h4><p>You sit at #7 on Maps, your Apple/Yelp listings show an old address, and AI assistants recommend two competitors instead of you.</p></div>
-              <div class="jp__do"><h4>How Pimento Works captures it</h4><p>Managed Google Business Profile, clean web-wide citations, location-specific SEO, and structured GEO signals so both Google and AI cite you first.</p></div>
-            </div>
-          </div>
-          <div role="tabpanel" id="jp2" aria-labelledby="jt2" class="jp" hidden>
-            <p class="jp__lead">They open three local businesses side by side on their phone.</p>
-            <div class="jp__cols">
-              <div class="jp__lost"><h4>Where revenue leaks</h4><p>Your website takes five seconds to load, hides your service area and pricing cues, and your most recent Google review is nine months old.</p></div>
-              <div class="jp__do"><h4>How Pimento Works captures it</h4><p>Fast mobile-first service pages that answer every first-visit question upfront, real local photography/video, and a steady review velocity playbook.</p></div>
-            </div>
-          </div>
-          <div role="tabpanel" id="jp3" aria-labelledby="jt3" class="jp" hidden>
-            <p class="jp__lead">They tap your listing at 6:15 p.m. or open your quote page on mobile.</p>
-            <div class="jp__cols">
-              <div class="jp__lost"><h4>Where revenue leaks</h4><p>The tap-to-call button is buried below oversized banners, the mobile form fails on Safari, and missing tracking leaves you guessing which channel drove the call.</p></div>
-              <div class="jp__do"><h4>How Pimento Works captures it</h4><p>Above-the-fold tap-to-call, friction-free mobile booking forms, verified GA4 and call tracking, and clean routing to the right location.</p></div>
-            </div>
-          </div>
-          <div role="tabpanel" id="jp4" aria-labelledby="jt4" class="jp" hidden>
-            <p class="jp__lead">They weigh your estimate against two nearby competitors.</p>
-            <div class="jp__cols">
-              <div class="jp__lost"><h4>Where revenue leaks</h4><p>Your team cannot tell which campaigns bring high-margin jobs versus price-shoppers, so ad spend keeps funding low-value clicks.</p></div>
-              <div class="jp__do"><h4>How Pimento Works captures it</h4><p>Read-only CRM revenue measurement (where supported), transparent on-site trust signals, and ad bidding tuned to your highest-margin open slots.</p></div>
-            </div>
-          </div>
-          <div role="tabpanel" id="jp5" aria-labelledby="jt5" class="jp" hidden>
-            <p class="jp__lead">The job goes great. Now it should fuel the next three customers.</p>
-            <div class="jp__cols">
-              <div class="jp__lost"><h4>Where revenue leaks</h4><p>Nobody asks for a review consistently, recent reviews go unanswered, and nobody ties closed jobs back to the channel that earned them.</p></div>
-              <div class="jp__do"><h4>How Pimento Works captures it</h4><p>GA4 and call attribution tied to closed bookings, guided post-job review playbooks with owner reply workflows, and honest monthly scorecards.</p></div>
-            </div>
-          </div>
-        </div>
-
-        <aside class="capacity rise">
-          <div>
-            <h3>More leads only help if you have crew capacity.</h3>
-            <p>When a shop or clinic is already slammed, buying more clicks just burns budget. We fix conversion UX and tracking first, cap our forecasts by your real monthly job capacity, and aim campaigns at your highest-margin open slots.</p>
-          </div>
-          <a class="btn btn--gold magnetic" href="#plan">
-            <span>Get My Checkup Plan</span>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-          </a>
-        </aside>
-      </div>
-    </section>
-
-    <!-- FULL-BLEED GEORGIA FIELD -->
-    <section class="bleed" aria-label="Georgia pimento pepper field at golden hour">
-      <img src="./images/pimento-field.jpg" alt="Rows of bright red pimento peppers growing in Georgia red clay at golden hour with a brick cannery behind the pines" width="1448" height="1086" />
-      <p class="bleed__caption"><span class="script">grown in Georgia</span>built to work in every neighborhood you serve.</p>
-    </section>
-
-    <!-- SECTION 6: SELECTED WORK & SHOWREEL -->
-    <section class="work" id="work" aria-labelledby="workTitle">
-      <div class="container">
-        <header class="section-head section-head--row">
-          <div>
-            <p class="eyebrow">Illustrative Local Playbooks</p>
-            <h2 class="section-title" id="workTitle">What it looks like<br /><em>when every piece connects.</em></h2>
-          </div>
-          <div class="work__nav">
-            <button type="button" class="round" id="prevRail" aria-label="Previous playbook"><svg viewBox="0 0 20 20"><path d="M16 10H5m4-5-5 5 5 5" /></svg></button>
-            <button type="button" class="round" id="nextRail" aria-label="Next playbook"><svg viewBox="0 0 20 20"><path d="M4 10h11m-4-5 5 5-5 5" /></svg></button>
-          </div>
-        </header>
-      </div>
-
-      <div class="rail" id="rail" tabindex="0" aria-label="Local growth playbooks, scroll horizontally">
-        <article class="case">
-          <figure><img src="./images/landscaper.jpg" alt="Landscaping business owner beside his truck at sunset" width="1536" height="1024" /></figure>
-          <div class="case__meta">
-            <span class="tag">Home Services &middot; Decatur &amp; Gainesville</span>
-            <h3>HVAC &amp; Lawn Care Group</h3>
-            <p>Replaced three separate vendors with one system: Maps top-3, Local Services Ads, mobile conversion CRO, and verified GA4 call attribution.</p>
-            <span class="case__kpi">Illustrative Target &middot; Clean Cost/Job</span>
-          </div>
-        </article>
-
-        <article class="case">
-          <figure><img src="./images/dentist.jpg" alt="Family dental clinic front desk greeting patients" width="1536" height="1024" /></figure>
-          <div class="case__meta">
-            <span class="tag">Dental &amp; Medical &middot; Alpharetta</span>
-            <h3>Two-Location Family Practice</h3>
-            <p>Unified website, GA4 booking attribution, bilingual English/Spanish campaigns, and AI search schema across ChatGPT and Google AI.</p>
-            <span class="case__kpi">Illustrative Target &middot; Unified Attribution</span>
-          </div>
-        </article>
-
-        <article class="case">
-          <figure><img src="./images/hero-storefront.jpg" alt="Neighborhood bakery storefront at dusk" width="1536" height="1024" /></figure>
-          <div class="case__meta">
-            <span class="tag">Bakery &amp; Retail &middot; Marietta</span>
-            <h3>Main Street Bakery</h3>
-            <p>Cleaned 22 broken directory listings, refreshed Google Business Profile weekly, and paired short-form reels with trackable neighborhood mailers.</p>
-            <span class="case__kpi">Illustrative Target &middot; Local Foot Traffic</span>
-          </div>
-        </article>
-
-        <article class="case">
-          <figure><img src="./images/barber.jpg" alt="Local barber finishing a haircut in a warmly lit shop" width="1536" height="1024" /></figure>
-          <div class="case__meta">
-            <span class="tag">Salon &amp; Barber &middot; Roswell</span>
-            <h3>Multi-Chair Barbershop</h3>
-            <p>Two-tap mobile booking site, counter QR review velocity playbook, and full Google Business Profile optimization.</p>
-            <span class="case__kpi">Illustrative Target &middot; 4.9&#9733; Velocity</span>
-          </div>
-        </article>
-
-        <article class="case">
-          <figure><img src="./images/taqueria.jpg" alt="Taqueria counter at night under warm lights" width="1536" height="1024" /></figure>
-          <div class="case__meta">
-            <span class="tag">Restaurant &middot; Savannah</span>
-            <h3>Corner Taqueria &amp; Catering</h3>
-            <p>Sub-second mobile menu, dedicated catering inquiry pages with GA4 tracking, and bilingual local search across Savannah and Chatham County.</p>
-            <span class="case__kpi">Illustrative Target &middot; Catering Leads</span>
-          </div>
-        </article>
-      </div>
-
-      <div class="container">
-        <p class="sample-badge"><strong>Playbook Scenarios</strong> Illustrative benchmarks modeled from local service engagements. Verified client case studies are shared live during your checkup call.</p>
-
-        <div class="reel-strip rise">
-          <div>
-            <p class="eyebrow eyebrow--gold">Video, Print &amp; Brand Craft</p>
-            <h3>Built for the street and the screen.</h3>
-            <p>Digital systems bring the searchers; real local craft makes them choose you. From short-form reels shot on-site to trackable door hangers, signage, and menus, everything comes from the same team with one offer and real attribution.</p>
-          </div>
-          <div class="reel-preview">
-            <video src="./media/reel.mp4" poster="./media/reel-poster.jpg" muted loop playsinline preload="none" data-lazy-video></video>
-            <button type="button" class="btn btn--light btn--sm" data-reel-open>
-              <span>Watch Reel</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 5v10l8-5z" /></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SECTION 7: GEORGIA REACH MAP -->
-    <section class="reach" id="reach" aria-labelledby="reachTitle">
-      <div class="container">
-        <header class="section-head section-head--split">
-          <div>
-            <p class="eyebrow eyebrow--gold">Where We Work</p>
-            <h2 class="section-title section-title--light" id="reachTitle">Rooted in Georgia.<br /><em>Built to scale across locations.</em></h2>
-          </div>
-          <p class="section-aside section-aside--light">
-            We are based in metro Atlanta and work with owner-operators and multi-location groups across Georgia and the Southeast. When you want a face at the table, we drive over.
-          </p>
-        </header>
-
-        <div class="reach__body">
-          <div class="reach__map">
-            <svg viewBox="0 -40 560 680" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="reach__svg">
-              <defs>
-                <linearGradient id="reachGrad" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0" stop-color="#a33226"/>
-                  <stop offset="0.55" stop-color="#c44234"/>
-                  <stop offset="1" stop-color="#cfa14b"/>
-                </linearGradient>
-              </defs>
-              <path class="reach__state" d="M34 65.9 L163 65.9 L284 67.1 L260 97.8 L295 127.3 L337 183.9 L375 225.2 L401 263 L435 296 L467 355 L507 410.5 L482 452.9 L467 502.5 L453 541.4 L450 570.9 L423 563.9 L400 588.6 L391 612.2 L375 585.1 L295 579.2 L195 573.3 L109 572.1 L92 526.1 L83 467.1 L95 419.9 L97 372.7 L77 317.2 L60 231.1 L45 148.5 Z" />
-              <text class="reach__label" x="70" y="40">Tennessee</text>
-              <text class="reach__label" x="230" y="40">North Carolina</text>
-              <text class="reach__label" x="420" y="190">South Carolina</text>
-              <text class="reach__label" x="30" y="420" transform="rotate(-90 30 420)">Alabama</text>
-              <text class="reach__label" x="190" y="625">Florida</text>
-              <circle class="reach__town" cx="96" cy="365.6" r="3.5"/>
-              <circle class="reach__town" cx="398" cy="246.4" r="3.5"/>
-              <circle class="reach__town" cx="446" cy="520.2" r="3.5"/>
-              <circle class="reach__town" cx="267" cy="558" r="3.5"/>
-              <circle class="reach__town" cx="179" cy="469.5" r="3.5"/>
-              <circle class="reach__town" cx="79" cy="153.2" r="3.5"/>
-              <circle class="reach__town" cx="213" cy="148.5" r="3.5"/>
-              <path class="reach__ghost" d="M156 213.4 C168.7 231.3, 177 287.9, 232 320.8 C287 353.7, 459.7 421.5, 486 410.5 C512.3 399.5, 428.2 291.7, 390 254.7 C351.8 217.7, 289.2 210.8, 257 188.6 C224.8 166.4, 197.3 156.6, 197 121.4 C196.7 86.2, 245.3 1.4, 255 -22.6" />
-              <path class="reach__path" id="reachPath" d="M156 213.4 C168.7 231.3, 177 287.9, 232 320.8 C287 353.7, 459.7 421.5, 486 410.5 C512.3 399.5, 428.2 291.7, 390 254.7 C351.8 217.7, 289.2 210.8, 257 188.6 C224.8 166.4, 197.3 156.6, 197 121.4 C196.7 86.2, 245.3 1.4, 255 -22.6" />
-              <g class="reach__stop" transform="translate(156 213.4)"><circle r="18"/><text y="6">1</text></g>
-              <g class="reach__stop" transform="translate(232 320.8)"><circle r="14"/><text y="5">2</text></g>
-              <g class="reach__stop" transform="translate(486 410.5)"><circle r="14"/><text y="5">3</text></g>
-              <g class="reach__stop" transform="translate(257 188.6)"><circle r="14"/><text y="5">4</text></g>
-              <g class="reach__stop" transform="translate(197 121.4)"><circle r="14"/><text y="5">5</text></g>
-              <g class="reach__stop reach__stop--beyond" transform="translate(255 -22.6)"><circle r="14"/><text y="5">6</text></g>
-              <text class="reach__city" x="115" y="250">Atlanta</text>
-              <text class="reach__city" x="252" y="314">Macon</text>
-              <text class="reach__city" x="415" y="446">Savannah</text>
-              <text class="reach__city" x="276" y="178">Athens</text>
-            </svg>
-            <span class="reach__walker" id="reachWalker" aria-hidden="true"></span>
-          </div>
-
-          <ol class="reach__stops">
-            <li><b>Metro Atlanta</b><span>Home base. Decatur, Marietta, Alpharetta, Roswell, Lawrenceville, and inside the Perimeter.</span></li>
-            <li><b>Middle Georgia</b><span>Griffin, Macon, Warner Robins, Columbus, and the historic pimento belt.</span></li>
-            <li><b>The Coast</b><span>Savannah, Brunswick, and the Golden Isles.</span></li>
-            <li><b>Athens &amp; Augusta</b><span>College towns, river towns, and growing I-20 corridors.</span></li>
-            <li><b>North Georgia</b><span>Gainesville, Dahlonega, Blue Ridge, and Lake Lanier communities.</span></li>
-            <li><b>Multi-Location &amp; Beyond</b><span>Regional service brands and multi-state groups across the Southeast and nationwide.</span></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-    <!-- ABOUT & FOUNDER -->
-    <section class="about-sec paper" id="about" aria-labelledby="aboutTitle">
-      <div class="container">
-        <div class="about-jar-row">
-          <figure class="about__media about__media--jar rise" role="img" aria-label="Illustration of a jar of pimento cheese with a Pimento Works label that reads Modern growth that works, Made in Georgia">
-            <div class="jar">
-              <span class="jar__lid"></span>
-              <span class="jar__body">
-                <span class="jar__label">
-                  <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
-                    <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
-                  </svg>
-                  <b>pimento<br />works.</b>
-                  <span>Modern growth that works</span>
-                  <small>Made in Georgia</small>
+        <div class="walk-grid">
+          <div class="walk-left">
+            <div class="walk-tabs" role="tablist" aria-label="Five steps from search to booked job">
+              <button type="button" role="tab" class="walk-tab is-on" id="wt-0" aria-controls="wp-0" aria-selected="true" data-walk="0">
+                <span class="walk-tab__num">01</span>
+                <span>
+                  <strong>Found in the Maps top three.</strong>
+                  <small>A complete Google profile, a real page for every location, and steady fresh reviews.</small>
                 </span>
-              </span>
+              </button>
+              <button type="button" role="tab" class="walk-tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1" data-walk="1">
+                <span class="walk-tab__num">02</span>
+                <span>
+                  <strong>Named when people ask AI.</strong>
+                  <small>When someone asks ChatGPT, Gemini, or Perplexity who to call nearby, the answer is you.</small>
+                </span>
+              </button>
+              <button type="button" role="tab" class="walk-tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1" data-walk="2">
+                <span class="walk-tab__num">03</span>
+                <span>
+                  <strong>A site that answers first.</strong>
+                  <small>Prices, service area, reviews, and booking in two taps, before they open a rival tab.</small>
+                </span>
+              </button>
+              <button type="button" role="tab" class="walk-tab" id="wt-3" aria-controls="wp-3" aria-selected="false" tabindex="-1" data-walk="3">
+                <span class="walk-tab__num">04</span>
+                <span>
+                  <strong>Every call tracked and triaged.</strong>
+                  <small>Logged to the exact channel automatically, with instant internal team alerts if an ad call goes unanswered.</small>
+                </span>
+              </button>
+              <button type="button" role="tab" class="walk-tab" id="wt-4" aria-controls="wp-4" aria-selected="false" tabindex="-1" data-walk="4">
+                <span class="walk-tab__num">05</span>
+                <span>
+                  <strong>One number that matters.</strong>
+                  <small>Booked jobs and what each one cost, by channel and location, every month.</small>
+                </span>
+              </button>
             </div>
-          </figure>
+            <button type="button" class="walk-pause" id="walkPauseBtn" aria-pressed="false">Pause walkthrough</button>
+          </div>
 
-          <div class="about-story">
-            <p class="eyebrow">About Pimento Works</p>
-            <h2 class="section-title" id="aboutTitle">A small team,<br /><em>close to home.</em></h2>
-            <p>We are strategists, designers, filmmakers, and ad buyers based in Georgia, working with the kind of businesses we use every day. A century ago, Georgia growers near Griffin bred a better pepper and built a repeatable system that reached every table in the country. We run that same recipe for local businesses today: an automated modern engine on our side, old-school accountability on yours.</p>
+          <div class="walk-stage">
+            <div class="phone-shell">
+              <div class="phone-screen">
+                <div class="phone-panel is-on" id="wp-0" role="tabpanel" aria-labelledby="wt-0">
+                  <div class="ph-search">ac repair near me</div>
+                  <div class="ph-map">
+                    <span class="ph-pin ph-pin--a"></span>
+                    <span class="ph-pin ph-pin--b"></span>
+                    <span class="ph-pin ph-pin--you"></span>
+                  </div>
+                  <div class="ph-list">
+                    <div class="ph-row is-you"><strong>1. Your business</strong><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &middot; Open now</span></div>
+                    <div class="ph-row"><strong>2. Nearby competitor</strong><span>4.3 stars &middot; Closes 5 p.m.</span></div>
+                    <div class="ph-row"><strong>3. Another shop</strong><span>3.8 stars</span></div>
+                  </div>
+                </div>
 
-            <ul class="checks">
-              <li>You own your domain, website, GA4 &amp; ad accounts</li>
-              <li>90-day starting term, then month-to-month</li>
-              <li>One flat monthly bill, zero ad-spend markup</li>
-              <li>Bilingual English and Spanish programs</li>
-            </ul>
+                <div class="phone-panel" id="wp-1" role="tabpanel" aria-labelledby="wt-1" hidden>
+                  <div class="ph-bubble ph-bubble--q">Who&rsquo;s a reliable AC repair company in Decatur?</div>
+                  <div class="ph-bubble ph-bubble--a">
+                    A well-reviewed option is <mark>Your business</mark>. They offer same-day repair across DeKalb County, upfront pricing, and a 4.9-star rating.
+                  </div>
+                  <p class="ph-note">ChatGPT &middot; Gemini &middot; Perplexity &middot; Google AI</p>
+                </div>
 
-            <p class="history-note">
-              Our mark is a heart-shaped pimento because even with modern automation and AI search doing the heavy lifting, trust is still earned the same way: show up, do what you promised, and let your neighbors do the talking.
-            </p>
+                <div class="phone-panel" id="wp-2" role="tabpanel" aria-labelledby="wt-2" hidden>
+                  <p class="ph-url">yourbusiness.com/decatur</p>
+                  <h3 class="ph-site-h">Same-day AC repair in Decatur</h3>
+                  <p class="ph-site-sub">Upfront pricing &middot; Licensed GA techs &middot; 4.9 stars</p>
+                  <div class="ph-btns">
+                    <span class="ph-btn ph-btn--primary">Book a visit</span>
+                    <span class="ph-btn ph-btn--ghost">Call now</span>
+                  </div>
+                  <p class="ph-ok">Loads in under 2 seconds on mobile</p>
+                </div>
+
+                <div class="phone-panel" id="wp-3" role="tabpanel" aria-labelledby="wt-3" hidden>
+                  <div class="ph-call-card">
+                    <span class="ph-call-k">Tracked call &middot; Google Ads &middot; Decatur</span>
+                    <strong>Routed &amp; logged in 0:08</strong>
+                  </div>
+                  <div class="ph-alert-card">
+                    <strong>Unanswered ad call?</strong>
+                    <p>Instant Slack or email alert goes to your backup dispatcher with campaign source so a real person calls back fast.</p>
+                  </div>
+                  <p class="ph-ok">GA4 &amp; Google Ads conversion verified</p>
+                </div>
+
+                <div class="phone-panel" id="wp-4" role="tabpanel" aria-labelledby="wt-4" hidden>
+                  <p class="ph-url">Monthly scorecard &middot; Demo Data</p>
+                  <div class="ph-score-list">
+                    <div class="ph-score-row"><span>Google Maps</span><strong>21 booked &middot; $14 ea</strong></div>
+                    <div class="ph-score-row"><span>Google Ads</span><strong>15 booked &middot; $41 ea</strong></div>
+                    <div class="ph-score-row"><span>Website forms</span><strong>8 booked &middot; $33 ea</strong></div>
+                  </div>
+                  <p class="ph-note">One number that matters: what each booked job cost.</p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        <aside class="founder-banner rise">
-          <div class="founder-banner__info">
-            <span class="avatar avatar--lg" aria-hidden="true">CG</span>
-            <div>
-              <h3>Christian Gregory</h3>
-              <p class="founder-card__role">Founder &middot; Metro Atlanta</p>
-              <p>Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost revenue and cut multi-agency waste. Christian runs every checkup walkthrough personally.</p>
-            </div>
-          </div>
-          <div class="founder-banner__cta">
-            <a class="btn btn--light magnetic" href="#plan">
-              <span>Book Your 30-Min Walkthrough</span>
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-            </a>
-            <a class="link-u founder-card__tel" href="tel:+17707505607">Or call (770) 750-5607</a>
-          </div>
-        </aside>
       </div>
     </section>
 
-    <!-- SECTION 8: FAQ -->
-    <section class="faq" id="faq" aria-labelledby="faqTitle">
+    <!-- 5. THE FREE CHECKUP (ALIGNED WITH studio/data.js: SCORE 51, WINS SUM $6,800) -->
+    <section class="checkup-sec paper" id="checkup" aria-labelledby="checkupTitle">
       <div class="container">
-        <div class="faq__grid">
-          <div class="faq__head">
-            <p class="eyebrow">Straight Answers</p>
-            <h2 class="section-title" id="faqTitle">Questions owners ask<br /><em>before they switch.</em></h2>
-            <p>No smoke, no jargon. If we look at your checkup and think you are better off keeping what you have, we will tell you on the call.</p>
+        <div class="sec-split">
+          <div>
+            <p class="eyebrow">The free checkup</p>
+            <h2 class="home-h2" id="checkupTitle">Six places customers judge you. <em>One clear report.</em></h2>
+          </div>
+          <p class="sec-aside">
+            We check Google Maps, your website, reviews, listings across the web, AI search answers, and social pages. You get what&rsquo;s working, what&rsquo;s broken, and the fastest wins, in an interactive studio you can click through with your team.
+          </p>
+        </div>
+
+        <div class="checkup-card">
+          <div class="checkup-card__top">
+            <div>
+              <h3 class="checkup-card__biz" id="previewBizTitle">Peachtree Comfort HVAC</h3>
+              <p class="checkup-card__meta">Decatur, GA &middot; Sample report (Overall 51 / 100) &middot; Demo Data</p>
+            </div>
+            <div class="checkup-name-try">
+              <label for="previewNameInput">Try it with your name</label>
+              <input id="previewNameInput" type="text" placeholder="Your business name" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="pill-tabs" role="tablist" aria-label="Sample checkup views">
+            <button type="button" role="tab" class="pill-tab is-on" id="ct-report" aria-controls="cp-report" aria-selected="true" data-ctab="report">The report (6 pillars)</button>
+            <button type="button" role="tab" class="pill-tab" id="ct-plan" aria-controls="cp-plan" aria-selected="false" tabindex="-1" data-ctab="plan">The 30-day plan</button>
+          </div>
+
+          <div class="checkup-panel" id="cp-report" role="tabpanel" aria-labelledby="ct-report">
+            <div class="pillar-grid" id="previewPillarGrid"></div>
+          </div>
+
+          <div class="checkup-panel" id="cp-plan" role="tabpanel" aria-labelledby="ct-plan" hidden>
+            <div class="wins-grid">
+              <div class="wins-list" id="previewWinsList"></div>
+              <div class="wins-summary">
+                <p class="wins-summary__lbl">Modeled upside from the moves you picked</p>
+                <p class="wins-summary__val"><strong id="previewWinsTotal">$6,800</strong><span> /mo</span></p>
+                <p class="wins-summary__note">Demo baseline stays locked at 51/100. Your real report uses your observed numbers and crew capacity.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="checkup-capture">
+            <form class="checkup-capture__form" id="previewEmailForm" novalidate>
+              <label for="previewEmailInput">This is Demo Data. Get your real checkup:</label>
+              <div class="checkup-capture__row">
+                <input id="previewEmailInput" type="email" placeholder="you@business.com" autocomplete="email" required />
+                <button type="submit" class="btn btn--pimento btn--sm"><span>Get my free checkup</span></button>
+              </div>
+              <div class="ts" data-turnstile-slot></div>
+              <p class="checkup-capture__msg" id="previewEmailMsg" role="status"></p>
+            </form>
+            <a class="link-u checkup-studio-link" id="previewStudioLink" href="./studio/?preset=hvac">Open the full sample Studio &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. WHAT IT'S COSTING YOU (NET-AFTER-FEE, CAPACITY-CAPPED, MARGIN-ADJUSTED ROI) -->
+    <section class="roi-sec" id="cost" aria-labelledby="costTitle">
+      <div class="container">
+        <p class="eyebrow eyebrow--gold">What it&rsquo;s costing you</p>
+        <h2 class="home-h2 home-h2--light" id="costTitle">What would you keep each month, <em>after our fee?</em></h2>
+        <p class="roi-lede">Sample numbers to start. Change them to yours. If the math doesn&rsquo;t work for your shop, we will tell you on the call.</p>
+
+        <div class="roi-grid">
+          <div class="roi-sliders" id="roiSliders">
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-leads">Calls and form leads a month</label><output id="out-leads" for="sl-leads">160</output></div>
+              <input id="sl-leads" type="range" min="20" max="400" step="10" value="160" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-lost">Share lost to weak visibility or site friction</label><output id="out-lost" for="sl-lost">30%</output></div>
+              <input id="sl-lost" type="range" min="5" max="60" step="5" value="30" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-rec">Share of those we could win back (modeled)</label><output id="out-rec" for="sl-rec">50%</output></div>
+              <input id="sl-rec" type="range" min="10" max="80" step="5" value="50" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-close">Your close rate</label><output id="out-close" for="sl-close">40%</output></div>
+              <input id="sl-close" type="range" min="10" max="80" step="5" value="40" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-ticket">Average job value</label><output id="out-ticket" for="sl-ticket">$1,100</output></div>
+              <input id="sl-ticket" type="range" min="150" max="5000" step="50" value="1100" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-margin">Profit after parts and labor (contribution margin)</label><output id="out-margin" for="sl-margin">45%</output></div>
+              <input id="sl-margin" type="range" min="15" max="80" step="5" value="45" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-cap">Extra jobs your team can take a month (capacity cap)</label><output id="out-cap" for="sl-cap">12</output></div>
+              <input id="sl-cap" type="range" min="2" max="60" step="1" value="12" />
+            </div>
+            <div class="r-field">
+              <div class="r-field__top"><label for="sl-fee">Pimento Works monthly retainer</label><output id="out-fee" for="sl-fee">$3,000</output></div>
+              <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="3000" />
+            </div>
+          </div>
+
+          <aside class="roi-card" aria-live="polite">
+            <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
+            <p class="roi-card__big" id="roiNetVal">$1,752<span> /mo</span></p>
+
+            <div class="roi-bars">
+              <div class="roi-bar-row">
+                <div class="roi-bar-row__top"><span>Contribution profit from jobs won back</span><strong id="roiContribVal">$4,752</strong></div>
+                <div class="roi-bar-track"><i class="roi-bar-fill is-good" id="roiContribBar"></i></div>
+              </div>
+              <div class="roi-bar-row">
+                <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$3,000</strong></div>
+                <div class="roi-bar-track"><i class="roi-bar-fill is-fee" id="roiFeeBar"></i></div>
+              </div>
+            </div>
+
+            <div class="roi-kpis">
+              <div class="roi-kpi"><span>Jobs won back</span><strong id="roiJobsVal">9.6/mo</strong></div>
+              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">6.1/mo</strong></div>
+              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">2.0 mo</strong></div>
+            </div>
+
+            <p class="roi-verdict" id="roiVerdict"></p>
+            <p class="roi-cap-note" id="roiCapNote" hidden>Strictly capped at the open jobs your team can take each month.</p>
+
+            <a class="btn btn--pimento" href="#start" style="margin-top: 1.25rem;">
+              <span>Get my free checkup</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+            </a>
+            <p class="roi-footnote">Modeled scenario using a $3,500 midpoint Foundation Sprint ($2,500-$4,500 range). Paid media spend is always separate with zero markup.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. WHAT YOU GET (4 OUTCOME CARDS + INTERACTIVE GROWTH ROOM APPROVAL PREVIEW) -->
+    <section class="outcomes-sec paper" id="services" aria-labelledby="outcomesTitle">
+      <div class="container">
+        <p class="eyebrow">What you get</p>
+        <h2 class="home-h2" id="outcomesTitle">One partner for every step, <em>from search to booked job.</em></h2>
+
+        <div class="outcomes-grid">
+          <article class="outcome-card">
+            <span class="outcome-card__k">01 &middot; Get found</span>
+            <h3>Maps, local SEO &amp; AI search</h3>
+            <p>Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite.</p>
+            <p class="outcome-card__m">Measured by: map top-3 coverage &amp; AI citations</p>
+          </article>
+          <article class="outcome-card">
+            <span class="outcome-card__k">02 &middot; Convert</span>
+            <h3>A fast site &amp; local ads</h3>
+            <p>Sub-2-second mobile speed, above-the-fold tap-to-call, two-tap booking, and Google/Meta ads pointing to the right page.</p>
+            <p class="outcome-card__m">Measured by: calls &amp; forms per visit</p>
+          </article>
+          <article class="outcome-card">
+            <span class="outcome-card__k">03 &middot; Safe workflows</span>
+            <h3>No lead or review left sitting</h3>
+            <p>Instant internal lead alerts, unclosed estimate watchdogs, and review-reply drafts inside your own CRM, sent only with your 1-click OK. <a class="link-u" href="./automations/">See all 22 safe workflows</a>.</p>
+            <p class="outcome-card__m">Measured by: speed-to-lead &amp; quotes closed</p>
+          </article>
+          <article class="outcome-card">
+            <span class="outcome-card__k">04 &middot; Prove it</span>
+            <h3>Your Growth Room</h3>
+            <p>Every call tracked to its source, every shipped change logged with receipts, and one honest monthly cost per booked job.</p>
+            <p class="outcome-card__m">Measured by: cost per booked job</p>
+          </article>
+        </div>
+
+        <!-- Interactive Growth Room Preview -->
+        <div class="gr-preview">
+          <div class="gr-preview__stats">
+            <p class="eyebrow eyebrow--gold" style="margin-bottom:0.5rem">Growth Room preview &middot; Demo Data</p>
+            <h3>Here is what your money did.</h3>
+            <div class="gr-kpi-row">
+              <div class="gr-kpi"><span>Map top 3</span><strong class="is-good">12/25</strong><small>up from 4</small></div>
+              <div class="gr-kpi"><span>Tracked leads, last wk</span><strong>21</strong><small>13 calls, 8 forms</small></div>
+              <div class="gr-kpi"><span>Changes approved</span><strong id="grApprovedCount">2</strong><small>this week</small></div>
+            </div>
+            <a class="link-u gr-preview__link" href="./growth-room/">Open live Growth Room demo &rarr;</a>
+          </div>
+
+          <div class="gr-preview__deck" aria-live="polite">
+            <p class="gr-preview__deck-lbl">Nothing goes live without you (L2 approval)</p>
+            <div class="gr-decision" id="grDecisionCard">
+              <span class="gr-decision__step" id="grDecStep">Decision 1 of 3</span>
+              <h4 id="grDecTitle">Reply to a 2-star review from Dana</h4>
+              <p id="grDecBody">Draft offers a calm call with your service manager. Posts only if you approve.</p>
+              <div class="gr-decision__btns">
+                <button type="button" class="gr-btn gr-btn--approve" id="grApproveBtn">Approve</button>
+                <button type="button" class="gr-btn gr-btn--skip" id="grSkipBtn">Not now</button>
+              </div>
+            </div>
+            <div class="gr-done" id="grDoneCard" hidden>
+              <h4>All caught up.</h4>
+              <p>Each approved change is verified, logged in your Growth Ledger, and can be rolled back.</p>
+              <button type="button" class="gr-btn gr-btn--reset" id="grResetBtn">Replay the demo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PRICING (UNIFIED PLANS + EDITABLE COMPARE TAB, LOCKED ADR-003 PRICING) -->
+    <section class="pricing-sec" id="pricing" aria-labelledby="pricingTitle">
+      <div class="container">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="home-h2" id="pricingTitle">One bill instead of <em>four vendors.</em></h2>
+
+        <div class="pill-tabs" role="tablist" aria-label="Pricing views">
+          <button type="button" role="tab" class="pill-tab is-on" id="pt-plans" aria-controls="pp-plans" aria-selected="true" data-ptab="plans">Plans</button>
+          <button type="button" role="tab" class="pill-tab" id="pt-compare" aria-controls="pp-compare" aria-selected="false" tabindex="-1" data-ptab="compare">Compare to what you pay now</button>
+        </div>
+
+        <div id="pp-plans" role="tabpanel" aria-labelledby="pt-plans">
+          <div class="plans-grid">
+            <article class="plan-card">
+              <span class="plan-card__k">Step 1 &middot; 30 days</span>
+              <h3>Foundation Sprint</h3>
+              <p class="plan-card__price"><strong>$2,500-$4,500</strong> <span>one-time</span></p>
+              <ul>
+                <li>Fix wrong listings &amp; Google categories</li>
+                <li>Mobile speed, tap-to-call &amp; conversion UX</li>
+                <li>GA4 call &amp; form tracking verified</li>
+                <li>14-day zero-downtime switchover</li>
+              </ul>
+            </article>
+
+            <article class="plan-card plan-card--featured">
+              <span class="plan-card__k">Step 2 &middot; 1 location</span>
+              <h3>Growth</h3>
+              <p class="plan-card__price"><strong>$2,500-$4,500</strong><span>/mo</span></p>
+              <ul>
+                <li>Maps, Local SEO &amp; AI search (GEO)</li>
+                <li>Website care, CRO &amp; paid ad management</li>
+                <li>Review co-pilot &amp; weekly Layer A guardrails</li>
+                <li>Growth Room &amp; monthly cost-per-booking scorecard</li>
+              </ul>
+            </article>
+
+            <article class="plan-card">
+              <span class="plan-card__k">Step 2 &middot; 2 to 5 locations</span>
+              <h3>Expansion</h3>
+              <p class="plan-card__price"><strong>$5,000-$8,500+</strong><span>/mo</span></p>
+              <ul>
+                <li>Everything in Growth, scaled per location</li>
+                <li>Dedicated location pages &amp; GBP management</li>
+                <li>Per-location cost-per-booking rollups</li>
+                <li>All 22 safe Layer A + Layer B workflows included</li>
+              </ul>
+            </article>
+          </div>
+          <p class="pricing-note">
+            6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint for Growth clients: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup. 90-day starting term, then month-to-month.
+          </p>
+        </div>
+
+        <div id="pp-compare" role="tabpanel" aria-labelledby="pt-compare" hidden>
+          <div class="compare-grid">
+            <div class="bills-box">
+              <p class="bills-box__title">What do you pay each month? Type your real amounts.</p>
+              <div class="bills-list" id="billsList">
+                <div class="bill-row"><label for="bill-0">SEO &amp; Google profile agency</label><div class="bill-in"><span>$</span><input id="bill-0" type="number" min="0" step="10" value="1200" /></div></div>
+                <div class="bill-row"><label for="bill-1">Paid ads management fee</label><div class="bill-in"><span>$</span><input id="bill-1" type="number" min="0" step="10" value="950" /></div></div>
+                <div class="bill-row"><label for="bill-2">Website hosting &amp; edits</label><div class="bill-in"><span>$</span><input id="bill-2" type="number" min="0" step="10" value="450" /></div></div>
+                <div class="bill-row"><label for="bill-3">Call tracking software</label><div class="bill-in"><span>$</span><input id="bill-3" type="number" min="0" step="10" value="350" /></div></div>
+                <div class="bill-row"><label for="bill-4">Review &amp; listing software</label><div class="bill-in"><span>$</span><input id="bill-4" type="number" min="0" step="10" value="299" /></div></div>
+                <div class="bill-row"><label for="bill-5">GA4 &amp; reporting freelancer</label><div class="bill-in"><span>$</span><input id="bill-5" type="number" min="0" step="10" value="250" /></div></div>
+              </div>
+            </div>
+
+            <aside class="bills-result" aria-live="polite">
+              <div class="bills-result__row"><span>What you pay now</span><strong id="billsCurrentTotal">$3,499/mo</strong></div>
+              <div class="bills-result__row"><span>Pimento Works retainer</span><strong id="billsPwFee">$3,000/mo</strong></div>
+              <p class="bills-result__head" id="billsHeadline">You would save $499 a month</p>
+              <p class="bills-result__body" id="billsBody">That is $5,988 a year back on your bottom line, before counting a single new job.</p>
+              <p class="bills-result__note">Uses the retainer selected in the calculator above ($3,000/mo Growth default). The one-time Foundation Sprint ($2,500-$4,500) is separate.</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. HOW THE SWITCH WORKS (14-DAY TIMELINE INSIDE 30-DAY SPRINT + TRUST CARDS) -->
+    <section class="switch-sec paper" id="switchover" aria-labelledby="switchTitle">
+      <div class="container">
+        <div class="switch-grid">
+          <div>
+            <p class="eyebrow">Switching is the scary part</p>
+            <h2 class="home-h2" id="switchTitle">Off your old vendors in 14 days, <em>phones ringing the whole time.</em></h2>
+            <p class="switch-sub">The vendor switch happens inside your 30-day Foundation Sprint.</p>
+            <ol class="switch-list">
+              <li><strong>Days 1-3</strong><span><b>Get your keys back.</b> Domain, Google profile, GA4, ads, and call numbers verified in your name.</span></li>
+              <li><strong>Days 4-7</strong><span><b>Build in parallel.</b> Speed fixes, conversion UX, and tracking staged privately while your live site keeps running.</span></li>
+              <li><strong>Days 8-11</strong><span><b>Switch after hours.</b> Same phone numbers, ad history preserved, every call and form path tested.</span></li>
+              <li><strong>Days 12-14</strong><span><b>Cancel the old bills.</b> Only once every line, tag, and form checks out clean.</span></li>
+            </ol>
+          </div>
+
+          <div class="switch-cards">
+            <div class="trust-card trust-card--pine">
+              <h3>What stays human</h3>
+              <ul>
+                <li>You approve every L2 draft before it goes live, or run native triggers inside your own CRM.</li>
+                <li>Zero unsupervised spam bots or AI receptionists pretending to be your staff.</li>
+                <li>A senior strategist owns your account, not a ticket queue.</li>
+              </ul>
+              <a class="link-u trust-card__link" href="./automations/">Inspect our 22 safe workflows &rarr;</a>
+            </div>
+            <div class="trust-card">
+              <h3>You own everything</h3>
+              <p>Website, domain, Google Business Profile, GA4, ad accounts, and CRM workflows are set up in your business&rsquo;s name from day one. If you ever leave, you take it all with you.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. WHO YOU'RE HIRING -->
+    <section class="founder-sec" id="book" aria-labelledby="founderTitle">
+      <div class="container">
+        <div class="founder-box">
+          <div class="founder-avatar" aria-hidden="true"><span>CG</span></div>
+          <div>
+            <p class="eyebrow">Who you&rsquo;re hiring</p>
+            <h2 class="home-h2" id="founderTitle">Christian Gregory, founder</h2>
+            <p class="founder-bio">
+              Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost demand and cut agency waste. Based in metro Atlanta. If your checkup shows you are better off keeping what you have, I will tell you on the call.
+            </p>
+            <div class="founder-actions">
+              <a class="btn btn--pimento" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
+                <span>Book 30 minutes with Christian</span>
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+              </a>
+              <span class="founder-tel">or call <a class="link-u" href="tel:+17707505607">(770) 750-5607</a></span>
+              <a class="link-u founder-about" href="./about/">Read our Georgia story &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FAQ (6 PLAIN-SPOKEN QUESTIONS) -->
+    <section class="faq-sec paper" id="faq" aria-labelledby="faqTitle">
+      <div class="container">
+        <div class="faq-layout">
+          <div>
+            <p class="eyebrow">Straight answers</p>
+            <h2 class="home-h2" id="faqTitle">Questions owners ask <em>before they switch.</em></h2>
           </div>
 
           <div class="acc" data-acc>
             <details open>
-              <summary>How can bundling everything cost less than what we pay separate agencies?</summary>
-              <p>Traditional agencies bill high retainers because they run manual checklists across separate account managers, and then stack third-party software subscriptions on top of your bill. We automated the heavy diagnostic, monitoring, citation, and reporting plumbing on our side. That lets us replace multiple vendors and SaaS tools with one streamlined retainer, putting real money back on your bottom line while keeping senior strategy on your account.</p>
+              <summary>How can one partner cost less than the vendors I have?</summary>
+              <p>Traditional agencies bill high retainers because they run manual checklists across separate account managers and stack software subscriptions on top. We automated the diagnostic, monitoring, and reporting plumbing on our side, so you stop paying for overlapping tools and separate retainers. Use the comparison tab above with your real bills.</p>
             </details>
             <details>
-              <summary>What is actually inside the free Local Business Checkup?</summary>
-              <p>We audit six areas for every location: Google Maps &amp; Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy (Apple, Yelp, Bing, Facebook, industry sites), AI search visibility across ChatGPT, Gemini, and Google AI Overviews, and your social and ad presence. You receive one clean interactive studio showing observed evidence, what is broken, and your fastest 30-day quick wins.</p>
+              <summary>What is inside the free Local Business Checkup?</summary>
+              <p>We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, AI search answers across four surfaces, and social and ad presence. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.</p>
             </details>
             <details>
-              <summary>How is Pimento Works priced, and how does the Foundation Sprint work?</summary>
-              <p>Every engagement begins with a free Checkup Studio walkthrough. If you move forward, we start with a 30-day Foundation Sprint ($2,500-$4,500 one-time) to repair core visibility, directory/NAP, mobile conversion UX, and GA4 call/form tracking leaks. From there, ongoing managed retainers are Growth ($2,500-$4,500/mo for 1 location), an optional 3-week Workflow Automation Sprint ($2,500-$4,500 one-time) for custom CRM and approval-gated office flows, Expansion ($5,000-$8,500+/mo for 2-5 locations and all 22 operational automations), or Enterprise (custom). Paid media spend is always separate and billed directly to Google or Meta with zero markup.</p>
+              <summary>How do you handle lead follow-up and automations?</summary>
+              <p>We focus on safe operational workflows (Layer A guardrails and Layer B CRM-native or 1-click human-approved L2 flows): instant internal team lead alerts, 7:30 AM callback sheets, unclosed estimate watchdogs, and review-reply co-pilots inside your own Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA-safe Dentrix account. We keep unsupervised SMS spam bots and 24/7 AI voice receptionists out of V1. <a class="link-u" href="./automations/">See all 22 workflows</a>.</p>
             </details>
             <details>
-              <summary>Do you offer AI receptionists, lead follow-up automation, or custom agents?</summary>
-              <p>Yes to safe operational automations (Layer A guardrails and Layer B CRM-native or human-approved L2 workflows), and no to risky unsupervised spam bots in V1. We build instant internal team lead alerts, 7:30 AM callback sheets, unclosed estimate watchdogs with 1-click follow-up drafts, review-reply co-pilots, and EXIF-stripped field-photo pipelines inside your own Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA-safe Dentrix rails. We intentionally keep 24/7 AI voice receptionists, automated missed-call SMS text-back bots, and unsupervised outbound SMS blasts (Layer C) out of V1, reserving them for an optional future opt-in tier only after verified call data and carrier compliance prove clear ROI.</p>
+              <summary>How fast will I see measurable results?</summary>
+              <p>Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps top-3 gains, directory cleanups, and AI search citations compound over 60 to 120 days. We put channel-by-channel expectations in writing.</p>
             </details>
             <details>
-              <summary>How does the Checkup Studio turn into our monthly Client Portal?</summary>
-              <p>Before you spend a dollar, we build your private interactive Checkup Studio with a clickable 5x5 Map Pack Radar, Before/After mobile X-ray, AI Search Terminal, and copy-ready quick wins. If you become a client, that exact same link flips into your authenticated Client Growth Room with automated monthly re-scans, GA4/GBP/Ads performance feeds, and weekly alerts if a tracking tag drops or a new review needs attention.</p>
+              <summary>Who owns my website, GA4, Google Business Profile, and ad accounts?</summary>
+              <p>You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business&rsquo;s name from day one, and ad spend is paid directly to Google and Meta with zero markup.</p>
             </details>
             <details>
-              <summary>How fast will we see measurable results?</summary>
-              <p>Website conversion fixes, GA4 and call tracking cleanup, GBP category repairs, and targeted Google or Local Services Ads typically produce measurable booked jobs within the first 30 days (Foundation Sprint). Google Maps top-3 gains, directory cleanups, and AI search citations compound over 60 to 120 days. We lay out channel-by-channel expectations in writing before you start.</p>
-            </details>
-            <details>
-              <summary>Who owns the website, GA4, Google Business Profile, and ad accounts?</summary>
-              <p>You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business&rsquo;s name from day one, and ad spend is paid directly to Google and Meta with zero agency markup.</p>
-            </details>
-            <details>
-              <summary>Do you work with single-location shops and multi-location groups?</summary>
-              <p>Yes. Single-location owner-operators use our Growth program as their complete done-for-you growth department. Multi-location and regional groups use Expansion or Enterprise programs with per-location cost-per-booking scorecards to standardize performance across every branch.</p>
+              <summary>Am I locked into a long-term contract?</summary>
+              <p>No 12-month lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500), followed by a 90-day initial Growth or Expansion term so SEO and Maps work has time to compound, then month-to-month.</p>
             </details>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 9: FREE CHECKUP & GROWTH PLAN WIZARD -->
-    <section class="plan" id="plan" aria-labelledby="planTitle">
+    <!-- 12. 3-STEP PROGRESSIVE CHECKUP FORM -->
+    <section class="start-sec" id="start" aria-labelledby="startTitle">
       <div class="container">
-        <div class="plan__grid">
-          <div class="plan__intro">
-            <p class="eyebrow eyebrow--gold">Free, No Pressure</p>
-            <h2 class="section-title section-title--light" id="planTitle">Get your custom<br /><em>Local Business Checkup.</em></h2>
-            <p>Take 60 seconds to tell us about your business. Before we talk, we run our full six-channel checkup, document observed evidence across your local footprint, and compare what you could save by consolidating under one roof.</p>
-            <ul class="checks checks--light">
-              <li>Interactive Checkup Studio link built for your business</li>
-              <li>Google Maps, website, reviews, citations, AI search &amp; social</li>
-              <li>Capacity-aware, margin-adjusted 90-day scenario model</li>
-              <li>Vendor consolidation estimate &amp; 30-day Foundation Sprint plan</li>
+        <div class="start-grid">
+          <div class="start-copy">
+            <h2 class="home-h2 home-h2--light" id="startTitle">Get your free checkup.</h2>
+            <p class="start-lede">About a minute. Delivered within 2 business days. Rather talk first? <a class="link-u" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book 30 minutes with Christian</a>.</p>
+            <ul class="start-checks">
+              <li>Private interactive Checkup Studio link built for your business</li>
+              <li>Observed evidence across Maps, website, reviews, listings, AI search &amp; ads</li>
+              <li>Capacity-capped 90-day scenario &amp; vendor consolidation math</li>
             </ul>
-            <p class="plan__human">
-              <span class="avatar" aria-hidden="true">CG</span>
-              <span>You&rsquo;ll walk through your report directly with <b>Christian Gregory</b>, the founder, never a scripted sales call center.</span>
-            </p>
           </div>
 
-          <form class="wizard" id="wizard" novalidate>
-            <div class="wizard__top">
-              <h3 id="wizTitle">Request your free checkup</h3>
-              <p>Takes about 60 seconds. Delivered within 2 business days.</p>
-              <div class="progress" aria-hidden="true"><i class="is-done"></i><i></i><i></i><i></i></div>
-              <p class="wizard__step" aria-live="polite">Step <span id="stepNum">1</span> of 4</p>
+          <form class="start-form" id="startForm" novalidate>
+            <div class="start-bars" aria-hidden="true">
+              <i class="is-on"></i><i></i><i></i>
             </div>
 
-            <fieldset class="step is-active" data-step="1">
-              <legend>What kind of business do you run?</legend>
-              <label class="opt"><input type="radio" name="type" value="Home services" required /><span><b>Home services &amp; trades</b><small>HVAC, plumbing, electrical, roofing, lawn, cleaning</small></span></label>
-              <label class="opt"><input type="radio" name="type" value="Dental, medical & wellness" /><span><b>Dental, medical &amp; wellness</b><small>Clinics, dental, chiropractic, med spa, salons</small></span></label>
-              <label class="opt"><input type="radio" name="type" value="Food, retail & hospitality" /><span><b>Food, retail &amp; local shops</b><small>Restaurants, bakeries, auto, storefronts</small></span></label>
-              <label class="opt"><input type="radio" name="type" value="Professional or multi-location" /><span><b>Law, real estate or multi-location</b><small>Firms, offices, or 2+ branches</small></span></label>
-            </fieldset>
-
-            <fieldset class="step" data-step="2">
-              <legend>Which problems do you want solved first? <small>Pick any</small></legend>
-              <div class="chips--pick">
-                <label><input type="checkbox" name="goals" value="Website conversion & mobile speed" /><span>Website conversion &amp; mobile speed</span></label>
-                <label><input type="checkbox" name="goals" value="Rank top 3 on Google Maps" /><span>Google Maps Top 3</span></label>
-                <label><input type="checkbox" name="goals" value="Show up in ChatGPT & AI search" /><span>ChatGPT &amp; AI search (GEO)</span></label>
-                <label><input type="checkbox" name="goals" value="Consolidate agencies & software" /><span>Replace multiple agencies &amp; SaaS</span></label>
-                <label><input type="checkbox" name="goals" value="GA4 & job-level attribution" /><span>GA4 &amp; job-level attribution</span></label>
-                <label><input type="checkbox" name="goals" value="Reputation & 5-star review velocity" /><span>Reputation &amp; review velocity</span></label>
-                <label><input type="checkbox" name="goals" value="CRM & office workflow automations (L2)" /><span>CRM &amp; office workflow automations</span></label>
-              </div>
-              <p class="form-error" id="goalHint"></p>
-            </fieldset>
-
-            <fieldset class="step" data-step="3">
-              <legend>Current footprint &amp; monthly spend</legend>
-              <label class="opt"><input type="radio" name="locations" value="1 location" checked /><span><b>1 location</b><small>Single shop, clinic, or local service area</small></span></label>
-              <label class="opt"><input type="radio" name="locations" value="2 to 5 locations" /><span><b>2 to 5 locations</b><small>Growing across nearby towns or metro</small></span></label>
-              <label class="opt"><input type="radio" name="locations" value="6+ locations" /><span><b>6 or more locations</b><small>Regional or multi-state footprint</small></span></label>
-
-              <label class="field field--range" style="margin-top:0.5rem">
-                <span>Current monthly spend on agencies &amp; marketing tools: <output id="budgetOut" for="budget">$3,000</output></span>
-                <input type="range" id="budget" name="budget" min="500" max="12000" step="250" value="3000" />
+            <!-- Step 1 (Required) -->
+            <fieldset class="fstep is-on" data-fstep="1">
+              <legend>Step 1 of 3 &middot; Where should we look?</legend>
+              <label class="ffield">
+                <span>Your website <small>No site? Type your business name and city.</small></span>
+                <input type="text" name="site" id="fsite" placeholder="yourbusiness.com" required />
               </label>
-            </fieldset>
-
-            <fieldset class="step" data-step="4">
-              <legend>Where should we send your interactive report?</legend>
-              <label class="field"><span>Your name</span><input type="text" name="name" autocomplete="name" required /></label>
-              <label class="field"><span>Business name &amp; city</span><input type="text" name="business" id="wizBizInput" placeholder="e.g. Peachtree Comfort HVAC, Decatur" required /></label>
-              <label class="field"><span>Website <small>Optional if you only have Google Maps</small></span><input type="text" name="website" inputmode="url" placeholder="yourbusiness.com" /></label>
-              <label class="field"><span>Work email</span><input type="email" name="email" autocomplete="email" required /></label>
-              <label class="field"><span>Phone <small>Optional, for a quick call</small></span><input type="tel" name="phone" autocomplete="tel" placeholder="(678) 000-0000" /></label>
+              <label class="ffield">
+                <span>Work email</span>
+                <input type="email" name="email" id="femail" placeholder="you@business.com" autocomplete="email" required />
+              </label>
               <label class="hp" aria-hidden="true">Leave blank<input type="text" name="company_fax" tabindex="-1" autocomplete="off" /></label>
-              <div class="ts" data-turnstile-slot style="margin-top: 12px;"></div>
-              <p class="form-error" id="formError" role="alert"></p>
+              <div class="ts" data-turnstile-slot></div>
+              <p class="f-err" id="fErr" role="alert"></p>
+              <button type="button" class="btn btn--pimento btn--block" id="fNext1"><span>Continue</span></button>
+              <p class="f-hint">That&rsquo;s enough to start. The next two steps are optional.</p>
             </fieldset>
 
-            <div class="step step--done" data-step="5" tabindex="-1">
-              <div class="done__mark" aria-hidden="true">
-                <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" /><path d="m15 27 7 7 15-15" /></svg>
+            <!-- Step 2 (Optional) -->
+            <fieldset class="fstep" data-fstep="2" hidden>
+              <legend>Step 2 of 3 &middot; What matters most? <small>Optional</small></legend>
+              <label class="ffield">
+                <span>Type of business</span>
+                <select name="bizType" id="ftype">
+                  <option value="">Choose one</option>
+                  <option value="Home services and trades">Home services and trades</option>
+                  <option value="Dental, medical and wellness">Dental, medical and wellness</option>
+                  <option value="Food, retail and local shops">Food, retail and local shops</option>
+                  <option value="Law, real estate or multi-location">Law, real estate or multi-location</option>
+                </select>
+              </label>
+              <div class="fpicks" role="group" aria-label="Priorities">
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="Show up on Google Maps">Show up on Google Maps</button>
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="A faster website">A faster website</button>
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="Show up in AI answers">Show up in AI answers</button>
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="Safe CRM and office workflows">Safe CRM &amp; office workflows</button>
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="Fewer vendors">Fewer vendors</button>
+                <button type="button" class="fpick" aria-pressed="false" data-fpick="Know what works">Know what works</button>
               </div>
-              <h4>Your checkup is underway.</h4>
-              <p id="doneMsg">We will audit your six local channels and email your interactive studio report within two business days.</p>
-              <p class="done__pick" id="slotMsg">Want to walk through it live with Christian?</p>
-              <div class="slots" id="slots">
-                <a class="btn btn--ink" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
-                  <span>Book a 30-Minute Walkthrough</span>
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-                </a>
+              <div class="f-nav">
+                <button type="button" class="f-back" data-fback>Back</button>
+                <button type="button" class="btn btn--pimento" id="fNext2" style="flex:1"><span>Continue</span></button>
               </div>
-            </div>
+            </fieldset>
 
-            <div class="wizard__foot">
-              <button type="button" class="btn btn--ghost-dark" id="back" hidden><span>Back</span></button>
-              <span class="wizard__alt">Rather talk? <a class="link-u" href="tel:+17707505607">(770) 750-5607</a></span>
-              <button type="button" class="btn btn--ink" id="nextStep">
-                <span>Continue</span>
+            <!-- Step 3 (Optional) -->
+            <fieldset class="fstep" data-fstep="3" hidden>
+              <legend>Step 3 of 3 &middot; Who&rsquo;s it for? <small>Optional</small></legend>
+              <label class="ffield">
+                <span>Your name</span>
+                <input type="text" name="name" id="fname" autocomplete="name" />
+              </label>
+              <label class="ffield">
+                <span>Phone <small>Optional, for a quick call</small></span>
+                <input type="tel" name="phone" id="fphone" autocomplete="tel" placeholder="(770) 000-0000" />
+              </label>
+              <div class="f-nav">
+                <button type="button" class="f-back" data-fback>Back</button>
+                <button type="submit" class="btn btn--pimento" id="fSubmit" style="flex:1"><span>Get my free checkup</span></button>
+              </div>
+            </fieldset>
+
+            <!-- Step 4 (Done) -->
+            <div class="fstep fstep--done" data-fstep="4" tabindex="-1" hidden>
+              <h3>Your checkup is underway.</h3>
+              <p id="fDoneMsg">We&rsquo;ll email your interactive report within 2 business days. Want to walk through it together? Pick a time now.</p>
+              <a class="btn btn--ink btn--block" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
+                <span>Book 30 minutes with Christian</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
-              </button>
+              </a>
+              <button type="button" class="link-u f-reset" id="fReset">Start over</button>
             </div>
           </form>
         </div>
@@ -1653,64 +923,59 @@
   </main>
 
   <!-- FOOTER -->
-  <footer class="footer">
+  <footer class="site-footer">
     <div class="container">
-      <div class="footer__top">
-        <div class="footer__about">
-          <a class="brand" href="#top">
+      <div class="site-footer__grid">
+        <div>
+          <a class="brand brand--light" href="#top">
             <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
               <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
               <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
             </svg>
             <span class="brand__name">pimento works<i>.</i></span>
           </a>
-          <p>A done-for-you local growth partner in metro Atlanta. Checkup diagnostics, Maps &amp; AI search, conversion-focused websites, ads, reviews, and GA4 job-level attribution, bundled under one accountable roof.</p>
+          <p class="site-footer__lede">A done-for-you local growth partner in metro Atlanta. You own every account, from day one.</p>
 
-          <form class="news" id="news" novalidate>
-            <h3>Get the recipe card</h3>
-            <p>One short, practical local-growth tip every month. Zero fluff.</p>
-            <div class="news__row">
-              <label class="sr" for="newsEmail">Email address</label>
+          <form class="site-news" id="news" novalidate>
+            <label for="newsEmail">Get the monthly recipe card (one short local-growth tip, zero fluff)</label>
+            <div class="site-news__row">
               <input id="newsEmail" type="email" placeholder="you@yourbusiness.com" autocomplete="email" required />
               <button class="btn btn--gold btn--sm" type="submit"><span>Subscribe</span></button>
             </div>
-            <div class="ts" data-turnstile-slot style="margin-top: 10px;"></div>
-            <p class="news__msg" id="newsMsg" role="status"></p>
+            <div class="ts" data-turnstile-slot style="margin-top: 8px;"></div>
+            <p class="site-news__msg" id="newsMsg" role="status"></p>
           </form>
         </div>
 
-        <nav class="footer__cols" aria-label="Footer navigation">
-          <div>
-            <h3>Platform</h3>
-            <a href="#studio">Checkup Studio</a>
-            <a href="#calculator">Revenue Calculator</a>
-            <a href="#consolidation">One-Stop Savings</a>
-            <a href="#services">Managed Services</a>
-          </div>
-          <div>
-            <h3>Company</h3>
-            <a href="#how">How We Work</a>
-            <a href="#work">Selected Playbooks</a>
-            <a href="./fieldnotes/">Fieldnotes &amp; Index</a>
-            <a href="#reach">Where We Work</a>
-            <a href="#about">Our Story</a>
-            <a href="#faq">FAQ</a>
-          </div>
-          <div>
-            <h3>Connect</h3>
-            <a href="#plan">Free Business Checkup</a>
-            <a href="tel:+17707505607">(770) 750-5607</a>
-            <a href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a>
-            <span>Atlanta, Georgia</span>
-            <span>English &amp; Espa&ntilde;ol</span>
-          </div>
-        </nav>
+        <div class="site-footer__col">
+          <h3>Explore</h3>
+          <a href="#how">How it works</a>
+          <a href="#checkup">Free checkup</a>
+          <a href="#cost">What it&rsquo;s costing you</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+        </div>
+
+        <div class="site-footer__col">
+          <h3>More</h3>
+          <a href="./studio/">Sample Studio</a>
+          <a href="./growth-room/">Growth Room Demo</a>
+          <a href="./automations/">Safe Automations (22)</a>
+          <a href="./about/">About &amp; Georgia Reach</a>
+          <a href="./fieldnotes/">Fieldnotes</a>
+        </div>
+
+        <div class="site-footer__col">
+          <h3>Talk to us</h3>
+          <a href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a>
+          <a href="tel:+17707505607">(770) 750-5607</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book 30 min with Christian</a>
+          <span>Atlanta, Georgia</span>
+          <span>English &amp; Espa&ntilde;ol</span>
+        </div>
       </div>
 
-      <p class="footer__word" aria-hidden="true">pimento works<i>.</i></p>
-      <p class="footer__tag">New-School Engine &middot; Old-School Accountability</p>
-
-      <div class="footer__base">
+      <div class="site-footer__base">
         <span>&copy; 2026 Pimento Works. Made in Georgia.</span>
         <span>You own every account. 90-day start, then month-to-month.</span>
         <a class="link-u" href="#top">Back to top</a>
@@ -1718,14 +983,8 @@
     </div>
   </footer>
 
-  <!-- Floating CTA -->
-  <a class="fab" href="#plan" data-fab>Get Free Business Checkup &rarr;</a>
-
-  <!-- Showreel Lightbox -->
-  <dialog class="reel-dialog" data-reel aria-label="Pimento Works Showreel">
-    <button type="button" class="reel-dialog__close" data-reel-close aria-label="Close video">&times;</button>
-    <video src="./media/reel.mp4" poster="./media/reel-poster.jpg" controls playsinline preload="none"></video>
-  </dialog>
+  <!-- STICKY MOBILE CTA -->
+  <a class="mobile-cta" href="#start">Get my free checkup</a>
 
   <script src="./app.js" defer></script>
 </body>

@@ -3,137 +3,121 @@
   const doc = document.documentElement;
   doc.classList.add('js');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  const money = (n) => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+  const okEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
 
-  /* ---------- Fullscreen Menu ---------- */
+  const EDGE_API = (new URLSearchParams(location.search).get('edge') || window.PIMENTO_EDGE_API || doc.dataset.edge || '').replace(/\/$/, '');
+  const TURNSTILE_KEY = (doc.dataset.turnstile || '').trim();
+
+  /* ---------- Shared Turnstile & Edge /api/lead Helper ---------- */
+  let tsLoad = null;
+  const tsWidgets = new WeakMap();
+  const mountTurnstile = async (container, theme = 'light') => {
+    if (!TURNSTILE_KEY || !EDGE_API || !container) return;
+    const slot = container.querySelector('[data-turnstile-slot]');
+    if (!slot || tsWidgets.has(slot)) return;
+    tsLoad ||= new Promise((resolve) => {
+      const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+      if (existing) { existing.addEventListener('load', resolve, { once: true }); return; }
+      const sc = document.createElement('script');
+      sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      sc.async = true;
+      sc.onload = resolve;
+      sc.onerror = resolve;
+      document.head.appendChild(sc);
+    });
+    await tsLoad;
+    try {
+      if (self.turnstile && !tsWidgets.has(slot)) {
+        tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme, size: 'flexible' }));
+      }
+    } catch { /* edge enforces Turnstile server-side if unavailable */ }
+  };
+
+  const getTurnstileToken = (container) => {
+    const slot = container && container.querySelector('[data-turnstile-slot]');
+    const id = slot && tsWidgets.get(slot);
+    try { return id !== undefined && self.turnstile ? (self.turnstile.getResponse(id) || '') : ''; } catch { return ''; }
+  };
+
+  const postLead = async (payload, container) => {
+    if (!EDGE_API) return { ok: true, offline: true };
+    const res = await fetch(`${EDGE_API}/api/lead`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        turnstileToken: getTurnstileToken(container)
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, error: data.error || '' };
+  };
+
+  /* ---------- Keyboard Arrow Navigation Helper for Tablists ---------- */
+  const wireTablistKeys = (tabs, onSelect) => {
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = (idx + 1) % tabs.length;
+          onSelect(next, true);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const prev = (idx - 1 + tabs.length) % tabs.length;
+          onSelect(prev, true);
+        }
+      });
+    });
+  };
+
+  /* ---------- Fullscreen Mobile Menu ---------- */
   const menuBtn = $('#menuBtn');
   const menu = $('#menu');
-  const isMenuOpen = () => doc.classList.contains('menu-open');
-  const setMenu = (open) => {
-    doc.classList.toggle('menu-open', open);
-    menuBtn.setAttribute('aria-expanded', open);
-    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    menu.setAttribute('aria-hidden', !open);
-    if ('inert' in menu) menu.inert = !open;
-    if (open) setTimeout(() => $('a', menu)?.focus(), 260);
-  };
-  if ('inert' in menu) menu.inert = true;
-  menuBtn.addEventListener('click', () => setMenu(!isMenuOpen()));
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && isMenuOpen()) { setMenu(false); menuBtn.focus(); }
-  });
-  $$('a[href^="#"]', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
-
-  /* ---------- Scroll Reveals ---------- */
-  const rev = new IntersectionObserver((entries) => entries.forEach((e) => {
-    if (!e.isIntersecting) return;
-    e.target.classList.add('is-in');
-    rev.unobserve(e.target);
-  }), { threshold: 0.14 });
-  $$('.rise').forEach((el) => rev.observe(el));
-
-  /* ---------- Hero Orb Pointer Follow ---------- */
-  const orb = $('#orb');
-  if (orb && !reduce && finePointer) {
-    addEventListener('pointermove', (e) => {
-      const r = orb.getBoundingClientRect();
-      orb.style.setProperty('--ox', clamp((e.clientX - (r.left + r.width / 2)) / 380, -1, 1) * 18 + '%');
-      orb.style.setProperty('--oy', clamp((e.clientY - (r.top + r.height / 2)) / 380, -1, 1) * 18 + '%');
-    }, { passive: true });
-  }
-
-  /* ---------- Hero Status Card Cycle ---------- */
-  const statusItems = $$('.status-card li');
-  let statusIdx = 0;
-  if (statusItems.length && !reduce) {
-    setInterval(() => {
-      statusIdx = (statusIdx + 1) % statusItems.length;
-      statusItems.forEach((li, i) => li.classList.toggle('is-on', i === statusIdx));
-    }, 2400);
-  }
-
-  /* ---------- Magnetic Buttons ---------- */
-  if (!reduce && finePointer) {
-    $$('.magnetic').forEach((b) => {
-      b.addEventListener('pointermove', (e) => {
-        const r = b.getBoundingClientRect();
-        b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.14}px, ${(e.clientY - r.top - r.height / 2) * 0.24}px)`;
-      });
-      b.addEventListener('pointerleave', () => { b.style.transform = ''; });
-    });
-  }
-
-  /* ---------- Header, Services Dropdown, Scrollspy, Panels, Bleed, Georgia Map ---------- */
-  const header = $('#header');
-  const darkSections = $$('.calc-sec, .bleed, .reach, .plan, .footer');
-  const navLinks = $$('.capsule > a, .capsule > .nav-dd > a');
-  const navTargets = navLinks.map((a) => {
-    const href = a.getAttribute('href');
-    return href?.startsWith('#') ? $(href) : null;
-  });
-  const servicesDd = $('#servicesDropdown');
-  const servicesTrigger = $('#servicesTrigger');
-  const isServicesOpen = () => Boolean(servicesDd?.classList.contains('is-open'));
-  let suppressFocusOpen = false;
-  const setServicesOpen = (open, dismissed = false) => {
-    if (!servicesDd || !servicesTrigger) return;
-    servicesDd.classList.toggle('is-open', open);
-    servicesDd.classList.toggle('is-dismissed', !open && dismissed);
-    servicesTrigger.setAttribute('aria-expanded', String(open));
-  };
-  if (servicesDd && servicesTrigger) {
-    servicesDd.addEventListener('pointerenter', () => setServicesOpen(true));
-    servicesDd.addEventListener('pointerleave', () => {
-      if (!servicesDd.matches(':focus-within')) setServicesOpen(false, false);
-      else servicesDd.classList.remove('is-open');
-    });
-    servicesDd.addEventListener('focusin', () => {
-      if (!suppressFocusOpen && !servicesDd.classList.contains('is-dismissed')) setServicesOpen(true);
-    });
-    servicesDd.addEventListener('focusout', (e) => {
-      if (!servicesDd.contains(e.relatedTarget)) {
-        if (!servicesDd.matches(':hover')) setServicesOpen(false, false);
-        else servicesDd.classList.remove('is-open');
-      }
-    });
-    $$('#servicesMenu a').forEach((link) => {
-      link.addEventListener('click', () => {
-        setServicesOpen(false, true);
-        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-      });
-    });
+  if (menuBtn && menu) {
+    const isMenuOpen = () => doc.classList.contains('menu-open');
+    const setMenu = (open) => {
+      doc.classList.toggle('menu-open', open);
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      menu.setAttribute('aria-hidden', String(!open));
+      if ('inert' in menu) menu.inert = !open;
+      if (open) setTimeout(() => $('a', menu)?.focus(), 180);
+    };
+    if ('inert' in menu) menu.inert = true;
+    menuBtn.addEventListener('click', () => setMenu(!isMenuOpen()));
     addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && (isServicesOpen() || servicesDd.matches(':hover, :focus-within'))) {
-        suppressFocusOpen = true;
-        setServicesOpen(false, true);
-        if (servicesDd.contains(document.activeElement)) servicesTrigger.focus();
-        suppressFocusOpen = false;
-      }
+      if (e.key === 'Escape' && isMenuOpen()) { setMenu(false); menuBtn.focus(); }
     });
-    document.addEventListener('click', (e) => {
-      if (isServicesOpen() && !servicesDd.contains(e.target)) {
-        setServicesOpen(false, true);
-        if (document.activeElement instanceof HTMLElement && servicesDd.contains(document.activeElement)) {
-          document.activeElement.blur();
-        }
-      }
-    });
+    $$('a[href^="#"]', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   }
 
-  const hero = $('.hero');
-  const panels = $$('.panel');
-  const bleed = $('.bleed');
-  const fab = $('[data-fab]');
-  const planEl = $('#plan');
-  let lastY = scrollY;
+  /* ---------- Scroll Reveals (About & Subpages) ---------- */
+  const rises = $$('.rise');
+  if (rises.length) {
+    if (reduce || !('IntersectionObserver' in window)) {
+      rises.forEach((el) => el.classList.add('is-in'));
+    } else {
+      const rev = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('is-in');
+        rev.unobserve(e.target);
+      }), { threshold: 0.12 });
+      rises.forEach((el) => rev.observe(el));
+    }
+  }
+  const introSec = $('#intro');
+  if (introSec) {
+    if (reduce) introSec.classList.add('is-in');
+    else new IntersectionObserver(([e]) => { if (e.isIntersecting) introSec.classList.add('is-in'); }, { threshold: 0.15 }).observe(introSec);
+  }
 
+  /* ---------- Georgia Reach Route Map (/about/) ---------- */
   const reach = $('#reach');
   const reachPath = $('#reachPath');
-  let onReach = () => {};
   if (reach && reachPath) {
     const svg = reachPath.ownerSVGElement;
     const walker = $('#reachWalker');
@@ -159,1603 +143,68 @@
         g.classList.toggle('is-on', on);
         if (stopItems[i]) stopItems[i].classList.toggle('is-on', on);
       });
-      const pt = reachPath.getPointAtLength(len * p);
-      const ctm = svg.getScreenCTM();
-      const box = walker.parentElement.getBoundingClientRect();
-      if (ctm) {
-        walker.style.transform = `translate(${pt.x * ctm.a + ctm.e - box.left}px, ${pt.y * ctm.d + ctm.f - box.top}px)`;
+      if (walker) {
+        const pt = reachPath.getPointAtLength(len * p);
+        const ctm = svg.getScreenCTM();
+        const box = walker.parentElement.getBoundingClientRect();
+        if (ctm) {
+          walker.style.transform = `translate(${pt.x * ctm.a + ctm.e - box.left}px, ${pt.y * ctm.d + ctm.f - box.top}px)`;
+        }
+        walker.style.opacity = p > 0.01 && p < 0.99 ? 1 : 0;
       }
-      walker.style.opacity = p > 0.01 && p < 0.99 ? 1 : 0;
     };
-    onReach = () => {
+    const onReach = () => {
       if (reduce) return setReach(1);
       const r = reach.getBoundingClientRect();
       setReach(clamp((innerHeight * 0.85 - r.top) / (r.height * 0.72)));
     };
-  }
-
-  let ticking = false;
-  const onFrame = () => {
-    const y = scrollY;
-    header.classList.toggle('is-scrolled', y > 36);
-    header.classList.toggle('is-hidden', y > 320 && y > lastY + 3 && !isMenuOpen() && !isServicesOpen());
-    if (y < lastY - 3) header.classList.remove('is-hidden');
-    lastY = y;
-
-    const overDark = darkSections.some((s) => {
-      const r = s.getBoundingClientRect();
-      return r.top <= 42 && r.bottom >= 42;
-    });
-    header.classList.toggle('is-dark', overDark);
-
-    const maxScroll = document.documentElement.scrollHeight - innerHeight;
-    header.style.setProperty('--p', maxScroll > 0 ? (y / maxScroll).toFixed(4) : 0);
-
-    const mid = innerHeight * 0.38;
-    let active = -1;
-    navTargets.forEach((t, i) => {
-      if (!t) return;
-      const r = t.getBoundingClientRect();
-      if (r.top <= mid && r.bottom > mid) active = i;
-    });
-    navLinks.forEach((a, i) => a.classList.toggle('is-active', i === active));
-
-    if (fab && hero && planEl) {
-      const pr = planEl.getBoundingClientRect();
-      fab.classList.toggle('is-on', hero.getBoundingClientRect().bottom < innerHeight * 0.35 && !(pr.top < innerHeight && pr.bottom > 0));
-    }
-
-    if (!reduce) {
-      panels.forEach((p, i) => {
-        const next = panels[i + 1];
-        if (!next) return;
-        const r = p.getBoundingClientRect();
-        const n = next.getBoundingClientRect();
-        const k = clamp((r.bottom - n.top) / r.height);
-        p.style.setProperty('--s', (1 - k * 0.05).toFixed(4));
-        p.style.setProperty('--b', (1 - k * 0.1).toFixed(3));
-      });
-      if (bleed) {
-        const r = bleed.getBoundingClientRect();
-        const k = clamp((innerHeight - r.top) / (innerHeight + r.height));
-        bleed.style.setProperty('--by', (-10 + k * 10).toFixed(2) + '%');
-      }
-      const jarWrap = $('.about__media--jar');
-      if (jarWrap) {
-        const r = jarWrap.getBoundingClientRect();
-        const k = clamp((innerHeight - r.top) / (innerHeight + r.height));
-        jarWrap.style.setProperty('--as', (1.06 - k * 0.06).toFixed(4));
-      }
-    }
-
+    addEventListener('scroll', () => requestAnimationFrame(onReach), { passive: true });
+    addEventListener('resize', () => requestAnimationFrame(onReach));
     onReach();
-    onStoryScrub();
-    onFillSync();
-    ticking = false;
-  };
-
-  /* ---------- Brand Intro Scribble Reveal ---------- */
-  const introSec = $('#intro');
-  if (introSec) rev.observe(introSec);
-
-  /* ---------- Sticky Phone Mockups (.fill) ---------- */
-  const fillSec = $('#fill');
-  const fillSteps = $$('.fill__step');
-  const fillMocks = $$('.mock');
-  const fillPills = $$('[data-m-btn]');
-  const fillCapNum = $('#fillCapNum');
-  const fillCapTitle = $('#fillCapTitle');
-  const fillCapBody = $('#fillCapBody');
-  const fillGrid = $('.fill__grid');
-  const routeTimer = $('.route__t');
-  let activeFillIdx = -1;
-  let manualHoldUntil = 0;
-  let fillEnteredOnce = false;
-  let mockAnimToken = 0;
-  let mockTimers = [];
-  let callSec = 0;
-  let callInterval = 0;
-
-  const clearMockTimers = () => {
-    mockTimers.forEach((id) => clearTimeout(id));
-    mockTimers = [];
-    if (callInterval) {
-      clearInterval(callInterval);
-      callInterval = 0;
-    }
-    $$('.is-typing', fillSec || document).forEach((el) => el.classList.remove('is-typing'));
-  };
-
-  const restoreAllMockText = (mock) => {
-    $$('[data-type]', mock).forEach((el) => { el.textContent = el.dataset.type || ''; });
-  };
-
-  const typeInto = (container, el, text, charMs, token, onDone) => {
-    container.classList.add('is-typing');
-    el.textContent = '';
-    let idx = 0;
-    const step = () => {
-      if (token !== mockAnimToken) return;
-      idx += 1;
-      el.textContent = text.slice(0, idx);
-      if (idx < text.length) {
-        mockTimers.push(setTimeout(step, charMs));
-      } else {
-        container.classList.remove('is-typing');
-        onDone();
-      }
-    };
-    mockTimers.push(setTimeout(step, 120));
-  };
-
-  const playMockAnimation = (i) => {
-    const mock = fillMocks.find((m) => +m.dataset.m === i);
-    if (!mock) return;
-    clearMockTimers();
-    const token = ++mockAnimToken;
-
-    if (reduce) {
-      fillMocks.forEach((m) => {
-        restoreAllMockText(m);
-        m.classList.add('is-results');
-      });
-      if (routeTimer) routeTimer.textContent = '0:08';
-      return;
-    }
-
-    mock.classList.remove('is-results');
-    const typedEl = $('[data-type]', mock);
-
-    if (typedEl) {
-      const targetText = typedEl.dataset.type || '';
-      const hostBox = typedEl.closest('.mock__search, .bubble--q, .browser') || typedEl.parentElement;
-      const charMs = i === 0 ? 36 : i === 1 ? 24 : 22;
-      typeInto(hostBox, typedEl, targetText, charMs, token, () => {
-        if (token !== mockAnimToken) return;
-        mockTimers.push(setTimeout(() => {
-          if (token === mockAnimToken) mock.classList.add('is-results');
-        }, 180));
-      });
-      return;
-    }
-
-    if (i === 3 && routeTimer) {
-      callSec = 0;
-      routeTimer.textContent = '0:00';
-      callInterval = setInterval(() => {
-        if (token !== mockAnimToken) return;
-        callSec = callSec >= 8 ? 8 : callSec + 1;
-        routeTimer.textContent = '0:0' + callSec;
-        if (callSec >= 8) {
-          clearInterval(callInterval);
-          callInterval = 0;
-        }
-      }, 280);
-    }
-
-    mockTimers.push(setTimeout(() => {
-      if (token === mockAnimToken) mock.classList.add('is-results');
-    }, 90));
-  };
-
-  const setMock = (i, forceReplay = false) => {
-    if (i === activeFillIdx && !forceReplay) return;
-    activeFillIdx = i;
-    fillSteps.forEach((s) => s.classList.toggle('is-on', +s.dataset.m === i));
-    fillMocks.forEach((m) => {
-      const on = +m.dataset.m === i;
-      m.classList.toggle('is-on', on);
-      if (!on && !reduce) m.classList.remove('is-results');
-    });
-    fillPills.forEach((p) => {
-      const on = +p.dataset.mBtn === i;
-      p.classList.toggle('is-on', on);
-      p.setAttribute('aria-selected', on);
-    });
-    const activeStep = fillSteps[i];
-    if (activeStep && fillCapNum && fillCapTitle && fillCapBody) {
-      fillCapNum.textContent = $('span', activeStep)?.textContent || '';
-      fillCapTitle.textContent = $('h3', activeStep)?.textContent || '';
-      fillCapBody.textContent = $('p', activeStep)?.textContent || '';
-    }
-    if (fillEnteredOnce || forceReplay || reduce) {
-      playMockAnimation(i);
-    }
-  };
-
-  if (fillSteps.length && fillMocks.length) {
-    setMock(0);
-    fillSteps.forEach((s) => {
-      s.addEventListener('click', () => {
-        manualHoldUntil = performance.now() + 1200;
-        setMock(+s.dataset.m, true);
-      });
-    });
-    fillPills.forEach((p) => {
-      p.addEventListener('click', () => {
-        manualHoldUntil = performance.now() + 1500;
-        setMock(+p.dataset.mBtn, true);
-      });
-    });
-
-    const fillDevice = $('.device', fillSec);
-    if ((fillDevice || fillSec) && !reduce && 'IntersectionObserver' in window) {
-      const fillObs = new IntersectionObserver((entries) => {
-        if (entries.some((e) => e.isIntersecting) && !fillEnteredOnce) {
-          fillEnteredOnce = true;
-          playMockAnimation(Math.max(0, activeFillIdx));
-          fillObs.disconnect();
-        }
-      }, { threshold: 0.15 });
-      fillObs.observe(fillDevice || fillSec);
-    } else {
-      fillEnteredOnce = true;
-      playMockAnimation(0);
-    }
   }
 
-  const onFillSync = () => {
-    if (!fillSteps.length || performance.now() < manualHoldUntil) return;
-    if (innerWidth <= 639 && fillGrid) {
-      const gr = fillGrid.getBoundingClientRect();
-      const scrollSpan = Math.max(1, gr.height - innerHeight);
-      const prog = clamp(-gr.top / scrollSpan);
-      const idx = Math.min(fillSteps.length - 1, Math.floor(prog * fillSteps.length));
-      setMock(idx);
-      return;
-    }
-    const focalY = innerHeight * 0.48;
-    let bestIdx = 0;
-    let bestDist = Infinity;
-    fillSteps.forEach((s, i) => {
-      const r = s.getBoundingClientRect();
-      const dist = Math.abs((r.top + r.height * 0.45) - focalY);
-      if (dist < bestDist) { bestDist = dist; bestIdx = i; }
-    });
-    setMock(bestIdx);
-  };
-
-  /* ---------- Scroll-Revealed Story Sentence (.story) ---------- */
-  const storySec = $('#story');
-  const storyText = $('#storyText');
-  let storyWords = [];
-  if (storySec && storyText) {
-    const walk = (node) => {
-      [...node.childNodes].forEach((n) => {
-        if (n.nodeType === 3) {
-          const frag = document.createDocumentFragment();
-          n.textContent.split(/(\s+)/).forEach((w) => {
-            if (!w) return;
-            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
-            const span = document.createElement('span');
-            span.className = 'w';
-            span.textContent = w;
-            frag.appendChild(span);
-          });
-          n.replaceWith(frag);
-        } else if (n.nodeType === 1 && !n.classList.contains('script') && !n.matches('s, .story__swap')) {
-          walk(n);
-        } else if (n.nodeType === 1) {
-          n.classList.add('w');
-        }
-      });
-    };
-    walk(storyText);
-    storyWords = $$('.w', storyText);
-  }
-  const onStoryScrub = () => {
-    if (!storySec || !storyWords.length) return;
-    if (reduce) { storySec.classList.add('is-done'); return; }
-    const r = storySec.getBoundingClientRect();
-    const p = clamp((innerHeight * 0.78 - r.top) / (r.height * 0.72));
-    const litCount = Math.round(p * storyWords.length);
-    storyWords.forEach((w, i) => w.classList.toggle('is-lit', i < litCount));
-    storySec.classList.toggle('is-done', p > 0.58);
-  };
-
-  const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  onFrame();
-
-  /* ---------- Dark Browser Demo (.see [data-demo]) ---------- */
-  const demo = $('[data-demo]');
-  if (demo) {
-    const dTabs = $$('[data-tab]', demo);
-    const dSlides = $$('[data-slide]', demo);
-    const dScreens = $$('.scr', demo);
-    const pauseBtn = $('[data-pause]', demo);
-    const typeEl = $('[data-type]', demo);
-    const DUR = 5200;
-    let dIdx = 0, dTimer = 0, dPaused = reduce, dVis = false, typeTimer = 0;
-    demo.style.setProperty('--dur', DUR + 'ms');
-
-    const runType = () => {
-      if (!typeEl) return;
-      clearInterval(typeTimer);
-      const full = typeEl.dataset.type;
-      if (reduce) { typeEl.textContent = full; return; }
-      let i = 0;
-      typeEl.textContent = '';
-      typeTimer = setInterval(() => {
-        typeEl.textContent = full.slice(0, ++i);
-        if (i >= full.length) clearInterval(typeTimer);
-      }, 52);
-    };
-    const scheduleDemo = () => {
-      clearTimeout(dTimer);
-      if (!dPaused && dVis) dTimer = setTimeout(() => showDemo(dIdx + 1), DUR);
-    };
-    const showDemo = (n) => {
-      dIdx = (n + dTabs.length) % dTabs.length;
-      dTabs.forEach((t, i) => {
-        const on = i === dIdx;
-        t.classList.toggle('is-on', on);
-        t.setAttribute('aria-selected', on);
-      });
-      dSlides.forEach((s, i) => s.classList.toggle('is-on', i === dIdx));
-      dScreens.forEach((s, i) => s.classList.toggle('is-on', i === dIdx));
-      const bar = $('i', dTabs[dIdx]);
-      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
-      if (dIdx === 0) runType();
-      scheduleDemo();
-    };
-    dTabs.forEach((t, i) => t.addEventListener('click', () => showDemo(i)));
-    const setDemoPaused = (v) => {
-      dPaused = v;
-      demo.classList.toggle('is-paused', v);
-      pauseBtn.setAttribute('aria-pressed', v);
-      pauseBtn.setAttribute('aria-label', v ? 'Play demo' : 'Pause demo');
-    };
-    pauseBtn.addEventListener('click', () => {
-      setDemoPaused(!dPaused);
-      if (!dPaused) showDemo(dIdx + 1);
-      else clearTimeout(dTimer);
-    });
-    if (reduce) setDemoPaused(true);
-    new IntersectionObserver(([e]) => {
-      dVis = e.isIntersecting;
-      if (dVis) showDemo(dIdx);
-      else clearTimeout(dTimer);
-    }, { threshold: 0.25 }).observe(demo);
-  }
-
-  /* =========================================================================
-     SECTION 1: INTERACTIVE LOCAL BUSINESS CHECKUP STUDIO
-     ========================================================================= */
-  const STUDIO_DATA = {
-    hvac: {
-      name: 'Peachtree Comfort HVAC',
-      city: 'Decatur, GA',
-      category: 'Home Services',
-      wizardType: 'Home services',
-      baseLeak: 7800,
-      query: 'ac repair near me decatur ga',
-      aiPrompt: 'Who is the most reliable HVAC company in Decatur, GA?',
-      pillars: [
-        {
-          id: 'maps', name: 'Google Maps', score: 62, note: '#6 in 3-pack',
-          title: 'Google Maps & Business Profile',
-          desc: 'Ranking #6 for emergency AC repair in Decatur puts you below the fold on mobile, where 74% of local clicks go to the top three listings.',
-          checks: [
-            { ok: true, text: 'Verified GBP with accurate Decatur service radius' },
-            { ok: false, text: 'Missing 8 secondary service categories (Heat Pump, Ductless)' },
-            { ok: false, text: 'No GBP updates or job photos posted in 7 months' }
-          ],
-          mockType: 'maps',
-          mockRows: [
-            { rank: 1, name: 'DeKalb Air Pros', meta: '4.8★ (312 reviews) · Open 24 hrs', badge: 'Top 3', good: true },
-            { rank: 2, name: 'Southside Heating & Cool', meta: '4.9★ (204 reviews) · Same-day', badge: 'Top 3', good: true },
-            { rank: 6, name: '{{BIZ}}', meta: '4.7★ (64 reviews) · Below fold', badge: 'Needs lift', good: false, isYou: true }
-          ]
-        },
-        {
-          id: 'web', name: 'Website & GA4', score: 54, note: '4.8s mobile load',
-          title: 'Website Speed, Conversion & GA4',
-          desc: 'Mobile visitors wait nearly five seconds for hero assets and have to hunt for a booking form. GA4 is installed but does not track phone clicks or quote submissions.',
-          checks: [
-            { ok: true, text: 'SSL active and clear service phone number in header' },
-            { ok: false, text: 'No dedicated city pages for Avondale, Tucker, or Kirkwood' },
-            { ok: false, text: 'GA4 missing conversion events for calls and form submits' }
-          ],
-          mockType: 'web',
-          speed: '4.8s load (Target < 2.0s)',
-          ctaNote: 'Booking form buried below 4 scrolls on mobile',
-          ga4Note: 'GA4 tracking pageviews only, zero call/form attribution'
-        },
-        {
-          id: 'reviews', name: 'Reviews', score: 71, note: '4.7★ · 64 total',
-          title: 'Reviews & Reputation Velocity',
-          desc: 'Your rating is strong, but competitors average 14 new reviews a month while you had 2 in the last 90 days. Eleven recent reviews have no owner reply.',
-          checks: [
-            { ok: true, text: 'Strong 4.7-star average across Google and Yelp' },
-            { ok: false, text: 'Slow review velocity (2 new reviews in 90 days)' },
-            { ok: false, text: '11 recent customer reviews left unanswered' }
-          ],
-          mockType: 'reviews',
-          rating: '4.7 ★',
-          velocity: '0.7 reviews / mo (Top-3 avg: 12 / mo)',
-          unanswered: '11 unanswered Google reviews'
-        },
-        {
-          id: 'listings', name: 'Web Listings', score: 46, note: '14 mismatches',
-          title: 'Web-Wide Directory & Citation Accuracy',
-          desc: 'Fourteen major directories still display an old Suite number or tracking phone number, weakening local trust signals for Google and Apple Maps.',
-          checks: [
-            { ok: true, text: 'Google Business Profile NAP matches website footer' },
-            { ok: false, text: 'Apple Maps and Bing list an outdated street suite' },
-            { ok: false, text: 'Old call-tracking number stuck on Yelp and Nextdoor' }
-          ],
-          mockType: 'nap',
-          napRows: [
-            { dir: 'Google Business', status: 'Matched', ok: true },
-            { dir: 'Apple Maps', status: 'Wrong suite #', ok: false },
-            { dir: 'Yelp', status: 'Old phone #', ok: false },
-            { dir: 'Bing Places', status: 'Unclaimed', ok: false },
-            { dir: 'Nextdoor', status: 'Old phone #', ok: false }
-          ]
-        },
-        {
-          id: 'ai', name: 'AI Search (GEO)', score: 34, note: 'Not cited yet',
-          title: 'AI Search & Generative Visibility (GEO)',
-          desc: 'When homeowners ask ChatGPT, Gemini, or Google AI Overviews who to hire in Decatur, your business is omitted because structured service, pricing, and FAQ schema are missing.',
-          checks: [
-            { ok: false, text: 'Not mentioned in ChatGPT or Perplexity Decatur HVAC prompts' },
-            { ok: false, text: 'Missing LocalBusiness, Service, and FAQPage JSON-LD schema' },
-            { ok: false, text: 'No third-party neighborhood press or local authority citations' }
-          ],
-          mockType: 'ai',
-          aiReply: 'For same-day AC repair in Decatur, homeowners frequently recommend <mark>DeKalb Air Pros</mark> and <mark>Southside Heating & Cool</mark>. Both have 200+ recent reviews and transparent dispatch windows.',
-          aiNote: '{{BIZ}} was not cited in 4 of 4 tested AI engines.'
-        },
-        {
-          id: 'social', name: 'Social Pages', score: 66, note: 'Last post 6w ago',
-          title: 'Local Social Pages & Proof',
-          desc: 'Great real crew photos when posted, but a 6-week gap makes active local homeowners wonder if the shop is still taking new customers.',
-          checks: [
-            { ok: true, text: 'Authentic team and truck photos outperform stock graphics' },
-            { ok: false, text: 'No Instagram or Facebook posts in 44 days' },
-            { ok: false, text: 'Bio link points to homepage instead of fast booking page' }
-          ],
-          mockType: 'social',
-          socialStats: [
-            { label: 'Instagram', val: 'Last post 44 days ago · No booking CTA' },
-            { label: 'Facebook', val: '3 unanswered Messenger quote inquiries' },
-            { label: 'Nextdoor', val: 'Unclaimed neighborhood business page' }
-          ]
-        }
-      ],
-      working: [
-        { title: '4.7-Star Customer Satisfaction', text: 'Customers praise punctuality and clean installs whenever reviews come in.' },
-        { title: 'Strong Decatur Service Demand', text: 'High-intent emergency searches are growing 18% year-over-year in your zip codes.' },
-        { title: 'Real Crew Credibility', text: 'Local truck branding and team photos build instant trust once visitors see them.' }
-      ],
-      broken: [
-        { title: 'Invisible Below Maps Top 3 & AI Search', text: 'Sitting at #6 on Maps and absent from ChatGPT/Gemini hands high-ticket installs to rivals.' },
-        { title: '14 Mismatched Web Listings', text: 'Wrong suite and old phone numbers on Apple Maps, Yelp, and Bing suppress map authority.' },
-        { title: 'Slow Mobile UX & Missing GA4 Tracking', text: '4.8s mobile load and zero call/form conversion tracking mean paid clicks cannot be tied to booked jobs.' }
-      ],
-      wins: [
-        { title: 'Sync 14 Directories & GBP Categories', text: 'Add missing HVAC categories, weekly photo posts, and lock NAP across Apple, Yelp & Bing.' },
-        { title: 'Fix Mobile Conversion UX & GA4 Tracking', text: 'Cut mobile LCP under 2s, put tap-to-call above the fold, and verify call/form attribution.' },
-        { title: 'Deploy Local Service Pages + GEO Schema', text: 'Publish Decatur, Tucker & Kirkwood pages structured so Google and AI engines cite you.' }
-      ],
-      fixes: [
-        { id: 'f1', title: 'Fix 14 mismatched web listings & optimize GBP categories', sub: 'Foundation Sprint (Days 1-30): Aligns Google, Apple Maps, Yelp & Bing', scoreBoost: 11, revGain: 1650 },
-        { id: 'f2', title: 'Rebuild mobile conversion UX, tap-to-call & GA4 call tracking', sub: 'Foundation Sprint (Days 1-30): Fixes 4.8s load & ties ad spend to real jobs', scoreBoost: 10, revGain: 2450 },
-        { id: 'f3', title: 'Launch AI Search (GEO) schema & neighborhood service pages', sub: 'Growth (Days 31-60): Targets citations across ChatGPT, Gemini & Google AI', scoreBoost: 12, revGain: 1500 },
-        { id: 'f4', title: 'Launch guided review velocity playbook & 100% owner replies', sub: 'Growth (Days 31-60): Closes the 90-day review gap against top-3 rivals', scoreBoost: 8, revGain: 1200 }
-      ]
-    },
-    dental: {
-      name: 'Magnolia Family Dental',
-      city: 'Alpharetta, GA',
-      category: 'Dental & Medical',
-      wizardType: 'Dental, medical & wellness',
-      baseLeak: 9400,
-      query: 'family dentist alpharetta ga',
-      aiPrompt: 'Best family dentist in Alpharetta accepting new patients?',
-      pillars: [
-        {
-          id: 'maps', name: 'Google Maps', score: 68, note: '#4 on Maps',
-          title: 'Google Maps & Business Profile',
-          desc: 'One spot outside the coveted 3-pack for Alpharetta family and cosmetic dentistry. Adding treatment services and Q&A closes the gap fast.',
-          checks: [
-            { ok: true, text: '4.9-star average with warm patient photography' },
-            { ok: false, text: 'Missing individual service entries (Invisalign, Implants, Emergency)' },
-            { ok: false, text: 'Appointment booking link not wired directly on GBP' }
-          ],
-          mockType: 'maps',
-          mockRows: [
-            { rank: 1, name: 'North Point Smile Studio', meta: '4.9★ (418 reviews) · Book online', badge: 'Top 3', good: true },
-            { rank: 2, name: 'Windward Dental Care', meta: '4.8★ (289 reviews) · Open Sat', badge: 'Top 3', good: true },
-            { rank: 4, name: '{{BIZ}}', meta: '4.9★ (112 reviews) · Just outside', badge: '1 spot away', good: false, isYou: true }
-          ]
-        },
-        {
-          id: 'web', name: 'Website & GA4', score: 52, note: 'No online book',
-          title: 'Website Speed, Booking & GA4',
-          desc: 'Parents researching at 9 p.m. have to fill out a 9-field contact form and wait for a callback. Insurance details are buried in a PDF.',
-          checks: [
-            { ok: true, text: 'Clean brand design and friendly doctor bios' },
-            { ok: false, text: 'No real-time online scheduling or two-tap request flow' },
-            { ok: false, text: 'No GA4 tracking on new-patient phone calls or form starts' }
-          ],
-          mockType: 'web',
-          speed: '3.9s load · PDF insurance list hurts mobile UX',
-          ctaNote: '9-field contact form causes 68% mobile abandonment',
-          ga4Note: 'Paid Google Ads clicks not connected to booked new patients'
-        },
-        {
-          id: 'reviews', name: 'Reviews', score: 82, note: '4.9★ · 112 total',
-          title: 'Reviews & Patient Proof',
-          desc: 'Patients love the practice, but there is no consistent front-desk QR review playbook or regular owner reply cadence.',
-          checks: [
-            { ok: true, text: '4.9-star Google rating with heartfelt parent reviews' },
-            { ok: true, text: 'Zero negative reviews in the past 12 months' },
-            { ok: false, text: 'No structured front-desk review playbook or reply workflow' }
-          ],
-          mockType: 'reviews',
-          rating: '4.9 ★',
-          velocity: '3 reviews / mo (Top-3 avg: 14 / mo)',
-          unanswered: '6 patient reviews awaiting a warm reply'
-        },
-        {
-          id: 'listings', name: 'Web Listings', score: 61, note: '9 mismatches',
-          title: 'Healthcare & Local Directory Accuracy',
-          desc: 'Healthgrades, Zocdoc, and Apple Maps show conflicting Friday office hours, confusing prospective patients.',
-          checks: [
-            { ok: true, text: 'Google and Facebook office hours are up to date' },
-            { ok: false, text: 'Apple Maps lists Friday as closed despite morning hours' },
-            { ok: false, text: 'Healthgrades & WebMD still list a former associate' }
-          ],
-          mockType: 'nap',
-          napRows: [
-            { dir: 'Google Business', status: 'Matched', ok: true },
-            { dir: 'Apple Maps', status: 'Wrong Fri hours', ok: false },
-            { dir: 'Healthgrades', status: 'Outdated doctor', ok: false },
-            { dir: 'Yelp', status: 'No booking URL', ok: false },
-            { dir: 'Bing Places', status: 'Matched', ok: true }
-          ]
-        },
-        {
-          id: 'ai', name: 'AI Search (GEO)', score: 41, note: 'Rarely cited',
-          title: 'AI Search Visibility (GEO)',
-          desc: 'AI assistants pull insurance, pediatric, and emergency details from structured pages. Right now competitors own those answers.',
-          checks: [
-            { ok: false, text: 'Missing Dentist & MedicalClinic structured schema' },
-            { ok: false, text: 'Accepted insurance plans locked inside unindexed PDF' },
-            { ok: false, text: 'No bilingual Spanish pages for North Fulton families' }
-          ],
-          mockType: 'ai',
-          aiReply: 'Top-rated family dentists in Alpharetta include <mark>North Point Smile Studio</mark> and <mark>Windward Dental Care</mark>, both offering direct online booking and Saturday visits.',
-          aiNote: '{{BIZ}} appeared in only 1 of 4 AI search engines.'
-        },
-        {
-          id: 'social', name: 'Social Pages', score: 58, note: 'Inconsistent',
-          title: 'Social Presence & Local Trust',
-          desc: 'Great holiday photos, but missing short 15-second doctor Q&A reels that ease dental anxiety for new patients.',
-          checks: [
-            { ok: true, text: 'Warm, authentic office culture comes through' },
-            { ok: false, text: 'No short-form Reels explaining treatments or insurance' },
-            { ok: false, text: 'Social bio links point to a slow generic homepage' }
-          ],
-          mockType: 'social',
-          socialStats: [
-            { label: 'Instagram', val: '1 post/month · Missing patient booking link' },
-            { label: 'Facebook', val: 'Strong local parent reach when boosted' },
-            { label: 'Google Updates', val: 'Unused free placement on Maps listing' }
-          ]
-        }
-      ],
-      working: [
-        { title: '4.9-Star Patient Loyalty', text: 'Exceptional clinical reputation gives you an immediate edge once patients find you.' },
-        { title: 'Just 1 Spot Outside Maps Top 3', text: 'Small profile, citation, and review-velocity lifts can push you into the top 3 fast.' },
-        { title: 'High Lifetime Patient Value', text: 'Each recovered family household represents thousands in recurring annual care.' }
-      ],
-      broken: [
-        { title: '9-Field Form & Missing Conversion Tracking', text: 'Evening researchers drop off without requesting an appointment and paid clicks are unattributed.' },
-        { title: 'Insurance & Services Hidden in PDFs', text: 'Search engines and AI assistants cannot read your accepted plans or cosmetic offerings.' },
-        { title: 'Disconnected Agency & Software Bills', text: 'Paying separate SEO, web, and review-software vendors without unified patient attribution.' }
-      ],
-      wins: [
-        { title: 'Launch Two-Tap Mobile Request Form & GA4', text: 'Let parents request cleanings or urgent visits in 20 seconds with full GA4 and call attribution.' },
-        { title: 'Publish Indexed Service & Insurance Pages', text: 'Unlock Maps #1-3 and ChatGPT/Gemini citations for Invisalign, implants & family care.' },
-        { title: 'Sync 9 Healthcare & Local Directories', text: 'Align Friday hours and clinician details across Apple Maps, Healthgrades, and Yelp.' }
-      ],
-      fixes: [
-        { id: 'f1', title: 'Replace 9-field form with 2-tap mobile booking UX & GA4 tags', sub: 'Foundation Sprint (Days 1-30): Removes evening form friction & tracks new patients', scoreBoost: 11, revGain: 3200 },
-        { id: 'f2', title: 'Optimize GBP treatment menu & sync 9 healthcare directories', sub: 'Foundation Sprint (Days 1-30): Fixes Friday hours & lifts Alpharetta Maps signals', scoreBoost: 10, revGain: 2400 },
-        { id: 'f3', title: 'Convert PDF info into GEO-ready treatment & insurance pages', sub: 'Growth (Days 31-60): Targets citations in ChatGPT, Gemini & Google AI Overviews', scoreBoost: 11, revGain: 1850 },
-        { id: 'f4', title: 'Deploy front-desk QR review playbook & consolidate vendor stack', sub: 'Growth (Days 31-60): Accelerates 5-star review velocity & cuts overlapping SaaS', scoreBoost: 7, revGain: 1350 }
-      ]
-    },
-    bakery: {
-      name: 'Oak & Grain Bakery',
-      city: 'Marietta, GA',
-      category: 'Food & Local Retail',
-      wizardType: 'Food, retail & hospitality',
-      baseLeak: 4600,
-      query: 'artisan bakery near marietta square',
-      aiPrompt: 'Best local bakery near Marietta Square for pastries and custom cakes?',
-      pillars: [
-        {
-          id: 'maps', name: 'Google Maps', score: 74, note: '#3 on Maps',
-          title: 'Google Maps & Business Profile',
-          desc: 'Showing up at #3 for bakery searches, but missing catering, custom cakes, and Sunday hours attributes that drive higher-ticket orders.',
-          checks: [
-            { ok: true, text: 'In the Maps Top 3 for weekend walk-in bakery searches' },
-            { ok: false, text: 'Menu items and custom cake photos not uploaded to GBP' },
-            { ok: false, text: 'Order-ahead link points to a third-party app taking 18% fees' }
-          ],
-          mockType: 'maps',
-          mockRows: [
-            { rank: 1, name: 'Square Sourdough Co.', meta: '4.9★ (510 reviews) · Order direct', badge: 'Top 3', good: true },
-            { rank: 2, name: 'Sweet Magnolia Bakehouse', meta: '4.8★ (340 reviews) · Catering', badge: 'Top 3', good: true },
-            { rank: 3, name: '{{BIZ}}', meta: '4.8★ (195 reviews) · Missing menu', badge: 'Room to climb', good: true, isYou: true }
-          ]
-        },
-        {
-          id: 'web', name: 'Website & GA4', score: 48, note: 'PDF menu only',
-          title: 'Website Speed, Direct Orders & GA4',
-          desc: 'Pinch-to-zoom PDF menu on mobile hurts catering and custom cake orders. Direct ordering would save hundreds a month in commission fees.',
-          checks: [
-            { ok: true, text: 'Strong visual photography of breads and pastries' },
-            { ok: false, text: 'Menu is a 6MB PDF that stalls on cellular connections' },
-            { ok: false, text: 'No direct custom-cake inquiry form or GA4 order tracking' }
-          ],
-          mockType: 'web',
-          speed: '5.4s load due to uncompressed menu PDF',
-          ctaNote: 'Catering & custom cake orders require calling during rush',
-          ga4Note: 'Zero tracking on weekend direction clicks or pre-orders'
-        },
-        {
-          id: 'reviews', name: 'Reviews', score: 79, note: '4.8★ · 195 total',
-          title: 'Reviews & Local Buzz',
-          desc: 'High praise for cinnamon rolls and sourdough, but zero replies to reviews and no QR tent card at the register.',
-          checks: [
-            { ok: true, text: '4.8-star average with strong repeat local fans' },
-            { ok: false, text: 'Zero owner responses to the last 40 reviews' },
-            { ok: false, text: 'No counter QR prompt to capture weekend rush reviews' }
-          ],
-          mockType: 'reviews',
-          rating: '4.8 ★',
-          velocity: '6 reviews / mo (Top-1 avg: 18 / mo)',
-          unanswered: '40 unanswered reviews'
-        },
-        {
-          id: 'listings', name: 'Web Listings', score: 55, note: '11 mismatches',
-          title: 'Web-Wide Directory & Hours Accuracy',
-          desc: 'Apple Maps and TripAdvisor still show old Monday-open hours, causing frustrated morning walk-ins.',
-          checks: [
-            { ok: true, text: 'Google Maps hours reflect current Tue-Sun schedule' },
-            { ok: false, text: 'Apple Maps & Yelp still show Open Mondays' },
-            { ok: false, text: 'Catering category missing on 9 local directories' }
-          ],
-          mockType: 'nap',
-          napRows: [
-            { dir: 'Google Business', status: 'Matched', ok: true },
-            { dir: 'Apple Maps', status: 'Wrong Mon hours', ok: false },
-            { dir: 'Yelp', status: 'Wrong Mon hours', ok: false },
-            { dir: 'TripAdvisor', status: 'Old phone #', ok: false },
-            { dir: 'Facebook', status: 'Matched', ok: true }
-          ]
-        },
-        {
-          id: 'ai', name: 'AI Search (GEO)', score: 44, note: 'Missing catering',
-          title: 'AI Search Visibility (GEO)',
-          desc: 'AI tools mention your pastries occasionally, but never recommend you for office catering or custom birthday cakes because that copy is not indexed.',
-          checks: [
-            { ok: true, text: 'Mentioned in 1 of 4 prompts for weekend pastries' },
-            { ok: false, text: 'Zero visibility for Marietta office catering or custom cakes' },
-            { ok: false, text: 'No Bakery / Menu structured schema on site' }
-          ],
-          mockType: 'ai',
-          aiReply: 'Near Marietta Square, <mark>Square Sourdough Co.</mark> and <mark>Sweet Magnolia Bakehouse</mark> are top picks for pastry boxes and local office catering.',
-          aiNote: '{{BIZ}} missed out on high-margin catering prompts.'
-        },
-        {
-          id: 'social', name: 'Social Pages', score: 84, note: 'Active IG!',
-          title: 'Social Pages & Conversion Link',
-          desc: 'Your oven-pull reels get great local engagement, but followers have no one-tap path to pre-order weekend boxes or request catering.',
-          checks: [
-            { ok: true, text: 'Strong Instagram Reels engagement across Cobb County' },
-            { ok: true, text: 'Consistent 3x/week visual storytelling' },
-            { ok: false, text: 'Bio link lacks a fast direct catering and pre-order menu' }
-          ],
-          mockType: 'social',
-          socialStats: [
-            { label: 'Instagram', val: 'High engagement · Missing direct order-ahead link' },
-            { label: 'TikTok / Reels', val: 'Strong local views · Needs neighborhood geo-tags' },
-            { label: 'Google Updates', val: 'Seasonal menu posts not published on GBP' }
-          ]
-        }
-      ],
-      working: [
-        { title: 'Strong Instagram Craft & Local Love', text: 'Your product visuals and 4.8-star taste reputation already win over Marietta regulars.' },
-        { title: 'Top-3 Maps Foothold', text: 'Already visible for weekend pastry walks, ready to capture higher-margin catering.' },
-        { title: 'Repeat Foot Traffic', text: 'Loyal Saturday crowd creates strong local word-of-mouth around Marietta Square.' }
-      ],
-      broken: [
-        { title: '6MB PDF Menu & Third-Party Commission Drain', text: 'Slow mobile menu and 18% delivery app cuts quietly erode margin every week.' },
-        { title: 'Wrong Monday Hours on Apple Maps & Yelp', text: 'Outdated hours across 11 directories turn away first-time morning customers.' },
-        { title: 'Hidden Catering & Custom Cake Inquiry Path', text: 'No dedicated mobile catering page or GA4 tracking for corporate box orders.' }
-      ],
-      wins: [
-        { title: 'Launch Sub-Second Web Menu & Direct Pre-Order', text: 'Replace the heavy PDF and route GBP + Instagram clicks straight to commission-free ordering.' },
-        { title: 'Publish Marietta Catering & Custom Cake Pages', text: 'Capture corporate pastry box inquiries with a fast 2-step form and GA4 conversion tracking.' },
-        { title: 'Fix Hours Across 11 Listings + Counter Review QR', text: 'Eliminate wrong-hours friction and strengthen Marietta Square Maps authority.' }
-      ],
-      fixes: [
-        { id: 'f1', title: 'Replace PDF with fast mobile menu & commission-free pre-orders', sub: 'Foundation Sprint (Days 1-30): Recovers 18% app fees & speeds mobile checkout', scoreBoost: 11, revGain: 1450 },
-        { id: 'f2', title: 'Launch dedicated Marietta catering & custom-cake pages + GA4', sub: 'Growth (Days 31-60): Captures high-ticket corporate box & cake orders', scoreBoost: 9, revGain: 1650 },
-        { id: 'f3', title: 'Fix 11 directory hours & add Bakery/Catering GEO schema', sub: 'Foundation Sprint (Days 1-30): Fixes wrong Monday hours across Apple & Yelp', scoreBoost: 8, revGain: 950 },
-        { id: 'f4', title: 'Deploy counter QR review cards & owner reply templates', sub: 'Growth (Days 31-60): Builds steady review velocity across Cobb County', scoreBoost: 6, revGain: 750 }
-      ]
-    },
-    lawn: {
-      name: 'Southern Lawn & Hardscape',
-      city: 'Gainesville, GA',
-      category: 'Home Services',
-      wizardType: 'Home services',
-      baseLeak: 8600,
-      query: 'landscaping and hardscape gainesville ga',
-      aiPrompt: 'Best landscaping and patio company near Lake Lanier and Gainesville GA?',
-      pillars: [
-        {
-          id: 'maps', name: 'Google Maps', score: 51, note: '#8 on Maps',
-          title: 'Google Maps & Service-Area Profile',
-          desc: 'Showing #8 for landscaping and invisible for high-margin patio/hardscape searches around Lake Lanier and Hall County.',
-          checks: [
-            { ok: true, text: '4.9-star quality reputation among existing homeowners' },
-            { ok: false, text: 'Service area only lists Gainesville, missing Flowery Branch & Buford' },
-            { ok: false, text: 'Before/after patio photos never uploaded to GBP' }
-          ],
-          mockType: 'maps',
-          mockRows: [
-            { rank: 1, name: 'Lanier Outdoor Living', meta: '4.8★ (178 reviews) · Hardscapes', badge: 'Top 3', good: true },
-            { rank: 2, name: 'Hall County Turf & Stone', meta: '4.7★ (142 reviews) · Free quotes', badge: 'Top 3', good: true },
-            { rank: 8, name: '{{BIZ}}', meta: '4.9★ (38 reviews) · Page 2', badge: 'Hidden', good: false, isYou: true }
-          ]
-        },
-        {
-          id: 'web', name: 'Website & GA4', score: 42, note: 'Outdated site',
-          title: 'Website Conversion & Quote Tracking',
-          desc: 'Single-page template site with no dedicated pages for patios, retaining walls, or sod installation, and no GA4 tracking on quote requests.',
-          checks: [
-            { ok: true, text: 'Phone number visible on desktop' },
-            { ok: false, text: 'No dedicated high-margin hardscape or drainage pages' },
-            { ok: false, text: 'Quote form breaks on iPhone Safari and lacks GA4 event tracking' }
-          ],
-          mockType: 'web',
-          speed: '4.4s load · Broken quote submit on mobile',
-          ctaNote: 'No project gallery or clear mobile estimate form',
-          ga4Note: 'Zero visibility into which zip codes bring big jobs'
-        },
-        {
-          id: 'reviews', name: 'Reviews', score: 63, note: '4.9★ · 38 total',
-          title: 'Reviews & Proof',
-          desc: 'Every homeowner loves the finished yard, yet only 38 reviews exist from 400+ completed jobs because no consistent review ask runs after completion.',
-          checks: [
-            { ok: true, text: 'Near-perfect 4.9-star rating' },
-            { ok: false, text: 'Low review volume compared to top-3 competitors (140+)' },
-            { ok: false, text: 'No structured post-job review playbook or QR handout' }
-          ],
-          mockType: 'reviews',
-          rating: '4.9 ★',
-          velocity: '1 review / mo (Top-3 avg: 9 / mo)',
-          unanswered: '9 glowing reviews without an owner thank-you'
-        },
-        {
-          id: 'listings', name: 'Web Listings', score: 39, note: '18 missing',
-          title: 'Directory & Local Citations',
-          desc: 'Missing or unverified on Apple Maps, Bing, Nextdoor, and Angi, leaving local authority thin across Hall and Forsyth counties.',
-          checks: [
-            { ok: true, text: 'Google Business Profile verified' },
-            { ok: false, text: '18 core local and home-service directories missing or mismatched' },
-            { ok: false, text: 'Nextdoor neighborhood recommendations completely unmonitored' }
-          ],
-          mockType: 'nap',
-          napRows: [
-            { dir: 'Google Business', status: 'Matched', ok: true },
-            { dir: 'Apple Maps', status: 'Not listed', ok: false },
-            { dir: 'Nextdoor', status: 'Unclaimed', ok: false },
-            { dir: 'Bing Places', status: 'Missing', ok: false },
-            { dir: 'Yelp', status: 'Old cell #', ok: false }
-          ]
-        },
-        {
-          id: 'ai', name: 'AI Search (GEO)', score: 28, note: 'Invisible',
-          title: 'AI Search Visibility (GEO)',
-          desc: 'Homeowners around Lake Lanier asking ChatGPT or Google AI for patio builders never see your name because your services are not structured on the web.',
-          checks: [
-            { ok: false, text: 'Absent from ChatGPT, Gemini, and Perplexity Lake Lanier queries' },
-            { ok: false, text: 'No structured service-area schema for Hall & Forsyth counties' },
-            { ok: false, text: 'No project case notes or FAQs answering local permit/drainage questions' }
-          ],
-          mockType: 'ai',
-          aiReply: 'For custom patios and landscaping around Gainesville and Lake Lanier, <mark>Lanier Outdoor Living</mark> and <mark>Hall County Turf & Stone</mark> are frequently recommended.',
-          aiNote: '{{BIZ}} was not cited in 4 of 4 tested AI assistants.'
-        },
-        {
-          id: 'social', name: 'Social Pages', score: 52, note: 'Sparse',
-          title: 'Visual Proof & Neighborhood Reach',
-          desc: 'Stunning stone work sits on your crew’s camera rolls instead of winning neighbors on Instagram, Facebook, and Nextdoor.',
-          checks: [
-            { ok: true, text: 'Before/after backyard transformations are naturally shareable' },
-            { ok: false, text: 'Only 2 posts this quarter' },
-            { ok: false, text: 'No trackable door hangers or QR mailers on active job streets' }
-          ],
-          mockType: 'social',
-          socialStats: [
-            { label: 'Facebook', val: 'Strong homeowner audience · Unworked quote comments' },
-            { label: 'Instagram', val: 'Missing before/after hardscape highlight reels' },
-            { label: 'Street Mailers', val: 'Zero trackable QR door hangers around active job sites' }
-          ]
-        }
-      ],
-      working: [
-        { title: '4.9-Star Craftsmanship', text: 'Your work sells itself the moment a homeowner sees a finished yard or patio.' },
-        { title: 'High-Ticket Lake Lanier Market', text: 'Hardscape, drainage, and sod jobs average $4,500+ in your immediate drive radius.' },
-        { title: 'Word-of-Mouth Neighborhoods', text: 'Every finished job sits right next door to 10 more prospects with identical yards.' }
-      ],
-      broken: [
-        { title: 'Broken Mobile Safari Form & Zero GA4 Tracking', text: 'Homeowners on iPhone cannot submit patio requests cleanly, and ad clicks have zero attribution.' },
-        { title: 'Ranked #8 on Maps & 18 Missing Directories', text: 'Missing Flowery Branch/Buford service areas and unclaimed Apple/Nextdoor profiles suppress visibility.' },
-        { title: 'No Dedicated High-Margin Service Pages', text: 'Single-page template hides stone patios, retaining walls, and drainage from Google and AI search.' }
-      ],
-      wins: [
-        { title: 'Fix iPhone Quote Form & GA4 Call Tracking', text: 'Repair mobile conversion UX and track every estimate request by service and zip code.' },
-        { title: 'Rebuild Fast Site with Hardscape & Town Pages', text: 'Capture Gainesville, Flowery Branch, and Buford searches with LocalBusiness schema.' },
-        { title: 'Claim 18 Listings & Launch Post-Job Review QR', text: 'Expand GBP coverage across Hall County and pair with street-level QR door hangers.' }
-      ],
-      fixes: [
-        { id: 'f1', title: 'Fix broken iPhone quote form & deploy GA4/call attribution', sub: 'Foundation Sprint (Days 1-30): Stops mobile lead drop-off & verifies ad ROI', scoreBoost: 12, revGain: 2900 },
-        { id: 'f2', title: 'Launch fast site with Hardscape, Drainage & Lake Lanier pages', sub: 'Growth (Days 31-60): Unlocks high-ticket patio & drainage search demand', scoreBoost: 14, revGain: 2300 },
-        { id: 'f3', title: 'Sync 18 directories, expand GBP radius & add GEO schema', sub: 'Foundation Sprint (Days 1-30): Claims Apple, Bing & Nextdoor across Hall County', scoreBoost: 13, revGain: 1850 },
-        { id: 'f4', title: 'Launch guided review playbook & job-site QR door hangers', sub: 'Growth (Days 31-60): Builds 5-star velocity & neighborhood proof', scoreBoost: 9, revGain: 1150 }
-      ]
-    }
-  };
-
-  let activePresetKey = 'hvac';
-  let customBizName = '';
-  let activeMode = 'report';
-  let activePillarIdx = 0;
-  const checkedFixes = new Set();
-
-  const scoreClass = (s) => (s >= 75 ? 'score--good' : s >= 55 ? 'score--warn' : 'score--bad');
-  const barColor = (s) => (s >= 75 ? '#3d5635' : s >= 55 ? '#cfa14b' : '#a33226');
-
-  const getCurrentStudio = () => {
-    const base = STUDIO_DATA[activePresetKey];
-    const displayName = customBizName.trim() || base.name;
-    const baseScore = Math.round(base.pillars.reduce((sum, p) => sum + p.score, 0) / base.pillars.length);
-    let scoreBoost = 0;
-    let revGain = 0;
-    base.fixes.forEach((f) => {
-      if (checkedFixes.has(f.id)) {
-        scoreBoost += f.scoreBoost;
-        revGain += f.revGain;
-      }
-    });
-    const currentScore = Math.min(98, baseScore + scoreBoost);
-    const remainingLeak = Math.max(0, base.baseLeak - revGain);
-    return { base, displayName, baseScore, currentScore, scoreBoost, revGain, remainingLeak };
-  };
-
-  const renderInspectorVisual = (pillar, bizName, base) => {
-    const sub = (str) => str.replace(/\{\{BIZ\}\}/g, bizName);
-    if (pillar.mockType === 'maps') {
-      return `
-        <div class="mock-search"><span>&#128269;</span><span>${base.query}</span></div>
-        ${pillar.mockRows.map((r) => `
-          <div class="mock-row ${r.isYou ? 'is-you' : ''}">
-            <b>${r.rank}</b>
-            <div><strong>${sub(r.name)}</strong><small>${r.meta}</small></div>
-            <em class="${r.good ? 'is-good' : 'is-bad'}">${r.badge}</em>
-          </div>
-        `).join('')}
-      `;
-    }
-    if (pillar.mockType === 'ai') {
-      return `
-        <div class="mock-bubble mock-bubble--q">${base.aiPrompt}</div>
-        <div class="mock-bubble mock-bubble--a">${sub(pillar.aiReply)}</div>
-        <p style="font-size:0.78rem;color:#f7ebd0;margin-top:0.25rem">${sub(pillar.aiNote)}</p>
-      `;
-    }
-    if (pillar.mockType === 'nap') {
-      return `
-        <table class="nap-table" aria-label="Directory accuracy check">
-          <thead><tr><th>Directory</th><th>Listing Status</th></tr></thead>
-          <tbody>
-            ${pillar.napRows.map((r) => `
-              <tr><td>${r.dir}</td><td class="${r.ok ? 'nap-ok' : 'nap-err'}">${r.status}</td></tr>
-            `).join('')}
-          </tbody>
-        </table>
-      `;
-    }
-    if (pillar.mockType === 'web') {
-      return `
-        <div class="mock-row is-you"><b>!</b><div><strong>Mobile Speed Check</strong><small>${pillar.speed}</small></div><em class="is-bad">Slow</em></div>
-        <div class="mock-row"><b>2</b><div><strong>Conversion Path</strong><small>${pillar.ctaNote}</small></div><em class="is-bad">Friction</em></div>
-        <div class="mock-row"><b>3</b><div><strong>GA4 &amp; Call Attribution</strong><small>${pillar.ga4Note}</small></div><em class="is-bad">Missing</em></div>
-      `;
-    }
-    if (pillar.mockType === 'reviews') {
-      return `
-        <div class="mock-row is-you"><b>&#9733;</b><div><strong>${bizName} Rating</strong><small>${pillar.rating} average</small></div><em class="is-good">Strong</em></div>
-        <div class="mock-row"><b>&#9889;</b><div><strong>Review Velocity</strong><small>${pillar.velocity}</small></div><em class="is-bad">Behind</em></div>
-        <div class="mock-row"><b>&#9993;</b><div><strong>Owner Replies</strong><small>${pillar.unanswered}</small></div><em class="is-bad">Action</em></div>
-      `;
-    }
-    return `
-      ${pillar.socialStats.map((s, i) => `
-        <div class="mock-row ${i === 0 ? 'is-you' : ''}">
-          <b>${i + 1}</b>
-          <div><strong>${s.label}</strong><small>${s.val}</small></div>
-        </div>
-      `).join('')}
-    `;
-  };
-
-  const renderStudio = () => {
-    const { base, displayName, baseScore, revGain } = getCurrentStudio();
-
-    // Update header & score ring (Demo Baseline stays locked; never mutated by toggles)
-    $('#studioBizName').textContent = displayName;
-    $('#studioBizLoc').textContent = `${base.city} \u00B7 ${base.category}`;
-    $('#studioScore').textContent = baseScore;
-
-    const ring = $('#scoreRingFg');
-    const circ = 264;
-    ring.style.strokeDashoffset = (circ * (1 - baseScore / 100)).toFixed(1);
-    ring.style.stroke = barColor(baseScore);
-
-    const leakEl = $('#studioBizLeak');
-    if (revGain > 0) {
-      leakEl.classList.add('is-improved');
-      leakEl.textContent = `Modeled Demo Plan: +${money(revGain)} / mo editable upside (${checkedFixes.size} selected)`;
-    } else {
-      leakEl.classList.remove('is-improved');
-      leakEl.textContent = `Modeled Demo Scenario: ${money(base.baseLeak)} / mo editable upside`;
-    }
-
-    // Render 6 pillar cards (Demo Baseline scores stay locked)
-    const strip = $('#pillarsStrip');
-    strip.innerHTML = base.pillars.map((p, idx) => `
-      <button type="button" class="pillar-chip ${activeMode === 'inspect' && idx === activePillarIdx ? 'is-on' : ''}" data-pillar="${idx}">
-        <div class="pillar-chip__top">
-          <span class="pillar-chip__name">${p.name}</span>
-          <span class="pillar-chip__score ${scoreClass(p.score)}">${p.score}</span>
-        </div>
-        <div class="pillar-bar"><i style="width:${p.score}%;background:${barColor(p.score)}"></i></div>
-        <span class="pillar-chip__note">${p.note}</span>
-      </button>
-    `).join('');
-
-    $$('.pillar-chip', strip).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activePillarIdx = +btn.dataset.pillar;
-        setStudioMode('inspect');
-      });
-    });
-
-    // View 1: Clean Report
-    $('#countWorking').textContent = base.working.length;
-    $('#countBroken').textContent = base.broken.length;
-    $('#countWins').textContent = base.wins.length;
-    $('#listWorking').innerHTML = base.working.map((w) => `<li><strong>${w.title}</strong>${w.text}</li>`).join('');
-    $('#listBroken').innerHTML = base.broken.map((w) => `<li><strong>${w.title}</strong>${w.text}</li>`).join('');
-    $('#listWins').innerHTML = base.wins.map((w) => `<li><strong>${w.title}</strong>${w.text}</li>`).join('');
-
-    // View 2: Interactive Action Plan (Demo Scenario)
-    const simList = $('#simList');
-    simList.innerHTML = base.fixes.map((f) => {
-      const on = checkedFixes.has(f.id);
-      return `
-        <label class="sim-item ${on ? 'is-checked' : ''}">
-          <input type="checkbox" data-fix="${f.id}" ${on ? 'checked' : ''} />
-          <div>
-            <span class="sim-item__title">${f.title}</span>
-            <span class="sim-item__sub">${f.sub}</span>
-          </div>
-          <span class="sim-item__gain">+${money(f.revGain)}/mo<small>Modeled</small></span>
-        </label>
-      `;
-    }).join('');
-
-    $$('[data-fix]', simList).forEach((cb) => {
-      cb.addEventListener('change', () => {
-        if (cb.checked) checkedFixes.add(cb.dataset.fix);
-        else checkedFixes.delete(cb.dataset.fix);
-        renderStudio();
-      });
-    });
-
-    $('#simProjScore').textContent = `${baseScore} / 100`;
-    $('#simProjRev').textContent = revGain > 0 ? `+${money(revGain)}` : '$0';
-    $('#simSummaryNote').textContent = revGain > 0
-      ? `Demo Action Plan (${checkedFixes.size} item${checkedFixes.size > 1 ? 's' : ''} selected) models ${money(revGain)}/mo in editable upside for ${displayName}. Open the full Studio to apply crew capacity caps and contribution margin.`
-      : `Select any quick win on the left to build a modeled demo scenario across Maps visibility, directory cleanup, mobile conversion UX, and GA4 attribution for ${displayName}.`;
-
-    // View 3: Channel Inspector (Demo Baseline locked)
-    const p = base.pillars[activePillarIdx];
-    $('#inspectEyebrow').textContent = `Demo Channel 0${activePillarIdx + 1} \u00B7 ${p.name} (Baseline: ${p.score}/100)`;
-    $('#inspectTitle').textContent = p.title;
-    $('#inspectDesc').textContent = p.desc;
-    $('#inspectChecks').innerHTML = p.checks.map((c) => `
-      <li>
-        <span class="inspect-tag ${c.ok ? 'inspect-tag--ok' : 'inspect-tag--fix'}">${c.ok ? 'Working' : 'Fix'}</span>
-        <span>${c.text}</span>
-      </li>
-    `).join('');
-    $('#inspectVisual').innerHTML = renderInspectorVisual(p, displayName, base);
-
-    const launchBtn = $('#launchFullStudioBtn');
-    if (launchBtn) {
-      const q = new URLSearchParams({ preset: activePresetKey });
-      if (customBizName.trim()) q.set('biz', customBizName.trim());
-      launchBtn.href = `./studio/?${q.toString()}`;
-    }
-  };
-
-  const setStudioMode = (mode) => {
-    activeMode = mode;
-    $$('.mode-btn').forEach((b) => {
-      const on = b.dataset.mode === mode;
-      b.classList.toggle('is-on', on);
-      b.setAttribute('aria-selected', on);
-    });
-    $('#viewReport').hidden = mode !== 'report';
-    $('#viewSim').hidden = mode !== 'sim';
-    $('#viewInspect').hidden = mode !== 'inspect';
-    renderStudio();
-  };
-
-  $$('.mode-btn').forEach((b) => b.addEventListener('click', () => setStudioMode(b.dataset.mode)));
-
-  $$('.preset-btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      activePresetKey = b.dataset.preset;
-      customBizName = '';
-      $('#customBizInput').value = '';
-      checkedFixes.clear();
-      activePillarIdx = 0;
-      $$('.preset-btn').forEach((x) => x.classList.toggle('is-on', x === b));
-      renderStudio();
-    });
-  });
-
-  $('#studioPreviewForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const val = $('#customBizInput').value.trim();
-    if (!val) return;
-    customBizName = val;
-    const wizBiz = $('#wizBizInput');
-    if (wizBiz) wizBiz.value = val;
-    renderStudio();
-  });
-
-  // Pre-fill wizard when clicking Studio CTAs
-  ['#studioRequestBtn', '#simCtaBtn'].forEach((sel) => {
-    const btn = $(sel);
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      const wizBiz = $('#wizBizInput');
-      if (wizBiz && customBizName) wizBiz.value = customBizName;
-    });
-  });
-
-  renderStudio();
-
-  /* =========================================================================
-     SECTION 2: REVENUE LEAKAGE & RECOVERY CALCULATOR
-     ========================================================================= */
-  const CALC_PRESETS = {
-    hvac: { job: 750, missed: 8, close: 40, capacity: 12, margin: 45, maps: true },
-    dental: { job: 1200, missed: 6, close: 45, capacity: 10, margin: 55, maps: true },
-    roofing: { job: 3800, missed: 4, close: 30, capacity: 6, margin: 38, maps: true },
-    auto: { job: 420, missed: 12, close: 45, capacity: 22, margin: 50, maps: true }
-  };
-
-  const jobIn = $('#calcJobVal');
-  const missedIn = $('#calcMissed');
-  const closeIn = $('#calcClose');
-  const capIn = $('#calcCapacity');
-  const marginIn = $('#calcMargin');
-  const mapsIn = $('#calcMapsGap');
-
-  const updateCalc = () => {
-    const job = +jobIn.value;
-    const missedWk = +missedIn.value;
-    const closePct = +closeIn.value / 100;
-    const capacity = Math.max(1, +(capIn?.value || 12));
-    const marginPct = +(marginIn?.value || 45) / 100;
-    const mapsGap = mapsIn.checked;
-
-    $('#calcJobOut').textContent = money(job);
-    $('#calcMissedOut').textContent = `${missedWk} / wk`;
-    $('#calcCloseOut').textContent = `${Math.round(closePct * 100)}%`;
-    if ($('#calcCapacityOut')) $('#calcCapacityOut').textContent = `${capacity} jobs / mo`;
-    if ($('#calcMarginOut')) $('#calcMarginOut').textContent = `${Math.round(marginPct * 100)}%`;
-
-    const callLeak = Math.round(missedWk * 4 * closePct * job);
-    const mapsLeak = mapsGap ? Math.round(callLeak * 0.38) : Math.round(callLeak * 0.1);
-    const webLeak = Math.round(callLeak * 0.14);
-    const totalLeak = callLeak + mapsLeak + webLeak;
-
-    const totalMonthlyOpps = missedWk * 4 * (1 + (mapsGap ? 0.38 : 0.1) + 0.14);
-    const potentialJobsLow = totalMonthlyOpps * closePct * 0.4;
-    const potentialJobsHigh = totalMonthlyOpps * closePct * 0.6;
-    const bookedJobsLow = Math.min(potentialJobsLow, capacity);
-    const bookedJobsHigh = Math.min(potentialJobsHigh, capacity);
-    const isCapped = potentialJobsHigh > capacity;
-
-    const recLow = Math.round((bookedJobsLow * job * marginPct) / 50) * 50;
-    const recHigh = Math.round((bookedJobsHigh * job * marginPct) / 50) * 50;
-    const growthDefaultRetainer = 3000;
-    const jobsToCover = Math.max(1, Math.ceil(growthDefaultRetainer / Math.max(1, job * marginPct)));
-
-    const capAlert = $('#calcCapAlert');
-    if (capAlert) {
-      capAlert.hidden = !isCapped;
-      if (isCapped) {
-        capAlert.textContent = `Capacity cap active: modeled demand reaches ${potentialJobsHigh.toFixed(1)} jobs/mo, strictly capped at your ${capacity} open monthly job slots.`;
-      }
-    }
-
-    $('#calcTotalLeak').textContent = `${money(totalLeak)} / mo`;
-    $('#calcYearLeak').textContent = `${money(totalLeak * 12)} per year in editable demo demand`;
-    $('#calcLeakCalls').textContent = `${money(callLeak)} / mo`;
-    $('#calcLeakMaps').textContent = `${money(mapsLeak)} / mo`;
-    $('#calcLeakWeb').textContent = `${money(webLeak)} / mo`;
-    $('#calcRecoveryRange').textContent = recLow === recHigh
-      ? `${money(recHigh)} / mo (capped)`
-      : `${money(recLow)} - ${money(recHigh)} / mo`;
-    $('#calcPayback').innerHTML = `At a $3,000/mo Growth retainer (${Math.round(marginPct * 100)}% contribution margin), <strong>${jobsToCover} booked ${jobsToCover === 1 ? 'job' : 'jobs'} a month</strong> covers the program. Media spend is billed direct with zero markup.`;
-  };
-
-  [jobIn, missedIn, closeIn, capIn, marginIn, mapsIn].filter(Boolean).forEach((el) => el.addEventListener('input', updateCalc));
-  $$('.calc-preset').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const p = CALC_PRESETS[btn.dataset.calcPreset];
-      if (!p) return;
-      jobIn.value = p.job;
-      missedIn.value = p.missed;
-      closeIn.value = p.close;
-      if (capIn) capIn.value = p.capacity;
-      if (marginIn) marginIn.value = p.margin;
-      mapsIn.checked = p.maps;
-      $$('.calc-preset').forEach((x) => x.classList.toggle('is-on', x === btn));
-      updateCalc();
-    });
-  });
-  updateCalc();
-
-  /* =========================================================================
-     SECTION 3: ONE-STOP-SHOP VENDOR CONSOLIDATION CALCULATOR
-     ========================================================================= */
-  const VENDORS = [
-    { id: 'seo', name: 'Local SEO & Google Profile Agency', sub: 'Rankings, GBP & location pages', single: 1200, multi: 2400, on: true },
-    { id: 'ads', name: 'Paid Ads Management Fee', sub: 'Google Ads, LSA & Meta management', single: 950, multi: 1800, on: true },
-    { id: 'web', name: 'Website Hosting & Maintenance', sub: 'Hosting, edits, speed & security', single: 450, multi: 850, on: true },
-    { id: 'trk', name: 'Call Tracking & Attribution SaaS', sub: 'CallRail, WhatConverts & tracking tools', single: 350, multi: 650, on: true },
-    { id: 'rev', name: 'Review & Reputation Software', sub: 'Review monitoring & listing tools', single: 299, multi: 550, on: true },
-    { id: 'ga4', name: 'GA4 & Reporting Freelancer', sub: 'Analytics, dashboards & attribution', single: 250, multi: 450, on: true },
-    { id: 'soc', name: 'Social Media & Video Freelancer', sub: 'Monthly reels, posts & local stories', single: 800, multi: 1400, on: false },
-    { id: 'nap', name: 'Directory & Citation Sync SaaS', sub: 'Yext, BrightLocal or Uberall fees', single: 150, multi: 350, on: false }
-  ];
-
-  const TIER_CONFIG = {
-    single: { name: 'Growth', min: 2500, max: 4500, step: 250, defaultCost: 3000, label: 'Growth retainer range ($2,500-$4,500/mo)' },
-    multi: { name: 'Expansion', min: 5000, max: 8500, step: 250, defaultCost: 6000, label: 'Expansion retainer range ($5,000-$8,500+/mo)' }
-  };
-
-  let locTier = 'single';
-  let pwCost = TIER_CONFIG.single.defaultCost;
-  const selectedVendors = new Set(VENDORS.filter((v) => v.on).map((v) => v.id));
-  const retainerRangeEl = $('#pwRetainerRange');
-
-  const syncRetainerSlider = () => {
-    const cfg = TIER_CONFIG[locTier];
-    if (!retainerRangeEl) return;
-    retainerRangeEl.min = cfg.min;
-    retainerRangeEl.max = cfg.max;
-    retainerRangeEl.step = cfg.step;
-    retainerRangeEl.value = pwCost;
-    $('#pwTierLabel').textContent = `Pimento Works ${cfg.name} retainer`;
-    $('#pwRetainerRangeLabel').textContent = cfg.label;
-    $('#pwRetainerOut').textContent = `${money(pwCost)}/mo`;
-  };
-
-  const renderVendors = () => {
-    const grid = $('#vendorGrid');
-    grid.innerHTML = VENDORS.map((v) => {
-      const checked = selectedVendors.has(v.id);
-      const cost = locTier === 'single' ? v.single : v.multi;
-      return `
-        <label class="vendor-item ${checked ? 'is-checked' : ''}">
-          <input type="checkbox" data-vendor="${v.id}" ${checked ? 'checked' : ''} />
-          <div class="vendor-item__info">
-            <b>${v.name}</b>
-            <small>${v.sub}</small>
-          </div>
-          <span class="vendor-item__cost">${money(cost)}</span>
-        </label>
-      `;
-    }).join('');
-
-    $$('[data-vendor]', grid).forEach((cb) => {
-      cb.addEventListener('change', () => {
-        if (cb.checked) selectedVendors.add(cb.dataset.vendor);
-        else selectedVendors.delete(cb.dataset.vendor);
-        renderVendors();
-      });
-    });
-
-    const totalOld = VENDORS.reduce((sum, v) => sum + (selectedVendors.has(v.id) ? (locTier === 'single' ? v.single : v.multi) : 0), 0);
-    const diff = totalOld - pwCost;
-
-    $('#vendorCount').textContent = selectedVendors.size;
-    $('#vendorTotal').textContent = `${money(totalOld)}/mo`;
-    $('#pwTotal').textContent = `${money(pwCost)}/mo`;
-    if ($('#pwRetainerOut')) $('#pwRetainerOut').textContent = `${money(pwCost)}/mo`;
-
-    if (diff > 0) {
-      $('#savingsYear').textContent = `${money(diff * 12)} / yr`;
-      $('#savingsNote').textContent = `That is ${money(diff)}/mo back on your bottom line before counting a single newly booked job. Starts with a 30-day Foundation Sprint ($2,500-$4,500 one-time); ad spend is billed direct with zero markup.`;
-    } else {
-      $('#savingsYear').textContent = `1 Unified System`;
-      $('#savingsNote').textContent = `Replace ${selectedVendors.size || 'separate'} disconnected tools with one senior partner, conversion UX, and GA4 job-level attribution. Starts with a 30-day Foundation Sprint ($2,500-$4,500 one-time); ad spend is separate with zero markup.`;
-    }
-  };
-
-  retainerRangeEl?.addEventListener('input', () => {
-    pwCost = +retainerRangeEl.value;
-    renderVendors();
-  });
-
-  $$('.tier-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      locTier = btn.dataset.tier;
-      pwCost = TIER_CONFIG[locTier].defaultCost;
-      $$('.tier-btn').forEach((x) => x.classList.toggle('is-on', x === btn));
-      syncRetainerSlider();
-      renderVendors();
-    });
-  });
-  syncRetainerSlider();
-  renderVendors();
-
-  /* =========================================================================
-     SECTION 5: 5-STEP CUSTOMER JOURNEY TABS
-     ========================================================================= */
-  const jTabs = $$('.journey__tabs [role="tab"]');
-  const jPanels = $$('.jp');
-  const jBar = $('#jbar');
-
-  const selectJourneyTab = (i, focus = false) => {
-    jTabs.forEach((t, k) => {
-      const on = k === i;
-      t.setAttribute('aria-selected', on);
-      t.tabIndex = on ? 0 : -1;
-    });
-    jPanels.forEach((p, k) => { p.hidden = k !== i; });
-    const activeTab = jTabs[i];
-    if (activeTab && jBar) {
-      jBar.style.width = activeTab.offsetWidth + 'px';
-      jBar.style.transform = `translateX(${activeTab.offsetLeft}px)`;
-    }
-    if (focus) activeTab?.focus();
-  };
-
-  jTabs.forEach((t, i) => {
-    t.addEventListener('click', () => selectJourneyTab(i));
-    t.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight') { e.preventDefault(); selectJourneyTab((i + 1) % jTabs.length, true); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); selectJourneyTab((i - 1 + jTabs.length) % jTabs.length, true); }
-    });
-  });
-  addEventListener('load', () => selectJourneyTab(0));
-  addEventListener('resize', () => {
-    const idx = jTabs.findIndex((t) => t.getAttribute('aria-selected') === 'true');
-    selectJourneyTab(idx >= 0 ? idx : 0);
-  });
-  selectJourneyTab(0);
-
-  /* =========================================================================
-     SECTION 6: WORK RAIL & SHOWREEL LIGHTBOX
-     ========================================================================= */
+  /* ---------- Horizontal Playbooks Rail (/about/) ---------- */
   const rail = $('#rail');
   if (rail) {
-    let down = false, sx = 0, sl = 0, moved = false;
-    rail.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse') return;
-      down = true; moved = false; sx = e.clientX; sl = rail.scrollLeft;
-    });
-    addEventListener('pointermove', (e) => {
-      if (!down) return;
-      const dx = e.clientX - sx;
-      if (Math.abs(dx) > 4) { moved = true; rail.classList.add('is-drag'); }
-      rail.scrollLeft = sl - dx;
-    });
-    addEventListener('pointerup', () => { down = false; rail.classList.remove('is-drag'); });
-    rail.addEventListener('click', (e) => { if (moved) e.preventDefault(); }, true);
-
     const cardWidth = () => ($('.case', rail)?.getBoundingClientRect().width || 320) + 24;
     const scrollRail = (dir) => rail.scrollBy({ left: dir * cardWidth(), behavior: reduce ? 'auto' : 'smooth' });
     $('#prevRail')?.addEventListener('click', () => scrollRail(-1));
     $('#nextRail')?.addEventListener('click', () => scrollRail(1));
   }
 
-  const lazyVideos = $$('[data-lazy-video]');
-  if (lazyVideos.length) {
-    const vio = new IntersectionObserver((es) => es.forEach((e) => {
-      const v = e.target;
-      if (e.isIntersecting && !reduce) { v.preload = 'auto'; v.play().catch(() => {}); }
-      else v.pause();
-    }), { threshold: 0.25 });
-    lazyVideos.forEach((v) => vio.observe(v));
+  /* ---------- Hero Sample Score Ring (Aligned with studio/data.js: 51) ---------- */
+  const heroRingFg = $('#heroRingFg');
+  const heroRingScore = $('#heroRingScore');
+  if (heroRingFg && heroRingScore) {
+    const targetScore = 51;
+    const circ = 326.7;
+    if (reduce) {
+      heroRingScore.textContent = String(targetScore);
+      heroRingFg.style.strokeDashoffset = (circ * (1 - targetScore / 100)).toFixed(1);
+    } else {
+      let cur = 0;
+      heroRingScore.textContent = '0';
+      heroRingFg.style.strokeDashoffset = String(circ);
+      const tick = () => {
+        cur = Math.min(targetScore, cur + 2);
+        heroRingScore.textContent = String(cur);
+        heroRingFg.style.strokeDashoffset = (circ * (1 - cur / 100)).toFixed(1);
+        if (cur < targetScore) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
   }
 
-  const reelDialog = $('[data-reel]');
-  if (reelDialog) {
-    const rv = $('video', reelDialog);
-    $$('[data-reel-open]').forEach((b) => b.addEventListener('click', () => {
-      reelDialog.showModal();
-      rv.play().catch(() => {});
-    }));
-    const closeReel = () => { rv.pause(); reelDialog.close(); };
-    $('[data-reel-close]', reelDialog)?.addEventListener('click', closeReel);
-    reelDialog.addEventListener('click', (e) => { if (e.target === reelDialog) closeReel(); });
-    reelDialog.addEventListener('close', () => rv.pause());
-  }
-
-  /* =========================================================================
-     SECTION 8: FAQ ACCORDION (ONE OPEN AT A TIME)
-     ========================================================================= */
-  const accDetails = $$('[data-acc] details');
-  accDetails.forEach((d) => d.addEventListener('toggle', () => {
-    if (d.open) accDetails.forEach((o) => { if (o !== d) o.open = false; });
-  }));
-
-  /* =========================================================================
-     SECTION 9: FREE CHECKUP WIZARD
-     ========================================================================= */
-  const form = $('#wizard');
-  if (form) {
-    const stepsEls = $$('.step', form);
-    const bars = $$('.progress i', form);
-    const nextBtn = $('#nextStep');
-    const backBtn = $('#back');
-    const stepNum = $('#stepNum');
-    const errEl = $('#formError');
-    const goalHint = $('#goalHint');
-    const budgetIn = $('#budget');
-    const budgetOut = $('#budgetOut');
-    let cur = 1;
-
-    const fmtBudget = (v) => '$' + Number(v).toLocaleString('en-US') + (+v >= 12000 ? '+' : '');
-    budgetIn?.addEventListener('input', () => { budgetOut.textContent = fmtBudget(budgetIn.value); });
-
-    const showStep = (n, dir = 1) => {
-      stepsEls.forEach((s) => {
-        const on = +s.dataset.step === n;
-        s.classList.toggle('is-active', on);
-        s.classList.toggle('is-back', on && dir < 0);
-      });
-      bars.forEach((b, i) => b.classList.toggle('is-done', i < Math.min(n, 4)));
-      stepNum.textContent = Math.min(n, 4);
-      backBtn.hidden = n === 1 || n === 5;
-      $('span', nextBtn).textContent = n === 4 ? 'Request My Checkup' : 'Continue';
-      cur = n;
-    };
-
-    const shake = (el) => {
-      if (!reduce) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(7px)' }, { transform: 'translateX(0)' }], { duration: 280 });
-    };
-
-    const validateStep = () => {
-      errEl.textContent = '';
-      goalHint.textContent = '';
-      const s = stepsEls[cur - 1];
-      if (cur === 1 && !$('input[name="type"]:checked', s)) { shake(s); return false; }
-      if (cur === 2 && !$('input[name="goals"]:checked', s)) {
-        goalHint.textContent = 'Pick at least one priority so we know where to look first.';
-        shake(s);
-        return false;
-      }
-      if (cur === 4) {
-        let ok = true;
-        $$('input[required]', s).forEach((i) => {
-          const val = i.value.trim();
-          const bad = !val || (i.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val));
-          i.classList.toggle('is-invalid', bad);
-          i.setAttribute('aria-invalid', bad);
-          if (bad) ok = false;
-        });
-        if (!ok) {
-          errEl.textContent = 'Please enter your name, business name, and a valid work email.';
-          return false;
-        }
-      }
-      return true;
-    };
-
-    $$('.step[data-step="1"] input', form).forEach((i) => {
-      i.addEventListener('change', () => setTimeout(() => { if (cur === 1 && validateStep()) showStep(2); }, 220));
-    });
-
-    const EDGE_API = (new URLSearchParams(location.search).get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
-    const TURNSTILE_KEY = (document.documentElement.dataset.turnstile || '').trim();
-    let tsLoad = null;
-    const tsWidgets = new WeakMap();
-    const mountTurnstile = async (targetForm, theme = 'light') => {
-      if (!TURNSTILE_KEY || !EDGE_API || !targetForm) return;
-      const slot = targetForm.querySelector('[data-turnstile-slot]');
-      if (!slot || tsWidgets.has(slot)) return;
-      tsLoad ||= new Promise((resolve, reject) => {
-        const sc = document.createElement('script');
-        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        sc.async = true;
-        sc.onload = resolve;
-        sc.onerror = reject;
-        document.head.appendChild(sc);
-      });
-      try {
-        await tsLoad;
-        tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme, size: 'flexible' }));
-      } catch { /* edge enforces Turnstile server-side if unavailable */ }
-    };
-    const turnstileToken = (targetForm) => {
-      const slot = targetForm && targetForm.querySelector('[data-turnstile-slot]');
-      const id = slot && tsWidgets.get(slot);
-      try { return id !== undefined && self.turnstile ? self.turnstile.getResponse(id) || '' : ''; } catch { return ''; }
-    };
-
-    const origShowStep = showStep;
-    const goStep = (n, dir = 1) => {
-      origShowStep(n, dir);
-      if (n === 4) mountTurnstile(form, 'light');
-    };
-
-    nextBtn.addEventListener('click', async () => {
-      if (!validateStep()) return;
-      if (cur < 4) return goStep(cur + 1);
-      if (form.company_fax.value) return;
-      const fd = new FormData(form);
-      const first = String(fd.get('name') || '').trim().split(/\s+/)[0];
-      const biz = String(fd.get('business') || '').trim();
-      const email = String(fd.get('email') || '').trim();
-      const notes = [
-        `Type: ${String(fd.get('type') || 'Local business')}`,
-        `Locations: ${String(fd.get('locations') || '1 location')}`,
-        `Goals: ${fd.getAll('goals').map(String).join(', ') || 'General growth'}`,
-        `Current monthly spend: $${Number(fd.get('budget') || 3000)}`
-      ].join(' | ');
-
-      if (EDGE_API) {
-        errEl.textContent = '';
-        nextBtn.disabled = true;
-        try {
-          const res = await fetch(`${EDGE_API}/api/lead`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              business: biz,
-              contactName: String(fd.get('name') || '').trim(),
-              email,
-              phone: String(fd.get('phone') || '').trim(),
-              website: String(fd.get('website') || '').trim(),
-              notes,
-              source: 'homepage-wizard',
-              turnstileToken: turnstileToken(form)
-            })
-          });
-          const data = await res.json().catch(() => ({}));
-          if (!res.ok) {
-            errEl.textContent = data.error || 'Could not submit right now. Complete the check above or email hello@pimentoworks.com.';
-            nextBtn.disabled = false;
-            return;
-          }
-        } catch {
-          errEl.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
-          nextBtn.disabled = false;
-          return;
-        }
-        nextBtn.disabled = false;
-      }
-
-      $('#doneMsg').textContent = `Thanks, ${first}. We received your request for ${biz} and will send your interactive checkup to ${email} within two business days.`;
-      form.classList.add('is-done');
-      $('#wizTitle').textContent = 'Checkup requested';
-      origShowStep(5);
-      $('.step--done', form).focus();
-    });
-
-    backBtn.addEventListener('click', () => { if (cur > 1) goStep(cur - 1, -1); });
-    form.addEventListener('submit', (e) => { e.preventDefault(); nextBtn.click(); });
-  }
-
-  /* ---------- Newsletter ---------- */
-  const newsForm = $('#news');
-  const newsEmailInput = $('#newsEmail');
-  const newsEdgeApi = (new URLSearchParams(location.search).get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
-  const newsTsKey = (document.documentElement.dataset.turnstile || '').trim();
-  let newsTsId;
-  const mountNewsTurnstile = async () => {
-    if (!newsForm || !newsEdgeApi || !newsTsKey || newsTsId !== undefined) return;
-    const slot = newsForm.querySelector('[data-turnstile-slot]');
-    if (!slot) return;
-    if (!self.turnstile) {
-      await new Promise((resolve) => {
-        const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
-        if (existing) { existing.addEventListener('load', resolve, { once: true }); return; }
-        const sc = document.createElement('script');
-        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-        sc.async = true;
-        sc.onload = resolve;
-        sc.onerror = resolve;
-        document.head.appendChild(sc);
-      });
-    }
-    try {
-      if (self.turnstile && newsTsId === undefined) {
-        newsTsId = self.turnstile.render(slot, { sitekey: newsTsKey, theme: 'dark', size: 'flexible' });
-      }
-    } catch { /* edge enforces Turnstile server-side */ }
-  };
-  newsEmailInput?.addEventListener('focus', mountNewsTurnstile, { once: true });
-
-  newsForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = $('#newsEmail');
-    const msg = $('#newsMsg');
-    const email = input.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      msg.textContent = 'Please enter a valid email address.';
-      input.focus();
-      return;
-    }
-    if (newsEdgeApi) {
-      await mountNewsTurnstile();
-      const token = newsTsId !== undefined && self.turnstile ? (self.turnstile.getResponse(newsTsId) || '') : '';
-      msg.textContent = 'Saving...';
-      try {
-        const res = await fetch(`${newsEdgeApi}/api/lead`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            business: 'Newsletter subscriber',
-            email,
-            source: 'homepage-newsletter',
-            turnstileToken: token
-          })
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          msg.textContent = data.error || 'Complete the quick check below and click Subscribe again.';
-          return;
-        }
-      } catch {
-        msg.textContent = 'Could not save right now. Please try again.';
-        return;
-      }
-    }
-    msg.textContent = 'You are on the list. First recipe card lands next month.';
-    input.value = '';
-  });
-
-  /* ---------- Tier 3 #10: Hero 8-Second Passive Quick Scan (SSE + Honest Static Fallback) ---------- */
+  /* ---------- 2. Hero 8-Second Passive Quick Scan (SSE + Inline Email Capture) ---------- */
   const quickScanForm = $('#quickScanForm');
   const quickScanInput = $('#quickScanInput');
   const quickScanOut = $('#quickScanOut');
   const quickScanBadge = $('#quickScanBadge');
   const quickScanHost = $('#quickScanHost');
   const quickScanSteps = $('#quickScanSteps');
+  const quickScanEmailForm = $('#quickScanEmailForm');
+  const quickScanEmail = $('#quickScanEmail');
+  const quickScanEmailMsg = $('#quickScanEmailMsg');
   const quickScanPrefillBtn = $('#quickScanPrefillBtn');
   const quickScanStudioLink = $('#quickScanStudioLink');
   let activeScanSource = null;
@@ -1783,11 +232,8 @@
   };
 
   if (quickScanForm && quickScanInput && quickScanOut) {
-    const urlParams = new URLSearchParams(location.search);
-    const edgeApiBase = (urlParams.get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
     const modePill = $('#quickScanModePill');
-    if (modePill && edgeApiBase) modePill.textContent = 'Live Edge SSE Ready';
-
+    if (modePill && EDGE_API) modePill.textContent = 'Read-only · Live edge check ready';
     let lastScannedUrl = '';
     let lastScannedHost = '';
 
@@ -1801,6 +247,12 @@
       quickScanSteps.appendChild(li);
     };
 
+    const showEmailAsk = () => {
+      if (!quickScanEmailForm) return;
+      quickScanEmailForm.hidden = false;
+      mountTurnstile(quickScanEmailForm, 'light');
+    };
+
     quickScanForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (activeScanSource) {
@@ -1811,10 +263,12 @@
       const validation = isClientSafePublicUrl(quickScanInput.value);
       quickScanOut.hidden = false;
       quickScanSteps.innerHTML = '';
+      if (quickScanEmailForm) quickScanEmailForm.hidden = true;
+      if (quickScanEmailMsg) quickScanEmailMsg.textContent = '';
 
       if (!validation.ok) {
-        quickScanBadge.className = 'quick-scan__badge quick-scan__badge--err';
-        quickScanBadge.textContent = 'SSRF / Validation Blocked';
+        quickScanBadge.className = 'qscan__badge qscan__badge--err';
+        quickScanBadge.textContent = 'Blocked';
         quickScanHost.textContent = 'Not scanned';
         pushScanStep('Invalid or private target blocked', validation.reason);
         return;
@@ -1824,13 +278,13 @@
       lastScannedHost = validation.host;
       quickScanHost.textContent = validation.host;
       if (quickScanStudioLink) {
-        quickScanStudioLink.href = `./studio/?biz=${encodeURIComponent(validation.host)}`;
+        quickScanStudioLink.href = `./studio/?preset=hvac&biz=${encodeURIComponent(validation.host)}`;
       }
 
-      if (edgeApiBase && typeof EventSource !== 'undefined') {
-        quickScanBadge.className = 'quick-scan__badge quick-scan__badge--obs';
-        quickScanBadge.textContent = 'Observed · Live Edge SSE';
-        const sseUrl = `${edgeApiBase}/api/live-checkup?url=${encodeURIComponent(validation.url)}`;
+      if (EDGE_API && typeof EventSource !== 'undefined') {
+        quickScanBadge.className = 'qscan__badge qscan__badge--obs';
+        quickScanBadge.textContent = 'Observed · Live Edge';
+        const sseUrl = `${EDGE_API}/api/live-checkup?url=${encodeURIComponent(validation.url)}`;
         const es = new EventSource(sseUrl);
         activeScanSource = es;
 
@@ -1843,51 +297,551 @@
         es.addEventListener('complete', (ev) => {
           try {
             const payload = JSON.parse(ev.data);
-            pushScanStep('Passive quick scan complete', payload.epistemicNote || 'Observed passive HTML scan finished.');
+            pushScanStep('Passive quick check complete', payload.epistemicNote || 'Observed passive HTML check finished.');
           } catch {}
           es.close();
           activeScanSource = null;
+          showEmailAsk();
         });
         es.addEventListener('error', () => {
-          quickScanBadge.className = 'quick-scan__badge quick-scan__badge--off';
-          quickScanBadge.textContent = 'Unavailable · Edge Unreachable';
+          quickScanBadge.className = 'qscan__badge qscan__badge--off';
+          quickScanBadge.textContent = 'Unavailable · Edge Offline';
           pushScanStep(
-            'Edge collector unreachable',
-            'Zero synthetic data substituted. Request a concierge Checkup below for your verified 6-pillar report.'
+            'Live edge check unavailable',
+            'We never substitute fake scores. Enter your email below and we will run your full 6-pillar checkup manually within 2 business days.'
           );
           es.close();
           activeScanSource = null;
+          showEmailAsk();
         });
         return;
       }
 
-      // Honest Static Preview Mode: NEVER fabricate observed scores for a live URL
-      quickScanBadge.className = 'quick-scan__badge quick-scan__badge--off';
-      quickScanBadge.textContent = 'Static Preview · Edge Offline';
-      pushScanStep(
-        '01 · Public URL validated (SSRF-safe)',
-        `Target ${validation.host} passed public HTTP(S) format checks. Read-only GET policy active.`
-      );
-      pushScanStep(
-        '02 · Live HTML, TTFB & Mobile CTA check: Unavailable',
-        'Static GitHub Pages hosting cannot execute outbound edge crawls. Attach Cloudflare Worker (?edge=...) to stream live observed telemetry.'
-      );
-      pushScanStep(
-        '03 · 5x5 Map Pack Grid & AI Search (GEO): Concierge Tier 2',
-        'We never fabricate map rankings or scores for an uncollected site. Use the buttons below to request your real 6-pillar report or explore the interactive Demo Studio.'
-      );
+      quickScanBadge.className = 'qscan__badge qscan__badge--off';
+      quickScanBadge.textContent = 'Static Preview';
+      pushScanStep('01 · Public URL validated (SSRF-safe)', `${validation.host} passed read-only GET validation.`);
+      pushScanStep('02 · Live HTML & mobile speed check: Unavailable', 'No live edge worker attached. Zero synthetic scores substituted.');
+      showEmailAsk();
+    });
+
+    quickScanEmailForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = quickScanEmail.value.trim();
+      if (!okEmail(email)) {
+        quickScanEmailMsg.textContent = 'Please enter a valid work email.';
+        quickScanEmail.focus();
+        return;
+      }
+      quickScanEmailMsg.textContent = 'Sending...';
+      try {
+        const res = await postLead({
+          business: lastScannedHost || 'Website quick scan',
+          website: lastScannedUrl,
+          email,
+          source: 'homepage-quick-scan'
+        }, quickScanEmailForm);
+        if (!res.ok) {
+          quickScanEmailMsg.textContent = res.error || 'Complete the quick check below and try again.';
+          return;
+        }
+        quickScanEmailMsg.textContent = 'Got it. Your full 6-pillar checkup will arrive within 2 business days.';
+        quickScanEmail.value = '';
+      } catch {
+        quickScanEmailMsg.textContent = 'Connection error. Please try the form below or email hello@pimentoworks.com.';
+      }
     });
 
     quickScanPrefillBtn?.addEventListener('click', () => {
-      const wizSite = $('input[name="website"]', $('#wizard'));
-      const wizBiz = $('#wizBizInput');
-      if (wizSite && lastScannedUrl) wizSite.value = lastScannedUrl;
-      if (wizBiz && !wizBiz.value && lastScannedHost) wizBiz.value = lastScannedHost;
-      $('#plan')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      const fsite = $('#fsite');
+      if (fsite && lastScannedHost) fsite.value = lastScannedHost;
+      $('#start')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+      fsite?.focus();
     });
   }
 
-  /* ---------- Option 2: 22-Workflow Safe Client Automation Catalog (#automations) ---------- */
+  /* ---------- 4. Unified 5-Step Walkthrough (#how) ---------- */
+  const walkTabs = $$('[data-walk]');
+  const walkPanels = $$('.phone-panel');
+  const walkPauseBtn = $('#walkPauseBtn');
+  if (walkTabs.length && walkPanels.length) {
+    let wIdx = 0;
+    let wPaused = reduce;
+    let wTimer = 0;
+
+    const selectWalk = (idx, focus = false, userPaused = false) => {
+      wIdx = (idx + walkTabs.length) % walkTabs.length;
+      walkTabs.forEach((t, i) => {
+        const on = i === wIdx;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      walkPanels.forEach((p, i) => {
+        const on = i === wIdx;
+        p.classList.toggle('is-on', on);
+        p.hidden = !on;
+      });
+      if (userPaused) setWalkPaused(true);
+      if (focus) walkTabs[wIdx]?.focus();
+    };
+
+    const setWalkPaused = (paused) => {
+      wPaused = paused;
+      clearInterval(wTimer);
+      if (walkPauseBtn) {
+        walkPauseBtn.setAttribute('aria-pressed', String(paused));
+        walkPauseBtn.textContent = paused ? 'Play walkthrough' : 'Pause walkthrough';
+      }
+      if (!paused) {
+        wTimer = setInterval(() => selectWalk(wIdx + 1), 4000);
+      }
+    };
+
+    walkTabs.forEach((t, i) => t.addEventListener('click', () => selectWalk(i, false, true)));
+    wireTablistKeys(walkTabs, (i, focus) => selectWalk(i, focus, true));
+    walkPauseBtn?.addEventListener('click', () => setWalkPaused(!wPaused));
+    setWalkPaused(reduce);
+  }
+
+  /* ---------- 5. Sample Checkup Preview (#checkup, Aligned with studio/data.js) ---------- */
+  const previewPillarGrid = $('#previewPillarGrid');
+  const previewWinsList = $('#previewWinsList');
+  if (previewPillarGrid && previewWinsList) {
+    // Exact pillar scores from studio/data.js (average = 51)
+    const PILLARS = [
+      { name: 'Google Maps & GBP', score: 54, note: '4 of 25 nearby intersections in top 3' },
+      { name: 'Reviews & Velocity', score: 66, note: '4.7 stars, only 2 new in 90 days' },
+      { name: 'Website & GA4', score: 48, note: '4.8s mobile LCP, no call tracking' },
+      { name: 'Listings & NAP', score: 44, note: '14 directory conflicts' },
+      { name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 4 AI surfaces' },
+      { name: 'Social & Active Ads', score: 62, note: 'Active ads, no conversion tag' }
+    ];
+    // 4 quick wins checked by default -> sum = $6,800/mo
+    const WINS = [
+      { title: 'Fix 14 wrong listings & optimize GBP categories', value: 1650, on: true },
+      { title: 'Speed up mobile site, add tap-to-call & GA4 call tracking', value: 2450, on: true },
+      { title: 'Publish Decatur & Oakhurst service pages + GEO schema', value: 1500, on: true },
+      { title: 'Start post-job review routine & 100% owner replies', value: 1200, on: true }
+    ];
+
+    const scoreTone = (s) => (s >= 60 ? 'is-good' : s >= 45 ? 'is-mid' : 'is-bad');
+    const barBg = (s) => (s >= 60 ? 'var(--pine)' : s >= 45 ? '#b8831c' : 'var(--pimento)');
+
+    previewPillarGrid.innerHTML = PILLARS.map((p) => `
+      <div class="p-card">
+        <div class="p-card__top">
+          <strong>${p.name}</strong>
+          <span class="p-card__score ${scoreTone(p.score)}">${p.score}</span>
+        </div>
+        <div class="p-card__bar"><i style="width:${p.score}%;background:${barBg(p.score)}"></i></div>
+        <p class="p-card__note">${p.note}</p>
+      </div>
+    `).join('');
+
+    const renderWins = () => {
+      previewWinsList.innerHTML = WINS.map((w, i) => `
+        <label class="win-row">
+          <input type="checkbox" data-win-idx="${i}" ${w.on ? 'checked' : ''} />
+          <span class="win-row__title">${w.title}</span>
+          <span class="win-row__val">+${money(w.value)}/mo</span>
+        </label>
+      `).join('');
+      const total = WINS.reduce((sum, w) => sum + (w.on ? w.value : 0), 0);
+      const totalEl = $('#previewWinsTotal');
+      if (totalEl) totalEl.textContent = money(total);
+      $$('[data-win-idx]', previewWinsList).forEach((cb) => {
+        cb.addEventListener('change', () => {
+          WINS[+cb.dataset.winIdx].on = cb.checked;
+          renderWins();
+        });
+      });
+    };
+    renderWins();
+
+    // Name preview input
+    const previewNameInput = $('#previewNameInput');
+    const previewBizTitle = $('#previewBizTitle');
+    const previewStudioLink = $('#previewStudioLink');
+    previewNameInput?.addEventListener('input', () => {
+      const val = previewNameInput.value.trim();
+      if (previewBizTitle) previewBizTitle.textContent = val || 'Peachtree Comfort HVAC';
+      if (previewStudioLink) {
+        previewStudioLink.href = val
+          ? `./studio/?preset=hvac&biz=${encodeURIComponent(val)}`
+          : './studio/?preset=hvac';
+      }
+    });
+
+    // Report / 30-day plan tabs
+    const cTabs = $$('[data-ctab]');
+    const selectCTab = (idx, focus = false) => {
+      cTabs.forEach((t, i) => {
+        const on = i === idx;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = $(`#${t.getAttribute('aria-controls')}`);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) cTabs[idx]?.focus();
+    };
+    cTabs.forEach((t, i) => t.addEventListener('click', () => selectCTab(i)));
+    wireTablistKeys(cTabs, selectCTab);
+
+    // Inline email capture on sample report
+    const previewEmailForm = $('#previewEmailForm');
+    const previewEmailInput = $('#previewEmailInput');
+    const previewEmailMsg = $('#previewEmailMsg');
+    previewEmailInput?.addEventListener('focus', () => mountTurnstile(previewEmailForm, 'light'), { once: true });
+    previewEmailForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = previewEmailInput.value.trim();
+      if (!okEmail(email)) {
+        previewEmailMsg.textContent = 'Please enter a valid work email.';
+        previewEmailInput.focus();
+        return;
+      }
+      previewEmailMsg.textContent = 'Sending...';
+      try {
+        const biz = previewNameInput?.value.trim() || 'Sample checkup request';
+        const res = await postLead({
+          business: biz,
+          email,
+          source: 'homepage-sample-report'
+        }, previewEmailForm);
+        if (!res.ok) {
+          previewEmailMsg.textContent = res.error || 'Complete the quick check below and try again.';
+          return;
+        }
+        previewEmailMsg.textContent = 'Got it. We will start your real 6-pillar checkup and email it within 2 business days.';
+        previewEmailInput.value = '';
+      } catch {
+        previewEmailMsg.textContent = 'Connection error. Please try the form below or email hello@pimentoworks.com.';
+      }
+    });
+  }
+
+  /* ---------- 6. Net-After-Fee ROI Calculator (#cost) + Pricing Compare Sync ---------- */
+  const roiSlidersEl = $('#roiSliders');
+  let currentRetainerFee = 3000;
+  let updateBillsComparison = () => {};
+
+  if (roiSlidersEl) {
+    const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
+    const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
+    const SPRINT_MIDPOINT = 3500;
+
+    const updateRoi = () => {
+      const leads = +inputs.leads.value;
+      const lost = +inputs.lost.value;
+      const rec = +inputs.rec.value;
+      const close = +inputs.close.value;
+      const ticket = +inputs.ticket.value;
+      const margin = +inputs.margin.value;
+      const cap = +inputs.cap.value;
+      const fee = +inputs.fee.value;
+      currentRetainerFee = fee;
+
+      $('#out-leads').textContent = String(leads);
+      $('#out-lost').textContent = `${lost}%`;
+      $('#out-rec').textContent = `${rec}%`;
+      $('#out-close').textContent = `${close}%`;
+      $('#out-ticket').textContent = money(ticket);
+      $('#out-margin').textContent = `${margin}%`;
+      $('#out-cap').textContent = String(cap);
+      $('#out-fee').textContent = money(fee);
+
+      const lostLeads = leads * (lost / 100);
+      const jobsRaw = lostLeads * (rec / 100) * (close / 100);
+      const jobs = Math.min(jobsRaw, cap);
+      const perJobProfit = Math.max(1, ticket * (margin / 100));
+      const contrib = jobs * perJobProfit;
+      const net = contrib - fee;
+      const breakEven = fee / perJobProfit;
+      const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
+      const maxBar = Math.max(contrib, fee, 1);
+
+      $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
+      const netValEl = $('#roiNetVal');
+      netValEl.classList.toggle('is-neg', net < 0);
+      netValEl.innerHTML = `${money(net)}<span> /mo</span>`;
+
+      $('#roiContribVal').textContent = money(contrib);
+      $('#roiFeeVal').textContent = money(fee);
+      $('#roiContribBar').style.width = `${Math.round((contrib / maxBar) * 100)}%`;
+      $('#roiFeeBar').style.width = `${Math.round((fee / maxBar) * 100)}%`;
+
+      $('#roiJobsVal').textContent = `${jobs.toFixed(1)}/mo`;
+      $('#roiBreakEvenVal').textContent = `${breakEven.toFixed(1)}/mo`;
+      $('#roiPaybackVal').textContent = net > 0 ? (paybackMo < 1 ? 'Under 1 mo' : `${paybackMo.toFixed(1)} mo`) : 'Not yet';
+
+      $('#roiVerdict').textContent = net > 0
+        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. A $3,500 midpoint Foundation Sprint pays back in about ${paybackMo < 1 ? 'a month' : `${paybackMo.toFixed(1)} months`}.`
+        : 'At these numbers we would likely cost more than we win back. We would tell you that plainly on the call and show which lever would need to change.';
+
+      const capNote = $('#roiCapNote');
+      if (capNote) capNote.hidden = !(jobsRaw > cap);
+
+      updateBillsComparison();
+    };
+
+    Object.values(inputs).forEach((el) => el?.addEventListener('input', updateRoi));
+    updateRoi();
+  }
+
+  /* ---------- 7. Interactive Growth Room Preview (Layer B Safe L2 Decisions) ---------- */
+  const grDecisionCard = $('#grDecisionCard');
+  const grDoneCard = $('#grDoneCard');
+  if (grDecisionCard && grDoneCard) {
+    const DECISIONS = [
+      {
+        title: 'Reply to a 2-star review from Dana',
+        body: 'Draft offers a calm call with your service manager. Posts only if you approve.'
+      },
+      {
+        title: 'Add "Heat pump repair" to your Google categories',
+        body: 'Nearby searches for heat pump repair are currently going to two local rivals.'
+      },
+      {
+        title: 'Follow up on 3 open estimates idle 7+ days',
+        body: 'Drafted inside your own Jobber account for 1-click sign-off. Zero unsupervised bots.'
+      }
+    ];
+    let decIdx = 0;
+    let approved = 0;
+
+    const renderGr = () => {
+      $('#grApprovedCount').textContent = String(2 + approved);
+      const done = decIdx >= DECISIONS.length;
+      grDecisionCard.hidden = done;
+      grDoneCard.hidden = !done;
+      if (!done) {
+        $('#grDecStep').textContent = `Decision ${decIdx + 1} of ${DECISIONS.length}`;
+        $('#grDecTitle').textContent = DECISIONS[decIdx].title;
+        $('#grDecBody').textContent = DECISIONS[decIdx].body;
+      }
+    };
+
+    $('#grApproveBtn')?.addEventListener('click', () => { approved += 1; decIdx += 1; renderGr(); });
+    $('#grSkipBtn')?.addEventListener('click', () => { decIdx += 1; renderGr(); });
+    $('#grResetBtn')?.addEventListener('click', () => { decIdx = 0; approved = 0; renderGr(); });
+    renderGr();
+  }
+
+  /* ---------- 8. Pricing Tabs & Editable Vendor Comparison (#pricing) ---------- */
+  const pTabs = $$('[data-ptab]');
+  if (pTabs.length) {
+    const selectPTab = (idx, focus = false) => {
+      pTabs.forEach((t, i) => {
+        const on = i === idx;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = $(`#${t.getAttribute('aria-controls')}`);
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) pTabs[idx]?.focus();
+    };
+    pTabs.forEach((t, i) => t.addEventListener('click', () => selectPTab(i)));
+    wireTablistKeys(pTabs, selectPTab);
+  }
+
+  const billsList = $('#billsList');
+  if (billsList) {
+    const billInputs = $$('input[type="number"]', billsList);
+    updateBillsComparison = () => {
+      const sum = billInputs.reduce((acc, el) => acc + Math.max(0, Number(el.value) || 0), 0);
+      const diff = sum - currentRetainerFee;
+      $('#billsCurrentTotal').textContent = `${money(sum)}/mo`;
+      $('#billsPwFee').textContent = `${money(currentRetainerFee)}/mo`;
+
+      const head = $('#billsHeadline');
+      const body = $('#billsBody');
+      head.classList.toggle('is-more', diff < 0);
+      if (diff > 0) {
+        head.textContent = `You would save ${money(diff)} a month`;
+        body.textContent = `That is ${money(diff * 12)} a year back on your bottom line, before counting a single newly booked job.`;
+      } else if (diff === 0) {
+        head.textContent = 'About the same monthly cost';
+        body.textContent = 'Same monthly spend, consolidated into one accountable partner with GA4 attribution and zero ad-spend markup.';
+      } else {
+        head.textContent = `We would cost ${money(-diff)} more a month`;
+        body.textContent = 'The case for switching is the extra booked jobs you win back, not vendor savings. Check the calculator above with your real numbers.';
+      }
+    };
+    billInputs.forEach((el) => el.addEventListener('input', updateBillsComparison));
+    updateBillsComparison();
+  }
+
+  /* ---------- 11. FAQ Accordion (One Open at a Time) ---------- */
+  const accDetails = $$('[data-acc] details');
+  accDetails.forEach((d) => d.addEventListener('toggle', () => {
+    if (d.open) accDetails.forEach((o) => { if (o !== d) o.open = false; });
+  }));
+
+  /* ---------- 12. 3-Step Progressive Checkup Form (#startForm) ---------- */
+  const startForm = $('#startForm');
+  if (startForm) {
+    const fSteps = $$('[data-fstep]', startForm);
+    const fBars = $$('.start-bars i', startForm);
+    const fSite = $('#fsite');
+    const fEmail = $('#femail');
+    const fErr = $('#fErr');
+    const fType = $('#ftype');
+    const fName = $('#fname');
+    const fPhone = $('#fphone');
+    const fDoneMsg = $('#fDoneMsg');
+    let fCur = 1;
+    let step1Sent = false;
+    const selectedPicks = new Set();
+
+    const showFStep = (n) => {
+      fCur = n;
+      fSteps.forEach((el) => {
+        const on = +el.dataset.fstep === n;
+        el.hidden = !on;
+        el.classList.toggle('is-on', on);
+      });
+      fBars.forEach((b, i) => b.classList.toggle('is-on', i < Math.min(n, 3)));
+      if (n === 4) $('[data-fstep="4"]', startForm)?.focus();
+    };
+
+    fSite?.addEventListener('focus', () => mountTurnstile(startForm, 'light'), { once: true });
+    fEmail?.addEventListener('focus', () => mountTurnstile(startForm, 'light'), { once: true });
+
+    $$('[data-fpick]', startForm).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const label = btn.dataset.fpick;
+        const on = !selectedPicks.has(label);
+        if (on) selectedPicks.add(label);
+        else selectedPicks.delete(label);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+    });
+
+    $('#fNext1')?.addEventListener('click', async () => {
+      fErr.textContent = '';
+      if (startForm.company_fax?.value) return;
+      const site = fSite.value.trim();
+      const email = fEmail.value.trim();
+      if (!site) {
+        fErr.textContent = 'Add your website, or your business name and city.';
+        fSite.focus();
+        return;
+      }
+      if (!okEmail(email)) {
+        fErr.textContent = 'Add a valid work email so we can send your report.';
+        fEmail.focus();
+        return;
+      }
+
+      // Capture lead immediately after Step 1 so partial drop-offs are never lost
+      const btn = $('#fNext1');
+      if (EDGE_API && !step1Sent) {
+        btn.disabled = true;
+        try {
+          const res = await postLead({
+            business: site,
+            website: site.includes('.') ? site : '',
+            email,
+            source: 'homepage-wizard-step1'
+          }, startForm);
+          if (!res.ok) {
+            fErr.textContent = res.error || 'Complete the quick check above or email hello@pimentoworks.com.';
+            btn.disabled = false;
+            return;
+          }
+          step1Sent = true;
+        } catch {
+          fErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
+          btn.disabled = false;
+          return;
+        }
+        btn.disabled = false;
+      }
+      showFStep(2);
+    });
+
+    $('#fNext2')?.addEventListener('click', () => showFStep(3));
+    $$('[data-fback]', startForm).forEach((b) => b.addEventListener('click', () => showFStep(Math.max(1, fCur - 1))));
+
+    startForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (fCur !== 3) return;
+      if (startForm.company_fax?.value) return;
+      const site = fSite.value.trim();
+      const email = fEmail.value.trim();
+      const name = fName.value.trim();
+      const phone = fPhone.value.trim();
+      const notes = [
+        fType.value ? `Type: ${fType.value}` : '',
+        selectedPicks.size ? `Goals: ${[...selectedPicks].join(', ')}` : ''
+      ].filter(Boolean).join(' | ');
+
+      if (EDGE_API && (name || phone || notes)) {
+        try {
+          await postLead({
+            business: site,
+            website: site.includes('.') ? site : '',
+            contactName: name,
+            email,
+            phone,
+            notes,
+            source: 'homepage-wizard-complete'
+          }, startForm);
+        } catch { /* Step 1 already captured the lead */ }
+      }
+
+      const greeting = name ? `Thanks, ${name.split(/\s+/)[0]}. ` : '';
+      fDoneMsg.textContent = `${greeting}We will email your interactive checkup for ${site} to ${email} within 2 business days. Want to walk through it together? Pick a time now.`;
+      showFStep(4);
+    });
+
+    $('#fReset')?.addEventListener('click', () => {
+      startForm.reset();
+      step1Sent = false;
+      selectedPicks.clear();
+      $$('[data-fpick]', startForm).forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      fErr.textContent = '';
+      showFStep(1);
+    });
+  }
+
+  /* ---------- Footer Newsletter (#news) ---------- */
+  const newsForm = $('#news');
+  const newsEmailInput = $('#newsEmail');
+  if (newsForm && newsEmailInput) {
+    newsEmailInput.addEventListener('focus', () => mountTurnstile(newsForm, 'dark'), { once: true });
+    newsForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = $('#newsMsg');
+      const email = newsEmailInput.value.trim();
+      if (!okEmail(email)) {
+        msg.textContent = 'Please enter a valid email address.';
+        newsEmailInput.focus();
+        return;
+      }
+      msg.textContent = 'Saving...';
+      try {
+        await mountTurnstile(newsForm, 'dark');
+        const res = await postLead({
+          business: 'Newsletter subscriber',
+          email,
+          source: 'homepage-newsletter'
+        }, newsForm);
+        if (!res.ok) {
+          msg.textContent = res.error || 'Complete the quick check below and click Subscribe again.';
+          return;
+        }
+        msg.textContent = 'You are on the list. First recipe card lands next month.';
+        newsEmailInput.value = '';
+      } catch {
+        msg.textContent = 'Could not save right now. Please try again.';
+      }
+    });
+  }
+
+  /* ---------- Option 2: 22-Workflow Safe Client Automation Catalog (/automations/) ---------- */
   const CLIENT_AUTOMATIONS = [
     { id: 'auto-01', number: '01', actionType: 'internal_lead_triage_alert', title: 'Instant Internal Lead Triage Alert', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Alert (L1)', tierLabel: 'Growth', trigger: 'New form or tracked call.', action: 'Pings Slack, Teams, or staff email under 10s with zip fit and channel.', outcome: 'Cuts lead delay from hours to minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
     { id: 'auto-02', number: '02', actionType: 'crm_native_workflow_config', title: 'CRM-Native Lead Capture & Dedupe', category: 'Speed-to-Lead & Intake', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: 'Qualified web booking request.', action: 'Sends clean lead fields + GCLID directly into Jobber, ServiceTitan, Housecall Pro, or HubSpot.', outcome: 'Ends manual front-desk copy-pasting.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
@@ -1917,7 +871,7 @@
   if (autoGrid) {
     let activeVert = 'all';
     let activeCat = 'all';
-    let showAllAuto = false;
+    let showAllAuto = autoGrid.dataset.showAll === 'true';
     const expandBtn = $('#autoExpandBtn');
 
     const renderAutos = () => {
@@ -1983,7 +937,7 @@
     renderAutos();
   }
 
-  /* ---------- Tier 3 #12: Progressive WebMCP Tool Registration ---------- */
+  /* ---------- Progressive WebMCP Tool Registration ---------- */
   const webMcpTools = [
     {
       name: 'pimento_get_offer_pricing',
@@ -2019,10 +973,10 @@
         }
       },
       execute: async (args = {}) => {
-        const avgJobValue = Math.max(0, Number(args.avgJobValue ?? 750));
-        const monthlyOpportunities = Math.max(0, Number(args.monthlyOpportunities ?? 28));
-        const closeRatePct = Math.min(100, Math.max(0, Number(args.closeRatePct ?? 35)));
-        const captureRatePct = Math.min(100, Math.max(0, Number(args.captureRatePct ?? 45)));
+        const avgJobValue = Math.max(0, Number(args.avgJobValue ?? 1100));
+        const monthlyOpportunities = Math.max(0, Number(args.monthlyOpportunities ?? 48));
+        const closeRatePct = Math.min(100, Math.max(0, Number(args.closeRatePct ?? 40)));
+        const captureRatePct = Math.min(100, Math.max(0, Number(args.captureRatePct ?? 50)));
         const monthlyJobCapacity = Math.max(1, Number(args.monthlyJobCapacity ?? 12));
         const contributionMarginPct = Math.min(100, Math.max(5, Number(args.contributionMarginPct ?? 45)));
         const retainerMonthly = Math.max(0, Number(args.retainerMonthly ?? 3000));
