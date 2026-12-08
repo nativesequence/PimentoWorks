@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-19" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-20" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -367,113 +367,175 @@
           <p class="story__body walk-story__body">Most local businesses hire one company for the website, another for ads, a third for SEO, and someone&rsquo;s nephew for social. Customers slip through the gaps between them. We run every step, from the first search to the booked job, and answer for the number at the bottom.</p>
         </div>
 
-        <div class="walk-grid">
-          <div class="walk-left">
-            <div class="walk-tabs" role="tablist" aria-label="Five steps from search to booked job">
-              <button type="button" role="tab" class="walk-tab is-on" id="wt-0" aria-controls="wp-0" aria-selected="true" data-walk="0">
-                <span class="walk-tab__num">01</span>
-                <span>
-                  <strong>Found in the Maps top three.</strong>
+        <div class="walk-grid wf-grid" id="wfGrid" data-step="0">
+          <div class="walk-left wf-rail">
+            <div class="walk-tabs wf-steps" role="tablist" aria-label="Five steps from search to booked job">
+              <button type="button" role="tab" class="walk-tab wf-step is-on" id="wt-0" aria-controls="wp-0" aria-selected="true" data-walk="0" data-island="Maps Live">
+                <span class="wf-step__num">01</span>
+                <span class="wf-step__copy">
+                  <span class="wf-step__top">
+                    <strong>Found in the Maps top three.</strong>
+                    <em class="wf-step__tag">Rank #1</em>
+                  </span>
                   <small>A complete Google profile, a real page for every location, and steady fresh reviews.</small>
                 </span>
+                <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
-              <button type="button" role="tab" class="walk-tab" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1" data-walk="1">
-                <span class="walk-tab__num">02</span>
-                <span>
-                  <strong>Named when people ask AI.</strong>
+              <button type="button" role="tab" class="walk-tab wf-step" id="wt-1" aria-controls="wp-1" aria-selected="false" tabindex="-1" data-walk="1" data-island="5/5 AI Cited">
+                <span class="wf-step__num">02</span>
+                <span class="wf-step__copy">
+                  <span class="wf-step__top">
+                    <strong>Named when people ask AI.</strong>
+                    <em class="wf-step__tag">5/5 Models</em>
+                  </span>
                   <small>When someone asks ChatGPT, Claude, Gemini, or Perplexity who to call nearby, the answer is you.</small>
                 </span>
+                <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
-              <button type="button" role="tab" class="walk-tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1" data-walk="2">
-                <span class="walk-tab__num">03</span>
-                <span>
-                  <strong>A site that answers first.</strong>
+              <button type="button" role="tab" class="walk-tab wf-step" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1" data-walk="2" data-island="0.9s Mobile">
+                <span class="wf-step__num">03</span>
+                <span class="wf-step__copy">
+                  <span class="wf-step__top">
+                    <strong>A site that answers first.</strong>
+                    <em class="wf-step__tag">0.9s LCP</em>
+                  </span>
                   <small>Prices, service area, reviews, and booking in two taps, before they open a rival tab.</small>
                 </span>
+                <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
-              <button type="button" role="tab" class="walk-tab" id="wt-3" aria-controls="wp-3" aria-selected="false" tabindex="-1" data-walk="3">
-                <span class="walk-tab__num">04</span>
-                <span>
-                  <strong>Every call tracked and triaged.</strong>
+              <button type="button" role="tab" class="walk-tab wf-step" id="wt-3" aria-controls="wp-3" aria-selected="false" tabindex="-1" data-walk="3" data-island="Call Logged">
+                <span class="wf-step__num">04</span>
+                <span class="wf-step__copy">
+                  <span class="wf-step__top">
+                    <strong>Every call tracked and triaged.</strong>
+                    <em class="wf-step__tag">Auto-logged</em>
+                  </span>
                   <small>Logged to the exact channel automatically, with instant internal team alerts if an ad call goes unanswered.</small>
                 </span>
+                <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
-              <button type="button" role="tab" class="walk-tab" id="wt-4" aria-controls="wp-4" aria-selected="false" tabindex="-1" data-walk="4">
-                <span class="walk-tab__num">05</span>
-                <span>
-                  <strong>One number that matters.</strong>
+              <button type="button" role="tab" class="walk-tab wf-step" id="wt-4" aria-controls="wp-4" aria-selected="false" tabindex="-1" data-walk="4" data-island="Scorecard">
+                <span class="wf-step__num">05</span>
+                <span class="wf-step__copy">
+                  <span class="wf-step__top">
+                    <strong>One number that matters.</strong>
+                    <em class="wf-step__tag">$27 avg</em>
+                  </span>
                   <small>Booked jobs and what each one cost, by channel and location, every month.</small>
                 </span>
+                <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
             </div>
-            <button type="button" class="walk-pause" id="walkPauseBtn" aria-pressed="false">Pause walkthrough</button>
+            <div class="wf-controls">
+              <button type="button" class="walk-pause wf-ctrl-btn" id="walkPauseBtn" aria-pressed="false">
+                <span class="wf-live-dot" aria-hidden="true"></span>
+                <span id="walkPauseLabel">Pause walkthrough</span>
+              </button>
+              <div class="wf-stepper">
+                <button type="button" class="wf-nav-btn" id="walkPrev" aria-label="Previous step">&larr;</button>
+                <span class="wf-count" id="walkStepCount">01 / 05</span>
+                <button type="button" class="wf-nav-btn" id="walkNext" aria-label="Next step">&rarr;</button>
+              </div>
+            </div>
           </div>
 
-          <div class="walk-stage">
-            <div class="phone-shell">
-              <div class="phone-notch" aria-hidden="true"></div>
-              <div class="phone-screen">
-                <div class="phone-panel is-on is-results" id="wp-0" role="tabpanel" aria-labelledby="wt-0">
-                  <div class="ph-search">
+          <div class="walk-stage wf-stage">
+            <div class="wf-halo" aria-hidden="true"></div>
+            <div class="phone-shell wf-device" id="wfDevice">
+              <div class="wf-statusbar" aria-hidden="true">
+                <span class="wf-time">9:41</span>
+                <span class="wf-island"><i class="wf-island__dot"></i><em id="wfIslandLabel">Maps Live</em></span>
+                <span class="wf-sig"><i></i><i></i><i></i></span>
+              </div>
+              <div class="phone-screen wf-screen">
+                <div class="phone-panel wf-panel is-on is-results" id="wp-0" role="tabpanel" aria-labelledby="wt-0">
+                  <div class="ph-search wf-search">
                     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
                     <span class="ph-typed" data-type="ac repair near me">ac repair near me</span><span class="ph-caret" aria-hidden="true"></span>
                   </div>
-                  <div class="ph-map ph-pop">
-                    <span class="ph-pin ph-pin--a"></span>
-                    <span class="ph-pin ph-pin--b"></span>
-                    <span class="ph-pin ph-pin--you"></span>
+                  <div class="ph-map wf-map ph-pop">
+                    <div class="wf-map__roads" aria-hidden="true"></div>
+                    <span class="ph-pin ph-pin--a" title="Competitor"></span>
+                    <span class="ph-pin ph-pin--b" title="Competitor"></span>
+                    <span class="ph-pin ph-pin--you" title="Your business #1"></span>
+                    <span class="wf-map__badge">Map Pack &middot; 2 mi</span>
                   </div>
-                  <div class="ph-list">
-                    <div class="ph-row is-you ph-pop"><strong>1. Your business</strong><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &middot; Open now</span><em>Top pick</em></div>
+                  <div class="ph-list wf-list">
+                    <div class="ph-row is-you ph-pop">
+                      <strong>1. Your business</strong>
+                      <span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 (184) &middot; Open now</span>
+                      <em>Top pick</em>
+                    </div>
                     <div class="ph-row ph-pop"><strong>2. Nearby competitor</strong><span>4.3 stars &middot; Closes 5 p.m.</span></div>
-                    <div class="ph-row ph-pop"><strong>3. Another shop</strong><span>3.8 stars</span></div>
+                    <div class="ph-row ph-pop"><strong>3. Another shop</strong><span>3.8 stars &middot; No website</span></div>
                   </div>
                 </div>
 
-                <div class="phone-panel" id="wp-1" role="tabpanel" aria-labelledby="wt-1" hidden>
-                  <div class="ph-bubble ph-bubble--q"><span class="ph-typed" data-type="Who's a reliable AC repair company nearby?">Who&rsquo;s a reliable AC repair company nearby?</span><span class="ph-caret" aria-hidden="true"></span></div>
-                  <div class="ph-bubble ph-bubble--a ph-pop">
-                    A well-reviewed option is <mark>Your business</mark>. They offer same-day repair, upfront pricing, and a 4.9-star rating.
+                <div class="phone-panel wf-panel wf-panel--dark" id="wp-1" role="tabpanel" aria-labelledby="wt-1" hidden>
+                  <div class="wf-ai-head"><span>AI Answer Engine</span><em>Verified local source</em></div>
+                  <div class="ph-bubble ph-bubble--q wf-bubble--q"><span class="ph-typed" data-type="Who's a reliable AC repair company nearby?">Who&rsquo;s a reliable AC repair company nearby?</span><span class="ph-caret" aria-hidden="true"></span></div>
+                  <div class="ph-bubble ph-bubble--a wf-bubble--a ph-pop">
+                    A top-rated local choice is <mark>Your business</mark>. They offer same-day service, upfront pricing, and a 4.9-star Google rating across 184 verified reviews.
+                    <div class="wf-cite-pill">yourbusiness.com &middot; Cited #1</div>
                   </div>
-                  <div class="ph-chips ph-pop"><span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Perplexity</span><span>Google AI</span></div>
+                  <div class="ph-chips wf-chips ph-pop"><span>ChatGPT</span><span>Claude</span><span>Gemini</span><span>Perplexity</span><span>Google AI</span></div>
                 </div>
 
-                <div class="phone-panel" id="wp-2" role="tabpanel" aria-labelledby="wt-2" hidden>
-                  <div class="ph-browser"><i></i><i></i><i></i><span class="ph-typed" data-type="yourbusiness.com/repair">yourbusiness.com/repair</span><span class="ph-caret" aria-hidden="true"></span></div>
-                  <h3 class="ph-site-h ph-pop">Same-day AC repair</h3>
-                  <p class="ph-site-sub ph-pop">Upfront pricing &middot; Licensed techs &middot; 4.9 stars</p>
-                  <div class="ph-btns ph-pop">
-                    <span class="ph-btn ph-btn--primary">Book a visit</span>
-                    <span class="ph-btn ph-btn--ghost">Call now</span>
+                <div class="phone-panel wf-panel" id="wp-2" role="tabpanel" aria-labelledby="wt-2" hidden>
+                  <div class="ph-browser wf-browser"><i></i><i></i><i></i><span class="ph-typed" data-type="yourbusiness.com/repair">yourbusiness.com/repair</span><span class="ph-caret" aria-hidden="true"></span><b class="wf-lcp-pill">0.9s</b></div>
+                  <div class="wf-site-card ph-pop">
+                    <span class="wf-site-k">Licensed &middot; Insured &middot; 4.9 &#9733;</span>
+                    <h3 class="ph-site-h">Same-day AC repair</h3>
+                    <p class="ph-site-sub">Upfront flat-rate pricing before any wrench turns. Serving homes within 20 miles.</p>
+                    <div class="ph-btns">
+                      <span class="ph-btn ph-btn--primary">Book a visit</span>
+                      <span class="ph-btn ph-btn--ghost">Call now</span>
+                    </div>
                   </div>
-                  <p class="ph-ok ph-pop">Loads in under 2 seconds on mobile</p>
+                  <div class="wf-vitals ph-pop">
+                    <div><span>LCP</span><strong>0.9s</strong></div>
+                    <div><span>Tap to call</span><strong>1 tap</strong></div>
+                    <div><span>Mobile</span><strong>98/100</strong></div>
+                  </div>
                 </div>
 
-                <div class="phone-panel" id="wp-3" role="tabpanel" aria-labelledby="wt-3" hidden>
-                  <div class="ph-call-card ph-pop">
-                    <span class="ph-call-k">Tracked call &middot; Google Ads</span>
+                <div class="phone-panel wf-panel wf-panel--dark" id="wp-3" role="tabpanel" aria-labelledby="wt-3" hidden>
+                  <div class="ph-call-card wf-call-card ph-pop">
+                    <div class="wf-call-top">
+                      <span class="ph-call-k">Tracked call &middot; Google Ads</span>
+                      <span class="wf-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                    </div>
                     <strong>Routed &amp; logged in <span id="phCallTimer">0:08</span></strong>
+                    <small>Keyword: &ldquo;ac repair near me&rdquo; &middot; Assigned to CRM</small>
                   </div>
-                  <div class="ph-alert-card ph-pop">
+                  <div class="ph-alert-card wf-alert-card ph-pop">
+                    <span class="wf-alert-k">Internal team guardrail (L1)</span>
                     <strong>Unanswered ad call?</strong>
                     <p>Instant Slack or email alert goes to your backup dispatcher with campaign source so a real person calls back fast.</p>
                   </div>
-                  <p class="ph-ok ph-pop">GA4 &amp; Google Ads conversion verified</p>
+                  <p class="ph-ok wf-ok ph-pop">GA4 &amp; Google Ads conversion verified</p>
                 </div>
 
-                <div class="phone-panel" id="wp-4" role="tabpanel" aria-labelledby="wt-4" hidden>
-                  <p class="ph-url">Monthly scorecard &middot; Demo Data</p>
-                  <div class="ph-score-list">
-                    <div class="ph-score-row ph-pop"><span>Google Maps</span><strong>21 booked &middot; $14 ea</strong></div>
-                    <div class="ph-score-row ph-pop"><span>Google Ads</span><strong>15 booked &middot; $41 ea</strong></div>
-                    <div class="ph-score-row ph-pop"><span>Website forms</span><strong>8 booked &middot; $33 ea</strong></div>
+                <div class="phone-panel wf-panel wf-panel--dark" id="wp-4" role="tabpanel" aria-labelledby="wt-4" hidden>
+                  <div class="wf-ledger-top ph-pop">
+                    <div>
+                      <p class="ph-url wf-url">Monthly scorecard &middot; Demo Data</p>
+                      <strong class="wf-ledger-big">44 booked jobs</strong>
+                    </div>
+                    <span class="wf-ledger-pill">$27 avg</span>
                   </div>
-                  <div class="ph-bars ph-pop" aria-hidden="true">
-                    <i style="--h:78%"></i><i style="--h:56%"></i><i style="--h:48%"></i><i style="--h:68%"></i><i style="--h:94%"></i>
+                  <div class="ph-score-list wf-score-list">
+                    <div class="ph-score-row wf-score-row ph-pop"><span>Google Maps</span><strong>21 booked &middot; $14 ea</strong></div>
+                    <div class="ph-score-row wf-score-row ph-pop"><span>Google Ads</span><strong>15 booked &middot; $41 ea</strong></div>
+                    <div class="ph-score-row wf-score-row ph-pop"><span>Website forms</span><strong>8 booked &middot; $33 ea</strong></div>
                   </div>
-                  <p class="ph-note ph-pop">One number that matters: what each booked job cost.</p>
+                  <div class="ph-bars wf-bars ph-pop" aria-hidden="true">
+                    <i style="--h:68%"></i><i style="--h:54%"></i><i style="--h:62%"></i><i style="--h:80%"></i><i style="--h:96%"></i>
+                  </div>
+                  <p class="ph-note wf-note ph-pop">One number that matters: what each booked job cost.</p>
                 </div>
               </div>
+              <div class="wf-homebar" aria-hidden="true"></div>
             </div>
           </div>
         </div>
@@ -1167,6 +1229,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-18" defer></script>
+  <script src="./app.js?v=20261208-20" defer></script>
 </body>
 </html>

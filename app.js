@@ -577,13 +577,34 @@
       }, 90));
     };
 
+    const wfGrid = $('#wfGrid');
+    const wfIslandLabel = $('#wfIslandLabel');
+    const walkStepCount = $('#walkStepCount');
+    const walkPauseLabel = $('#walkPauseLabel');
+    const walkPrev = $('#walkPrev');
+    const walkNext = $('#walkNext');
+    const wfDevice = $('#wfDevice');
+
     const selectWalk = (idx, focus = false, userPaused = false) => {
       wIdx = (idx + walkTabs.length) % walkTabs.length;
+      if (wfGrid) wfGrid.dataset.step = String(wIdx);
+      if (walkStepCount) walkStepCount.textContent = `0${wIdx + 1} / 0${walkTabs.length}`;
+      if (wfIslandLabel && walkTabs[wIdx]?.dataset.island) {
+        wfIslandLabel.textContent = walkTabs[wIdx].dataset.island;
+      }
       walkTabs.forEach((t, i) => {
         const on = i === wIdx;
         t.classList.toggle('is-on', on);
         t.setAttribute('aria-selected', String(on));
         t.tabIndex = on ? 0 : -1;
+        if (on) {
+          const bar = $('.wf-step__bar', t);
+          if (bar) {
+            bar.style.animation = 'none';
+            void bar.offsetWidth;
+            bar.style.animation = '';
+          }
+        }
       });
       walkPanels.forEach((p, i) => {
         const on = i === wIdx;
@@ -598,19 +619,48 @@
     const setWalkPaused = (paused) => {
       wPaused = paused;
       clearInterval(wTimer);
+      if (wfGrid) wfGrid.classList.toggle('is-paused', paused);
       if (walkPauseBtn) {
         walkPauseBtn.setAttribute('aria-pressed', String(paused));
-        walkPauseBtn.textContent = paused ? 'Play walkthrough' : 'Pause walkthrough';
+        if (walkPauseLabel) {
+          walkPauseLabel.textContent = paused ? 'Play walkthrough' : 'Pause walkthrough';
+        } else {
+          walkPauseBtn.textContent = paused ? 'Play walkthrough' : 'Pause walkthrough';
+        }
       }
       if (!paused) {
         wTimer = setInterval(() => selectWalk(wIdx + 1), 4600);
       }
     };
 
-    walkTabs.forEach((t, i) => t.addEventListener('click', () => selectWalk(i, false, true)));
+    walkTabs.forEach((t, i) => {
+      t.addEventListener('click', () => selectWalk(i, false, true));
+      t.addEventListener('pointermove', (e) => {
+        if (reduce) return;
+        const r = t.getBoundingClientRect();
+        t.style.setProperty('--mx', `${e.clientX - r.left}px`);
+        t.style.setProperty('--my', `${e.clientY - r.top}px`);
+      });
+    });
+    if (wfDevice && !reduce) {
+      const stage = wfDevice.parentElement;
+      stage?.addEventListener('pointermove', (e) => {
+        const r = wfDevice.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        wfDevice.style.setProperty('--ry', `${(x * 9).toFixed(2)}deg`);
+        wfDevice.style.setProperty('--rx', `${(-y * 7).toFixed(2)}deg`);
+      });
+      stage?.addEventListener('pointerleave', () => {
+        wfDevice.style.setProperty('--ry', '0deg');
+        wfDevice.style.setProperty('--rx', '0deg');
+      });
+    }
+    walkPrev?.addEventListener('click', () => selectWalk(wIdx - 1, false, true));
+    walkNext?.addEventListener('click', () => selectWalk(wIdx + 1, false, true));
     wireTablistKeys(walkTabs, (i, focus) => selectWalk(i, focus, true));
     walkPauseBtn?.addEventListener('click', () => setWalkPaused(!wPaused));
-    playPanelAnim(0);
+    selectWalk(0, false, false);
     setWalkPaused(reduce);
   }
 
