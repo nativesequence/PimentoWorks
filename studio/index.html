@@ -64,6 +64,36 @@
   <main id="studioMain">
     <!-- ==================== PROSPECT CHECKUP MODE ==================== -->
     <div id="checkupModeView">
+      <section class="owner-desk container" aria-labelledby="ownerTitle">
+        <div class="owner-cover">
+          <span class="owner-kicker" id="ownerOrigin">Demo Data</span>
+          <h2 id="ownerTitle">What would it take to pay for growth?</h2>
+          <label class="focus-picker">My first priority
+            <select id="ownerPriority">
+              <option value="first">Start with the checkup finding</option>
+              <option value="radar">Show up when neighbors search</option>
+              <option value="xray">Turn mobile visitors into inquiries</option>
+              <option value="geo">Get recommended in AI search</option>
+            </select>
+          </label>
+          <p id="ownerFinding"></p>
+          <div class="owner-actions">
+            <button class="btn btn--gold" type="button" id="inspectMove">Inspect the first move</button>
+            <button class="btn btn--ghost" type="button" id="saveBrief">Download decision brief</button>
+          </div>
+          <a href="../growth-room/">See a sample client's work receipts &rarr;</a>
+        </div>
+        <div class="owner-ticket">
+          <span class="owner-kicker">Monthly break-even worksheet &middot; Modeled</span>
+          <h3><strong id="hurdleCount"></strong> jobs to cover the fee</h3>
+          <p id="hurdleMath"></p>
+          <label for="trialJobs">Try a month with <output id="trialOut" for="trialJobs"></output> extra booked jobs</label>
+          <input type="range" id="trialJobs" min="0" max="12" step="1" value="1" />
+          <div class="ticket-result"><span>After job costs and retainer</span><strong id="trialProfit"></strong></div>
+          <p id="capacityNote"></p>
+          <button type="button" id="editAssumptions">Edit capacity, job value and margin &rarr;</button>
+        </div>
+      </section>
       <!-- HERO: LOCKED BASELINE + ACTION PLAN BUILDER -->
       <section class="hero-deck">
         <div class="container">
@@ -614,7 +644,7 @@
           <strong id="dockImpact">+$1,654 / mo</strong>
         </div>
       </div>
-      <button type="button" class="btn btn--pimento" id="openWalkthrough">Book 30-Min Walkthrough &rarr;</button>
+      <button type="button" class="btn btn--pimento" id="openWalkthrough">Request a walkthrough &rarr;</button>
     </div>
   </aside>
 
@@ -636,15 +666,17 @@
   <!-- WALKTHROUGH MODAL -->
   <dialog class="modal" id="walkthroughModal" aria-labelledby="modalTitle">
     <div class="modal__head">
-      <h2 id="modalTitle">Book Your 30-Min Studio Walkthrough</h2>
+      <h2 id="modalTitle">Review my decision brief</h2>
       <button type="button" class="modal__close" id="closeModal" aria-label="Close modal">&times;</button>
     </div>
     <p class="modal__summary" id="modalSummary"></p>
-    <form class="modal__form" id="modalForm" novalidate>
+    <form class="modal__form" id="modalForm">
+      <label>Business name<input name="business" required maxlength="120" autocomplete="organization" /></label>
       <label>Your name<input type="text" name="name" required placeholder="Alex Morgan" /></label>
       <label>Work email<input type="email" name="email" required placeholder="alex@yourbusiness.com" /></label>
       <label>Preferred day/time (Eastern)<input type="text" name="time" placeholder="e.g. Thursday at 2:00 p.m." /></label>
-      <button type="submit" class="btn btn--gold">Confirm Walkthrough Request</button>
+      <button type="submit" class="btn btn--gold">Prepare my email request</button>
+      <div id="emailRequest" hidden><a class="btn btn--gold" id="sendRequest">Open email draft</a><p>Send the draft to hello@pimentoworks.com to request a time. You can also copy the request below.</p><textarea aria-label="Walkthrough email draft" rows="6" readonly id="requestText"></textarea></div>
       <p class="modal__msg" id="modalMsg" role="status"></p>
     </form>
   </dialog>

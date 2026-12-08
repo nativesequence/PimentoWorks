@@ -98,6 +98,7 @@ export function App() {
   const [isStaticDemo, setIsStaticDemo] = useState(false);
   const [question, setQuestion] = useState('What changed on our website and what is still unavailable?');
   const [askReply, setAskReply] = useState<AskAnswer | null>(null);
+  const [receiptId, setReceiptId] = useState('');
   const [exportMsg, setExportMsg] = useState('');
 
   const loadOverview = async () => {
@@ -174,6 +175,9 @@ export function App() {
     { id: 'scale', label: '05 Multi-Location & Enterprise Catalog' }
   ];
 
+  const receipts = [...(data?.growthLedger ?? [])].sort((a, b) => b.deployedAt.localeCompare(a.deployedAt));
+  const receipt = receipts.find(entry => entry.id === receiptId) ?? receipts[0];
+  const verifiedCount = receipts.filter(entry => entry.verificationPassed).length;
   return (
     <>
       <div className="pw-bar" aria-hidden="true" />
@@ -219,12 +223,41 @@ export function App() {
 
         {data && tab === 'exec' && (
           <section aria-label="Executive 5-question overview" className="list">
+            <section className="receipt-desk" aria-labelledby="receiptTitle">
+              <div className="receipt-cover">
+                <span className="receipt-meta">{isStaticDemo ? 'Demo Data / ' : ''}{data.tenant.name}</span>
+                <h1 id="receiptTitle">What did my money change?</h1>
+                <p>{data.executive5Questions.roiAndPriorities.topPriority}</p>
+                <div className="pw-actions">
+                  <a className="btn btn--gold" href="#owner-decisions">Review decisions ({data.executive5Questions.pendingDecisions.length})</a>
+                  <button className="btn" type="button" onClick={() => setTab('intel')}>Check the forecast</button>
+                </div>
+              </div>
+              <article className="work-receipt">
+                <span className="receipt-meta">Pimento Works / Work receipt</span>
+                {receipt ? <>
+                  <label>Choose a shipment
+                    <select value={receipt.id} onChange={e => setReceiptId(e.target.value)}>
+                      {receipts.map(entry => <option key={entry.id} value={entry.id}>{entry.deployedAt.slice(0, 10)} · {entry.diffSummary}</option>)}
+                    </select>
+                  </label>
+                  <h2>{receipt.diffSummary}</h2>
+                  <dl>
+                    <dt>Why we did it</dt><dd>{receipt.hypothesis}</dd>
+                    <dt>{receipt.verificationPassed ? 'Check passed' : 'Check did not pass'}</dt><dd>{receipt.verificationTest}</dd>
+                    <dt>Outcome · {receipt.outcomeStatus}</dt><dd>{receipt.outcome}</dd>
+                    <dt>Limits of the evidence</dt><dd>{receipt.limitations}</dd>
+                  </dl>
+                  <small>{receipt.id} · Approved by {receipt.approvedBy}</small>
+                </> : <p>Your first receipt appears here when a change ships.</p>}
+              </article>
+            </section>
             <div className="grid-5">
               <article className="card">
                 <span className="muted">1. GROWTH VS BASELINE</span>
                 <div className="kpi">{data.executive5Questions.completedWorkCount} Shipped</div>
                 <p className="dim">{data.executive5Questions.growth}</p>
-                <span className="badge badge--verified">Baseline Locked ({data.workspace?.lockedBaselineReport?.runId})</span>
+                <span className="badge badge--verified">{data.workspace?.lockedBaselineReport ? 'Baseline locked · ' + data.workspace.lockedBaselineReport.runId : 'Baseline unavailable'}</span>
               </article>
 
               <article className="card">
@@ -238,7 +271,7 @@ export function App() {
                 <span className="muted">3. COMPLETED WORK</span>
                 <div className="kpi">{data.growthLedger.length} Ledger</div>
                 <p className="dim">Every deployment verified with rollback plan in append-only Postgres Ledger.</p>
-                <span className="badge badge--verified">100% Verified Tests</span>
+                <span className="badge badge--verified">{verifiedCount} of {receipts.length} checks passed</span>
               </article>
 
               <article className="card">
@@ -256,7 +289,7 @@ export function App() {
               </article>
             </div>
 
-            <article className="card">
+            <article className="card" id="owner-decisions" tabIndex={-1}>
               <div className="card__head">
                 <h2>Pending Decisions (Approve or Reject)</h2>
                 <span className="badge badge--modeled">Policy &amp; Dry-Run Checked</span>

@@ -47,3 +47,7 @@ When ready to deploy to live production environments (dev/staging/prod):
 1. Provision managed **PostgreSQL + PostGIS** and apply `packages/db/migrations/001..005`.
 2. Provision private **Cloudflare R2** bucket + deploy `services/studio-edge` with `STUDIO_SIGNING_SECRET`, and place `apps/ops` behind **Cloudflare Access**.
 3. Configure live OAuth apps (GBP, GA4, GSC, Google Ads Data Manager, Meta Ads, read-only CRMs) and budgeted collector API keys in environment secrets (never committed to Git).
+
+## Owner decision experience (in review)
+
+The Studio now connects owner priorities, locked findings, a capacity-limited break-even worksheet and a downloadable decision brief. Walkthrough requests use the configured public intake endpoint. Static previews prepare an email draft for the owner to send. The Growth Room executive view adds selectable work receipts with the shipment, check, outcome and limitations. Conversion lift requires post-launch measurement.

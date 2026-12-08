@@ -1261,6 +1261,18 @@
       currentVendorStackMonthly
     });
 
+    const trial = $('#trialJobs');
+    trial.max = String(monthlyJobCapacity);
+    const jobs = Number(trial.value);
+    $('#ownerOrigin').textContent = (isObserved ? 'Observed' : 'Demo Data') + ' / ' + getDerived().bizName;
+
+    $('#hurdleCount').textContent = f.jobsToCoverRetainer ?? 'N/A';
+    $('#hurdleMath').textContent = money(avgJobValue) + ' average job × ' + contributionMarginPct + '% margin = ' + money(f.contributionPerJob) + ' per job toward a ' + money(pwRetainerMonthly) + ' monthly fee.';
+    $('#trialOut').textContent = jobs;
+    $('#trialProfit').textContent = signedMoney(jobs * f.contributionPerJob - pwRetainerMonthly);
+    $('#capacityNote').textContent = (f.jobsToCoverRetainer > monthlyJobCapacity
+      ? 'The fee exceeds what your available slots can cover. '
+      : '') + monthlyJobCapacity + ' open slots per month. Excludes media, sprint fees and vendor savings.';
     const capAlert = $('#sCapAlert');
     if (f.isCapacityCapped) {
       capAlert.hidden = false;
@@ -1485,6 +1497,8 @@
     $('#sCapture').value = r.defaultRoi.capture;
     $('#sCapacity').value = r.defaultRoi.capacity;
     $('#sMargin').value = r.defaultRoi.margin;
+    $('#trialJobs').max = $('#sCapacity').value;
+    $('#trialJobs').value = Math.min(3, Number($('#sCapacity').value));
     activeFixes.clear();
     selectedPin = 12;
     selectedPrompt = 0;
@@ -1501,31 +1515,121 @@
 
   /* ---------- Walkthrough Booking Modal ---------- */
   const modal = $('#walkthroughModal');
+  const renderPriority = () => {
+    const { r } = getDerived();
+    const priority = $('#ownerPriority').value;
+    let finding = r.triage.win;
+    if (priority === 'radar') {
+      const ranks = r.baseGrid.filter(Number.isFinite);
+      finding = ranks.length ? 'Your business appears in the top three at ' +
+        ranks.filter(rank => rank <= 3).length + ' of ' + ranks.length +
+        ' intersections with a recorded rank. Inspect a pin to see who else appears there.' :
+        'Map rankings are unavailable for this report. Review the coverage before choosing a Maps project.';
+    }
+    if (priority === 'xray') finding = 'Walk through the mobile landing page, then compare it with the proposed change before committing to a redesign.';
+    if (priority === 'geo') finding = 'Inspect a buyer question and the sources behind its answer. Check which surfaces have evidence for your business.';
+    $('#ownerFinding').textContent = finding;
+    $('#inspectMove').textContent = { first: 'Inspect the evidence', radar: 'Explore the intersections', xray: 'Compare the mobile experience', geo: 'Read the buyer questions' }[priority];
+  };
+  $('#ownerPriority').addEventListener('change', renderPriority);
+  const decisionBrief = () => {
+    const { r, bizName, isObserved } = getDerived();
+    const selected = r.fixes.filter(fix => activeFixes.has(fix.id));
+    return [
+      'PIMENTO WORKS / OWNER DECISION BRIEF',
+      (isObserved ? 'Observed report' : 'Demo Data') + ' / ' + bizName,
+      'Locked finding: ' + r.triage.broken,
+      'First move: ' + r.triage.win,
+      'Owner priority: ' + $('#ownerPriority').selectedOptions[0].textContent,
+      $('#ownerFinding').textContent,
+      'Selected work: ' + (selected.map(fix => fix.title).join(' / ') || 'Discuss priorities together'),
+      'Modeled monthly hurdle: ' + $('#hurdleCount').textContent + ' additional jobs.',
+      $('#hurdleMath').textContent,
+      'Owner scenario: ' + $('#trialJobs').value + ' additional jobs; ' + $('#trialProfit').textContent + ' after job costs and retainer.',
+      $('#capacityNote').textContent,
+      'Foundation Sprint: $2,500-$4,500 one-time for 30 days. Media spend is paid directly at zero markup.',
+      'Walkthrough question: How will we verify the first change and trace it to booked work?'
+    ].join('\n\n');
+  };
+  $('#trialJobs').addEventListener('input', renderRoiAndDock);
+  $('#inspectMove').addEventListener('click', () => {
+    const priority = $('#ownerPriority').value;
+    if (priority === 'first') openProvenance();
+    else setWorkbench(priority, true);
+  });
+  $('#editAssumptions').addEventListener('click', () => {
+    setWorkbench('roi', true);
+    $('#sJobVal').focus();
+  });
+  $('#saveBrief').addEventListener('click', () => {
+    const url = URL.createObjectURL(new Blob([decisionBrief()], { type: 'text/plain;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pimento-decision-brief.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   $('#openWalkthrough').addEventListener('click', () => {
-    const { isObserved, bizName, baseScore } = getDerived();
-    const label = isObserved ? 'Observed Baseline' : 'Demo Baseline';
-    $('#modalSummary').textContent = `Pre-loaded for ${bizName}: ${label} ${baseScore ?? 'N/A'}/100, ${activeFixes.size} action plan items selected, and ${$('#dockImpact').textContent} modeled monthly contribution (capacity-capped).`;
+    const { bizName, isObserved } = getDerived();
+    $('#modalSummary').textContent = 'Bring the first move and break-even worksheet to a 30-minute conversation with Christian.';
+    $('#modalForm').elements.business.value = isObserved ? bizName : '';
+    $('#emailRequest').hidden = true;
     $('#modalMsg').textContent = '';
     modal.showModal();
   });
   $('#closeModal').addEventListener('click', () => modal.close());
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
-  $('#modalForm').addEventListener('submit', (e) => {
+  const requestButton = $('#modalForm button[type="submit"]');
+  const intakeBase = window.PIMENTO_API_BASE;
+  requestButton.textContent = intakeBase ? 'Request my walkthrough' : 'Prepare my email request';
+  $('#modalForm').addEventListener('input', () => {
+    $('#emailRequest').hidden = true;
+    $('#modalMsg').textContent = '';
+  });
+  $('#modalForm').addEventListener('submit', async e => {
     e.preventDefault();
     const fd = new FormData(e.target);
-    const name = String(fd.get('name') || '').trim();
-    const email = String(fd.get('email') || '').trim();
-    if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      $('#modalMsg').style.color = '#ff9a8b';
-      $('#modalMsg').textContent = 'Please enter your name and a valid work email.';
-      return;
+    const body = [
+      'Christian, I would like to review a growth plan for ' + fd.get('business') + '.',
+      fd.get('name') + ' / ' + fd.get('email'),
+      'Preferred time (Eastern): ' + (fd.get('time') || 'Flexible'),
+      decisionBrief()
+    ].join('\n\n');
+    $('#requestText').value = body;
+    $('#sendRequest').href = 'mailto:hello@pimentoworks.com?subject=' +
+      encodeURIComponent('Growth walkthrough / ' + fd.get('business')) + '&body=' + encodeURIComponent(body);
+    if (intakeBase) {
+      if (requestButton.disabled) return;
+      requestButton.disabled = true;
+      $('#modalMsg').textContent = 'Sending your request...';
+      try {
+        const res = await fetch(intakeBase.replace(/\/$/, '') + '/api/public/intake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            businessName: fd.get('business'), contactName: fd.get('name'), contactEmail: fd.get('email'),
+            goals: ['Studio walkthrough', body]
+          }),
+          signal: AbortSignal.timeout(12000)
+        });
+        if (!res.ok) throw new Error('Request failed');
+        const receipt = await res.json();
+        if (!receipt.intakeId) throw new Error('Missing receipt');
+        $('#modalMsg').textContent = 'Request received (' + receipt.intakeId + '). Your meeting time still needs confirmation.';
+        return;
+      } catch {
+        $('#modalMsg').textContent = 'We could not confirm receipt. Use the email draft below to follow up.';
+      } finally {
+        requestButton.disabled = false;
+      }
     }
-    $('#modalMsg').style.color = '#5aa36d';
-    $('#modalMsg').textContent = `Thanks, ${name.split(' ')[0]}! Walkthrough details sent to ${email}. Christian will review your real Checkup Studio on the call.`;
+    $('#emailRequest').hidden = false;
+    $('#sendRequest').focus();
   });
 
   const renderAll = () => {
     renderHeroAndRoadmap();
+    renderPriority();
     renderInstruments();
     renderRadar();
     renderXray();
