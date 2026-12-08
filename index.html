@@ -576,14 +576,14 @@
               <input id="sl-cap" type="range" min="2" max="60" step="1" value="12" />
             </div>
             <div class="r-field">
-              <div class="r-field__top"><label for="sl-fee">Pimento Works monthly retainer</label><output id="out-fee" for="sl-fee">$3,000</output></div>
-              <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="3000" />
+              <div class="r-field__top"><label for="sl-fee">Pimento Works monthly retainer (Growth starts at $2,500)</label><output id="out-fee" for="sl-fee">$2,500</output></div>
+              <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="2500" />
             </div>
           </div>
 
           <aside class="roi-card" aria-live="polite">
             <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
-            <p class="roi-card__big" id="roiNetVal">$1,752<span> /mo</span></p>
+            <p class="roi-card__big" id="roiNetVal">$2,252<span> /mo</span></p>
 
             <div class="roi-bars">
               <div class="roi-bar-row">
@@ -814,10 +814,13 @@
 
             <aside class="bills-result" aria-live="polite">
               <div class="bills-result__row"><span>What you pay now</span><strong id="billsCurrentTotal">$3,499/mo</strong></div>
-              <div class="bills-result__row"><span>Pimento Works retainer</span><strong id="billsPwFee">$3,000/mo</strong></div>
-              <p class="bills-result__head" id="billsHeadline">You would save $499 a month</p>
-              <p class="bills-result__body" id="billsBody">That is $5,988 a year back on your bottom line, before counting a single new job.</p>
-              <p class="bills-result__note">Uses the retainer selected in the calculator above ($3,000/mo Growth default). The one-time Foundation Sprint ($2,500-$4,500) is separate.</p>
+              <div class="bills-result__row"><span>Pimento Works retainer (from)</span><strong id="billsPwFee">$2,500/mo</strong></div>
+              <div class="bills-result__row bills-result__row--split"><span>Direct monthly bill savings</span><strong id="billsDirectDelta">+$999/mo</strong></div>
+              <div class="bills-result__row"><span>Modeled profit from new booked jobs</span><strong id="billsJobProfit">+$4,752/mo</strong></div>
+              <p class="bills-result__lbl" id="billsImpactLbl">Combined monthly bottom-line impact (modeled)</p>
+              <p class="bills-result__head" id="billsHeadline">+$5,751 / mo</p>
+              <p class="bills-result__body" id="billsBody">$999/mo in direct bill savings ($11,988/yr) plus $4,752/mo in capacity-capped profit from newly booked jobs.</p>
+              <p class="bills-result__note">Uses the retainer ($2,500/mo Growth default) and capacity-capped job profit from the calculator above. One-time Foundation Sprint ($2,500-$4,500) is separate.</p>
             </aside>
           </div>
         </div>

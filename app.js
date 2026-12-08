@@ -767,7 +767,8 @@
 
   /* ---------- 6. Net-After-Fee ROI Calculator (#cost) + Pricing Compare Sync ---------- */
   const roiSlidersEl = $('#roiSliders');
-  let currentRetainerFee = 3000;
+  let currentRetainerFee = 2500;
+  let currentJobProfit = 4752;
   let updateBillsComparison = () => {};
 
   if (roiSlidersEl) {
@@ -800,6 +801,7 @@
       const jobs = Math.min(jobsRaw, cap);
       const perJobProfit = Math.max(1, ticket * (margin / 100));
       const contrib = jobs * perJobProfit;
+      currentJobProfit = contrib;
       const net = contrib - fee;
       const breakEven = fee / perJobProfit;
       const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
@@ -906,22 +908,42 @@
     const billInputs = $$('input[type="number"]', billsList);
     updateBillsComparison = () => {
       const sum = billInputs.reduce((acc, el) => acc + Math.max(0, Number(el.value) || 0), 0);
-      const diff = sum - currentRetainerFee;
+      const billDiff = sum - currentRetainerFee;
+      const combined = billDiff + currentJobProfit;
+
       $('#billsCurrentTotal').textContent = `${money(sum)}/mo`;
       $('#billsPwFee').textContent = `${money(currentRetainerFee)}/mo`;
 
+      const deltaEl = $('#billsDirectDelta');
+      if (deltaEl) {
+        deltaEl.textContent = `${billDiff >= 0 ? '+' : ''}${money(billDiff)}/mo`;
+        deltaEl.className = billDiff >= 0 ? 'is-good' : 'is-more';
+      }
+      const jobEl = $('#billsJobProfit');
+      if (jobEl) {
+        jobEl.textContent = `+${money(currentJobProfit)}/mo`;
+        jobEl.className = 'is-good';
+      }
+
       const head = $('#billsHeadline');
       const body = $('#billsBody');
-      head.classList.toggle('is-more', diff < 0);
-      if (diff > 0) {
-        head.textContent = `You would save ${money(diff)} a month`;
-        body.textContent = `That is ${money(diff * 12)} a year back on your bottom line, before counting a single newly booked job.`;
-      } else if (diff === 0) {
-        head.textContent = 'About the same monthly cost';
-        body.textContent = 'Same monthly spend, consolidated into one accountable partner with GA4 attribution and zero ad-spend markup.';
+      const lbl = $('#billsImpactLbl');
+      head.classList.toggle('is-more', combined < 0);
+
+      if (combined >= 0) {
+        if (lbl) lbl.textContent = 'Combined monthly bottom-line impact (modeled)';
+        head.textContent = `+${money(combined)} / mo`;
+        if (billDiff > 0) {
+          body.textContent = `${money(billDiff)}/mo in direct bill savings (${money(billDiff * 12)}/yr) plus ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs (${money(combined * 12)}/yr total).`;
+        } else if (billDiff === 0) {
+          body.textContent = `Same monthly bill, plus ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs (${money(combined * 12)}/yr).`;
+        } else {
+          body.textContent = `Our retainer is ${money(-billDiff)}/mo more than your current bills, offset by ${money(currentJobProfit)}/mo in modeled profit from newly booked jobs.`;
+        }
       } else {
-        head.textContent = `We would cost ${money(-diff)} more a month`;
-        body.textContent = 'The case for switching is the extra booked jobs you win back, not vendor savings. Check the calculator above with your real numbers.';
+        if (lbl) lbl.textContent = 'Net monthly difference (modeled)';
+        head.textContent = `${money(combined)} / mo`;
+        body.textContent = `At these numbers we would cost ${money(-combined)}/mo more even after modeled new jobs. We would tell you that plainly on the call.`;
       }
     };
     billInputs.forEach((el) => el.addEventListener('input', updateBillsComparison));
