@@ -5599,25 +5599,25 @@ p, li { text-wrap: pretty; }
   align-items: start;
   padding: 1.05rem 1.15rem !important;
   border-radius: 18px !important;
-  border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent) !important;
+  border: 1px solid rgba(28, 34, 25, 0.14) !important;
   background: var(--paper-soft) !important;
   cursor: pointer;
-  transition: transform 0.3s var(--ease), border-color 0.25s ease, box-shadow 0.3s var(--ease), opacity 0.25s ease, background 0.25s ease;
+  transition: transform 0.28s var(--ease), border-color 0.25s ease, box-shadow 0.28s var(--ease), opacity 0.25s ease, background 0.25s ease;
 }
 .sw-rail:has(.sw-step:hover) .sw-step:not(:hover):not(.is-on) { opacity: 0.78; }
 .sw-step:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in oklch, var(--pine) 40%, transparent) !important;
+  border-color: rgba(28, 34, 25, 0.38) !important;
   background:
-    radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--gold) 18%, transparent), transparent 68%),
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(28, 34, 25, 0.055), transparent 68%),
     var(--white) !important;
 }
 .sw-step.is-on {
   background:
-    radial-gradient(280px circle at var(--mx, 30%) var(--my, 20%), color-mix(in oklch, var(--pine) 9%, transparent), transparent 70%),
-    var(--white) !important;
-  border-color: color-mix(in oklch, var(--pine) 55%, transparent) !important;
-  box-shadow: 0 20px 42px -28px rgba(34, 31, 26, 0.28);
+    radial-gradient(300px circle at var(--mx, 85%) var(--my, 15%), rgba(244, 209, 128, 0.12), transparent 68%),
+    #141713 !important;
+  border-color: rgba(28, 34, 25, 0.9) !important;
+  box-shadow: 0 24px 48px -26px rgba(20, 23, 19, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .sw-step__day {
   display: inline-grid;
@@ -5627,15 +5627,15 @@ p, li { text-wrap: pretty; }
   font-family: var(--f-display);
   font-size: 0.76rem;
   font-weight: 800;
-  color: var(--pine);
-  background: color-mix(in oklch, var(--pine) 10%, var(--paper));
-  border: 1px solid color-mix(in oklch, var(--pine) 22%, transparent);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  color: var(--ink);
+  background: rgba(28, 34, 25, 0.07);
+  border: 1px solid rgba(28, 34, 25, 0.14);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 .sw-step.is-on .sw-step__day {
-  background: var(--pine);
-  border-color: var(--pine);
-  color: var(--white);
+  background: rgba(244, 209, 128, 0.16);
+  border-color: rgba(244, 209, 128, 0.45);
+  color: #f4d180;
 }
 .sw-step__body { display: grid; gap: 0.28rem; }
 .sw-step__top {
@@ -5646,6 +5646,7 @@ p, li { text-wrap: pretty; }
   flex-wrap: wrap;
 }
 .sw-step__top b { font-family: var(--f-display); font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+.sw-step.is-on .sw-step__top b { color: #f5f1e6; }
 .sw-step__status {
   font-style: normal;
   font-size: 0.66rem;
@@ -5655,29 +5656,32 @@ p, li { text-wrap: pretty; }
   padding: 0.18rem 0.52rem;
   border-radius: 999px;
   color: var(--muted);
-  background: color-mix(in oklch, var(--ink) 6%, transparent);
+  background: rgba(28, 34, 25, 0.06);
 }
 .sw-step.is-on .sw-step__status {
-  background: color-mix(in oklch, var(--pine) 14%, transparent);
-  color: var(--pine);
+  background: rgba(143, 195, 154, 0.16);
+  border: 1px solid rgba(143, 195, 154, 0.34);
+  color: #9fe0ad;
 }
 .sw-step__body p { margin: 0; font-size: 0.86rem; line-height: 1.48; color: var(--muted); }
+.sw-step.is-on .sw-step__body p { color: rgba(245, 241, 230, 0.78); }
 .sw-checks {
   display: none;
   flex-wrap: wrap;
   gap: 0.4rem;
-  margin-top: 0.55rem;
-  padding-top: 0.6rem;
-  border-top: 1px solid color-mix(in oklch, var(--ink) 8%, transparent);
+  margin-top: 0.6rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 .sw-step.is-on .sw-checks { display: flex; }
 .sw-checks span {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--pine);
-  padding: 0.22rem 0.55rem;
+  color: #9fe0ad;
+  padding: 0.24rem 0.58rem;
   border-radius: 8px;
-  background: color-mix(in oklch, var(--pine) 10%, transparent);
+  background: rgba(143, 195, 154, 0.12);
+  border: 1px solid rgba(143, 195, 154, 0.25);
 }
 .sw-checks span::before { content: '\2713  '; font-weight: 800; }
 
