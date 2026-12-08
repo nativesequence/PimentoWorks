@@ -52,6 +52,7 @@
 
         <button type="button" class="btn btn--ghost btn--sm" id="openProvenanceBtn">How we checked this</button>
         <button type="button" class="btn btn--ghost btn--sm" id="shareStudioBtn" aria-label="Share this Checkup Studio report">Share</button>
+        <button type="button" class="btn btn--gold btn--sm" id="printBriefBtn" aria-label="Save or print 1-page Executive Brief">1-Page Brief</button>
 
         <div class="mode-switch" role="group" aria-label="Studio mode">
           <button type="button" class="is-on" data-studio-mode="checkup">Prospect Checkup</button>
@@ -74,6 +75,7 @@
               <option value="radar">Show up when neighbors search</option>
               <option value="xray">Turn mobile visitors into inquiries</option>
               <option value="geo">Get recommended in AI search</option>
+              <option value="social">See what my ad spend leads to</option>
             </select>
           </label>
           <p id="ownerFinding"></p>
@@ -208,6 +210,7 @@
             <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="geo"><i>03</i>AI Search &amp; GEO Terminal</button>
             <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="roi"><i>04</i>ROI &amp; Vendor Consolidator</button>
             <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="lab"><i>05</i>Take-Home Quick Wins Lab</button>
+            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="social"><i>06</i>Social &amp; Active Ads</button>
           </div>
 
           <!-- WORKBENCH 1: CARTOGRAPHIC 5x5 MAP PACK RADAR -->
@@ -556,6 +559,27 @@
               </article>
             </div>
           </div>
+
+          <!-- WORKBENCH 6: SOCIAL & ACTIVE ADS INSPECTOR -->
+          <div class="wb-panel" id="wb-social" role="tabpanel" hidden>
+            <div class="wb-head">
+              <div>
+                <h2>Social &amp; Active Ads Inspector</h2>
+                <p>Inspect active paid search, Meta ad transparency, social profile proof, and ad-to-landing-page conversion tracking integrity before scaling spend.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
+                <span class="tag-label tag-label--demo" id="socialStatusTag">Demo Data · Public Ad &amp; Social Transparency</span>
+                <button type="button" class="btn btn--ghost btn--sm" data-open-provenance="social">How we checked this</button>
+              </div>
+            </div>
+
+            <div class="plan-notice" id="socialPlanNotice" hidden></div>
+
+            <div class="social-grid">
+              <div class="social-cards" id="socialCards"></div>
+              <aside class="social-aside" id="socialAside" aria-live="polite"></aside>
+            </div>
+          </div>
         </div>
       </section>
     </div>
@@ -625,6 +649,9 @@
         </div>
       </div>
     </section>
+
+    <!-- PRINTABLE 1-PAGE EXECUTIVE BRIEF -->
+    <section class="exec-print-sheet" id="execPrintSheet" aria-label="Printable 1-Page Executive Brief"></section>
   </main>
 
   <!-- STICKY BOTTOM OUTCOMES DOCK -->

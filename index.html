@@ -803,6 +803,24 @@
               <small>Most local service businesses close 35% to 55% of qualified inbound calls and form requests.</small>
             </div>
 
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label for="calcCapacity">Open crew / chair capacity per month</label>
+                <output id="calcCapacityOut" for="calcCapacity">12 jobs / mo</output>
+              </div>
+              <input id="calcCapacity" type="range" min="2" max="50" step="1" value="12" />
+              <small>Strict cap: we never model more booked jobs than your team can fulfill.</small>
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label for="calcMargin">Contribution margin after parts &amp; labor</label>
+                <output id="calcMarginOut" for="calcMargin">45%</output>
+              </div>
+              <input id="calcMargin" type="range" min="20" max="80" step="5" value="45" />
+              <small>Honest profit after direct labor, materials, and field costs (not top-line revenue).</small>
+            </div>
+
             <label class="calc-toggle">
               <input type="checkbox" id="calcMapsGap" checked />
               <div>
@@ -825,9 +843,11 @@
               <li><span>Unattributed ads &amp; broken conversion tags</span><strong id="calcLeakWeb">$1,200 / mo</strong></li>
             </ul>
 
+            <div class="calc-cap-alert" id="calcCapAlert" role="status" hidden></div>
+
             <div class="calc-recovery">
-              <span>Modeled 90-Day Recovery Range (Subject to Crew Capacity)</span>
-              <strong id="calcRecoveryRange">$5,750 &ndash; $8,650 / mo</strong>
+              <span>Modeled 90-Day Contribution Recovery (Capacity-Capped)</span>
+              <strong id="calcRecoveryRange">$2,600 - $3,900 / mo</strong>
               <p id="calcPayback">At a $3,000/mo Growth retainer (45% contribution margin), <strong>9 booked jobs a month</strong> covers the program. Media spend is billed direct with zero markup.</p>
             </div>
 
@@ -954,6 +974,54 @@
               <span role="cell"><i class="no"></i>12-month lock-ins + ad-spend markup</span>
               <span role="cell" class="us"><i class="yes"></i>30-day Foundation Sprint, 90-day start, then month-to-month</span>
             </div>
+          </div>
+        </div>
+
+        <!-- 14-Day Zero-Downtime Vendor Takeover / Switchover Plan -->
+        <div class="switchover rise" id="switchover" aria-labelledby="switchoverTitle">
+          <div class="switchover__head">
+            <div>
+              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.55rem">Zero-Downtime Switchover</p>
+              <h3 id="switchoverTitle">How we take over from 4 vendors in 14 days without dropping a single call.</h3>
+            </div>
+            <p class="switchover__lede">
+              Firing a web shop, SEO firm, and ads agency feels risky when your phone depends on them. We audit, mirror, and verify everything in parallel before you cancel a single invoice.
+            </p>
+          </div>
+
+          <ol class="switchover__grid">
+            <li class="switchover__step">
+              <span class="switchover__day">Days 1-3</span>
+              <h4>Ownership &amp; Access Audit</h4>
+              <p>Verify domain registrar/DNS, Google Business Profile primary ownership, GA4, Google Ads, Meta Business Manager, and call-tracking numbers so nothing stays trapped under an old agency login.</p>
+            </li>
+            <li class="switchover__step">
+              <span class="switchover__day">Days 4-7</span>
+              <h4>Parallel Build &amp; Tag Verification</h4>
+              <p>Stage mobile speed fixes, high-converting page repairs, and verified GA4/call tags in a private environment while your live site and phone lines continue running untouched.</p>
+            </li>
+            <li class="switchover__step">
+              <span class="switchover__day">Days 8-11</span>
+              <h4>Zero-Gap Cutover</h4>
+              <p>Switch DNS and tracking tags during off-peak hours with continuous uptime checks, preserve existing phone numbers and historical ad data, and test every call and form path.</p>
+            </li>
+            <li class="switchover__step">
+              <span class="switchover__day">Days 12-14</span>
+              <h4>Clean Vendor Offboarding</h4>
+              <p>Hand you a line-by-line cancellation checklist for overlapping agencies and redundant SaaS subscriptions, then flip your Checkup Studio into your live monthly Client Growth Room.</p>
+            </li>
+          </ol>
+
+          <div class="switchover__foot">
+            <div class="switchover__pills">
+              <span>Zero dropped calls or forms</span>
+              <span>100% accounts stay in your name</span>
+              <span>Historical ad data preserved</span>
+            </div>
+            <a class="btn btn--gold" href="#plan">
+              <span>Plan My Zero-Downtime Switchover</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
+            </a>
           </div>
         </div>
       </div>
