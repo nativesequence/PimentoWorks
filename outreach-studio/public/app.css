@@ -220,7 +220,8 @@ button.chip:hover { border-color: var(--mute); color: var(--ink); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* ---------- tables ---------- */
-.table-wrap { overflow-x: auto; margin: 0 -0.2rem; }
+.table-wrap { overflow-x: auto; margin: 0 -0.2rem; position: relative; }
+.table td .mono.small, .table td .small.mono { overflow-wrap: anywhere; }
 .table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .table th { text-align: left; font: 600 0.72rem var(--font); text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .table td { padding: 0.55rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
@@ -293,7 +294,7 @@ button.chip:hover { border-color: var(--mute); color: var(--ink); }
 .f-n { text-align: right; }
 
 /* ---------- prospects ---------- */
-.split { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.split { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .split .panel + .panel { margin-top: 0; }
 .import textarea { min-height: 8rem; font-size: 0.78rem; }
 .import .row { margin: 0.6rem 0; }
@@ -424,12 +425,13 @@ dialog::backdrop { background: rgba(8, 9, 8, 0.62); backdrop-filter: blur(2px); 
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .k-n { font-size: 1.25rem; }
   .search { max-width: none; flex: 1 1 100%; }
-  .table thead { display: none; }
-  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
-  .table tr { padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.6rem; }
-  .table td { border: 0; padding: 0; }
-  .table td:first-child { grid-row: span 2; }
-  .table td.row-actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .table.stack thead { display: none; }
+  .table.stack, .table.stack tbody, .table.stack tr, .table.stack td { display: block; width: 100%; }
+  .table.stack tr { padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 0.6rem; }
+  .table.stack td { border: 0; padding: 0; }
+  .table.stack td:first-child { grid-row: span 2; }
+  .table.stack td.row-actions { grid-column: 1 / -1; justify-content: flex-start; flex-wrap: wrap; }
+  .table td, .table th { white-space: nowrap; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .timeline li { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pill { display: none; }

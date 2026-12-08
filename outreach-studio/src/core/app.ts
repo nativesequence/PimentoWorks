@@ -1333,7 +1333,7 @@ export class OutreachApp {
       this.event(null, 'gmail_connected', `Gmail connected as ${email}`, { actor });
       setMeta(this.db, 'next_sync_at', this.now());
       this.scheduleWake(this.now() + 1000);
-      return new Response(null, { status: 302, headers: { location: `${this.env.STUDIO_BASE_URL}/#settings` } });
+      return new Response(null, { status: 302, headers: { location: `${this.env.STUDIO_BASE_URL}/#setup` } });
     }
     return json({ error: 'not found' }, { status: 404 });
   }

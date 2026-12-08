@@ -2,7 +2,7 @@
 import type { Draft, LiveEvent, Settings, SpecimenDetail, SpecimenSummary, StudioState } from './lib.ts';
 import { api, ApiError } from './lib.ts';
 
-export type View = 'today' | 'prospects' | 'compose' | 'rooms' | 'insights' | 'settings';
+export type View = 'today' | 'prospects' | 'compose' | 'rooms' | 'insights' | 'setup';
 
 export interface Toast {
   id: number;
@@ -22,7 +22,7 @@ export interface ComposerState {
   subjectVariant: number; // -1 = auto rotate
   step: 1 | 2 | 3;
   mode: 'html' | 'text';
-  preview: { frameUrl: string; text: string; subject: string; dashes: number } | null;
+  preview: { frameUrl?: string; srcdoc?: string; text: string; subject: string; dashes: number } | null;
   previewTimer: number;
   jsonLdError: string | null;
   rewriting: string | null;

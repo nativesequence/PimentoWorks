@@ -181,6 +181,15 @@ export function countDashes(s: string): number {
   return (s.match(/[\u2013\u2014\u2015]/g) ?? []).length;
 }
 
+/** Navigates through a real anchor click, so embedders (and the demo) can intercept it like any link. */
+export function openUrl(url: string): void {
+  const a = document.createElement('a');
+  a.href = url;
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
 export function download(name: string, text: string, type = 'text/plain'): void {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');

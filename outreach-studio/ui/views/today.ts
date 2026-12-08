@@ -103,7 +103,7 @@ export function todayView(st: StudioState) {
     </section>
 
     ${!st.gmail.connected
-      ? html`<div class="banner warn" role="status">Gmail is not connected, so sends, drafts and reply sync are off. <a href="#settings" @click=${() => (S.settingsTab = 'gmail')}>Connect Gmail</a></div>`
+      ? html`<div class="banner warn" role="status">Gmail is not connected, so sends, drafts and reply sync are off. <a href="#setup" @click=${() => (S.settingsTab = 'gmail')}>Connect Gmail</a></div>`
       : st.gmail.lastSyncError
         ? html`<div class="banner bad" role="status">Last Gmail sync failed: ${st.gmail.lastSyncError}</div>`
         : nothing}

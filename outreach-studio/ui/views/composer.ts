@@ -1,5 +1,6 @@
 // Composer: evidence on the left, editable room + email in the middle, live email preview on the right.
 import { html, nothing, type TemplateResult } from 'lit-html';
+import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
 import type { Draft, EmailCopy, EngineReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
@@ -79,7 +80,7 @@ async function loadPreview(): Promise<void> {
   const c = S.composer;
   if (!c?.copy || !c.draft) return;
   try {
-    const r = await api<{ frameUrl: string; text: string; subject: string; dashes: number }>('/api/preview', {
+    const r = await api<NonNullable<ComposerState['preview']>>('/api/preview', {
       body: {
         step: c.step,
         copy: c.copy,
@@ -366,7 +367,7 @@ function previewPane(c: ComposerState) {
       ? html`<div class="subject"><span class="mute">Subject</span> <b>${p.subject}</b></div>
           ${p.dashes ? html`<p class="banner warn small">${p.dashes} dash${p.dashes > 1 ? 'es' : ''} in the copy will become hyphens on publish.</p>` : nothing}
           ${c.mode === 'html'
-            ? html`<iframe class="email-frame" title="Email preview, touch 0${c.step}" src=${p.frameUrl} sandbox="allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`
+            ? html`<iframe class="email-frame" title="Email preview, touch 0${c.step}" src=${ifDefined(p.srcdoc ? undefined : p.frameUrl)} srcdoc=${ifDefined(p.srcdoc)} sandbox="allow-popups allow-popups-to-escape-sandbox" loading="lazy"></iframe>`
             : html`<pre class="email-text">${p.text}</pre>`}
           <p class="mute small">No tracking pixels. The plain-text twin carries the same words and links; screen readers and text-only clients get the full message.</p>`
       : html`<div class="empty"><span class="spinner"></span></div>`}

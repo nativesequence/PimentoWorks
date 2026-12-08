@@ -4,7 +4,7 @@ import { html, nothing, render } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { openDrawer } from './actions.ts';
 import type { LiveEvent, StudioState } from './lib.ts';
-import { api, usd } from './lib.ts';
+import { api, openUrl, usd } from './lib.ts';
 import { refresh, S, setRenderer, softRefresh, toast, update, type View } from './store.ts';
 import { composerView, ensureComposer, onResearchEvent } from './views/composer.ts';
 import { insightsView, loadLedger } from './views/insights.ts';
@@ -19,7 +19,7 @@ const NAV: Array<{ id: View; label: string; key: string; icon: string }> = [
   { id: 'compose', label: 'Compose', key: 'c', icon: 'M5 19l4-1 10-10-3-3L6 15l-1 4zM14 6l3 3' },
   { id: 'rooms', label: 'Rooms', key: 'r', icon: 'M4 20V8l8-5 8 5v12H4zM10 20v-6h4v6' },
   { id: 'insights', label: 'Insights', key: 'i', icon: 'M5 20V11M12 20V4M19 20v-7' },
-  { id: 'settings', label: 'Settings', key: 's', icon: 'M12 9a3 3 0 100 6 3 3 0 000-6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4' },
+  { id: 'setup', label: 'Settings', key: 's', icon: 'M12 9a3 3 0 100 6 3 3 0 000-6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4' },
 ];
 
 const icon = (d: string) => html`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d=${d} /></svg>`;
@@ -27,7 +27,9 @@ const icon = (d: string) => html`<svg viewBox="0 0 24 24" width="20" height="20"
 // ---------- routing ----------
 
 function parseHash(): { view: View; param: string } {
-  const [v, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
+  const [raw, ...rest] = location.hash.replace(/^#\/?/, '').split('/');
+  // #setup is the Settings route (claude.ai and some hosts reserve #settings); old links still work.
+  const v = raw === 'settings' ? 'setup' : raw;
   const view = (NAV.some((n) => n.id === v) ? v : 'today') as View;
   return { view, param: decodeURIComponent(rest.join('/')) };
 }
@@ -46,7 +48,7 @@ async function onRoute(): Promise<void> {
   if (view === 'compose' && param) await ensureComposer(param);
   if (view === 'rooms' && param) await openDrawer(param);
   if (view === 'insights') void loadLedger();
-  if (view === 'settings') void loadSettingsExtras();
+  if (view === 'setup') void loadSettingsExtras();
 }
 
 // ---------- live feed ----------
@@ -106,8 +108,8 @@ function commands(st: StudioState | null): Cmd[] {
     { label: 'Import prospects', run: () => (location.hash = '#prospects') },
     { label: 'Sync Gmail now', run: () => void api('/api/gmail/sync', { body: {} }).then(() => toast('Gmail synced'), (e: Error) => toast(e.message, 'error')).then(refresh) },
     { label: 'Run due work now', run: () => void api('/api/run', { body: {} }).then(() => toast('Ran due work')).then(refresh) },
-    { label: 'Export CSV', run: () => (location.href = '/api/export.csv') },
-    { label: 'Sign out', run: () => (location.href = '/auth/logout') },
+    { label: 'Export CSV', run: () => openUrl('/api/export.csv') },
+    { label: 'Sign out', run: () => openUrl('/auth/logout') },
   );
   for (const s of st?.specimens ?? []) out.push({ label: `${s.id} ${s.company}`, hint: s.state, run: () => (location.hash = `#rooms/${s.id}`) });
   for (const p of st?.prospects ?? []) if (p.status !== 'published') out.push({ label: `Compose ${p.company}`, hint: p.status, run: () => (location.hash = `#compose/${p.id}`) });
@@ -249,7 +251,7 @@ function body(st: StudioState) {
       return roomsView(st);
     case 'insights':
       return insightsView(st);
-    case 'settings':
+    case 'setup':
       return settingsView(st);
     default:
       return todayView(st);

@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const roots = ['src', 'ui', 'tests', 'scripts', 'public', 'README.md', 'wrangler.jsonc', '.dev.vars.example'];
-const skip = new Set(['node_modules', '.wrangler', 'fonts', 'app.js', 'app.js.map']);
+const roots = ['src', 'ui', 'tests', 'scripts', 'demo', 'public', 'README.md', 'wrangler.jsonc', '.dev.vars.example'];
+const skip = new Set(['node_modules', '.wrangler', 'fonts', 'app.js', 'app.js.map', 'dist', 'rooms', 'data.json']);
 const bad = /[\u2013\u2014\u2015]|&(?:[mn]dash|#821[12]|#x201[34]);/;
 const hits = [];
 

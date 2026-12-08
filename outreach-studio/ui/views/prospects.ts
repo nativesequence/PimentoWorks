@@ -146,7 +146,7 @@ export function prospectsView(st: StudioState) {
             </div>`
           : nothing}
         ${list.length
-          ? html`<div class="table-wrap"><table class="table">
+          ? html`<div class="table-wrap"><table class="table stack">
               <thead><tr><th><span class="sr">Select</span></th><th>Company</th><th>Contact</th><th>Offer</th><th>Fit</th><th>Status</th><th>Updated</th><th><span class="sr">Actions</span></th></tr></thead>
               <tbody>${repeat(list, (p) => p.id, row)}</tbody>
             </table></div>`

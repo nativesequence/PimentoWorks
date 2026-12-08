@@ -65,7 +65,7 @@ export function roomsView(st: StudioState) {
       <a class="btn ghost sm" href="/api/export.csv" download>Export CSV</a>
     </header>
     ${list.length
-      ? html`<div class="table-wrap"><table class="table">
+      ? html`<div class="table-wrap"><table class="table stack">
           <thead><tr><th>ID</th><th>Company</th><th>Offer</th><th>State</th><th>Touches</th><th title="Confirmed human reads / all hits">Reads</th><th>Last read</th><th>Outcome</th></tr></thead>
           <tbody>${repeat(list, (s) => s.id, roomRow)}</tbody>
         </table></div>

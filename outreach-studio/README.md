@@ -106,3 +106,13 @@ Settings, Deliverability checks these for you: SPF includes Google, a DMARC reco
 - No prospect data, API key or `.dev.vars` file is committed. All state lives in the Durable Object.
 - Research reads public pages with GET only, respects a byte cap and redirect limit, and refuses private, loopback, link-local and metadata addresses, including after DNS resolution.
 - Rooms are `noindex, nofollow` and are never linked from anywhere public.
+
+## Demo build (Demo Data only)
+
+`demo/` builds a static, clickable copy of the Studio UI for phones and reviews. It records real API responses from the real core against a fully mocked network and ten fictional `.example` companies, then bundles the UI with a shim that replays them. Every action that would send, save or research is refused with a Demo Data notice.
+
+```bash
+node --experimental-strip-types --no-warnings demo/snapshot.ts && node demo/build.mjs
+```
+
+Output lands in `demo/dist/` (gitignored), along with `demo/data.json` and `demo/rooms/`.
