@@ -3648,6 +3648,159 @@ p, li { text-wrap: pretty; }
 .brand--light .brand__name i,
 .menu-open .brand__name i { color: var(--gold); }
 
+/* =========================================================================
+   2026 FRONTIER MANAGED SERVICES CARDS (Container Queries + OKLCH + Spotlight + View Timeline)
+   ========================================================================= */
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+.fx-card {
+  container-type: inline-size;
+  position: relative;
+  border-radius: 22px;
+  padding: 1.3rem;
+  display: flex; flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 14px 34px -22px rgba(34, 31, 26, 0.24);
+  overflow: hidden;
+  transition: transform 0.35s var(--ease), border-color 0.3s, box-shadow 0.35s var(--ease);
+}
+@supports (color: color-mix(in oklch, red 50%, white)) {
+  .fx-card {
+    background: color-mix(in oklch, var(--white) 92%, var(--paper) 8%);
+  }
+  .fx-card:hover {
+    border-color: color-mix(in oklch, var(--accent, var(--pimento)) 58%, transparent);
+    box-shadow: 0 24px 48px -24px color-mix(in oklch, var(--accent, var(--pimento)) 42%, rgba(34, 31, 26, 0.3));
+  }
+}
+.fx-card::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgba(207, 161, 75, 0.22), transparent 68%);
+  transition: opacity 0.3s ease;
+}
+.fx-card:hover { transform: translateY(-4px); }
+.fx-card:hover::before { opacity: 1; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes fxRise {
+      from { opacity: 0.01; transform: translateY(22px) scale(0.985); }
+      to { opacity: 1; transform: none; }
+    }
+    .fx-card {
+      animation: fxRise linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 24%;
+    }
+  }
+}
+
+.fx-card__top {
+  position: relative; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+}
+.fx-card__k { font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em; color: var(--pimento); }
+.fx-pill {
+  display: inline-flex; align-items: center; gap: 0.32rem;
+  padding: 0.2rem 0.52rem; border-radius: 99px;
+  background: var(--paper-soft); border: 1px solid var(--line);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.66rem; font-weight: 700;
+  color: var(--ink-2); white-space: nowrap;
+}
+.fx-pill i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--accent, var(--pine));
+  box-shadow: 0 0 8px var(--accent, var(--pine));
+}
+
+/* Recessed Micro-Instrument Panel */
+.fx-viz {
+  position: relative; z-index: 1;
+  margin-top: 0.9rem; padding: 0.75rem 0.85rem;
+  border-radius: 14px; background: var(--dusk); color: #f5f1e6;
+  border: 1px solid rgba(255, 250, 240, 0.08);
+  min-height: 82px; display: flex; flex-direction: column; justify-content: center;
+}
+.fx-viz--maps { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.fx-mini-grid { display: grid; grid-template-columns: repeat(3, 22px); gap: 4px; }
+.fx-mini-grid span {
+  height: 22px; border-radius: 99px; display: flex; align-items: center; justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.64rem; font-weight: 800;
+  background: rgba(207, 161, 75, 0.85); color: #1c1808;
+}
+.fx-mini-grid span.is-on { background: #5aa36d; color: #0c1a0f; }
+.fx-mini-meta { text-align: right; }
+.fx-mini-meta b { display: block; font-family: var(--f-display); font-size: 0.92rem; color: #fffdf8; }
+.fx-mini-meta small { font-size: 0.68rem; color: rgba(245, 241, 230, 0.68); }
+
+.fx-speed-row { display: flex; justify-content: space-between; font-size: 0.72rem; color: rgba(245, 241, 230, 0.76); }
+.fx-speed-row strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #8fc39a; }
+.fx-speed-track {
+  position: relative; height: 7px; border-radius: 99px;
+  background: rgba(255, 250, 240, 0.14); margin: 0.45rem 0; overflow: hidden;
+}
+.fx-speed-fill {
+  display: block; width: 32%; height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, #5aa36d, var(--gold));
+}
+.fx-speed-old {
+  position: absolute; top: 0; bottom: 0; left: 82%; width: 2px; background: #e27864;
+}
+.fx-speed-tags { display: flex; gap: 0.4rem; font-size: 0.65rem; color: rgba(245, 241, 230, 0.72); }
+.fx-speed-tags span { padding: 0.12rem 0.42rem; border-radius: 6px; background: rgba(255, 250, 240, 0.08); }
+
+.fx-nodes { display: flex; align-items: center; gap: 0.25rem; }
+.fx-nodes span {
+  padding: 0.22rem 0.45rem; border-radius: 7px; background: rgba(255, 250, 240, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.64rem; font-weight: 700; white-space: nowrap;
+}
+.fx-nodes span.is-gate { background: rgba(207, 161, 75, 0.24); border: 1px solid rgba(207, 161, 75, 0.6); color: var(--gold-soft); }
+.fx-wire { flex: 1; height: 2px; background: rgba(245, 241, 230, 0.22); position: relative; overflow: hidden; }
+.fx-wire b {
+  position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+  background: var(--gold); animation: fxPulse 2.4s ease-in-out infinite;
+}
+@keyframes fxPulse { to { left: 100%; } }
+.fx-flow-cap { display: block; margin-top: 0.45rem; font-size: 0.66rem; color: rgba(245, 241, 230, 0.66); text-align: center; }
+
+.fx-spark { width: 100%; height: 38px; display: block; }
+.fx-spark__area { fill: rgba(90, 163, 109, 0.18); }
+.fx-spark__line { fill: none; stroke: #8fc39a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fx-spark__dot { fill: var(--gold); }
+.fx-proof-row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.25rem; font-size: 0.7rem; color: rgba(245, 241, 230, 0.74); }
+.fx-proof-row strong { color: #8fc39a; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.fx-card h3 {
+  position: relative; z-index: 1;
+  margin-top: 1rem; font-family: var(--f-display); font-size: 1.24rem; line-height: 1.14; color: var(--ink);
+}
+.fx-card p {
+  position: relative; z-index: 1;
+  margin-top: 0.55rem; font-size: 0.88rem; line-height: 1.55; color: var(--ink-2);
+}
+.fx-card__m {
+  margin-top: auto !important; padding-top: 0.95rem;
+  font-size: 0.78rem !important; font-weight: 800; color: var(--pine) !important;
+  border-top: 1px dashed var(--line);
+}
+
+@media (max-width: 1080px) {
+  .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .fx-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-card { animation: none !important; transform: none !important; }
+  .fx-wire b { animation: none; left: 30%; }
+}
+
+
 
 
 

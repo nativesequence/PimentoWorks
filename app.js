@@ -833,7 +833,18 @@
     updateRoi();
   }
 
-  /* ---------- 7. Interactive Growth Room Preview (Layer B Safe L2 Decisions) ---------- */
+  /* ---------- 7. Frontier Managed Services Pointer Spotlight + Growth Room Preview ---------- */
+  const fxServicesGrid = $('#fxServicesGrid');
+  if (fxServicesGrid && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    $$('.fx-card', fxServicesGrid).forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+      });
+    });
+  }
+
   const grDecisionCard = $('#grDecisionCard');
   const grDoneCard = $('#grDoneCard');
   if (grDecisionCard && grDoneCard) {
