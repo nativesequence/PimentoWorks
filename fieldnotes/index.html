@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fieldnotes &amp; Local Growth Index | Pimento Works</title>
+  <meta name="description" content="Methodology-transparent local market studies, permissioned service-business research, and the Pimento Works Local Growth Index for Georgia and Southeast operators." />
+  <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: 'Cabinet Grotesk'; src: url(../fonts/cabinet-grotesk-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Cabinet Grotesk'; src: url(../fonts/cabinet-grotesk-800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url(../fonts/satoshi-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url(../fonts/satoshi-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Gambetta'; src: url(../fonts/gambetta-400i.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+
+    :root {
+      --paper: #f2e8d2;
+      --paper-soft: #faf5e8;
+      --white: #fffdf8;
+      --ink: #221f1a;
+      --muted: #5a5347;
+      --pimento: #a33226;
+      --pine: #3d5635;
+      --gold: #cfa14b;
+      --line: rgba(34, 31, 26, 0.14);
+      --f-display: 'Cabinet Grotesk', 'Helvetica Neue', Arial, sans-serif;
+      --f-body: 'Satoshi', 'Helvetica Neue', Arial, sans-serif;
+      --f-serif: 'Gambetta', Georgia, serif;
+      --f-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-body); line-height: 1.6; overflow-x: clip; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--pimento); outline-offset: 3px; border-radius: 6px; }
+
+    .wrap { max-width: 74rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+    .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+    .brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.04em; text-transform: lowercase; }
+    .brand i { font-style: normal; color: var(--pimento); }
+    .nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem; font-weight: 700; }
+    .nav a { text-decoration: none; }
+    .nav a:hover { color: var(--pimento); }
+
+    .hero { padding: clamp(2.5rem, 6vw, 4.5rem) 0 2.5rem; border-bottom: 1px solid var(--line); }
+    .eyebrow { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--pine); margin: 0 0 0.75rem; }
+    h1 { font-family: var(--f-display); font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.4rem); line-height: 1; letter-spacing: -0.03em; margin: 0; }
+    h1 em { font-family: var(--f-serif); font-weight: 400; font-style: italic; color: var(--pimento); }
+    .lede { max-width: 60ch; font-size: 1.05rem; color: var(--muted); margin: 1.15rem 0 0; }
+
+    .section { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+    h2 { font-family: var(--f-display); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); margin: 0 0 0.75rem; letter-spacing: -0.025em; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin-top: 1.25rem; }
+    .card { background: var(--paper-soft); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .card h3 { font-family: var(--f-display); font-size: 1.18rem; margin: 0; line-height: 1.2; }
+    .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .pill { display: inline-flex; width: fit-content; padding: 0.18rem 0.55rem; border-radius: 6px; font-family: var(--f-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pill--ok { background: #dfe8d8; color: #24401d; }
+    .pill--supp { background: #e8dcc1; color: #5a5347; }
+    .pill--method { background: #f5ddd6; color: #7e2118; }
+
+    .table-wrap { overflow-x: auto; margin-top: 1.25rem; border-radius: 16px; border: 1px solid var(--line); background: var(--white); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: left; }
+    th { background: var(--paper-soft); padding: 0.85rem 1rem; font-family: var(--f-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--line); }
+    td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--line); }
+    .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+    .cta-box { margin-top: 2rem; padding: 1.5rem; border-radius: 20px; background: #1c2219; color: #f5f1e6; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+    .cta-btn { display: inline-flex; align-items: center; padding: 0.75rem 1.35rem; border-radius: 99px; background: var(--gold); color: #221f1a; font-weight: 800; text-decoration: none; }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Pimento Works Fieldnotes & Local Growth Index",
+    "url": "https://pimentoworks.com/fieldnotes/",
+    "publisher": { "@type": "Organization", "name": "Pimento Works" },
+    "description": "Methodology-transparent local market studies, permissioned case studies, and consented small-cohort-protected local growth benchmarks."
+  }
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="../">pimento works<i>.</i></a>
+      <nav class="nav" aria-label="Fieldnotes navigation">
+        <a href="../">Home</a>
+        <a href="../studio/">Sample Studio</a>
+        <a href="../#plan">Free Business Checkup</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Pimento Works Fieldnotes &middot; Georgia &amp; Southeast Research</p>
+        <h1>Local market studies with<br /><em>every method shown.</em></h1>
+        <p class="lede">
+          Most marketing blogs publish recycled guesses. Fieldnotes publishes methodology-transparent local visibility studies, permissioned operator teardowns, and the Pimento Local Growth Index built strictly from opt-in consented cohorts with small-cohort privacy suppression.
+        </p>
+      </section>
+
+      <section class="section" aria-labelledby="indexTitle">
+        <p class="eyebrow">Consented Aggregate Intelligence (Pimento Network)</p>
+        <h2 id="indexTitle">Local Growth Index</h2>
+        <p style="max-width:66ch;color:var(--muted)">
+          Every published benchmark requires opt-in consent from at least <strong>10 distinct businesses</strong> (<code>k &gt;= 10</code>) in the same vertical and region. Smaller cohorts are explicitly shown as <strong>Suppressed</strong> to eliminate re-identification risk.
+        </p>
+
+        <div class="table-wrap">
+          <table aria-label="Local Growth Index consented benchmarks">
+            <thead>
+              <tr>
+                <th scope="col">Vertical &amp; Region</th>
+                <th scope="col">Intervention Scope</th>
+                <th scope="col">Consented Cohort</th>
+                <th scope="col">Privacy Status</th>
+                <th scope="col">Median CVR Lift</th>
+                <th scope="col">Median Cost / Job</th>
+              </tr>
+            </thead>
+            <tbody id="indexBody">
+              <tr>
+                <td>HVAC &middot; Southeast US</td>
+                <td>Foundation Sprint (Mobile CRO + GBP/NAP)</td>
+                <td class="mono">14 tenants (Illustrative Preview)</td>
+                <td><span class="pill pill--ok">Published (k &gt;= 10)</span></td>
+                <td class="mono">+25.0%</td>
+                <td class="mono">$60</td>
+              </tr>
+              <tr>
+                <td>Roofing &middot; Metro Atlanta</td>
+                <td>GEO Service Pages &amp; Schema</td>
+                <td class="mono">6 tenants</td>
+                <td><span class="pill pill--supp">Suppressed (k &lt; 10)</span></td>
+                <td class="mono">Suppressed</td>
+                <td class="mono">Suppressed</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="studiesTitle">
+        <p class="eyebrow">Published Studies &amp; Methodology Notes</p>
+        <h2 id="studiesTitle">Open Methodology Fieldnotes</h2>
+        <div class="grid">
+          <article class="card">
+            <span class="pill pill--method">Methodology 01</span>
+            <h3>Why 5x5 Geo-Grids Beat City-Center Rank Checks</h3>
+            <p>A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.</p>
+          </article>
+          <article class="card">
+            <span class="pill pill--method">Methodology 02</span>
+            <h3>Capacity-Capped ROI vs. Agency Vanity Projections</h3>
+            <p>Why multiplying search volume by ticket size misleads trades owners, and how enforcing <code>min(potential_jobs, crew_capacity)</code> plus contribution margin % produces honest payback math.</p>
+          </article>
+          <article class="card">
+            <span class="pill pill--method">Methodology 03</span>
+            <h3>Passive Inspection &amp; Two-Layer Truth UI</h3>
+            <p>Our public audit ethics standard: read-only HTML &amp; PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated "simulated #1" map pins.</p>
+          </article>
+        </div>
+
+        <aside class="cta-box">
+          <div>
+            <h3 style="margin:0 0 0.25rem;font-family:var(--f-display)">Want a private 6-pillar checkup on your own territory?</h3>
+            <p style="margin:0;color:rgba(245,241,230,0.78);font-size:0.9rem">Reviewed live with founder Christian Gregory. Private, non-indexed link delivered within 2 business days.</p>
+          </div>
+          <a class="cta-btn" href="../#plan">Request Free Business Checkup &rarr;</a>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Optional progressive hydration when Pimento Works Platform API is mounted on the same origin
+    fetch('/api/fieldnotes/benchmarks')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.benchmarks) || !data.benchmarks.length) return;
+        const tbody = document.getElementById('indexBody');
+        tbody.innerHTML = data.benchmarks.map((b) => `
+          <tr>
+            <td>${b.vertical.toUpperCase()} &middot; ${b.region}</td>
+            <td>${b.interventionType}</td>
+            <td class="mono">${b.cohortSize} distinct opt-in tenants</td>
+            <td><span class="pill ${b.suppressed ? 'pill--supp' : 'pill--ok'}">${b.suppressed ? 'Suppressed (k < 10)' : 'Published (k >= 10)'}</span></td>
+            <td class="mono">${b.medianConversionLiftPct === null ? 'Suppressed' : '+' + b.medianConversionLiftPct + '%'}</td>
+            <td class="mono">${b.medianCostPerBookedJobUsd === null ? 'Suppressed' : '$' + Math.round(b.medianCostPerBookedJobUsd)}</td>
+          </tr>
+        `).join('');
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

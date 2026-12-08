@@ -1437,6 +1437,26 @@
       const first = String(fd.get('name') || '').trim().split(/\s+/)[0];
       const biz = String(fd.get('business') || '').trim();
       const email = String(fd.get('email') || '').trim();
+      const apiBase = window.PIMENTO_API_BASE || '';
+      if (apiBase) {
+        fetch(`${apiBase.replace(/\/$/, '')}/api/public/intake`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            businessName: biz,
+            city: biz.includes(',') ? biz.split(',').slice(1).join(',').trim() : 'Metro Atlanta, GA',
+            websiteUrl: String(fd.get('website') || '').trim() || undefined,
+            primaryKeyword: `${String(fd.get('type') || 'local service').toLowerCase()} near me`,
+            vertical: String(fd.get('type') || 'Home services'),
+            locationsBracket: String(fd.get('locations') || '1 location'),
+            contactName: String(fd.get('name') || '').trim(),
+            contactEmail: email,
+            contactPhone: String(fd.get('phone') || '').trim() || undefined,
+            goals: fd.getAll('goals').map(String),
+            currentMonthlySpendUsd: Number(fd.get('budget') || 3000)
+          })
+        }).catch(() => {});
+      }
       $('#doneMsg').textContent = `Thanks, ${first}. We are running the six-channel checkup for ${biz} and will email your interactive studio report to ${email} within two business days.`;
       buildSlots();
       form.classList.add('is-done');
