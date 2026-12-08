@@ -3566,5 +3566,18 @@ p, li { text-wrap: pretty; }
   .book-dialog__ext { display: none; }
 }
 
+/* Multi-Color Brand Wordmark (Light & High-Contrast Dark Variants) */
+.brand__name .brand__p { color: var(--pimento); }
+.brand__name .brand__w { color: var(--pine); }
+.brand__name i { color: var(--gold); }
+
+.brand--light .brand__name .brand__p,
+.menu-open .brand__name .brand__p { color: #ea6752; }
+.brand--light .brand__name .brand__w,
+.menu-open .brand__name .brand__w { color: #8db87e; }
+.brand--light .brand__name i,
+.menu-open .brand__name i { color: var(--gold); }
+
+
 
 
