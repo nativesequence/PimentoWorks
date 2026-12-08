@@ -7209,6 +7209,76 @@ p, li { text-wrap: pretty; }
 }
 .ax-plain-details strong { color: #f4d180; font-weight: 700; }
 
+/* 5 Additional Distinct Visual Archetypes for /automations/ Cards */
+/* 2. Pipeline / Quote Aging UI */
+.axs-pipe-ui {
+  height: 100%; border-radius: 10px; padding: 10px 11px;
+  background: linear-gradient(155deg, #1b2019, #121511);
+  border: 1px solid rgba(244, 209, 128, 0.24);
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.axs-pipe-top { display: flex; justify-content: space-between; align-items: center; }
+.axs-crm-pill { font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: #9fe0ad; }
+.axs-deal-amt { font-family: var(--f-display); font-size: 1.35rem; font-weight: 800; color: #f4d180; line-height: 1; }
+.axs-deal-title { font-size: 0.78rem; font-weight: 700; color: #fffdf8; }
+.axs-age-row { display: flex; justify-content: space-between; font-size: 0.62rem; color: rgba(245, 241, 230, 0.64); }
+.axs-age-row em { font-style: normal; color: #f4d180; }
+.axs-age-track { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.axs-age-track i { display: block; height: 100%; width: 22%; border-radius: 999px; background: linear-gradient(90deg, #5aa36d, #f4d180, #e25944); transition: width 0.85s var(--ease); }
+.ax-card.is-playing .axs-age-track i { width: var(--p, 80%); }
+
+/* 3. Google Review Card UI */
+.axs-rev-ui {
+  height: 100%; border-radius: 10px; padding: 10px 11px;
+  background: #fffdf8; color: #221f1a;
+  display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid rgba(207, 161, 75, 0.35);
+}
+.axs-rev-top { display: flex; justify-content: space-between; align-items: center; }
+.axs-stars { color: #d99b1e; font-size: 0.85rem; letter-spacing: 1px; }
+.axs-rev-bdg { font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(61, 86, 53, 0.12); color: #3d5635; }
+.axs-rev-who { font-size: 0.72rem; font-weight: 800; color: #221f1a; }
+.axs-rev-q { margin: 0; font-size: 0.68rem; line-height: 1.4; color: #554e42; font-style: italic; }
+
+/* 4. Media / Field Photo / 5x5 Laser Scan UI */
+.axs-media-ui { height: 100%; display: grid; grid-template-rows: 1fr auto; gap: 6px; }
+.axs-media-frame {
+  position: relative; border-radius: 9px; overflow: hidden;
+  background: radial-gradient(circle at 30% 40%, rgba(90, 163, 109, 0.3), rgba(20, 23, 19, 0.95));
+  border: 1px solid rgba(143, 195, 154, 0.3);
+  display: flex; align-items: center; justify-content: center;
+}
+.axs-media-tag { position: relative; z-index: 2; font-family: var(--f-display); font-size: 0.76rem; font-weight: 800; letter-spacing: 0.05em; color: #f4d180; padding: 3px 9px; border-radius: 999px; background: rgba(12, 15, 11, 0.78); border: 1px solid rgba(244, 209, 128, 0.35); }
+.axs-media-dots { position: absolute; inset: 8px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; opacity: 0.25; }
+.axs-media-dots i { border-radius: 50%; border: 1px dashed #9fe0ad; }
+.axs-laser { position: absolute; left: 0; right: 0; top: -4px; height: 3px; background: linear-gradient(90deg, transparent, #9fe0ad, #f4d180, transparent); box-shadow: 0 0 12px #9fe0ad; transition: top 0.9s linear; }
+.ax-card.is-playing .axs-laser { top: 104%; }
+.axs-media-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 0 2px; }
+.axs-media-foot strong { font-size: 0.68rem; color: #f5f1e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.axs-media-foot small { font-size: 0.6rem; color: #9fe0ad; white-space: nowrap; }
+
+/* 5. Live 24/7 Heartbeat Telemetry Monitor UI */
+.axs-mon-ui { height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.axs-mon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.axs-mon-grid > div { padding: 6px 5px; border-radius: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.09); text-align: center; }
+.axs-mon-grid span { display: block; font-size: 0.56rem; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(245, 241, 230, 0.55); }
+.axs-mon-grid strong { display: block; margin-top: 2px; font-family: var(--f-display); font-size: 0.74rem; color: #9fe0ad; }
+.axs-mon-wave { height: 44px; border-radius: 8px; background: rgba(90, 163, 109, 0.08); border: 1px solid rgba(143, 195, 154, 0.24); padding: 4px 6px; }
+.axs-mon-wave svg { width: 100%; height: 100%; }
+.axs-ecg { fill: none; stroke: #9fe0ad; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 280; stroke-dashoffset: 180; transition: stroke-dashoffset 0.95s ease; }
+.ax-card.is-playing .axs-ecg { stroke-dashoffset: 0; }
+
+/* 6. Channel Unit-Economics Ledger Bars UI */
+.axs-led-ui { height: 100%; border-radius: 10px; padding: 10px 11px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; }
+.axs-led-bars { width: 100%; display: grid; gap: 9px; }
+.axs-lb { display: grid; grid-template-columns: 44px 1fr 34px; align-items: center; gap: 8px; font-size: 0.66rem; }
+.axs-lb span { color: rgba(245, 241, 230, 0.72); font-weight: 700; }
+.axs-lb div { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.axs-lb i { display: block; height: 100%; width: 24%; border-radius: 999px; background: linear-gradient(90deg, #5aa36d, #f4d180); transition: width 0.8s var(--ease); }
+.ax-card.is-playing .axs-lb i { width: var(--w, 70%); }
+.axs-lb strong { text-align: right; font-family: var(--f-display); color: #f4d180; font-variant-numeric: tabular-nums; }
+
+
 
 
 
