@@ -1765,7 +1765,10 @@
         const bdg = $('.wfc__bdg', card);
         if (bdg) bdg.textContent = s.s1Label;
         const pf = $('.wfc__pf', card);
-        if (pf) pf.style.width = '0%';
+        if (pf) {
+          pf.style.transition = 'none';
+          pf.style.transform = 'scaleX(0)';
+        }
       };
 
       const playCardScene = (card) => {
@@ -1786,11 +1789,24 @@
           s2?.classList.add('is-in');
           card.classList.add('is-playing', 'is-done');
           if (bdg) bdg.textContent = s.s2Label;
-          if (pf) pf.style.width = '100%';
+          if (pf) {
+            pf.style.transition = 'none';
+            pf.style.transform = 'scaleX(1)';
+          }
           return;
         }
 
         card.classList.add('is-playing');
+
+        const chars = s.kind === 'form' ? s.fieldVal.split('') : [];
+        const afterType = 1020 + chars.length * 70;
+        const totalMs = s.kind === 'form' ? afterType + 780 : 1080;
+
+        if (pf) {
+          void pf.offsetWidth;
+          pf.style.transition = `transform ${totalMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+          pf.style.transform = 'scaleX(1)';
+        }
 
         if (s.kind === 'form') {
           const cur = $('.wfc-cur', card);
@@ -1801,45 +1817,37 @@
           const cta = $('.wfc-cta', card);
 
           if (cur) { cur.style.opacity = '1'; cur.style.transform = 'translate(220px, 92px)'; }
-          if (pf) pf.style.width = '16%';
           at(160, () => { if (cur) cur.style.transform = 'translate(62px, 44px)'; });
-          at(480, () => { chip?.classList.add('is-on'); if (pf) pf.style.width = '34%'; });
+          at(480, () => { chip?.classList.add('is-on'); });
           at(720, () => {
             if (cur) cur.style.transform = 'translate(94px, 82px)';
             inp?.classList.add('is-focus');
           });
-          const chars = s.fieldVal.split('');
           chars.forEach((ch, idx) => {
             at(920 + idx * 70, () => {
               if (val) val.textContent += ch;
-              if (pf) pf.style.width = `${42 + Math.round(((idx + 1) / chars.length) * 20)}%`;
             });
           });
-          const afterType = 1020 + chars.length * 70;
           at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(228px, 84px)'; });
-          at(afterType + 300, () => { cta?.classList.add('is-press'); if (pf) pf.style.width = '78%'; });
+          at(afterType + 300, () => { cta?.classList.add('is-press'); });
           at(afterType + 440, () => {
             cta?.classList.remove('is-press');
             cta?.classList.add('is-sent');
             if (cta) cta.textContent = '✓ Sent';
             if (cur) cur.style.opacity = '0';
           });
-          at(afterType + 780, () => {
+          at(totalMs, () => {
             s1?.classList.add('is-out');
             s2?.classList.add('is-in');
             card.classList.add('is-done');
             if (bdg) bdg.textContent = s.s2Label;
-            if (pf) pf.style.width = '100%';
           });
         } else {
-          if (pf) pf.style.width = '38%';
-          at(460, () => { if (pf) pf.style.width = '72%'; });
-          at(1080, () => {
+          at(totalMs, () => {
             s1?.classList.add('is-out');
             s2?.classList.add('is-in');
             card.classList.add('is-done');
             if (bdg) bdg.textContent = s.s2Label;
-            if (pf) pf.style.width = '100%';
           });
         }
       };
