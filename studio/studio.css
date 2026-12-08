@@ -836,6 +836,27 @@ p { text-wrap: pretty; }
   .studio-popover, .drawer { transition: none !important; }
 }
 
+.owner-desk { display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(1.5rem,5vw,5rem); align-items:center; padding-block:clamp(2rem,5vw,5rem); }
+.owner-cover, .owner-ticket { min-width:0; overflow-wrap:anywhere; }
+.owner-kicker { font:700 .73rem/1.5 ui-monospace,monospace; letter-spacing:.09em; text-transform:uppercase; }
+.owner-cover .owner-kicker { color:#d9ac52; }
+.owner-cover h2 { margin:.8rem 0 1rem; font-size:clamp(2.6rem,5vw,5.25rem); line-height:.98; letter-spacing:-.055em; max-width:13ch; }
+.owner-cover p { max-width:54ch; color:#e0ded1; }
+.owner-actions { display:flex; flex-wrap:wrap; gap:.55rem; margin:1.25rem 0; }
+.owner-cover a { color:#d9ac52; text-underline-offset:.25em; }
+.owner-ticket { background:#f2e8d2; color:#221f1a; padding:clamp(1.25rem,3vw,2.5rem); border-top:6px solid #a33226; box-shadow:5px 6px 0 #383b31; }
+.owner-ticket h3 { font-size:clamp(1.4rem,2.8vw,2.5rem); margin:.65rem 0 .45rem; letter-spacing:-.05em; }
+.owner-ticket h3 strong { font-size:1.8em; color:#963326; }
+.owner-ticket p { margin:.5rem 0; font-size:.9rem; }
+.owner-ticket label { display:block; border-top:1px dashed #736954; padding-top:.9rem; margin-top:1rem; font-weight:700; }
+.owner-ticket input { width:100%; accent-color:#923426; }
+.ticket-result { display:flex; align-items:center; justify-content:space-between; gap:.7rem; padding:.65rem 0; border-bottom:1px dashed #736954; }
+.ticket-result strong { font-size:1.6rem; font-variant-numeric:tabular-nums; }
+.owner-ticket button { background:none; border:0; padding:.5rem 0; color:#713223; font:inherit; text-decoration:underline; cursor:pointer; }
+#requestText { width:100%; }
+@media(max-width:760px){ .owner-desk { grid-template-columns:minmax(0,1fr); } }
+.focus-picker { display:block; font-weight:700; margin:1.2rem 0 .7rem; }
+.focus-picker select { display:block; max-width:100%; margin-top:.25rem; background:#242921; color:#f2e8d2; border:1px solid #776f5e; border-radius:.4rem; padding:.5rem; font:inherit; }
 /* ---------- Workbench 6: Social & Active Ads Inspector ---------- */
 .social-grid {
   display: grid;
