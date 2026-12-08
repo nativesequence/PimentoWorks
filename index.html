@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-21" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-22" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -835,49 +835,85 @@
     <!-- 7. WHAT IT'S COSTING YOU (NET-AFTER-FEE, CAPACITY-CAPPED, MARGIN-ADJUSTED ROI) -->
     <section class="roi-sec" id="cost" aria-labelledby="costTitle">
       <div class="container">
-        <p class="eyebrow eyebrow--gold">What it&rsquo;s costing you</p>
-        <h2 class="home-h2 home-h2--light" id="costTitle">What would you keep each month, <em>after our fee?</em></h2>
-        <p class="roi-lede">Sample numbers to start. Change them to yours. If the math doesn&rsquo;t work for your shop, we will tell you on the call.</p>
+        <div class="roi-top">
+          <div>
+            <p class="eyebrow eyebrow--gold">What it&rsquo;s costing you</p>
+            <h2 class="home-h2 home-h2--light" id="costTitle">What would you keep each month, <em>after our fee?</em></h2>
+            <p class="roi-lede">Sample numbers to start. Pick your trade or drag any slider. If the math doesn&rsquo;t work for your shop, we will tell you on the call.</p>
+          </div>
+          <div class="roi-presets" role="group" aria-label="Load sample numbers by trade">
+            <button type="button" class="roi-preset is-on" data-roi-preset="hvac">HVAC &amp; Plumbing</button>
+            <button type="button" class="roi-preset" data-roi-preset="roof">Roofing &amp; Remodel</button>
+            <button type="button" class="roi-preset" data-roi-preset="dental">Dental &amp; Medspa</button>
+            <button type="button" class="roi-preset" data-roi-preset="lawn">Lawn &amp; Tree</button>
+          </div>
+        </div>
 
-        <div class="roi-grid">
-          <div class="roi-sliders" id="roiSliders">
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-leads">Calls and form leads a month</label><output id="out-leads" for="sl-leads">160</output></div>
-              <input id="sl-leads" type="range" min="20" max="400" step="10" value="160" />
+        <div class="roi-grid roi-sim">
+          <div class="roi-sliders roi-modules" id="roiSliders">
+            <div class="roi-mod">
+              <p class="roi-mod__k"><span>01</span> Your shop &amp; margin</p>
+              <div class="roi-mod__grid">
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-leads">Calls &amp; form leads / mo</label><output id="out-leads" for="sl-leads">160</output></div>
+                  <input id="sl-leads" type="range" min="20" max="400" step="10" value="160" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-ticket">Average job value</label><output id="out-ticket" for="sl-ticket">$1,100</output></div>
+                  <input id="sl-ticket" type="range" min="150" max="5000" step="50" value="1100" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-close">Your close rate</label><output id="out-close" for="sl-close">40%</output></div>
+                  <input id="sl-close" type="range" min="10" max="80" step="5" value="40" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-margin">Profit after parts &amp; labor</label><output id="out-margin" for="sl-margin">45%</output></div>
+                  <input id="sl-margin" type="range" min="15" max="80" step="5" value="45" />
+                </div>
+              </div>
             </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-lost">Share lost to weak visibility or site friction</label><output id="out-lost" for="sl-lost">30%</output></div>
-              <input id="sl-lost" type="range" min="5" max="60" step="5" value="30" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-rec">Share of those we could win back (modeled)</label><output id="out-rec" for="sl-rec">50%</output></div>
-              <input id="sl-rec" type="range" min="10" max="80" step="5" value="50" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-close">Your close rate</label><output id="out-close" for="sl-close">40%</output></div>
-              <input id="sl-close" type="range" min="10" max="80" step="5" value="40" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-ticket">Average job value</label><output id="out-ticket" for="sl-ticket">$1,100</output></div>
-              <input id="sl-ticket" type="range" min="150" max="5000" step="50" value="1100" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-margin">Profit after parts and labor (contribution margin)</label><output id="out-margin" for="sl-margin">45%</output></div>
-              <input id="sl-margin" type="range" min="15" max="80" step="5" value="45" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-cap">Extra jobs your team can take a month (capacity cap)</label><output id="out-cap" for="sl-cap">12</output></div>
-              <input id="sl-cap" type="range" min="2" max="60" step="1" value="12" />
-            </div>
-            <div class="r-field">
-              <div class="r-field__top"><label for="sl-fee">Pimento Works monthly retainer (Growth starts at $2,500)</label><output id="out-fee" for="sl-fee">$2,500</output></div>
-              <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="2500" />
+
+            <div class="roi-mod">
+              <p class="roi-mod__k"><span>02</span> Friction, crew cap &amp; retainer</p>
+              <div class="roi-mod__grid">
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-lost">Lost to weak visibility / site</label><output id="out-lost" for="sl-lost">30%</output></div>
+                  <input id="sl-lost" type="range" min="5" max="60" step="5" value="30" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-rec">Modeled win-back share</label><output id="out-rec" for="sl-rec">50%</output></div>
+                  <input id="sl-rec" type="range" min="10" max="80" step="5" value="50" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-cap">Extra jobs / mo (capacity cap)</label><output id="out-cap" for="sl-cap">12</output></div>
+                  <input id="sl-cap" type="range" min="2" max="60" step="1" value="12" />
+                </div>
+                <div class="r-field">
+                  <div class="r-field__top"><label for="sl-fee">Pimento Works retainer</label><output id="out-fee" for="sl-fee">$2,500</output></div>
+                  <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="2500" />
+                </div>
+              </div>
             </div>
           </div>
 
-          <aside class="roi-card" aria-live="polite">
-            <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
-            <p class="roi-card__big" id="roiNetVal">$2,252<span> /mo</span></p>
+          <aside class="roi-card roi-cockpit" aria-live="polite">
+            <div class="roi-cockpit__head">
+              <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
+              <span class="roi-cap-badge" id="roiCapBadge">Capacity-capped model</span>
+            </div>
+            <p class="roi-card__big" id="roiNetVal">$2,252<span>/mo</span></p>
+            <div class="roi-annual-box" id="roiAnnualBox">
+              <span>Annualized net profit (after fee)</span>
+              <strong id="roiAnnualVal">+$27,024/yr</strong>
+            </div>
+
+            <div class="roi-curve-wrap">
+              <div class="roi-curve__top">
+                <span>12-month cumulative net (after $3,500 Sprint)</span>
+                <strong id="roiYear1Val">+$23,524 yr 1</strong>
+              </div>
+              <div class="roi-curve" id="roiCurve" aria-hidden="true"></div>
+            </div>
 
             <div class="roi-bars">
               <div class="roi-bar-row">
@@ -885,21 +921,21 @@
                 <div class="roi-bar-track"><i class="roi-bar-fill is-good" id="roiContribBar"></i></div>
               </div>
               <div class="roi-bar-row">
-                <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$3,000</strong></div>
+                <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$2,500</strong></div>
                 <div class="roi-bar-track"><i class="roi-bar-fill is-fee" id="roiFeeBar"></i></div>
               </div>
             </div>
 
             <div class="roi-kpis">
               <div class="roi-kpi"><span>Jobs won back</span><strong id="roiJobsVal">9.6/mo</strong></div>
-              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">6.1/mo</strong></div>
-              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">2.0 mo</strong></div>
+              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">5.1/mo</strong></div>
+              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">1.6 mo</strong></div>
             </div>
 
             <p class="roi-verdict" id="roiVerdict"></p>
             <p class="roi-cap-note" id="roiCapNote" hidden>Strictly capped at the open jobs your team can take each month.</p>
 
-            <a class="btn btn--pimento" href="#start" style="margin-top: 1.25rem;">
+            <a class="btn btn--pimento" href="#start" style="margin-top: 1.15rem;">
               <span>Get my free checkup</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
             </a>
@@ -1271,6 +1307,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-21" defer></script>
+  <script src="./app.js?v=20261208-22" defer></script>
 </body>
 </html>

@@ -909,8 +909,24 @@
     const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
     const SPRINT_MIDPOINT = 3500;
+    const ROI_PRESETS = {
+      hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
+      roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
+      dental: { leads: 210, lost: 25, rec: 50, close: 45, ticket: 850, margin: 55, cap: 18, fee: 2500 },
+      lawn: { leads: 240, lost: 30, rec: 50, close: 45, ticket: 480, margin: 50, cap: 28, fee: 2500 }
+    };
+    const presetBtns = $$('[data-roi-preset]');
+
+    const paintSlider = (el) => {
+      if (!el) return;
+      const min = +el.min || 0;
+      const max = +el.max || 100;
+      const pct = ((+el.value - min) / (max - min)) * 100;
+      el.style.setProperty('--pct', `${pct.toFixed(1)}%`);
+    };
 
     const updateRoi = () => {
+      Object.values(inputs).forEach(paintSlider);
       const leads = +inputs.leads.value;
       const lost = +inputs.lost.value;
       const rec = +inputs.rec.value;
@@ -944,7 +960,38 @@
       $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
       const netValEl = $('#roiNetVal');
       netValEl.classList.toggle('is-neg', net < 0);
-      netValEl.innerHTML = `${money(net)}<span> /mo</span>`;
+      netValEl.innerHTML = `${money(net)}<span>/mo</span>`;
+
+      const annBox = $('#roiAnnualBox');
+      const annVal = $('#roiAnnualVal');
+      if (annBox) annBox.classList.toggle('is-neg', net < 0);
+      if (annVal) annVal.textContent = `${net >= 0 ? '+' : ''}${money(net * 12)}/yr`;
+
+      const yr1 = net * 12 - SPRINT_MIDPOINT;
+      const yr1El = $('#roiYear1Val');
+      if (yr1El) {
+        yr1El.textContent = `${yr1 >= 0 ? '+' : ''}${money(yr1)} yr 1`;
+        yr1El.classList.toggle('is-neg', yr1 < 0);
+      }
+
+      const curveEl = $('#roiCurve');
+      if (curveEl) {
+        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_MIDPOINT);
+        const maxAbs = Math.max(...pts.map((v) => Math.abs(v)), 1);
+        const beIdx = pts.findIndex((v) => v >= 0);
+        curveEl.innerHTML = pts.map((v, i) => {
+          const h = Math.max(10, Math.round((Math.abs(v) / maxAbs) * 100));
+          const cls = v < 0 ? 'is-neg' : i === beIdx ? 'is-be' : 'is-pos';
+          return `<span class="roi-cbar ${cls}" style="--h:${h}%" title="Month ${i + 1}: ${v >= 0 ? '+' : ''}${money(v)}"><i></i><em>M${i + 1}</em></span>`;
+        }).join('');
+      }
+
+      const capBadge = $('#roiCapBadge');
+      if (capBadge) {
+        const capped = jobsRaw > cap;
+        capBadge.textContent = capped ? `Capped at ${cap} jobs/mo` : 'Capacity-capped model';
+        capBadge.classList.toggle('is-capped', capped);
+      }
 
       $('#roiContribVal').textContent = money(contrib);
       $('#roiFeeVal').textContent = money(fee);
@@ -965,7 +1012,20 @@
       updateBillsComparison();
     };
 
-    Object.values(inputs).forEach((el) => el?.addEventListener('input', updateRoi));
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = ROI_PRESETS[btn.dataset.roiPreset];
+        if (!p) return;
+        presetBtns.forEach((b) => b.classList.toggle('is-on', b === btn));
+        Object.entries(p).forEach(([k, v]) => { if (inputs[k]) inputs[k].value = String(v); });
+        updateRoi();
+      });
+    });
+
+    Object.values(inputs).forEach((el) => el?.addEventListener('input', () => {
+      presetBtns.forEach((b) => b.classList.remove('is-on'));
+      updateRoi();
+    }));
     updateRoi();
   }
 

@@ -5012,6 +5012,271 @@ p, li { text-wrap: pretty; }
   .ck-pillars { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ==========================================================================
+   2026 Frontier Unit-Economics ROI Simulator (#cost .roi-sim)
+   ========================================================================== */
+.roi-sec {
+  background:
+    radial-gradient(760px circle at 85% 12%, rgba(90, 163, 109, 0.14), transparent 55%),
+    radial-gradient(640px circle at 10% 92%, rgba(207, 161, 75, 0.11), transparent 55%),
+    #141713 !important;
+}
+.roi-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.roi-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.roi-preset {
+  padding: 0.48rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(245, 241, 230, 0.78);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.roi-preset:hover { border-color: rgba(244, 209, 128, 0.45); color: #f5f1e6; transform: translateY(-1px); }
+.roi-preset.is-on {
+  background: #f5f1e6;
+  color: #141713;
+  border-color: #f5f1e6;
+}
+
+.roi-sim {
+  container-type: inline-size;
+  margin-top: 2rem !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: clamp(1.5rem, 3.2vw, 2.5rem);
+  align-items: start;
+}
+
+/* Grouped Slider Modules */
+.roi-modules {
+  display: grid;
+  gap: 1rem;
+}
+.roi-mod {
+  padding: 1.2rem 1.25rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.roi-mod__k {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--f-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(245, 241, 230, 0.88);
+  margin: 0 0 1rem;
+}
+.roi-mod__k span {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 7px;
+  font-size: 0.7rem;
+  background: rgba(217, 172, 82, 0.16);
+  border: 1px solid rgba(217, 172, 82, 0.36);
+  color: #f4d180;
+}
+.roi-mod__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.15rem;
+}
+.roi-mod .r-field__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: rgba(245, 241, 230, 0.78);
+  margin-bottom: 0.45rem;
+}
+.roi-mod .r-field__top output {
+  font-family: var(--f-display);
+  font-size: 0.92rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f4d180;
+  padding: 0.1rem 0.45rem;
+  border-radius: 7px;
+  background: rgba(217, 172, 82, 0.12);
+}
+.roi-mod input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5aa36d 0%, #f4d180 var(--pct, 50%), rgba(255, 255, 255, 0.14) var(--pct, 50%));
+  outline: none;
+  cursor: pointer;
+}
+.roi-mod input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #f5f1e6;
+  border: 2.5px solid #d9ac52;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.18s var(--ease);
+}
+.roi-mod input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.16); }
+.roi-mod input[type="range"]::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #f5f1e6;
+  border: 2.5px solid #d9ac52;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+}
+
+/* Right Stage: Luminous Net-Profit Cockpit */
+.roi-cockpit {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.35rem, 2.5vw, 1.85rem) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(460px circle at 90% 0%, rgba(143, 195, 154, 0.14), transparent 55%),
+    rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 30px 64px -30px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.roi-cockpit__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.roi-cap-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(245, 241, 230, 0.78);
+}
+.roi-cap-badge.is-capped {
+  background: rgba(217, 172, 82, 0.18);
+  border-color: rgba(217, 172, 82, 0.45);
+  color: #f4d180;
+}
+.roi-annual-box {
+  margin-top: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.65rem 0.9rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(143, 195, 154, 0.13), rgba(207, 161, 75, 0.16));
+  border: 1px solid rgba(207, 161, 75, 0.42);
+}
+.roi-annual-box span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(245, 241, 230, 0.82);
+}
+.roi-annual-box strong {
+  font-family: var(--f-display);
+  font-size: 1.38rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f4d180;
+}
+.roi-annual-box.is-neg { background: rgba(226, 89, 68, 0.12); border-color: rgba(226, 89, 68, 0.4); }
+.roi-annual-box.is-neg strong { color: #e27864; }
+
+/* 12-Month Cumulative Profit Curve */
+.roi-curve-wrap {
+  margin-top: 1.05rem;
+  padding: 0.8rem 0.9rem 0.65rem;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.roi-curve__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: rgba(245, 241, 230, 0.68);
+  margin-bottom: 0.55rem;
+}
+.roi-curve__top strong { color: #8fc39a; font-variant-numeric: tabular-nums; }
+.roi-curve__top strong.is-neg { color: #e27864; }
+.roi-curve {
+  height: 68px;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+  align-items: end;
+}
+.roi-cbar {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+}
+.roi-cbar i {
+  width: 100%;
+  height: var(--h, 20%);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, #8fc39a, rgba(90, 163, 109, 0.3));
+  transition: height 0.3s var(--ease);
+}
+.roi-cbar.is-be i {
+  background: linear-gradient(180deg, #f4d180, rgba(207, 161, 75, 0.45));
+  box-shadow: 0 0 10px rgba(244, 209, 128, 0.45);
+}
+.roi-cbar.is-neg i {
+  background: linear-gradient(180deg, #e27864, rgba(226, 89, 68, 0.32));
+}
+.roi-cbar em {
+  font-style: normal;
+  font-size: 0.54rem;
+  color: rgba(245, 241, 230, 0.46);
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 900px) {
+  .roi-sim { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 540px) {
+  .roi-mod__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+
 
 
 
