@@ -7020,6 +7020,44 @@ p, li { text-wrap: pretty; }
   .ax-sim__line i { top: 0; }
 }
 
+/* Starting-at Price Prefix & Multi-Location Modal Pills */
+.pr-from {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-bottom: 0.12rem;
+}
+.pr-card--featured .pr-from { color: #f4d180; }
+.exp-lbl {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+}
+.exp-locs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.exp-loc {
+  padding: 0.58rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.exp-loc:hover { border-color: var(--ink); }
+.exp-loc.is-on { background: #141713; border-color: #141713; color: #f5f1e6; }
+
+
 
 
 

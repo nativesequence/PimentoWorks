@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-37" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-41" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -974,7 +974,7 @@
               </div>
               <h3>Foundation Sprint</h3>
               <p class="pr-sub">Fix the leaks, verify tracking, and switch cleanly in 14 days.</p>
-              <p class="plan-card__price pr-price"><strong>$2,500-$4,500</strong> <span>one-time</span></p>
+              <p class="plan-card__price pr-price"><span class="pr-from">Starting at</span> <strong>$2,500</strong> <span>one-time</span></p>
               <ul class="pr-list">
                 <li>Fix wrong listings &amp; Google categories</li>
                 <li>Mobile speed, tap-to-call &amp; conversion UX</li>
@@ -991,7 +991,7 @@
               </div>
               <h3>Growth</h3>
               <p class="pr-sub">Your full local growth engine, managed weekly with L2 sign-off.</p>
-              <p class="plan-card__price pr-price"><strong>$2,500-$4,500</strong><span>/mo</span></p>
+              <p class="plan-card__price pr-price"><span class="pr-from">Starting at</span> <strong>$2,500</strong><span>/mo</span></p>
               <ul class="pr-list">
                 <li>Maps, Local SEO &amp; AI search (GEO)</li>
                 <li>Website care, CRO &amp; paid ad management</li>
@@ -1003,23 +1003,23 @@
 
             <article class="plan-card pr-card">
               <div class="pr-card__top">
-                <span class="plan-card__k pr-k">Step 2 &middot; 2 to 5 locations</span>
+                <span class="plan-card__k pr-k">Step 2 &middot; 2+ locations</span>
                 <span class="pr-pill">Multi-location</span>
               </div>
               <h3>Expansion</h3>
               <p class="pr-sub">Everything in Growth scaled across territories with location rollups.</p>
-              <p class="plan-card__price pr-price"><strong>$5,000-$8,500+</strong><span>/mo</span></p>
+              <p class="plan-card__price pr-price"><strong>Custom scope</strong> <span>by location</span></p>
               <ul class="pr-list">
                 <li>Everything in Growth, scaled per location</li>
                 <li>Dedicated location pages &amp; GBP management</li>
                 <li>Per-location cost-per-booking rollups</li>
                 <li>All 22 safe Layer A + Layer B workflows included</li>
               </ul>
-              <button type="button" class="pr-cta" data-open-book>Scope multi-location call &rarr;</button>
+              <button type="button" class="pr-cta" id="expansionOpenBtn" aria-haspopup="dialog" aria-controls="expansionDialog">Request a custom quote &rarr;</button>
             </article>
           </div>
           <p class="pricing-note pr-note">
-            6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint for Growth clients: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
+            Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
           </p>
         </div>
 
@@ -1458,6 +1458,66 @@
     </div>
   </dialog>
 
+  <dialog class="scope-dialog" id="expansionDialog" aria-labelledby="expansionDialogTitle">
+    <div class="scope-dialog__head">
+      <div>
+        <p class="book-dialog__k">Multi-Location Expansion</p>
+        <h2 class="book-dialog__title" id="expansionDialogTitle">Request a custom quote</h2>
+      </div>
+      <button type="button" class="book-dialog__close" id="expansionCloseBtn" aria-label="Close multi-location scoping dialog">&times;</button>
+    </div>
+
+    <div class="scope-dialog__body">
+      <form class="scope-form" id="expansionForm" novalidate>
+        <div>
+          <span class="exp-lbl">How many locations?</span>
+          <div class="exp-locs" role="group" aria-label="Number of locations">
+            <button type="button" class="exp-loc is-on" data-exp-loc="2-3 locations" aria-pressed="true">2-3 locations</button>
+            <button type="button" class="exp-loc" data-exp-loc="4-5 locations" aria-pressed="false">4-5 locations</button>
+            <button type="button" class="exp-loc" data-exp-loc="6+ locations (Enterprise)" aria-pressed="false">6+ locations</button>
+          </div>
+        </div>
+        <div class="scope-form__row">
+          <label class="ffield">
+            <span>Primary trade</span>
+            <select id="expTrade">
+              <option value="Home services and trades">Home services &amp; trades</option>
+              <option value="Dental, medical and wellness">Dental, medical &amp; wellness</option>
+              <option value="Food, retail and local shops">Food, retail &amp; local shops</option>
+              <option value="Law, real estate or professional">Law, real estate &amp; professional</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label class="ffield">
+            <span>Website or business name</span>
+            <input type="text" id="expSite" placeholder="yourbusiness.com" required />
+          </label>
+        </div>
+        <div class="scope-form__row">
+          <label class="ffield">
+            <span>Work email</span>
+            <input type="email" id="expEmail" placeholder="you@business.com" autocomplete="email" required />
+          </label>
+          <label class="ffield">
+            <span>Notes <small>Optional</small></span>
+            <input type="text" id="expNotes" placeholder="Markets, CRM, or timeline" />
+          </label>
+        </div>
+        <div class="ts" data-turnstile-slot></div>
+        <p class="f-err" id="expErr" role="alert"></p>
+        <button type="submit" class="btn btn--pimento btn--block" id="expSubmit"><span>Send my custom scope request</span></button>
+      </form>
+
+      <div class="scope-done" id="expansionDone" hidden>
+        <h3>Scope request received.</h3>
+        <p id="expDoneMsg">We received your multi-location details and will reply with a custom scope and per-location breakdown within 1 business day.</p>
+        <button type="button" class="btn btn--ink btn--block" data-book-open>
+          <span>Or book 30 minutes with Christian</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
   <button type="button" class="btt-btn" id="backToTop" aria-label="Jump to top" hidden>
     <svg class="btt-ring" viewBox="0 0 44 44" aria-hidden="true">
       <circle class="btt-ring__bg" cx="22" cy="22" r="19" />
@@ -1466,6 +1526,6 @@
     <svg class="btt-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-5 5 5-5 5 5" /></svg>
   </button>
 
-  <script src="./app.js?v=20261208-40" defer></script>
+  <script src="./app.js?v=20261208-41" defer></script>
 </body>
 </html>

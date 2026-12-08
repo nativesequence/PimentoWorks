@@ -2129,6 +2129,92 @@
     });
     syncScrollChrome();
   }
+
+  /* ---------- Multi-Location Expansion Scoping Modal (#expansionDialog) ---------- */
+  const expDialog = $('#expansionDialog');
+  const expOpenBtn = $('#expansionOpenBtn');
+  const expCloseBtn = $('#expansionCloseBtn');
+  const expForm = $('#expansionForm');
+  const expDone = $('#expansionDone');
+  const expErr = $('#expErr');
+  if (expDialog && expOpenBtn && expForm) {
+    let selectedLocs = '2-3 locations';
+    const locBtns = $$('[data-exp-loc]', expDialog);
+    locBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedLocs = btn.dataset.expLoc;
+        locBtns.forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      });
+    });
+
+    expOpenBtn.addEventListener('click', () => {
+      expForm.hidden = false;
+      if (expDone) expDone.hidden = true;
+      if (expErr) expErr.textContent = '';
+      expDialog.showModal();
+      mountTurnstile(expForm, 'light');
+    });
+    expCloseBtn?.addEventListener('click', () => expDialog.close());
+    expDialog.addEventListener('click', (e) => {
+      if (e.target === expDialog) expDialog.close();
+    });
+
+    expForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const site = $('#expSite')?.value.trim() || '';
+      const email = $('#expEmail')?.value.trim() || '';
+      const trade = $('#expTrade')?.value || '';
+      const extra = $('#expNotes')?.value.trim() || '';
+      if (site.length < 2) {
+        if (expErr) expErr.textContent = 'Please enter your website or business name.';
+        $('#expSite')?.focus();
+        return;
+      }
+      if (!okEmail(email)) {
+        if (expErr) expErr.textContent = 'Please enter a valid work email.';
+        $('#expEmail')?.focus();
+        return;
+      }
+      if (expErr) expErr.textContent = '';
+      const notes = [
+        `Locations: ${selectedLocs}`,
+        `Trade: ${trade}`,
+        extra ? `Notes: ${extra}` : ''
+      ].filter(Boolean).join(' | ');
+
+      const btn = $('#expSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await postLead({
+          business: site,
+          website: site.includes('.') ? site : '',
+          email,
+          notes,
+          source: 'pricing-expansion-scope'
+        }, expForm);
+        if (!res.ok) {
+          if (expErr) expErr.textContent = res.error || 'Complete the quick check above and try again.';
+          if (btn) btn.disabled = false;
+          return;
+        }
+        expForm.hidden = true;
+        if (expDone) {
+          expDone.hidden = false;
+          const dm = $('#expDoneMsg');
+          if (dm) dm.textContent = `Sent your ${selectedLocs} scope request (${trade}) for ${site} to Christian. We will reply to ${email} within 1 business day.`;
+        }
+      } catch {
+        if (expErr) expErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
 })();
+
 
 
