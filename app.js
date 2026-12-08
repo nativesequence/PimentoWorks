@@ -1614,12 +1614,29 @@
         return;
       }
 
-      const flowNodes = (w) => {
-        const cat = w.category;
-        const n1 = cat.includes('Speed') ? 'New Lead' : cat.includes('Estimate') ? 'Open Quote' : cat.includes('Review') ? 'New Review' : cat.includes('Field') ? 'Job Signal' : cat.includes('Guardrails') ? '24/7 Probe' : 'CRM Data';
-        const n2 = w.authority === 'L2_PREPARE' ? '1-Click OK' : w.authority === 'L3_EXECUTE' ? '$0 Policy' : w.authorityBadge.includes('CRM') ? 'CRM Rail' : w.authority === 'L0_OBSERVE' ? 'Watchdog' : 'L1 Triage';
-        const n3 = cat.includes('Speed') ? 'Team Alert' : cat.includes('Estimate') ? 'CRM Queue' : cat.includes('Review') ? 'GBP / CRM' : cat.includes('Field') ? 'Maps & AI' : cat.includes('Guardrails') ? 'Protected' : 'Brief';
-        return [n1, n2, n3];
+      const WORKFLOW_SIMS = {
+        'auto-01': { tTitle: 'New form submitted', tMeta: 'AC Repair · Zip 30030', aTitle: 'Staff email & Slack sent', aMeta: 'Delivered in 6s · Google Maps', badge: 'Sent' },
+        'auto-02': { tTitle: 'Web booking submitted', tMeta: 'Sarah M. · GCLID captured', aTitle: 'Synced to Jobber CRM', aMeta: '0 duplicates · Source tagged', badge: 'Synced' },
+        'auto-03': { tTitle: '7:30 AM weekday schedule', tMeta: '4 overnight leads & voicemails', aTitle: 'Priority call sheet emailed', aMeta: 'Ranked by ticket & zip', badge: 'Emailed' },
+        'auto-04': { tTitle: 'Ad call unanswered (25s)', tMeta: 'Google Ads · Emergency HVAC', aTitle: 'Backup dispatcher alerted', aMeta: 'Campaign source attached', badge: 'Alerted' },
+        'auto-05': { tTitle: 'Open quote idle 7 days', tMeta: '$4,800 install estimate', aTitle: 'Follow-up draft queued', aMeta: 'Waiting for 1-click L2 OK', badge: '1-Click OK' },
+        'auto-06': { tTitle: 'High-ticket quote idle 72h', tMeta: '$14,200 roof replacement', aTitle: 'Owner escalation sent', aMeta: 'Margin tier + days elapsed', badge: 'Escalated' },
+        'auto-07': { tTitle: 'Foundation Sprint setup', tMeta: 'Jobber / ServiceTitan connected', aTitle: 'Native CRM reminders live', aMeta: 'Booking & arrival alerts on', badge: 'Active' },
+        'auto-08': { tTitle: 'Appointment confirmed', tMeta: 'Tomorrow 9:00 AM window', aTitle: 'Prep checklist fired in CRM', aMeta: 'HIPAA / CRM-native rail', badge: 'Sent' },
+        'auto-09': { tTitle: 'Invoice marked paid', tMeta: 'Job #4812 · Tech Marcus', aTitle: 'CRM review request sent', aMeta: 'Paired with crew QR card', badge: 'Triggered' },
+        'auto-10': { tTitle: 'New 5-star Google review', tMeta: '"Fast repair, upfront price"', aTitle: 'Localized reply drafted', aMeta: 'Non-PHI safe · 1-click send', badge: '1-Click OK' },
+        'auto-11': { tTitle: '2-star review detected', tMeta: 'Google Business Profile', aTitle: 'Calm draft + call script sent', aMeta: 'Manager alerted in 2 min', badge: 'Escalated' },
+        'auto-12': { tTitle: 'Friday review rollup', tMeta: '9 new 5-star reviews', aTitle: 'Tech leaderboard emailed', aMeta: 'Marcus (4) · Elena (3) · Sam (2)', badge: 'Emailed' },
+        'auto-13': { tTitle: 'Tech drops job photo', tMeta: 'New heat pump install · Decatur', aTitle: 'EXIF stripped · GBP post ready', aMeta: 'Queued for 1-click publish', badge: '1-Click OK' },
+        'auto-14': { tTitle: '95°F heatwave forecast', tMeta: 'Local weather trigger', aTitle: 'Seasonal GBP offer staged', aMeta: 'Hero banner + FAQ schema', badge: 'Staged' },
+        'auto-15': { tTitle: 'Weekly 5x5 & AI check', tMeta: '25 pins + 5 AI models', aTitle: 'Rank shift report logged', aMeta: '+3 Top-3 pins · Cited in Claude', badge: 'Logged' },
+        'auto-16': { tTitle: '24/7 health probe runs', tMeta: 'SSL, speed & contact form', aTitle: 'Site & form verified 200 OK', aMeta: 'Instant alert if anything drops', badge: 'Verified' },
+        'auto-17': { tTitle: 'Post-deploy tag audit', tMeta: 'GA4 + GTM + Call pool', aTitle: 'Conversion tags verified', aMeta: 'Zero dropped tracking events', badge: 'Verified' },
+        'auto-18': { tTitle: 'GBP hours edit suggested', tMeta: 'External user edit flagged', aTitle: 'Rollback snapshot queued', aMeta: '1-click restore original hours', badge: 'Shielded' },
+        'auto-19': { tTitle: 'Weekly search-term audit', tMeta: '18 DIY & out-of-area clicks', aTitle: 'Negative keywords applied', aMeta: '$0 spend delta · Rollback ready', badge: 'Cleaned' },
+        'auto-20': { tTitle: 'Dispatch board 92% full', tMeta: 'Only 2 open slots this week', aTitle: 'Ad pacing shift proposed', aMeta: 'Focus budget on high-margin jobs', badge: '1-Click OK' },
+        'auto-21': { tTitle: 'Read-only CRM export', tMeta: 'Collected revenue matched', aTitle: 'True cost/job updated', aMeta: 'Maps $14/job · Ads $41/job', badge: 'Synced' },
+        'auto-22': { tTitle: 'Monday 8:00 AM trigger', tMeta: 'Weekly Ledger + ad spend', aTitle: '2-min owner brief emailed', aMeta: 'Shipped work + booked jobs', badge: 'Emailed' }
       };
 
       autoGrid.innerHTML = list.map((w) => {
@@ -1629,7 +1646,7 @@
           ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
         const picked = shortlist.has(w.id);
-        const [n1, n2, n3] = flowNodes(w);
+        const sim = WORKFLOW_SIMS[w.id] || { tTitle: w.trigger, tMeta: w.category, aTitle: w.outcome, aMeta: w.authorityBadge, badge: 'Done' };
         return `
           <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
             <div class="auto-card__top ax-card__top">
@@ -1641,12 +1658,24 @@
             </div>
             <h4>${w.title}</h4>
             <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <div class="ax-flow" aria-hidden="true">
-              <span class="ax-fn ax-fn--1">${n1}</span>
-              <span class="ax-wire ax-wire--1"><i></i></span>
-              <span class="ax-fn ax-fn--2">${n2}</span>
-              <span class="ax-wire ax-wire--2"><i></i></span>
-              <span class="ax-fn ax-fn--3">${n3}</span>
+            <div class="ax-sim" aria-hidden="true">
+              <div class="ax-ev ax-ev--trig">
+                <span class="ax-ev__dot"></span>
+                <div class="ax-ev__txt">
+                  <strong>${sim.tTitle}</strong>
+                  <small>${sim.tMeta}</small>
+                </div>
+                <span class="ax-ev__cue">Hover</span>
+              </div>
+              <div class="ax-sim__line"><i></i></div>
+              <div class="ax-ev ax-ev--act">
+                <span class="ax-ev__chk">&#10003;</span>
+                <div class="ax-ev__txt">
+                  <strong>${sim.aTitle}</strong>
+                  <small>${sim.aMeta}</small>
+                </div>
+                <span class="ax-ev__badge">${sim.badge}</span>
+              </div>
             </div>
             <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
             <div class="ax-pipe" hidden>
