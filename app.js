@@ -1614,29 +1614,117 @@
         return;
       }
 
-      const WORKFLOW_SIMS = {
-        'auto-01': { tTitle: 'New form submitted', tMeta: 'AC Repair · Zip 30030', aTitle: 'Staff email & Slack sent', aMeta: 'Delivered in 6s · Google Maps', badge: 'Sent' },
-        'auto-02': { tTitle: 'Web booking submitted', tMeta: 'Sarah M. · GCLID captured', aTitle: 'Synced to Jobber CRM', aMeta: '0 duplicates · Source tagged', badge: 'Synced' },
-        'auto-03': { tTitle: '7:30 AM weekday schedule', tMeta: '4 overnight leads & voicemails', aTitle: 'Priority call sheet emailed', aMeta: 'Ranked by ticket & zip', badge: 'Emailed' },
-        'auto-04': { tTitle: 'Ad call unanswered (25s)', tMeta: 'Google Ads · Emergency HVAC', aTitle: 'Backup dispatcher alerted', aMeta: 'Campaign source attached', badge: 'Alerted' },
-        'auto-05': { tTitle: 'Open quote idle 7 days', tMeta: '$4,800 install estimate', aTitle: 'Follow-up draft queued', aMeta: 'Waiting for 1-click L2 OK', badge: '1-Click OK' },
-        'auto-06': { tTitle: 'High-ticket quote idle 72h', tMeta: '$14,200 roof replacement', aTitle: 'Owner escalation sent', aMeta: 'Margin tier + days elapsed', badge: 'Escalated' },
-        'auto-07': { tTitle: 'Foundation Sprint setup', tMeta: 'Jobber / ServiceTitan connected', aTitle: 'Native CRM reminders live', aMeta: 'Booking & arrival alerts on', badge: 'Active' },
-        'auto-08': { tTitle: 'Appointment confirmed', tMeta: 'Tomorrow 9:00 AM window', aTitle: 'Prep checklist fired in CRM', aMeta: 'HIPAA / CRM-native rail', badge: 'Sent' },
-        'auto-09': { tTitle: 'Invoice marked paid', tMeta: 'Job #4812 · Tech Marcus', aTitle: 'CRM review request sent', aMeta: 'Paired with crew QR card', badge: 'Triggered' },
-        'auto-10': { tTitle: 'New 5-star Google review', tMeta: '"Fast repair, upfront price"', aTitle: 'Localized reply drafted', aMeta: 'Non-PHI safe · 1-click send', badge: '1-Click OK' },
-        'auto-11': { tTitle: '2-star review detected', tMeta: 'Google Business Profile', aTitle: 'Calm draft + call script sent', aMeta: 'Manager alerted in 2 min', badge: 'Escalated' },
-        'auto-12': { tTitle: 'Friday review rollup', tMeta: '9 new 5-star reviews', aTitle: 'Tech leaderboard emailed', aMeta: 'Marcus (4) · Elena (3) · Sam (2)', badge: 'Emailed' },
-        'auto-13': { tTitle: 'Tech drops job photo', tMeta: 'New heat pump install · Decatur', aTitle: 'EXIF stripped · GBP post ready', aMeta: 'Queued for 1-click publish', badge: '1-Click OK' },
-        'auto-14': { tTitle: '95°F heatwave forecast', tMeta: 'Local weather trigger', aTitle: 'Seasonal GBP offer staged', aMeta: 'Hero banner + FAQ schema', badge: 'Staged' },
-        'auto-15': { tTitle: 'Weekly 5x5 & AI check', tMeta: '25 pins + 5 AI models', aTitle: 'Rank shift report logged', aMeta: '+3 Top-3 pins · Cited in Claude', badge: 'Logged' },
-        'auto-16': { tTitle: '24/7 health probe runs', tMeta: 'SSL, speed & contact form', aTitle: 'Site & form verified 200 OK', aMeta: 'Instant alert if anything drops', badge: 'Verified' },
-        'auto-17': { tTitle: 'Post-deploy tag audit', tMeta: 'GA4 + GTM + Call pool', aTitle: 'Conversion tags verified', aMeta: 'Zero dropped tracking events', badge: 'Verified' },
-        'auto-18': { tTitle: 'GBP hours edit suggested', tMeta: 'External user edit flagged', aTitle: 'Rollback snapshot queued', aMeta: '1-click restore original hours', badge: 'Shielded' },
-        'auto-19': { tTitle: 'Weekly search-term audit', tMeta: '18 DIY & out-of-area clicks', aTitle: 'Negative keywords applied', aMeta: '$0 spend delta · Rollback ready', badge: 'Cleaned' },
-        'auto-20': { tTitle: 'Dispatch board 92% full', tMeta: 'Only 2 open slots this week', aTitle: 'Ad pacing shift proposed', aMeta: 'Focus budget on high-margin jobs', badge: '1-Click OK' },
-        'auto-21': { tTitle: 'Read-only CRM export', tMeta: 'Collected revenue matched', aTitle: 'True cost/job updated', aMeta: 'Maps $14/job · Ads $41/job', badge: 'Synced' },
-        'auto-22': { tTitle: 'Monday 8:00 AM trigger', tMeta: 'Weekly Ledger + ad spend', aTitle: '2-min owner brief emailed', aMeta: 'Shipped work + booked jobs', badge: 'Emailed' }
+      const WORKFLOW_SCENES = {
+        'auto-01': { url: 'peachtreehvac.com/repair', s1Label: 'Customer Form', s2Label: 'Routed in 6s', brand: 'Peachtree Comfort HVAC', pill: 'Same-Day', chip: 'AC Not Cooling', fieldLbl: 'Zip:', fieldVal: '30030', fieldOk: 'In Area', btn: 'Request Service', n1Ico: '#', n1Title: '#dispatch-leads · New AC Lead', n1Sub: 'Zip 30030 (In Area) · Google Maps', n1Tag: '6s', n2Ico: '✉', n2Title: 'To: dispatch@peachtreehvac.com', n2Sub: 'New Same-Day AC Lead · Call now', n2Tag: 'Sent' },
+        'auto-02': { url: 'peachtreehvac.com/book', s1Label: 'Web Booking', s2Label: 'CRM Synced', brand: 'Online Booking Request', pill: 'GCLID Tagged', chip: 'Heat Pump', fieldLbl: 'Lead:', fieldVal: 'Sarah M.', fieldOk: 'Verified', btn: 'Confirm Request', n1Ico: 'J', n1Title: 'Jobber CRM · New Request Created', n1Sub: 'Sarah M. · GCLID + Source attached', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Dedupe Guard · 0 Duplicates', n2Sub: 'Matched to existing customer record', n2Tag: 'Clean' },
+        'auto-03': { url: '7:30 AM Daily Schedule', s1Label: 'Overnight Queue', s2Label: 'Sheet Emailed', brand: 'Overnight Lead Rollup', pill: '4 Leads', chip: '$4,800 Install', fieldLbl: 'Top Zip:', fieldVal: '30030', fieldOk: 'High Margin', btn: 'Build Call Sheet', n1Ico: '✉', n1Title: '7:30 AM Priority Call Sheet', n1Sub: '4 overnight leads ranked by margin & zip', n1Tag: '7:30 AM', n2Ico: '★', n2Title: '#1 Call: Emergency AC Install', n2Sub: 'Submitted 11:14 PM · Zip 30030', n2Tag: 'Top Pick' },
+        'auto-04': { url: 'Call Tracking · Google Ads', s1Label: 'Missed Ad Call', s2Label: 'Escalated', brand: 'Inbound Paid Ad Call', pill: 'Google Ads', chip: 'No Answer 25s', fieldLbl: 'Keyword:', fieldVal: 'ac repair', fieldOk: 'Logged', btn: 'Alert Backup', n1Ico: '!', n1Title: 'Backup Dispatcher Alerted', n1Sub: 'Paid ad call missed · Campaign attached', n1Tag: 'Instant', n2Ico: '☎', n2Title: 'Human Callback Queued', n2Sub: 'Zero SMS spam bots · Real staff calls back', n2Tag: 'Safe' },
+        'auto-05': { url: 'Jobber · Open Estimates', s1Label: 'Quote Watch', s2Label: '1-Click OK', brand: 'Open Estimate Watchdog', pill: 'Idle 7 Days', chip: '$4,800 Quote', fieldLbl: 'Status:', fieldVal: 'Unopened', fieldOk: 'Flagged', btn: 'Queue L2 Draft', n1Ico: 'L2', n1Title: 'Growth Room · Approval Ready', n1Sub: 'Calm check-in drafted for $4,800 quote', n1Tag: '1-Click OK', n2Ico: 'J', n2Title: 'Sends Only After Owner Sign-Off', n2Sub: 'Logs directly inside your Jobber rail', n2Tag: 'Protected' },
+        'auto-06': { url: 'Pipeline · High-Ticket', s1Label: 'Major Install', s2Label: 'Owner Alerted', brand: 'High-Ticket Stall Watch', pill: 'Idle 72h', chip: '$14,200 Roof', fieldLbl: 'Tier:', fieldVal: 'High Margin', fieldOk: 'Priority', btn: 'Ping Owner', n1Ico: '★', n1Title: 'Direct Owner Escalation', n1Sub: '$14,200 roof quote idle 72h · High margin', n1Tag: 'Priority', n2Ico: '☎', n2Title: 'High-Trust Follow-Up Ready', n2Sub: 'Full estimate history attached', n2Tag: 'Sent' },
+        'auto-07': { url: 'CRM Native Activation', s1Label: 'Foundation Setup', s2Label: 'Rails Active', brand: 'Your Own CRM Rails', pill: 'Jobber / ST', chip: 'Online Booking', fieldLbl: 'Alerts:', fieldVal: 'Arrival + Quote', fieldOk: 'Native', btn: 'Activate Rails', n1Ico: '✓', n1Title: 'Native CRM Booking Active', n1Sub: 'Uses software you already pay for', n1Tag: 'Live', n2Ico: '✓', n2Title: 'Arrival & Quote Reminders On', n2Sub: '100% client-owned credentials', n2Tag: 'Yours' },
+        'auto-08': { url: 'CRM Appointment Rail', s1Label: 'Booked Visit', s2Label: 'Prep Sent', brand: 'Confirmed Visit #4819', pill: 'Tomorrow 9 AM', chip: 'Tech Assigned', fieldLbl: 'Rail:', fieldVal: 'CRM / Dentrix', fieldOk: 'Compliant', btn: 'Send Checklist', n1Ico: '✓', n1Title: 'Prep Checklist Fired in CRM', n1Sub: 'Clear window + arrival prep sent', n1Tag: 'Sent', n2Ico: '✓', n2Title: 'No-Show Risk Reduced', n2Sub: 'HIPAA-safe & CRM-native rail', n2Tag: 'Verified' },
+        'auto-09': { url: 'Invoice Paid · Job #4812', s1Label: 'Job Complete', s2Label: 'Review Asked', brand: 'Paid Invoice Trigger', pill: 'Tech Marcus', chip: '5-Star QR', fieldLbl: 'Status:', fieldVal: 'Paid $1,140', fieldOk: 'Verified', btn: 'Fire CRM Request', n1Ico: '★', n1Title: 'CRM Review Request Sent', n1Sub: 'Native Jobber / Housecall Pro email', n1Tag: 'Triggered', n2Ico: 'QR', n2Title: 'Paired With Crew QR Card', n2Sub: 'Steady monthly 5-star review velocity', n2Tag: 'Active' },
+        'auto-10': { url: 'Google Business Profile', s1Label: 'New 5★ Review', s2Label: '1-Click OK', brand: '★★★★★ · Google Review', pill: 'Just Now', chip: 'Non-PHI Safe', fieldLbl: 'Text:', fieldVal: '"Fast & fair"', fieldOk: 'Verified', btn: 'Draft Reply', n1Ico: 'L2', n1Title: 'Localized Reply Drafted', n1Sub: 'Non-confirming HIPAA-safe wording', n1Tag: '1-Click OK', n2Ico: 'G', n2Title: 'Posts Only On Your Approval', n2Sub: '100% authentic owner reply cadence', n2Tag: 'Ready' },
+        'auto-11': { url: 'Reputation Guardrail', s1Label: '2★ Alert', s2Label: 'Escalated', brand: '★★☆☆☆ · Low-Star Alert', pill: '2 Min SLA', chip: 'Calm Draft', fieldLbl: 'Action:', fieldVal: 'Manager Call', fieldOk: 'Urgent', btn: 'Prepare Recovery', n1Ico: '!', n1Title: 'Manager Escalation Sent', n1Sub: 'Private recovery call script attached', n1Tag: '2 Min', n2Ico: 'L2', n2Title: 'Calm Public Reply Drafted', n2Sub: 'Awaiting owner 1-click approval', n2Tag: '1-Click OK' },
+        'auto-12': { url: 'Friday Weekly Rollup', s1Label: 'Review Tally', s2Label: 'Digest Sent', brand: '5-Star Crew Shout-Outs', pill: '9 New Reviews', chip: 'Marcus (4)', fieldLbl: 'Runner-up:', fieldVal: 'Elena (3)', fieldOk: 'Verified', btn: 'Email Digest', n1Ico: '★', n1Title: 'Crew Leaderboard Emailed', n1Sub: 'Marcus (4) · Elena (3) · Sam (2)', n1Tag: 'Friday', n2Ico: '$', n2Title: 'Ready For Monthly Spiffs', n2Sub: 'Zero manual spreadsheet counting', n2Tag: 'Emailed' },
+        'auto-13': { url: 'Field Photo Pipeline', s1Label: 'Job Photo Drop', s2Label: 'GBP Queued', brand: 'IMG_4029.jpg · Heat Pump', pill: 'Decatur', chip: 'Strip EXIF/PII', fieldLbl: 'Privacy:', fieldVal: 'GPS Cleared', fieldOk: 'Clean', btn: 'Queue GBP Post', n1Ico: 'G', n1Title: 'Neighborhood GBP Post Ready', n1Sub: 'EXIF GPS & license plates stripped', n1Tag: '1-Click OK', n2Ico: 'AI', n2Title: 'Project Card + Social Staged', n2Sub: 'Fresh Map Pack & AI proof weekly', n2Tag: 'Queued' },
+        'auto-14': { url: 'Local Weather & Demand', s1Label: '95°F Forecast', s2Label: 'Offer Staged', brand: 'Peak Demand Trigger', pill: 'Heatwave', chip: 'Same-Day AC', fieldLbl: 'Schema:', fieldVal: 'FAQ + Offer', fieldOk: 'Ready', btn: 'Stage Campaign', n1Ico: 'L2', n1Title: 'Seasonal GBP Offer Staged', n1Sub: 'Hero banner + FAQ schema prepared', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Live Weeks Before Rivals', n2Sub: 'Publishes only when you click OK', n2Tag: 'Ready' },
+        'auto-15': { url: '5x5 Grid & AI Radar', s1Label: 'Weekly Scan', s2Label: 'Shift Logged', brand: 'Map Pack + 5 AI Models', pill: '25 Grid Pins', chip: '+3 Top-3 Pins', fieldLbl: 'AI Cited:', fieldVal: 'Claude + GPT', fieldOk: 'Up 2/5', btn: 'Log Evidence', n1Ico: '◎', n1Title: 'Map Pack Shift Logged', n1Sub: '4/25 -> 7/25 Top-3 intersections', n1Tag: 'Logged', n2Ico: 'AI', n2Title: '5-Surface AI Citation Check', n2Sub: 'ChatGPT, Claude, Gemini, Perplexity, Google', n2Tag: 'Audited' },
+        'auto-16': { url: '24/7 Site Health Probe', s1Label: 'Live Check', s2Label: '200 OK', brand: 'Uptime, SSL & Forms', pill: 'Every 5 Min', chip: 'SSL Valid', fieldLbl: 'LCP:', fieldVal: '0.9s Mobile', fieldOk: 'Fast', btn: 'Verify Form', n1Ico: '✓', n1Title: 'Site & Form Verified 200 OK', n1Sub: 'SSL, speed, and form routing healthy', n1Tag: '200 OK', n2Ico: '!', n2Title: 'Instant Alert If Anything Drops', n2Sub: 'Catches silent broken forms in minutes', n2Tag: '24/7' },
+        'auto-17': { url: 'Tag Integrity Monitor', s1Label: 'Tag Audit', s2Label: 'Verified', brand: 'GA4 + GTM + Call Pool', pill: 'Post-Deploy', chip: 'GA4 Active', fieldLbl: 'Calls:', fieldVal: 'DNI Verified', fieldOk: '100%', btn: 'Run Tag Check', n1Ico: '✓', n1Title: 'All Conversion Tags Healthy', n1Sub: 'GA4, GTM, and call-tracking intact', n1Tag: 'Verified', n2Ico: '✓', n2Title: 'Zero Blind Attribution Weeks', n2Sub: 'Instant alert if any tag drops', n2Tag: 'Guarded' },
+        'auto-18': { url: 'GBP Rollback Shield', s1Label: 'Edit Flagged', s2Label: 'Shielded', brand: 'Unauthorized GBP Edit', pill: 'Hours Changed', chip: 'Flagged', fieldLbl: 'Backup:', fieldVal: 'JSON Snapshot', fieldOk: 'Saved', btn: 'Queue Rollback', n1Ico: '!', n1Title: 'Profile Tampering Flagged', n1Sub: 'External hours/category edit caught', n1Tag: 'Alert', n2Ico: '↺', n2Title: '1-Click JSON Rollback Ready', n2Sub: 'Restores verified profile instantly', n2Tag: 'Shielded' },
+        'auto-19': { url: 'Google Ads Hygiene', s1Label: 'Waste Audit', s2Label: 'Cleaned', brand: 'Weekly Search-Term Sweep', pill: '$0 Spend Delta', chip: '18 DIY Clicks', fieldLbl: 'Action:', fieldVal: 'Add Negatives', fieldOk: 'Policy OK', btn: 'Apply Negatives', n1Ico: '✓', n1Title: '18 Wasted Terms Blocked', n1Sub: 'DIY, job seekers & out-of-area filtered', n1Tag: 'Cleaned', n2Ico: '↺', n2Title: '$0 Delta · Rollback Logged', n2Sub: 'Every change recorded in Ledger', n2Tag: 'Logged' },
+        'auto-20': { url: 'Capacity Ad Pacing', s1Label: '92% Full', s2Label: '1-Click OK', brand: 'Dispatch Board Watch', pill: '2 Open Slots', chip: 'Shift Budget', fieldLbl: 'Focus:', fieldVal: 'High-Margin', fieldOk: 'Capped', btn: 'Draft Rebalance', n1Ico: 'L2', n1Title: 'Ad Pacing Shift Proposed', n1Sub: 'Pause tune-ups -> push installs', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Spend Matches Crew Capacity', n2Sub: 'Never pay for jobs you cannot run', n2Tag: 'Aligned' },
+        'auto-21': { url: 'Read-Only CRM Sync', s1Label: 'Revenue Sync', s2Label: 'Matched', brand: 'Closed-Loop Attribution', pill: 'Read-Only', chip: 'Jobber / ST', fieldLbl: 'Result:', fieldVal: '44 Booked', fieldOk: 'Verified', btn: 'Sync Scorecard', n1Ico: '$', n1Title: 'True Cost/Booked Job Updated', n1Sub: 'Maps $14/job · Ads $41/job', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Read-Only · Zero Write-Back', n2Sub: 'HIPAA non-PHI compliant export', n2Tag: 'Safe' },
+        'auto-22': { url: 'Monday 8:00 AM Brief', s1Label: 'Weekly Brief', s2Label: 'Emailed', brand: '2-Min Owner Summary', pill: '0% Markup', chip: 'Shipped Work', fieldLbl: 'Ledger:', fieldVal: '6 Receipts', fieldOk: 'Verified', btn: 'Send Brief', n1Ico: '✉', n1Title: 'Monday Executive Brief Sent', n1Sub: 'Shipped work, booked jobs & spend split', n1Tag: '8:00 AM', n2Ico: '?', n2Title: 'Ask Pimento Citations Linked', n2Sub: 'Replaces 40-page agency fluff PDFs', n2Tag: '2 Min' }
+      };
+
+      const cardTimers = new WeakMap();
+      const clearCardTimers = (card) => {
+        const arr = cardTimers.get(card);
+        if (arr) { arr.forEach(clearTimeout); cardTimers.set(card, []); }
+      };
+
+      const resetCardScene = (card) => {
+        clearCardTimers(card);
+        const s = WORKFLOW_SCENES[card.dataset.workflowId];
+        if (!s) return;
+        $('.axs-s1', card)?.classList.remove('is-out');
+        $('.axs-s2', card)?.classList.remove('is-in');
+        $('.axs-chip', card)?.classList.remove('is-on');
+        $('.axs-in', card)?.classList.remove('is-focus');
+        const val = $('.axs-val', card);
+        if (val) val.textContent = '';
+        $('.axs-ok', card)?.classList.remove('is-on');
+        const btn = $('.axs-btn', card);
+        if (btn) { btn.classList.remove('is-press', 'is-sent'); btn.textContent = s.btn; }
+        const cur = $('.axs-cur', card);
+        if (cur) { cur.style.opacity = '0'; cur.style.transform = 'translate(185px, 84px)'; }
+        const cap = $('.axs-cap', card);
+        if (cap) cap.textContent = s.url;
+        const bdg = $('.axs-bdg', card);
+        if (bdg) bdg.textContent = s.s1Label;
+        const pf = $('.axs-pf', card);
+        if (pf) pf.style.width = '0%';
+      };
+
+      const playCardScene = (card) => {
+        resetCardScene(card);
+        const s = WORKFLOW_SCENES[card.dataset.workflowId];
+        if (!s) return;
+        const arr = [];
+        const at = (ms, fn) => arr.push(setTimeout(fn, ms));
+        cardTimers.set(card, arr);
+
+        const cur = $('.axs-cur', card);
+        const chip = $('.axs-chip', card);
+        const inp = $('.axs-in', card);
+        const val = $('.axs-val', card);
+        const ok = $('.axs-ok', card);
+        const btn = $('.axs-btn', card);
+        const s1 = $('.axs-s1', card);
+        const s2 = $('.axs-s2', card);
+        const bdg = $('.axs-bdg', card);
+        const pf = $('.axs-pf', card);
+
+        if (reduce) {
+          s1?.classList.add('is-out');
+          s2?.classList.add('is-in');
+          if (bdg) bdg.textContent = s.s2Label;
+          if (pf) pf.style.width = '100%';
+          return;
+        }
+
+        if (cur) cur.style.opacity = '1';
+        if (pf) pf.style.width = '15%';
+        at(180, () => { if (cur) cur.style.transform = 'translate(54px, 34px)'; });
+        at(520, () => { chip?.classList.add('is-on'); if (pf) pf.style.width = '34%'; });
+        at(760, () => {
+          if (cur) cur.style.transform = 'translate(88px, 68px)';
+          inp?.classList.add('is-focus');
+        });
+        const chars = s.fieldVal.split('');
+        chars.forEach((ch, idx) => {
+          at(980 + idx * 75, () => {
+            if (val) val.textContent += ch;
+            if (pf) pf.style.width = `${42 + Math.round(((idx + 1) / chars.length) * 20)}%`;
+          });
+        });
+        const afterType = 1080 + chars.length * 75;
+        at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(120px, 98px)'; });
+        at(afterType + 320, () => { btn?.classList.add('is-press'); if (pf) pf.style.width = '78%'; });
+        at(afterType + 460, () => {
+          btn?.classList.remove('is-press');
+          btn?.classList.add('is-sent');
+          if (btn) btn.textContent = `✓ ${s.s2Label}`;
+          if (cur) cur.style.opacity = '0';
+        });
+        at(afterType + 840, () => {
+          s1?.classList.add('is-out');
+          s2?.classList.add('is-in');
+          if (bdg) bdg.textContent = s.s2Label;
+          if (pf) pf.style.width = '100%';
+        });
       };
 
       autoGrid.innerHTML = list.map((w) => {
@@ -1646,7 +1734,7 @@
           ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
         const picked = shortlist.has(w.id);
-        const sim = WORKFLOW_SIMS[w.id] || { tTitle: w.trigger, tMeta: w.category, aTitle: w.outcome, aMeta: w.authorityBadge, badge: 'Done' };
+        const s = WORKFLOW_SCENES[w.id];
         return `
           <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
             <div class="auto-card__top ax-card__top">
@@ -1658,36 +1746,39 @@
             </div>
             <h4>${w.title}</h4>
             <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <div class="ax-sim" aria-hidden="true">
-              <div class="ax-ev ax-ev--trig">
-                <span class="ax-ev__dot"></span>
-                <div class="ax-ev__txt">
-                  <strong>${sim.tTitle}</strong>
-                  <small>${sim.tMeta}</small>
-                </div>
-                <span class="ax-ev__cue">Hover</span>
+            <div class="axs-stage" data-axs-play title="Hover or click to watch workflow run">
+              <div class="axs-bar">
+                <span class="axs-dots"><i></i><i></i><i></i></span>
+                <span class="axs-cap">${s.url}</span>
+                <span class="axs-st"><i></i><em class="axs-bdg">${s.s1Label}</em></span>
               </div>
-              <div class="ax-sim__line"><i></i></div>
-              <div class="ax-ev ax-ev--act">
-                <span class="ax-ev__chk">&#10003;</span>
-                <div class="ax-ev__txt">
-                  <strong>${sim.aTitle}</strong>
-                  <small>${sim.aMeta}</small>
+              <div class="axs-scene axs-s1">
+                <div class="axs-mf">
+                  <div class="axs-mf-h"><strong>${s.brand}</strong><span>${s.pill}</span></div>
+                  <div class="axs-mf-chips"><span class="axs-chip">${s.chip}</span><span class="axs-chip axs-chip--alt">Hover to run</span></div>
+                  <div class="axs-in"><span>${s.fieldLbl} <b class="axs-val"></b></span><em class="axs-ok">&#10003; ${s.fieldOk}</em></div>
+                  <div class="axs-btn">${s.btn}</div>
+                  <svg class="axs-cur" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3l7.2 17.2 2.4-6.4 6.4-2.4L4 3z" fill="#141713" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
                 </div>
-                <span class="ax-ev__badge">${sim.badge}</span>
               </div>
+              <div class="axs-scene axs-s2">
+                <div class="axs-notif axs-notif--1">
+                  <span class="axs-nico">${s.n1Ico}</span>
+                  <div><strong>${s.n1Title}</strong><small>${s.n1Sub}</small></div>
+                  <em>${s.n1Tag}</em>
+                </div>
+                <div class="axs-notif axs-notif--2">
+                  <span class="axs-nico axs-nico--g">${s.n2Ico}</span>
+                  <div><strong>${s.n2Title}</strong><small>${s.n2Sub}</small></div>
+                  <em class="is-g">${s.n2Tag}</em>
+                </div>
+              </div>
+              <div class="axs-pt"><i class="axs-pf"></i></div>
             </div>
             <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
-            <div class="ax-pipe" hidden>
-              <div class="ax-node">
-                <span class="ax-node__k">Trigger</span>
-                <p>${w.trigger}</p>
-              </div>
-              <span class="ax-pipe__arrow" aria-hidden="true">&darr;</span>
-              <div class="ax-node ax-node--act">
-                <span class="ax-node__k">Action</span>
-                <p>${w.action}</p>
-              </div>
+            <div class="ax-plain-details" hidden>
+              <p><strong>Trigger:</strong> ${w.trigger}</p>
+              <p><strong>Action:</strong> ${w.action}</p>
             </div>
             <div class="ax-card__foot">
               <button type="button" class="ax-details-btn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
@@ -1699,13 +1790,19 @@
         `;
       }).join('');
 
+      $$('.ax-card', autoGrid).forEach((card) => {
+        card.addEventListener('mouseenter', () => playCardScene(card));
+        card.addEventListener('mouseleave', () => resetCardScene(card));
+        $('[data-axs-play]', card)?.addEventListener('click', () => playCardScene(card));
+      });
+
       $$('[data-toggle-pipe]', autoGrid).forEach((btn) => {
         btn.addEventListener('click', () => {
           const card = btn.closest('.ax-card');
-          const pipe = $('.ax-pipe', card);
-          if (!pipe) return;
-          const open = pipe.hidden;
-          pipe.hidden = !open;
+          const box = $('.ax-plain-details', card);
+          if (!box) return;
+          const open = box.hidden;
+          box.hidden = !open;
           btn.setAttribute('aria-expanded', String(open));
           btn.innerHTML = open ? 'Hide details &#9652;' : 'How it works &#9662;';
         });
