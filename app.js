@@ -171,8 +171,97 @@
     }
 
     onReach();
+    onStoryScrub();
+    onFillSync();
     ticking = false;
   };
+
+  /* ---------- Brand Intro Scribble Reveal ---------- */
+  const introSec = $('#intro');
+  if (introSec) rev.observe(introSec);
+
+  /* ---------- Sticky Phone Mockups (.fill) ---------- */
+  const fillSteps = $$('.fill__step');
+  const fillMocks = $$('.mock');
+  const fillStage = $('.fill__stage');
+  let activeFillIdx = 0;
+  const setMock = (i) => {
+    if (i === activeFillIdx && fillSteps[i]?.classList.contains('is-on')) return;
+    activeFillIdx = i;
+    fillSteps.forEach((s) => s.classList.toggle('is-on', +s.dataset.m === i));
+    fillMocks.forEach((m) => m.classList.toggle('is-on', +m.dataset.m === i));
+  };
+  if (fillSteps.length && fillMocks.length) {
+    fillSteps.forEach((s) => {
+      s.addEventListener('click', () => setMock(+s.dataset.m));
+    });
+
+    const routeTimer = $('.route__t');
+    const callMock = $('.mock--call');
+    if (routeTimer && callMock && !reduce) {
+      let sec = 0;
+      setInterval(() => {
+        if (!callMock.classList.contains('is-on')) { sec = 0; return; }
+        sec = sec >= 8 ? 8 : sec + 1;
+        routeTimer.textContent = '0:0' + sec;
+      }, 450);
+    }
+  }
+  const onFillSync = () => {
+    if (!fillSteps.length) return;
+    const isMobile = innerWidth <= 920;
+    const focalY = isMobile && fillStage
+      ? Math.min(innerHeight * 0.72, fillStage.getBoundingClientRect().bottom + 90)
+      : innerHeight * 0.48;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    fillSteps.forEach((s, i) => {
+      const r = s.getBoundingClientRect();
+      const targetY = isMobile ? r.top + 48 : r.top + r.height * 0.45;
+      const dist = Math.abs(targetY - focalY);
+      if (dist < bestDist) { bestDist = dist; bestIdx = i; }
+    });
+    setMock(bestIdx);
+  };
+
+  /* ---------- Scroll-Revealed Story Sentence (.story) ---------- */
+  const storySec = $('#story');
+  const storyText = $('#storyText');
+  let storyWords = [];
+  if (storySec && storyText) {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+            const span = document.createElement('span');
+            span.className = 'w';
+            span.textContent = w;
+            frag.appendChild(span);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.classList.contains('script') && !n.matches('s, .story__swap')) {
+          walk(n);
+        } else if (n.nodeType === 1) {
+          n.classList.add('w');
+        }
+      });
+    };
+    walk(storyText);
+    storyWords = $$('.w', storyText);
+  }
+  const onStoryScrub = () => {
+    if (!storySec || !storyWords.length) return;
+    if (reduce) { storySec.classList.add('is-done'); return; }
+    const r = storySec.getBoundingClientRect();
+    const p = clamp((innerHeight * 0.78 - r.top) / (r.height * 0.72));
+    const litCount = Math.round(p * storyWords.length);
+    storyWords.forEach((w, i) => w.classList.toggle('is-lit', i < litCount));
+    storySec.classList.toggle('is-done', p > 0.58);
+  };
+
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onFrame); } };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
