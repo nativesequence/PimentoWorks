@@ -41,20 +41,23 @@ Every metric, finding, map rank, AI citation, or financial projection displayed 
 
 ## 4. Agent & Automation Authority Levels
 
-All automated systems and AI assistants operate under strict tiered authority enforced in code (`packages/policy`):
+All automated systems and client workflow automations (Layer A guardrails and Layer B operational automations) operate under strict tiered authority enforced in code (`packages/policy`):
 
-| Level | Name | Permitted Actions |
-| --- | --- | --- |
-| **L0** | **Observe** | Read-only collection, monitoring (Pulse checks), and citing Evidence/Ledger IDs with explicit unknowns. |
-| **L1** | **Recommend** | Prioritized opportunity drafts, modeled capacity-aware scenarios, and weekly growth briefs. No external side effects. |
-| **L2** | **Prepare** | Stage diffs, GBP description drafts, schema snippets, review reply drafts, and negative keyword lists for explicit human approval. |
-| **L3** | **Preauthorized Execute** | Narrowly scoped, policy-bounded actions (Stage 3+ only) with dry-run verification, spend/scope caps, append-only Growth Ledger logging, and tested rollback. Disabled in V1. |
+| Level / Rail | Name | Permitted Actions |
+| :--- | :--- | :--- |
+| **CRM-Native** | **Client CRM Rails** | Configuring native booking links, arrival notifications, and opt-in post-invoice review triggers inside client-owned Jobber, ServiceTitan, Housecall Pro, HubSpot, or BAA-covered Dentrix/Weave accounts. |
+| **L0** | **Observe** | Read-only collection, monitoring (Pulse checks), read-only CRM job attribution sync, and citing Evidence/Ledger IDs with explicit unknowns. |
+| **L1** | **Recommend** | Instant internal team triage alerts, 7:30 AM overnight callback sheets, tech 5-star leaderboards, modeled capacity-aware scenarios, and weekly growth briefs. No external customer-facing side effects. |
+| **L2** | **Prepare (Human-Approved)** | Stage website diffs, GBP descriptions, field-photo-to-GBP posts (EXIF/GPS & PII stripped), review reply co-pilots, unclosed estimate follow-up drafts, seasonal campaign drafts, and crew-capacity ad pacing plans for explicit 1-click human approval before publishing/sending. |
+| **L3** | **Preauthorized Execute** | Narrowly scoped, policy-bounded actions (`gbp_description_update`, `negative_keyword_hygiene`, `review_reply_stage`) with dry-run verification, `$0` spend-delta cap, append-only Growth Ledger logging, and tested rollback. Layer C autonomous voice/SMS/outbound/dispatch actions remain blocked in code. |
+
+**HIPAA Non-PHI Strict Rule:** All dental, medical, and wellness workflows enforce `non_phi_strict` mode: protected health information (PHI) never enters external AI prompts, public review co-pilot drafts never confirm patient status, and clinical reminders remain strictly inside the practice's existing HIPAA BAA-covered PMS/Weave system.
 
 ---
 
 ## 5. Client Ownership Promise
 
 Every Pimento Works client engagement is governed by full client asset ownership:
-- **100% Ownership:** Domain, website code and media, Google Business Profile, GA4 property, Google Search Console, Google Ads, and Meta Ads accounts remain in the client's name from day one.
+- **100% Ownership:** Domain, website code and media, Google Business Profile, GA4 property, Google Search Console, Google Ads, Meta Ads accounts, and deployed Layer B workflow blueprints remain in the client's name from day one.
 - **Zero Ad-Spend Markup:** Media budgets are billed directly by Google and Meta to the client's payment method.
-- **Portable History:** Clients retain full access to their Growth Ledger history and one-click data export upon request or offboarding.
+- **Kill Switch & Portable History:** Every Layer B automation includes an instant pause toggle, and clients retain full access to their Growth Ledger history and one-click JSON/blueprint export upon request or offboarding.

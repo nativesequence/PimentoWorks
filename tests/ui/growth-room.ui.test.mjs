@@ -88,9 +88,10 @@ describe('Client Growth Room', { skip: !pw && 'Playwright not installed' }, () =
     const ctx = await newContext(browser);
     const page = await ctx.newPage();
     await page.goto(URL_);
-    assert.equal((await page.textContent('.top__nav a[href="#decide"] .badge-n')).trim(), '2');
+    const before = Number((await page.textContent('.top__nav a[href="#decide"] .badge-n')).trim());
+    assert.ok(before >= 1);
     await page.click('.dcard .btn--go');
-    await page.waitForFunction(() => document.querySelector('.top__nav a[href="#decide"] .badge-n')?.textContent === '1');
+    await page.waitForFunction((n) => Number(document.querySelector('.top__nav a[href="#decide"] .badge-n')?.textContent || 0) === n, before - 1);
     await ctx.close();
   });
 

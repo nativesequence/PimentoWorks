@@ -340,3 +340,17 @@ html.has-report { overflow: hidden; }
   .paper { box-shadow: none; max-width: none; padding: 0; border-radius: 0; }
   .paper section, .paper li { break-inside: avoid; }
 }
+
+/* ---------- Automations ---------- */
+.autos { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; }
+.auto { padding: 16px 18px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); opacity: .72; }
+.auto.is-on { opacity: 1; border-color: rgb(90 163 109 / .35); }
+.auto header { display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--muted); }
+.auto h3 { font: 700 1.02rem/1.25 var(--body); margin: 8px 0 6px; }
+.auto p { margin: 4px 0; font-size: .88rem; color: var(--ink2); }
+.auto__gate { color: var(--ink) !important; }
+.auto__hipaa { display: inline-block; margin-top: 6px; color: var(--gold); }
+.never { margin-top: 18px; padding: 18px 20px; border-radius: 18px; border: 1px dashed rgb(226 89 68 / .5); }
+.never h3 { margin: 0 0 8px; font: 700 1rem var(--body); color: var(--hot); }
+.never ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: .9rem; }
+.never li { margin: 6px 0; }

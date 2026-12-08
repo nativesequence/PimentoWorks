@@ -15,10 +15,10 @@ Canonical decision log for Pimento Works. Locked decisions require explicit foun
 
 ---
 
-## ADR-002: V1 Scope Boundaries & Explicit Exclusions
-- **Status:** Locked
-- **Context:** Early drafts advertised AI receptionists, missed-call text-back, and custom workflow agents, which create high TCPA/compliance risk, operational fragility, and scope creep before the core managed growth engine is proven.
-- **Decision:** V1 focuses strictly on measurable local visibility, conversion UX, reputation velocity, paid local media management, GA4/call/form attribution (plus read-only CRM measurement where supported), and the interactive Checkup Studio / Growth Room with weekly guardrails. AI receptionists, missed-call SMS text-back bots, automated outbound quote follow-up bots, automated customer reactivation bots, and autonomous custom workflow agents are explicitly excluded from V1.
+## ADR-002: V1 Scope Boundaries & Layer C Exclusions (Amended for Option 2)
+- **Status:** Locked (Option 2 Founder Amendment)
+- **Context:** Early drafts advertised AI receptionists, missed-call SMS text-back, and unsupervised autonomous agents, which create high TCPA/HIPAA compliance risk and operational fragility before the core managed growth engine is proven. However, local owners actively want safe internal office workflows, CRM-native activations, and approval-gated AI co-pilots configured alongside growth.
+- **Decision:** Pimento Works V1 includes **Layer A** (automated diagnostics, 5x5 Maps monitoring, uptime/form/tag guardrails, weekly Growth Briefs, Growth Ledger) and **Layer B** (CRM-native automations inside client-owned Jobber/ServiceTitan/Housecall Pro/HubSpot/Dentrix accounts plus human-in-the-loop `L2` operational workflows: instant internal lead triage, unclosed estimate watchdogs, field-photo-to-GBP pipelines, review reply co-pilots, and read-only closed-loop CRM attribution, documented in `AUTOMATIONS_BRIEF.md`). **Layer C** remains strictly excluded from V1: zero 24/7 AI voice receptionists, zero automated missed-call SMS text-back bots, zero unsupervised outbound quote-chasing SMS bots, zero automated cold/past-customer SMS blasts, zero unapproved two-way CRM dispatch write-back, and zero PHI-exposing medical bots.
 
 ---
 

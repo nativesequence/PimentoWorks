@@ -269,3 +269,112 @@ export function aggregateConsentedCohort(
     medianCostPerBookedJobUsd: median(unique.map((u) => u.costPerBookedJobUsd))
   };
 }
+
+export const APPROVED_LAYER_B_L2_ACTIONS = new Set([
+  'internal_lead_triage_alert',
+  'overnight_triage_call_sheet',
+  'unanswered_call_escalation',
+  'unclosed_estimate_watchdog_draft',
+  'high_ticket_stall_alert',
+  'crm_native_workflow_config',
+  'crm_native_quote_booking_setup',
+  'crm_native_previsit_prep',
+  'crm_native_post_invoice_review',
+  'review_reply_copilot_draft',
+  'low_star_recovery_brief',
+  'tech_review_leaderboard',
+  'field_photo_gbp_pipeline_draft',
+  'seasonal_campaign_draft',
+  'crew_capacity_ad_pacing_draft',
+  'closed_loop_crm_attribution_sync'
+]);
+
+const CUSTOMER_FACING_L2_DRAFTS = new Set([
+  'unclosed_estimate_watchdog_draft',
+  'review_reply_copilot_draft',
+  'low_star_recovery_brief',
+  'field_photo_gbp_pipeline_draft',
+  'seasonal_campaign_draft'
+]);
+
+export type AutomationLayer =
+  | 'layer_a_guardrail'
+  | 'layer_b_crm_native'
+  | 'layer_b_l2_copilot'
+  | 'layer_c_excluded';
+
+export interface AutomationSafetyRequest {
+  actionType: string;
+  authorityLevel: AuthorityLevel | 'CRM_NATIVE';
+  vertical?: string;
+  containsPhi?: boolean;
+  approvalId?: string;
+}
+
+export interface AutomationSafetyDecision {
+  allowed: boolean;
+  code: string;
+  reason: string;
+  layer: AutomationLayer;
+}
+
+/**
+ * Option 2 Safety Firewall:
+ * 1. Hard-blocks Layer C unsupervised voice/SMS/outbound/two-way dispatch actions.
+ * 2. Enforces HIPAA non_phi_strict mode blocking PHI payloads across healthcare/dental or unspecified prompts.
+ * 3. Allows CRM_NATIVE workflows inside client-owned CRM/PMS rails.
+ * 4. Requires explicit human approvalId before publishing/sending customer-visible L2 drafts.
+ */
+export function evaluateAutomationSafety(
+  req: AutomationSafetyRequest
+): AutomationSafetyDecision {
+  if (FORBIDDEN_V1_ACTIONS.has(req.actionType)) {
+    return {
+      allowed: false,
+      code: 'LAYER_C_FORBIDDEN',
+      layer: 'layer_c_excluded',
+      reason: `Action "${req.actionType}" is a Layer C autonomous consumer bot strictly excluded from V1.`
+    };
+  }
+
+  const isClinicalVertical = !req.vertical || /dental|medical|clinic|med_spa|health/i.test(req.vertical);
+  if (req.containsPhi && isClinicalVertical) {
+    return {
+      allowed: false,
+      code: 'HIPAA_PHI_BLOCKED',
+      layer: 'layer_b_l2_copilot',
+      reason: 'HIPAA non_phi_strict firewall blocked payload containing PHI from leaving BAA-covered PMS rails.'
+    };
+  }
+
+  if (req.authorityLevel === 'CRM_NATIVE') {
+    return {
+      allowed: true,
+      code: 'CRM_NATIVE_ALLOWED',
+      layer: 'layer_b_crm_native',
+      reason: 'Workflow operates natively inside client-owned CRM/PMS permissions and opt-in rails.'
+    };
+  }
+
+  if (
+    req.authorityLevel === 'L2_PREPARE' &&
+    CUSTOMER_FACING_L2_DRAFTS.has(req.actionType) &&
+    !req.approvalId
+  ) {
+    return {
+      allowed: false,
+      code: 'HUMAN_APPROVAL_REQUIRED',
+      layer: 'layer_b_l2_copilot',
+      reason: `Customer-visible L2 draft "${req.actionType}" requires explicit human approvalId before send/publish.`
+    };
+  }
+
+  const isLayerB = APPROVED_LAYER_B_L2_ACTIONS.has(req.actionType);
+  return {
+    allowed: true,
+    code: isLayerB ? 'LAYER_B_APPROVED' : 'LAYER_A_GUARDRAIL_ALLOWED',
+    layer: isLayerB ? 'layer_b_l2_copilot' : 'layer_a_guardrail',
+    reason: `Option 2 safety gate passed for "${req.actionType}" under ${req.authorityLevel}.`
+  };
+}
+

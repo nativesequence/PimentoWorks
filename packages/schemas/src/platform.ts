@@ -123,7 +123,12 @@ export const ApprovalItemSchema = z.object({
     'negative_keyword_hygiene',
     'review_reply_stage',
     'landing_page_deploy',
-    'budget_reallocation'
+    'budget_reallocation',
+    'unclosed_estimate_watchdog_draft',
+    'field_photo_gbp_pipeline_draft',
+    'review_reply_copilot_draft',
+    'seasonal_campaign_draft',
+    'crew_capacity_ad_pacing_draft'
   ]),
   authorityLevel: AuthorityLevelSchema,
   title: z.string().min(1),

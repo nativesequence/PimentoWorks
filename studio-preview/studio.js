@@ -1239,7 +1239,38 @@ const wireObservers = () => {
 };
 
 /* ---------------- Render all & wiring ---------------- */
+/* ---------- After-you-sign helpers (safe automations, plain English) ---------- */
+const HELPERS = {
+  dental: [
+    ['New patient requests booked inside your practice software, with a prep checklist', 'Runs inside your own system'],
+    ['Review replies drafted in patient-safe wording, for you to approve', 'Waits for your OK'],
+    ['A 7:30 AM sheet of overnight new-patient requests', 'Internal only'],
+    ['Calls and bookings matched to their source, with no patient details', 'Watches only']
+  ],
+  bakery: [
+    ['Catering and custom order requests sent to your phone the moment they arrive', 'Internal only'],
+    ['A counter QR code that asks for a review, with reply drafts for you to approve', 'Waits for your OK'],
+    ['Daily menu and storefront photos posted to your Google profile, location data removed', 'Waits for your OK'],
+    ['A watch on your order link and Google profile edits, around the clock', 'Watches only']
+  ],
+  default: [
+    ['A digest of quotes with no answer after 48 hours, with follow-up drafts for you to send', 'Waits for your OK'],
+    ['Job-site photos posted to your Google profile as local proof, location data removed', 'Waits for your OK'],
+    ['Ad pacing matched to crew capacity, plus a 7:30 AM sheet of overnight callbacks', 'Waits for your OK'],
+    ['Booked jobs matched to the ad or listing that brought them, read-only from your CRM', 'Watches only']
+  ]
+};
+const renderHelpers = () => {
+  const list = $('#helpersList');
+  if (!list) return;
+  const key = S.live ? (/dental|dentist|clinic/i.test(report().business?.name || '') ? 'dental' : 'default') : S.key;
+  const rows = HELPERS[key] || HELPERS.default;
+  list.innerHTML = rows.map(([what, gate]) => `<li><span>${esc(what)}</span><b class="mono">${esc(gate)}</b></li>`).join('');
+  $('#helpersTag').textContent = S.live ? 'For your plan' : 'Sample';
+};
+
 const renderAll = () => {
+  renderHelpers();
   renderChrome();
   renderHero();
   renderMiniGrid();

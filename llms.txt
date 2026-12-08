@@ -6,22 +6,33 @@ Pimento Works helps single-location and multi-location local businesses (HVAC, p
 
 ## Core Offer Ladder & Pricing
 
-- **Free Checkup Studio**: Private, non-indexed interactive 6-pillar diagnostic report reviewing Google Maps & Business Profile, website speed and mobile conversion UX, reputation and review velocity, web-wide directory/NAP accuracy, AI search visibility (GEO), and local paid media / attribution.
-- **Foundation Sprint**: $2,500 to $4,500 one-time (30 days). Repairs core visibility leaks, Google Business Profile and directory/NAP mismatches, mobile conversion UX friction, and GA4 call/form tracking.
-- **Growth Retainer**: $2,500 to $4,500/mo (typical default $3,000/mo) for single-location ongoing managed growth across Local SEO, Google Maps, GEO service pages, review velocity playbooks, paid local ads, and weekly Pulse guardrails.
-- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity.
+- **Free Checkup Studio**: Private, non-indexed interactive 6-pillar diagnostic report reviewing Google Maps & Business Profile, website speed and mobile conversion UX, reputation and review velocity, web-wide directory/NAP accuracy, AI search visibility (GEO), and social and active ads transparency.
+- **Foundation Sprint**: $2,500 to $4,500 one-time (30 days). Repairs core visibility leaks, Google Business Profile and directory/NAP mismatches, mobile conversion UX friction, CRM-native intake/review triggers, and GA4 call/form tracking.
+- **Growth Retainer**: $2,500 to $4,500/mo (typical default $3,000/mo) for single-location ongoing managed growth across Local SEO, Google Maps, GEO service pages, review reply co-pilot, internal lead triage, paid local ads, and weekly Pulse guardrails.
+- **Workflow Automation Sprint (Optional Growth Add-On)**: $2,500 to $4,500 one-time (3 weeks) to deploy 3 to 5 custom Layer B CRM-native and human-approved (`L2`) workflows without upgrading to multi-location Expansion.
+- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all 22 Layer A + Layer B operational automations active.
 - **Enterprise**: Custom pricing for 6+ locations and regional brands.
 - **Paid Media Spend Policy**: Always separated from retainer fees and paid directly by the client to Google or Meta with 0% agency markup.
-- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, and ad accounts from day one. Standard 90-day initial term, then month-to-month.
+- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, ad accounts, and automation blueprints from day one. Standard 90-day initial term, then month-to-month.
 
-## Explicit V1 Scope Boundaries
+## Safe Client Automations (Layer A + Layer B - 22 Workflows)
 
-Pimento Works V1 focuses strictly on measurable local visibility, conversion UX, reputation velocity, paid local media management, GA4/call/form attribution, and interactive diagnostic/client reporting. V1 explicitly excludes:
+Pimento Works delivers 22 safe, auditable operational workflows spanning 6 categories:
+- Speed-to-Lead & Internal Intake Routing (instant internal lead triage, CRM capture/deduplication, 7:30 AM overnight callback sheet, unanswered paid-call internal escalation)
+- Estimate & Pipeline Recovery (unclosed estimate watchdog with 1-click L2 drafts, high-ticket stall alerts, native CRM quote/booking & pre-visit triggers)
+- Reputation & Review Velocity (post-invoice review triggers, approval-gated review reply co-pilot, 1-3 star recovery escalation, Friday tech 5-star leaderboard)
+- Field Proof, Content & GEO (EXIF-stripped field-photo-to-GBP pipeline, seasonal weather/demand drafting, competitor & AI-search shift radar)
+- Revenue Protection & Guardrails (24/7 uptime/SSL/synthetic form watch, GA4/call tag monitor, GBP edit shield, weekly negative-keyword sweep, crew-capacity ad pacing)
+- Executive Intelligence & Attribution (closed-loop read-only CRM attribution, Monday Executive Brief with Ask Pimento)
+
+## Explicit V1 Scope Boundaries (Layer C Excluded)
+
+Every client workflow enforces human-in-the-loop (`L2`) approval or client-owned `CRM_NATIVE` rails and strict HIPAA `non_phi_strict` boundaries for healthcare/dental. V1 strictly excludes Layer C unsupervised consumer-facing bots:
 - 24/7 AI/voice call reception or overflow reception
 - Automated missed-call SMS text-back bots
-- Automated outbound quote/estimate follow-up bots
+- Unsupervised automated outbound quote/estimate follow-up SMS bots
 - Automated outbound past-customer reactivation bots or automated SMS promo blasts
-- Autonomous custom workflow agents or two-way CRM dispatch bots
+- Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
 
 ## Epistemic & Measurement Standard (Two-Layer Truth)
 

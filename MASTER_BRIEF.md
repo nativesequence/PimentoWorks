@@ -26,36 +26,38 @@ All public pages, interactive studios, proposals, and calculators MUST align wit
 | Stage / Tier | Structure | Locked Pricing | Scope & Notes |
 | --- | --- | --- | --- |
 | **Free Checkup Studio** | Diagnostic Wedge | Free (no obligation) | Private, expiring interactive 6-pillar diagnostic studio reviewed live with the founder. |
-| **Foundation Sprint** | 30-Day Onboarding Sprint | **$2,500 - $4,500** one-time | Fixes high-impact baseline leaks: GBP & NAP cleanup, mobile conversion UX, GA4 & call/form tracking, schema foundation, and initial ad/landing page hygiene. |
-| **Growth** | Core Monthly Retainer (1 Location) | **$2,500 - $4,500/mo** (default **$3,000/mo**) | Ongoing Local SEO, Google Maps & GBP management, AI search (GEO) content & schema, conversion UX iteration, paid ads management, review velocity playbook, GA4/attribution reporting, and automated weekly guardrails. |
-| **Expansion** | Multi-Location / High-Velocity Retainer | **$5,000 - $8,500+/mo** | Multi-location (2-5 locations) or aggressive multi-channel programs, expanded service-area pages, deeper attribution, and local brand/creative cadence. |
-| **Enterprise** | Regional / Franchise / 6+ Locations | **Custom** | Parent-tenant rollups, territory cannibalization intelligence, custom integrations, and optional hybrid base + verified incremental outcome models where clean CRM attribution exists. |
+| **Foundation Sprint** | 30-Day Onboarding Sprint | **$2,500 - $4,500** one-time | Fixes high-impact baseline leaks: GBP & NAP cleanup, mobile conversion UX, GA4 & call/form tracking, schema foundation, CRM-native intake/review activation, and initial ad/landing page hygiene. |
+| **Growth** | Core Monthly Retainer (1 Location) | **$2,500 - $4,500/mo** (default **$3,000/mo**) | Ongoing Local SEO, Google Maps & GBP management, AI search (GEO) content & schema, conversion UX iteration, paid ads management, internal lead triage & review co-pilot workflows, GA4/attribution reporting, and automated weekly guardrails. |
+| **Workflow Automation Sprint** | Optional Growth Add-On (3 Weeks) | **$2,500 - $4,500** one-time | Deploys 3-5 custom Layer B CRM-native and human-approved (`L2`) workflows (Estimate Watchdog, Field-Photo-to-GBP, Staff Review Leaderboard, Crew-Capacity Pacing) for single-location Growth clients without upgrading to multi-location Expansion. |
+| **Expansion** | Multi-Location / Full Ops Automation | **$5,000 - $8,500+/mo** | Multi-location (2-5 locations) or aggressive multi-channel programs, all 22 Layer A + Layer B operational automations, unclosed estimate/field-photo workflows, read-only closed-loop CRM attribution, and local brand/creative cadence. |
+| **Enterprise** | Regional / Franchise / 6+ Locations | **Custom** | Parent-tenant rollups, territory cannibalization intelligence, custom read-only integrations, and optional hybrid base + verified incremental outcome models where clean CRM attribution exists. |
 
 **Commercial Rules:**
 1. **Direct Media Spend Separation:** Paid media budgets (Google Ads, Local Services Ads, Meta Ads) are paid directly by the client to the ad platforms with **zero agency markup** and are always shown separately from Pimento Works retainer fees.
-2. **Client Ownership Promise:** Clients own 100% of their domain, website code/assets, Google Business Profile, GA4 property, Google Search Console, and ad accounts from day one.
+2. **Client Ownership Promise:** Clients own 100% of their domain, website code/assets, Google Business Profile, GA4 property, Google Search Console, ad accounts, and workflow blueprints from day one.
 3. **Commitment Terms:** 30-day Foundation Sprint followed by 90-day initial Growth commitment, then month-to-month with one-click data export.
 
 ---
 
-## 03. V1 Managed Scope & Explicit Exclusions
+## 03. V1 Managed Scope & Layer C Exclusions
 
 ### Included in V1 Managed Scope
 - **Pillar 1: Google Maps & Business Profile (GBP):** 5x5 local geo-grid visibility monitoring, category/service/attribute optimization, photo/post cadence, GBP edit protection.
 - **Pillar 2: Website Conversion UX, Speed & Tracking:** Fast mobile-first service/location pages, above-the-fold tap-to-call and friction-free inquiry forms, GA4 conversion tracking, Google Ads / Meta tag verification, call & form attribution.
-- **Pillar 3: Reputation & Review Velocity:** Rating and 90-day review velocity tracking, compliant review-generation playbooks (QR cards, guided post-job processes), owner reply templates and 1-3 star escalation alerts.
+- **Pillar 3: Reputation & Review Velocity:** Rating and 90-day review velocity tracking, compliant CRM-native review triggers and QR cards, approval-gated AI review-reply co-pilots, and 1-3 star escalation briefs.
 - **Pillar 4: Web-Wide Listings & NAP Accuracy:** Directory audit and cleanup across Apple Business Connect, Yelp, Bing Places, Nextdoor, and vertical directories.
 - **Pillar 5: AI Search Visibility (GEO):** Search-grounded buyer prompt probing across explicitly labeled AI surfaces, LocalBusiness/Service/FAQPage JSON-LD schema, structured neighborhood and service pages.
-- **Pillar 6: Paid Local Ads, Attribution & Local Brand Proof:** Tight-radius Google Ads, Local Services Ads, and Meta lead campaigns; read-only CRM measurement (Jobber, ServiceTitan, Housecall Pro, Dentrix where supported and non-PHI); local video/photography and trackable print/QR mailers.
-- **Client Growth Room & Guardrails:** The Prospect Checkup Studio transitions post-close into an authenticated Client Growth Room with automated weekly monitoring (uptime, conversion tags, authorized synthetic form checks, GBP edit watch, review alerts).
+- **Pillar 6: Paid Local Ads, Attribution & Local Brand Proof:** Tight-radius Google Ads, Local Services Ads, and Meta lead campaigns; read-only CRM measurement (Jobber, ServiceTitan, Housecall Pro, Dentrix where supported and strictly non-PHI); local video/photography and trackable print/QR mailers.
+- **Operational Automations (Layer A + Layer B Catalog - 22 Workflows):** Automated weekly Pulse guardrails plus safe client-facing CRM-native activations and human-in-the-loop (`L2`) office workflows (instant internal lead triage, 7:30 AM overnight call sheets, unclosed estimate watchdogs, field-photo-to-GBP EXIF-stripped pipelines, crew-capacity ad pacing, and Monday Executive Briefs with `Ask Pimento`, detailed in `AUTOMATIONS_BRIEF.md`).
+- **Client Growth Room & Guardrails:** The Prospect Checkup Studio transitions post-close into an authenticated Client Growth Room with automated weekly monitoring (uptime, conversion tags, authorized synthetic form checks, GBP edit watch, review alerts) and 1-click `L2` approval queues.
 
-### Explicitly Excluded from V1 (MUST NOT Be Advertised or Promised)
-To maintain operational reliability, legal/TCPA compliance, and delivery margin, the following capabilities are **strictly excluded from V1**:
-- **NO 24/7 AI voice receptionists or live call-answering / overflow reception.**
+### Explicitly Excluded from V1 (Layer C - MUST NOT Be Advertised or Promised)
+To maintain operational reliability, TCPA/10DLC compliance, HIPAA boundaries, and delivery margin, **Layer C autonomous consumer-facing bots remain strictly excluded from V1**:
+- **NO 24/7 AI voice receptionists or live AI call-answering / overflow reception.**
 - **NO automated missed-call SMS text-back bots.**
-- **NO automated outbound quote/estimate follow-up bots.**
+- **NO unsupervised outbound quote/estimate follow-up SMS bots** (drafts may be queued in an `L2` human-approved queue or sent via client's native opt-in CRM rails only).
 - **NO automated outbound past-customer reactivation bots or automated SMS promo blasts.**
-- **NO custom autonomous workflow agents or two-way CRM dispatch automation.** (Read-only CRM attribution is in scope where supported; write-back automation is deferred to post-V1 policy-bounded execution.)
+- **NO unapproved two-way CRM dispatch write-back automation or PHI-exposing medical workflows.** (Read-only CRM attribution and approved `CRM_NATIVE` / `L2_PREPARE` office workflows are in scope; autonomous external consumer bots remain deferred to an optional opt-in Phase 2B once compliance and call volume prove ROI.)
 
 ---
 

@@ -41,7 +41,13 @@ interface GrowthRoomData {
   multiLocation: { locationCount: number; totalMonthlyJobCapacity: number; cannibalizationAlerts: Array<{ locationAName: string; locationBName: string; overlapMiles: number; severity: string; recommendation: string }> };
   serviceCatalog: Record<string, unknown> | null;
   enterpriseIncentivePreview: { eligible: boolean; reason: string; baseRetainerMonthlyUsd: number; outcomeIncentiveUsd: number; totalMonthlyFeeUsd: number };
+  activeAutomationCount?: number;
+  automationCatalog?: ReadonlyArray<AutomationItem>;
+  layerCExclusions?: ReadonlyArray<{ actionType: string; title: string; riskReason: string }>;
 }
+const TIER_RANK: Record<string, number> = { foundation_sprint: 1, growth: 2, expansion: 3, enterprise: 3 };
+const GATE_WORDS = (a: AutomationItem) => (a.authority === 'L2_PREPARE' ? 'Waits for your OK' : a.authority === 'CRM_NATIVE' ? 'Runs inside your own CRM' : a.authority === 'L0_OBSERVE' ? 'Watches only' : 'Internal only, never sent to customers');
+interface AutomationItem { id: string; number: string; title: string; category: string; layer: string; authority: string; authorityBadge: string; tier: string; tierLabel: string; trigger: string; action: string; humanGate: string; outcome: string; hipaaSafeMode: boolean }
 interface AskAnswer { question: string; answer: string; citedEvidenceIds: string[]; citedLedgerIds: string[]; unknownsDisclosed: string[]; routedToApproval: boolean; blockedByPolicy: boolean; policyReason?: string; sources?: Array<{ id: string; label: string }> }
 export type { GrowthRoomData, LedgerEntry };
 
@@ -141,6 +147,7 @@ export function App() {
   const [thinking, setThinking] = useState(false);
   const [leadFilter, setLeadFilter] = useState<'all' | 'call' | 'form' | 'reply'>('all');
   const [leadMarks, setLeadMarks] = useState<Record<string, LeadOutcome>>(() => { try { return JSON.parse(localStorage.getItem('pw-gr-leads') || '{}'); } catch { return {}; } });
+  const [autoFilter, setAutoFilter] = useState('all');
   const [reportOpen, setReportOpen] = useState(() => params.get('report') === '1');
   const [q, setQ] = useState('');
   const [listening, setListening] = useState(false);
@@ -313,6 +320,10 @@ export function App() {
   const booked = leads.filter((l) => l.outcome === 'booked').length;
   const missed = leads.filter((l) => isMissed(l) && l.outcome === 'new').length;
   const exps = data.experiments.allVisible;
+  const tierRank = TIER_RANK[data.tenant.tier] || 0;
+  const autos = (data.automationCatalog || []).map((a) => ({ ...a, on: TIER_RANK[a.tier] <= tierRank }));
+  const autoCats = [...new Set(autos.map((a) => a.category))];
+  const autoCat = autoFilter; const setAutoCat = setAutoFilter;
   const maxBar = Math.max(...BACKTEST_MONTHS.map((m) => Math.max(m.modeled, m.actual))) * 1.1;
 
   const onDown = (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; dragRef.current = { x: e.clientX }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
@@ -685,6 +696,40 @@ export function App() {
             </article>
           </div>
         </section>
+
+        {/* ============ AUTOMATIONS ============ */}
+        {autos.length > 0 && (
+          <section className="sec" id="automations" aria-labelledby="autoTitle">
+            <header className="sec__head">
+              <p className="kicker mono">10 · Running in the background</p>
+              <h2 id="autoTitle">{autos.filter((a) => a.on).length} helpers on. None of them talk to your customers alone.</h2>
+              <p>Each one either works inside your own CRM, stays internal to your team, or prepares something and waits for your OK. Your plan decides which are on.</p>
+            </header>
+            <div className="lfilter" role="tablist" aria-label="Category">
+              {['all', ...autoCats].map((c) => (
+                <button key={c} type="button" role="tab" aria-selected={autoCat === c} className={`chip ${autoCat === c ? 'is-on' : ''}`} onClick={() => setAutoCat(c)}>{c === 'all' ? `All ${autos.length}` : c}</button>
+              ))}
+            </div>
+            <div className="autos">
+              {autos.filter((a) => autoCat === 'all' || a.category === autoCat).map((a) => (
+                <article key={a.id} className={`auto ${a.on ? 'is-on' : ''}`}>
+                  <header><span className="mono">#{a.number} · {a.category}</span><span className={`lpill ${a.on ? 'lpill--booked' : ''}`}>{a.on ? 'On' : a.tierLabel}</span></header>
+                  <h3>{a.title}</h3>
+                  <p><b>When:</b> {a.trigger}</p>
+                  <p><b>It does:</b> {a.action}</p>
+                  <p className="auto__gate"><b>{GATE_WORDS(a)}.</b> {a.humanGate}</p>
+                  {a.hipaaSafeMode && /dental|clinic|medical/i.test(data.tenant.name) && <span className="mono auto__hipaa">Patient-safe mode</span>}
+                </article>
+              ))}
+            </div>
+            {data.layerCExclusions && data.layerCExclusions.length > 0 && (
+              <div className="never">
+                <h3>What we never switch on</h3>
+                <ul>{data.layerCExclusions.map((x) => <li key={x.actionType}><b>{x.title}.</b> {x.riskReason}</li>)}</ul>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* ============ REFERRAL ============ */}
         <section className="sec" aria-labelledby="refTitle">

@@ -122,7 +122,11 @@
       },
       {
         "name": "pimento_inspect_methodology",
-        "description": "Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, and V1 scope boundaries."
+        "description": "Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, Option 2 Layer A+B automations, and Layer C exclusions."
+      },
+      {
+        "name": "pimento_list_client_automations",
+        "description": "Return the 22 safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries."
       }
     ]
   }
@@ -169,6 +173,7 @@
             <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.07</span><span>GA4 and call tracking</span></a>
             <a class="nav-dd__item" href="#svc-portal"><span class="nav-dd__code">D.08</span><span>Live Outcomes Portal</span></a>
             <a class="nav-dd__item" href="#consolidation"><span class="nav-dd__code">O.01</span><span>30-day Foundation Sprint</span></a>
+            <a class="nav-dd__item" href="#automations"><span class="nav-dd__code">O.02</span><span>Safe client automations (22)</span></a>
           </div>
           <a class="nav-dd__card" href="#plan">
             <span class="nav-dd__tag">Free</span>
@@ -970,6 +975,11 @@
               <span role="cell" class="us"><i class="yes"></i>100% yours: domain, site, GA4, GBP &amp; ad accounts</span>
             </div>
             <div class="table__row" role="row">
+              <span role="rowheader">Operational automations</span>
+              <span role="cell"><i class="no"></i>CRM automations never turned on, or pitched risky spam bots</span>
+              <span role="cell" class="us"><i class="yes"></i>22 safe CRM-native &amp; human-approved (L2) workflows in your own accounts</span>
+            </div>
+            <div class="table__row" role="row">
               <span role="rowheader">Commitment</span>
               <span role="cell"><i class="no"></i>12-month lock-ins + ad-spend markup</span>
               <span role="cell" class="us"><i class="yes"></i>30-day Foundation Sprint, 90-day start, then month-to-month</span>
@@ -1125,6 +1135,71 @@
             </figure>
           </article>
         </div>
+
+        <section class="auto-hub rise" id="automations" aria-labelledby="autoHubTitle">
+          <div class="auto-hub__head">
+            <div>
+              <p class="eyebrow eyebrow--gold" style="margin-bottom:0.55rem">Safe Client Automations &middot; Layer A + Layer B</p>
+              <h3 id="autoHubTitle">Automate your office and marketing ops, without turning spam bots loose on your customers.</h3>
+            </div>
+            <p class="auto-hub__lede">
+              Every customer-facing workflow either runs inside the compliant CRM you already pay for (Jobber, ServiceTitan, Housecall Pro, HubSpot, Dentrix) or pauses for 1-click human approval before anything leaves your shop.
+            </p>
+          </div>
+
+          <div class="auto-filters" aria-label="Filter safe client automations">
+            <div class="auto-filter-row" role="group" aria-label="Filter by business vertical">
+              <span class="auto-filter-label">Trade / Vertical</span>
+              <button type="button" class="auto-chip is-on" data-auto-vert="all">All 22 Workflows</button>
+              <button type="button" class="auto-chip" data-auto-vert="hvac">HVAC / Plumbing</button>
+              <button type="button" class="auto-chip" data-auto-vert="roofing">Roofing / Remodel</button>
+              <button type="button" class="auto-chip" data-auto-vert="dental">Dental / Med Spa</button>
+              <button type="button" class="auto-chip" data-auto-vert="auto">Auto / Local Shop</button>
+            </div>
+            <div class="auto-filter-row" role="group" aria-label="Filter by workflow category">
+              <span class="auto-filter-label">Category</span>
+              <button type="button" class="auto-chip auto-chip--cat is-on" data-auto-cat="all">All Categories</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Speed-to-Lead & Intake">Speed-to-Lead</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Estimate & Pipeline Recovery">Estimate Recovery</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Reputation & Reviews">Reviews</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Field Proof & GEO">Field Content &amp; GEO</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="24/7 Revenue Guardrails">24/7 Guardrails</button>
+              <button type="button" class="auto-chip auto-chip--cat" data-auto-cat="Attribution & Briefs">Attribution &amp; Briefs</button>
+            </div>
+          </div>
+
+          <div class="auto-grid" id="autoGrid" aria-live="polite"></div>
+
+          <div class="auto-actions-bar">
+            <div class="auto-sprint-note">
+              <strong>Workflow Automation Sprint ($2,500-$4,500 one-time, 3 weeks):</strong> Optional add-on for single-location Growth clients to deploy 3-5 custom CRM &amp; L2 workflows, or included across all 22 workflows in <strong>Expansion ($5,000-$8,500+/mo)</strong>.
+            </div>
+            <button type="button" class="btn btn--light btn--sm" id="autoExpandBtn" aria-expanded="false">
+              <span>Show all 22 workflows</span>
+            </button>
+          </div>
+
+          <div class="auto-redline" aria-label="Included Layer A and B automations versus Layer C V1 exclusions">
+            <div class="auto-redline__box auto-redline__box--safe">
+              <h4>What We Automate Now (Layer A + Layer B)</h4>
+              <ul>
+                <li>Instant Slack/Teams/email internal lead triage &amp; 7:30 AM callback sheets</li>
+                <li>Unclosed estimate watchdogs &amp; review-reply co-pilots gated by 1-click L2 approval</li>
+                <li>EXIF-stripped job photos turned into Google Business Profile &amp; social proof</li>
+                <li>CRM-native triggers &amp; HIPAA <code>non_phi_strict</code> protection inside your own accounts</li>
+              </ul>
+            </div>
+            <div class="auto-redline__box auto-redline__box--excluded">
+              <h4>What We Refuse to Automate in V1 (Layer C)</h4>
+              <ul>
+                <li>Zero 24/7 AI voice receptionists or automated call-answering bots</li>
+                <li>Zero automated missed-call SMS text-back bots or unconsented promo blasts</li>
+                <li>Zero unsupervised outbound quote-chasing SMS bots without human sign-off</li>
+                <li>Zero two-way CRM dispatch write-back or PHI-exposing medical workflows</li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
         <p class="also-strip">
           Included in every managed program:
@@ -1447,7 +1522,11 @@
             </details>
             <details>
               <summary>How is Pimento Works priced, and how does the Foundation Sprint work?</summary>
-              <p>Every engagement begins with a free Checkup Studio walkthrough. If you move forward, we start with a 30-day Foundation Sprint ($2,500-$4,500 one-time) to repair core visibility, directory/NAP, mobile conversion UX, and GA4 call/form tracking leaks. From there, ongoing managed retainers are Growth ($2,500-$4,500/mo for 1 location), Expansion ($5,000-$8,500+/mo for 2-5 locations), or Enterprise (custom). Paid media spend is always separate and billed directly to Google or Meta with zero markup.</p>
+              <p>Every engagement begins with a free Checkup Studio walkthrough. If you move forward, we start with a 30-day Foundation Sprint ($2,500-$4,500 one-time) to repair core visibility, directory/NAP, mobile conversion UX, and GA4 call/form tracking leaks. From there, ongoing managed retainers are Growth ($2,500-$4,500/mo for 1 location), an optional 3-week Workflow Automation Sprint ($2,500-$4,500 one-time) for custom CRM and approval-gated office flows, Expansion ($5,000-$8,500+/mo for 2-5 locations and all 22 operational automations), or Enterprise (custom). Paid media spend is always separate and billed directly to Google or Meta with zero markup.</p>
+            </details>
+            <details>
+              <summary>Do you offer AI receptionists, lead follow-up automation, or custom agents?</summary>
+              <p>Yes to safe operational automations (Layer A guardrails and Layer B CRM-native or human-approved L2 workflows), and no to risky unsupervised spam bots in V1. We build instant internal team lead alerts, 7:30 AM callback sheets, unclosed estimate watchdogs with 1-click follow-up drafts, review-reply co-pilots, and EXIF-stripped field-photo pipelines inside your own Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA-safe Dentrix rails. We intentionally keep 24/7 AI voice receptionists, automated missed-call SMS text-back bots, and unsupervised outbound SMS blasts (Layer C) out of V1, reserving them for an optional future opt-in tier only after verified call data and carrier compliance prove clear ROI.</p>
             </details>
             <details>
               <summary>How does the Checkup Studio turn into our monthly Client Portal?</summary>
@@ -1515,6 +1594,7 @@
                 <label><input type="checkbox" name="goals" value="Consolidate agencies & software" /><span>Replace multiple agencies &amp; SaaS</span></label>
                 <label><input type="checkbox" name="goals" value="GA4 & job-level attribution" /><span>GA4 &amp; job-level attribution</span></label>
                 <label><input type="checkbox" name="goals" value="Reputation & 5-star review velocity" /><span>Reputation &amp; review velocity</span></label>
+                <label><input type="checkbox" name="goals" value="CRM & office workflow automations (L2)" /><span>CRM &amp; office workflow automations</span></label>
               </div>
               <p class="form-error" id="goalHint"></p>
             </fieldset>

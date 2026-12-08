@@ -4,8 +4,14 @@ import {
   buildBusinessTwinSnapshot,
   analyzeMultiLocationRollup,
   buildAssistantServiceCatalog,
-  calculateEnterpriseIncentive
+  calculateEnterpriseIncentive,
+  CLIENT_AUTOMATION_CATALOG,
+  LAYER_C_EXCLUDED_SUMMARY,
+  getAutomationsForTier,
+  getAutomationsForVertical,
+  getAutomationCatalogSummary
 } from './index.ts';
+import { FORBIDDEN_V1_ACTIONS } from '../../policy/src/index.ts';
 
 describe('Stage 3 Living Business Twin', () => {
   it('calibrates Section 05 forecast from actual CRM leads -> booked -> collected job margins', () => {
@@ -105,5 +111,31 @@ describe('Stage 5 Service Catalog & Enterprise Hybrid Incentive', () => {
     assert.equal(eligible.verifiedIncrementalRevenueUsd, 40000);
     assert.equal(eligible.outcomeIncentiveUsd, 3500); // Capped at $3,500 (10% of $40k = $4k)
     assert.equal(eligible.totalMonthlyFeeUsd, 12000);
+  });
+});
+
+describe('Option 2 Safe Client Automation Catalog (22 Layer A + Layer B Workflows)', () => {
+  it('defines 22 workflows across 6 categories with zero Layer C collisions and strict dental HIPAA safety', () => {
+    assert.equal(CLIENT_AUTOMATION_CATALOG.length, 22);
+    assert.equal(LAYER_C_EXCLUDED_SUMMARY.length, 5);
+
+    const summary = getAutomationCatalogSummary();
+    assert.equal(Object.keys(summary.byCategory).length, 6);
+
+    for (const wf of CLIENT_AUTOMATION_CATALOG) {
+      assert.equal(
+        FORBIDDEN_V1_ACTIONS.has(wf.actionType),
+        false,
+        `Catalog workflow ${wf.id} must not use forbidden Layer C action ${wf.actionType}`
+      );
+    }
+
+    const dental = getAutomationsForVertical('dental');
+    assert.ok(dental.length >= 12);
+    assert.ok(dental.every((w) => w.hipaaSafeMode === true));
+
+    assert.equal(getAutomationsForTier('expansion').length, 22);
+    assert.ok(getAutomationsForTier('growth').length < 22);
+    assert.ok(getAutomationsForTier('foundation_sprint').length > 0);
   });
 });

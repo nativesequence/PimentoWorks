@@ -1,0 +1,164 @@
+# Pimento Works Client Automation & Agentic Operations Brief (Option 2)
+
+**Status:** Canonical Option 2 Operations Playbook  
+**Alignment:** `ADR-002`, `MASTER_BRIEF.md` Section 03, `POLICIES.md` Section 4  
+**Scope:** Safe Layer A (Managed Guardrails) + Layer B (CRM-Native & Human-in-the-Loop `L2` Operational Automations)
+
+---
+
+## 01. Strategic Thesis & The Bright Red Line
+
+Local service business owners leak revenue in two places simultaneously:
+1. **Demand leaks** (weak Google Maps Top-3 coverage, slow mobile pages, broken conversion tags, invisibility in AI search, and fragmented vendors).
+2. **Operational leaks** (web leads sitting unread for hours, unclosed estimates forgotten in Jobber/ServiceTitan/Housecall Pro, field technicians never posting job photos, reviews going unanswered, and paying `$500+/mo` for CRM software whose native workflows were never turned on).
+
+Option 2 positions Pimento Works as a complete **Managed Growth & Operational Automation Partner** while drawing a strict engineering and compliance line between safe operational workflows (**Layer A + Layer B**) and unsupervised consumer-facing bots (**Layer C**):
+
+| Layer | Classification | Governance Status | What It Covers |
+| :--- | :--- | :--- | :--- |
+| **Layer A** | Managed Growth & Guardrails | **In V1 Core (Automated)** | Continuous monitoring, 5x5 Map Pack re-scans, uptime/form/tag watchdogs, GBP edit shield, review escalation alerts, negative-keyword hygiene drafts, Monday briefs, and append-only Growth Ledger logging. |
+| **Layer B** | CRM-Native & Human-Approved (`L2`) Client Automations | **In V1 Expansion / Sprint (Approved)** | Activating native workflows inside the client's existing CRM/PMS (Jobber, ServiceTitan, Housecall Pro, HubSpot, Dentrix) plus approval-gated `L2` office co-pilots: internal speed-to-lead alerts, unclosed estimate watchdogs, field-photo-to-GBP pipelines, review reply co-pilots, and read-only closed-loop attribution. |
+| **Layer C** | Autonomous Customer-Facing Voice & Outbound SMS | **Excluded from V1 (Future Opt-In Only)** | Zero 24/7 AI voice receptionists, zero automated missed-call SMS text-back bots, zero unsupervised outbound quote-chasing SMS bots, zero automated cold/past-customer SMS blasts, zero unapproved two-way CRM dispatch write-back, and zero PHI-exposing medical bots. |
+
+**The Golden Rule for Clients:** *AI never calls, texts, or emails your customers unsupervised. Automations either run inside your existing compliant CRM rails, alert your internal team instantly, or stage finished work for 1-click human approval.*
+
+---
+
+## 02. Complete Layer A + Layer B Catalog (22 Workflows)
+
+All 22 workflows map explicitly to authority levels governed in `packages/policy` and `packages/domain`.
+
+### Category 1: Speed-to-Lead & Internal Intake Routing
+1. **`auto-01` Instant Internal Lead Triage Alert** (`L1_RECOMMEND`, Growth+)
+   - **Trigger:** New website inquiry form or tracked inbound phone call.
+   - **Action:** Pings internal Slack, Microsoft Teams, email, or staff alert in under 10 seconds with service request, zip-code fit, urgency, and source channel.
+   - **Outcome:** Eliminates multi-hour web lead delays without exposing callers to external bots.
+2. **`auto-02` CRM-Native Lead Capture & Deduplication** (`CRM_NATIVE`, Foundation Sprint+)
+   - **Trigger:** Qualified website form submission or booking request.
+   - **Action:** Writes clean lead records into client-owned Jobber, ServiceTitan, Housecall Pro, HubSpot, or Pipedrive with UTM and GCLID tags intact.
+   - **Outcome:** Ends manual copy-pasting and broken campaign attribution at the front desk.
+3. **`auto-03` 7:30 AM Overnight Triage Call Sheet** (`L1_RECOMMEND`, Growth+)
+   - **Trigger:** Daily weekday schedule at 7:30 AM local time.
+   - **Action:** Compiles overnight web leads, callback requests, and transcribed voicemails into one prioritized morning callback sheet ranked by job value and zip code.
+   - **Outcome:** Front desk returns highest-value local calls before competitors open.
+4. **`auto-04` Unanswered Ad-Call Internal Escalation** (`L1_RECOMMEND`, Growth+)
+   - **Trigger:** High-intent tracked paid-search call goes unanswered past 25 seconds.
+   - **Action:** Alerts the office manager or backup dispatcher internally with caller details and callback priority so a real person follows up in minutes.
+   - **Outcome:** Protects paid search ROI without triggering carrier SMS filtering.
+
+### Category 2: Estimate, Quote & Pipeline Recovery
+5. **`auto-05` Unclosed Estimate Watchdog** (`L2_PREPARE`, Expansion)
+   - **Trigger:** Open estimate in Jobber, ServiceTitan, or Housecall Pro untouched at 48 hours, 7 days, and 14 days (read-only CRM inspection).
+   - **Action:** Sends an owner/GM digest showing total stalled pipeline value alongside 1-click email/SMS follow-up drafts requiring human click-to-send.
+   - **Outcome:** Recovers forgotten `$10,000-$50,000+` quote pipelines with zero unsupervised outreach.
+6. **`auto-06` High-Ticket Job Stall Alert** (`L1_RECOMMEND`, Expansion)
+   - **Trigger:** Quoted replacement, remodel, or roof project above custom dollar threshold (e.g., `$2,500+` HVAC or `$8,000+` roofing) idle > 72 hours.
+   - **Action:** Flags the owner or senior estimator for a personal follow-up call.
+   - **Outcome:** Keeps high-margin install revenue from slipping to faster competitors.
+7. **`auto-07` CRM-Native Quote & Booking Activation** (`CRM_NATIVE`, Foundation Sprint+)
+   - **Trigger:** CRM onboarding audit during Foundation Sprint.
+   - **Action:** Configures built-in online booking links, digital estimate-approval reminders, and native "on my way" alerts inside software the client already pays for.
+   - **Outcome:** Unlocks features already included in the client's CRM subscription.
+8. **`auto-08` Pre-Appointment Prep & No-Show Reduction** (`CRM_NATIVE`, Growth+)
+   - **Trigger:** Confirmed appointment booked inside CRM/PMS.
+   - **Action:** Activates native opt-in appointment confirmations, tech bio/photo intros, and pre-visit checklists via the CRM/PMS compliant rail (including HIPAA-covered dental PMS rails).
+   - **Outcome:** Cuts day-of cancellations while preserving customer opt-in compliance.
+
+### Category 3: Reputation & Review Velocity
+9. **`auto-09` Post-Invoice Review Trigger** (`CRM_NATIVE`, Foundation Sprint+)
+   - **Trigger:** Completed job or paid invoice event inside CRM/PMS.
+   - **Action:** Fires the CRM's native compliant review request alongside field QR review cards tailored by crew or branch.
+   - **Outcome:** Builds steady monthly 5-star review velocity from real completed jobs.
+10. **`auto-10` AI Review-Reply Co-Pilot** (`L2_PREPARE`, Growth+)
+    - **Trigger:** New Google, Yelp, or Facebook review detected.
+    - **Action:** Stages a non-generic owner response referencing service/neighborhood (or strictly HIPAA-safe non-confirming language for dental/medical) for 1-click approval before posting.
+    - **Outcome:** Maintains 100% review reply cadence without robotic copy-paste or HIPAA risk.
+11. **`auto-11` 1-3 Star Service-Recovery Escalation** (`L2_PREPARE`, Growth+)
+    - **Trigger:** Any 1-star, 2-star, or 3-star public review detected by Pulse monitor.
+    - **Action:** Escalates to the owner within minutes with job context (where non-PHI connected) plus a calm public response draft and private recovery call script.
+    - **Outcome:** Contains reputation damage quickly and resolves homeowner issues cleanly.
+12. **`auto-12` Tech & Staff 5-Star Mention Leaderboard** (`L1_RECOMMEND`, Expansion)
+    - **Trigger:** Weekly Friday morning rollup of new 5-star reviews.
+    - **Action:** Extracts verified staff, technician, and hygienist shout-outs into an internal owner scorecard.
+    - **Outcome:** Gives owners turn-key data for monthly crew spiffs and review accountability.
+
+### Category 4: Field Proof, Local Content & AI Search (GEO)
+13. **`auto-13` Field-Photo-to-GBP & Social Pipeline** (`L2_PREPARE`, Expansion)
+    - **Trigger:** Crew drops before/after job photos and a 1-sentence note into a dedicated Slack/Teams/email channel.
+    - **Action:** Strips EXIF GPS coordinates and client-identifying details, formats neighborhood proof copy, and queues a localized Google Business Profile update, social post, and website project snippet for 1-click approval.
+    - **Outcome:** Keeps GBP, social feeds, and AI search citations fresh with real local job proof.
+14. **`auto-14` Seasonal Demand & Weather Campaign Drafting** (`L2_PREPARE`, Expansion)
+    - **Trigger:** Forecasted Metro Atlanta heatwaves, freeze advisories, storm hail events, spring pollen/lawn surges, or Q4 dental benefit expiration windows.
+    - **Action:** Pre-drafts seasonal GBP offers, hero callouts, and `FAQPage` schema additions for human sign-off.
+    - **Outcome:** Captures seasonal urgency weeks ahead of manual agency turnaround.
+15. **`auto-15` Competitor & AI-Search Shift Radar** (`L0_OBSERVE`, Growth+)
+    - **Trigger:** Bi-weekly/monthly 5x5 Map Pack grid, competitor review spike, or grounded AI search surface scan.
+    - **Action:** Logs ranking deltas and AI citation shifts across Google AI Overviews, ChatGPT, Gemini, and Perplexity, recommending concrete local content counter-actions.
+    - **Outcome:** Replaces vanity guesswork with auditable competitive movement.
+
+### Category 5: Revenue Protection, Ad Hygiene & Always-On Guardrails
+16. **`auto-16` Website Uptime, SSL & Synthetic Form Watch** (`L0_OBSERVE`, Foundation Sprint+)
+    - **Trigger:** Scheduled post-close Pulse checks against authorized client site endpoints.
+    - **Action:** Verifies HTTP health, SSL validity, mobile speed, and end-to-end test form routing (post-close client authorization only; never run on prospects).
+    - **Outcome:** Catches broken booking forms in minutes instead of letting ads burn for weeks.
+17. **`auto-17` GA4, Call-Tracking & Ad Pixel Health Monitor** (`L0_OBSERVE`, Foundation Sprint+)
+    - **Trigger:** Automated tag integrity inspection after CMS, theme, or plugin changes.
+    - **Action:** Alerts operators and Growth Room immediately if GA4 measurement IDs, Google Ads tags, or call-tracking scripts go missing.
+    - **Outcome:** Preserves unbroken cost-per-booked-job measurement.
+18. **`auto-18` Google Business Profile Edit & Suspension Shield** (`L2_PREPARE`, Foundation Sprint+)
+    - **Trigger:** Unauthorized competitor-suggested GBP edits, primary category shifts, phone swaps, or missing holiday hours.
+    - **Action:** Opens a deduplicated Pulse alert and prepares clean rollback diffs for instant restoration.
+    - **Outcome:** Protects Map Pack rankings from third-party tampering.
+19. **`auto-19` Weekly Negative-Keyword & Ad Waste Sweep** (`L3_EXECUTE`, Growth+)
+    - **Trigger:** Weekly Google Ads search term audit (under preauthorized $0 spend-delta guardrails with rollback snapshot).
+    - **Action:** Isolates non-buying queries (DIY tutorials, job seekers, out-of-territory towns, parts-only searches) and applies clean negative-keyword exclusions.
+    - **Outcome:** Stops paying for junk clicks every single week.
+20. **`auto-20` Crew-Capacity Ad Pacing Watchdog** (`L2_PREPARE`, Expansion)
+    - **Trigger:** Dispatch schedule fullness crosses configured threshold (e.g., booked > 10 days out vs open slots).
+    - **Action:** Recommends shifting paid search budget from low-margin maintenance calls to high-margin replacement jobs or pacing spend down so leads never outrun crew capacity.
+    - **Outcome:** Aligns ad dollars directly with contribution profit and open truck/chair capacity.
+
+### Category 6: Executive Intelligence & Closed-Loop Attribution
+21. **`auto-21` Closed-Loop Read-Only CRM Attribution Sync** (`L0_OBSERVE`, Expansion)
+    - **Trigger:** Scheduled read-only sync of job outcomes (lead -> booked -> completed -> collected revenue) from Jobber, ServiceTitan, Housecall Pro, or non-PHI Dentrix exports.
+    - **Action:** Calibrates the Living Business Twin close rate, average ticket, contribution margin, and exact Cost Per Booked Job without modifying CRM records.
+    - **Outcome:** Proves net monthly impact in collected profit rather than proxy leads.
+22. **`auto-22` Monday Executive Brief & Ask Pimento Room** (`L1_RECOMMEND`, Growth+)
+    - **Trigger:** Weekly automated schedule every Monday morning.
+    - **Action:** Sends a 2-minute owner brief summarizing Growth Ledger deployments, direct media vs retainer split (`0%` markup), Pulse alerts resolved, pending `L2` approvals, and next-week priority, backed by citation-enforced `Ask Pimento`.
+    - **Outcome:** Replaces 40-page agency PDFs with verified weekly accountability.
+
+---
+
+## 03. Tier Packaging & Workflow Automation Sprint
+
+Aligned directly with locked pricing in `MASTER_BRIEF.md` Section 02:
+
+| Offer / Tier | Pricing | Included Operational Automations |
+| :--- | :--- | :--- |
+| **Foundation Sprint** *(30 Days)* | **`$2,500 - $4,500`** one-time | Lead-to-CRM hygiene (`#02`), CRM-native booking/review triggers (`#07`, `#09`), uptime/form/tag Pulse monitoring (`#16`, `#17`), GBP edit shield (`#18`). |
+| **Growth** *(1 Location)* | **`$2,500 - $4,500/mo`** *(default `$3,000/mo`)* | Everything in Sprint **plus** internal lead triage & 7:30 AM call sheet (`#01`, `#03`, `#04`), pre-visit prep (`#08`), review co-pilot & 1-3 star escalation (`#10`, `#11`), AI/competitor radar (`#15`), weekly negative-keyword hygiene (`#19`), and Monday Executive Brief + Ask Pimento (`#22`). |
+| **Workflow Automation Sprint** *(Optional Growth Add-On)* | **`$2,500 - $4,500`** one-time | Standalone 3-week sprint allowing single-location Growth clients to deploy 3-5 custom Layer B CRM/`L2` workflows (`#05`, `#06`, `#12`, `#13`, `#14`) without moving up to a multi-location Expansion retainer. |
+| **Expansion** *(2-5 Locations or Full Ops Automation)* | **`$5,000 - $8,500+/mo`** | All **22** Layer A + Layer B workflows active across locations, including Unclosed Estimate Watchdog (`#05`, `#06`), Field-Photo-to-GBP (`#13`), Seasonal Drafting (`#14`), Crew-Capacity Pacing (`#20`), Closed-Loop Read-Only CRM Attribution (`#21`), and up to 2 custom `L2` office workflows per quarter. |
+| **Enterprise** *(6+ Locations)* | **Custom** | Multi-branch territory rollups, custom read-only ERP/CRM connectors, and governed multi-location execution policies. |
+
+**Portability Guarantee:** Clients retain 100% ownership of domains, CRMs, ad accounts, Growth Ledger exports, and workflow blueprints with zero proprietary agency lock-in.
+
+---
+
+## 04. Vertical Pitch Bundles
+
+- **HVAC, Plumbing & Electrical (`Jobber`, `ServiceTitan`, `Housecall Pro`):** Focus on 7:30 AM Overnight Triage (`#03`), Unclosed Install Estimate Watchdog (`#05`, `#06`), Crew-Capacity Ad Pacing (`#20`), Field-Photo-to-GBP (`#13`), and Tech 5-Star Leaderboard (`#12`).
+- **Roofing, Remodeling & Hardscape (`JobNimbus`, `AccuLynx`, `Jobber`, `HubSpot`):** Focus on Weather/Storm Campaign Drafting (`#14`), High-Ticket Stall Alerts (`#06`), Before/After Project Proof Pipeline (`#13`), and Closed-Loop Cost-Per-Signed-Contract Attribution (`#21`).
+- **Dental & Med Spa (`Dentrix`, `OpenDental`, `Weave`, `Jane` - Strict `non_phi_strict` HIPAA Firewall):** Focus on non-PHI marketing/call attribution (`#17`, `#21`), HIPAA-safe Review Reply Co-Pilot (`#10`, never confirming patient status), Q4 benefit-expiration Campaign Drafting (`#14`), and Booking Funnel Uptime Watch (`#16`). Patient PHI never enters external AI prompts; appointment reminders stay inside BAA-covered PMS/Weave rails.
+- **Auto Repair & Local Service Shops (`Tekmetric`, `Shopmonkey`, `Mitchell 1`):** Focus on Instant Internal Quote Triage (`#01`), CRM-Native Post-Visit Review Triggers (`#09`), Bay-Capacity Ad Pacing (`#20`), and Negative-Keyword Waste Filtering (`#19`).
+
+---
+
+## 05. Safety, Compliance & Delivery Stack
+
+1. **Human Approval Gate (`L2_PREPARE`):** External copy (estimate follow-up drafts, GBP posts, review replies, seasonal promos) requires an explicit 1-click owner/operator `approvalId` enforced in `packages/policy`.
+2. **Hard Layer C Code Firewall:** `FORBIDDEN_V1_ACTIONS` blocks `ai_voice_receptionist`, `missed_call_sms_bot`, `outbound_quote_followup_bot`, `outbound_reactivation_blast`, and `crm_two_way_dispatch_write` across policy checks.
+3. **HIPAA Non-PHI Firewall:** Dental/medical operations run under `non_phi_strict`, blocking any payload flagged with PHI before external LLM formatting or reporting.
+4. **Media & Metadata Hygiene:** Field-photo pipelines strip EXIF GPS metadata and private customer identifiers before staging GBP or social assets.
+5. **Productized Tech Stack:** CRM-native setup in Foundation Sprint + core TypeScript platform (`packages/policy`, `packages/domain`, `services/workflows`, `services/api`) for guardrails, approvals, and Growth Ledger + standardized, client-portable workflow blueprints for Expansion CRM glue (never trapping clients inside proprietary GHL resells).
