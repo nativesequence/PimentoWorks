@@ -285,6 +285,7 @@
           <h2 id="claimTitle">Claim this plan.</h2>
           <p class="claim__lede" id="claimLede"></p>
           <ol class="claim__next" id="claimNext"></ol>
+          <p class="claim__skip">Rather just talk first? <a class="book-link" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book a 30-minute call</a></p>
           <a class="peek" href="../growth-room/" id="peekLink">
             <span class="mono">After you start</span>
             <strong>See the Growth Room you get on day one &rarr;</strong>
@@ -312,16 +313,21 @@
             <label class="field">Business<input name="business" required autocomplete="organization" /></label>
             <label class="field">Email<input name="email" type="email" required autocomplete="email" /></label>
             <label class="field">Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
-            <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="submit" class="btn btn--hot" id="claimSubmit">Claim my plan</button></div>
-            <p class="fine">No contract to start a conversation. We review every request by hand within one business day.</p>
+            <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="submit" class="btn btn--hot" id="claimSubmit">Claim and pick a time</button></div>
+            <p class="fine">No contract to start a conversation. Next you pick a 30-minute call on Christian's calendar.</p>
           </fieldset>
           <div class="step step--done" data-step="done" tabindex="-1">
-            <p class="kicker mono">Received</p>
-            <h3 id="doneTitle">Your plan is on Christian's desk.</h3>
+            <p class="kicker mono" id="doneKicker">Last step</p>
+            <h3 id="doneTitle">Pick your 30-minute call.</h3>
             <p id="doneMsg"></p>
-            <div class="email-fallback" id="emailFallback" hidden>
-              <a class="btn btn--hot" id="mailtoLink" href="#">Open the email draft</a>
-              <textarea id="mailText" rows="6" readonly aria-label="Email text"></textarea>
+            <a class="btn btn--hot btn--wide book-link" id="bookLink" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Pick a time on Christian's calendar &rarr;</a>
+            <div class="email-fallback" id="emailFallback">
+              <p class="fine">Want Christian to see your plan before the call? Send it along too.</p>
+              <div class="row">
+                <a class="btn btn--ghost" id="mailtoLink" href="#">Email my plan</a>
+                <button type="button" class="btn btn--ghost" id="copyPlan">Copy my plan</button>
+              </div>
+              <details class="plan-text"><summary class="mono">See the plan text</summary><textarea id="mailText" rows="6" readonly aria-label="Plan text"></textarea></details>
             </div>
             <div class="row">
               <button type="button" class="btn btn--ghost" id="sharePartner">Send to my partner</button>

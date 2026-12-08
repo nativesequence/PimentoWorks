@@ -594,3 +594,9 @@ main { position: relative; z-index: 2; }
   .chrome, .rail, .dock, .scan, .claim__form, .ask, .hero__cta, .toast { display: none !important; }
   body { background: #fff; color: #111; }
 }
+
+.book-link.btn { justify-content: center; text-align: center; }
+.claim__skip { margin: 14px 0 14px; font-size: .92rem; opacity: .9; }
+.claim__skip a { color: var(--gold); font-weight: 700; }
+.plan-text summary { cursor: pointer; font-size: .74rem; opacity: .75; }
+.plan-text textarea { margin-top: 6px; }

@@ -13,6 +13,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
 const ROOM_URL = document.documentElement.dataset.room || '../growth-room/';
+const BOOK_URL = document.documentElement.dataset.book || 'https://calendar.app.google/8i3FsRTyvRMFNKi76';
 
 /* ---------------- State ---------------- */
 const S = {
@@ -784,8 +785,8 @@ const renderClaim = () => {
     return `<button type="button" role="radio" aria-checked="${on}" class="wk ${on ? 'is-on' : ''}" data-week="${v}"><span class="mono">Mon</span><b>${label}</b></button>`;
   }).join('');
   $('#claimNext').innerHTML = [
-    ['Today', 'You claim the plan. Christian reviews it by hand.'],
-    ['Within 1 business day', 'A 30-minute call to check the numbers against your real ones.'],
+    ['Today', 'You claim the plan and pick a 30-minute call on Christian\'s calendar.'],
+    ['On the call', 'We check these numbers against your real ones, together.'],
     ['Day 1', 'Your Growth Room opens with this baseline locked in place.'],
     ['Day 30', 'Re-scan, verified changes, and the first results, side by side.']
   ].map(([t, d]) => `<li><span class="mono">${t}</span><p>${d}</p></li>`).join('');
@@ -808,6 +809,11 @@ const claimText = (fd) => {
 };
 const wireClaim = () => {
   const form = $('#claimForm');
+  $$('.book-link').forEach((el) => { el.href = BOOK_URL; });
+  $('#copyPlan').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('#mailText').value); toast('Plan copied. Paste it into the booking notes or an email.'); }
+    catch { $('.plan-text').open = true; $('#mailText').select(); }
+  });
   const go = (n) => {
     $$('.step', form).forEach((s) => s.classList.toggle('is-on', s.dataset.step === String(n)));
     $$('.steps span', form).forEach((s, i) => s.classList.toggle('is-on', i < (n === 'done' ? 3 : n)));
@@ -853,13 +859,11 @@ const wireClaim = () => {
     btn.disabled = false;
     btn.textContent = 'Claim my plan';
     const first = String(fd.get('name')).split(' ')[0];
-    $('#doneTitle').textContent = received ? `Got it, ${first}. Your plan is on Christian's desk.` : `One last tap, ${first}.`;
-    $('#doneMsg').textContent = received
-      ? `Request ${received}. Expect a ${String(fd.get('channel')).toLowerCase()} within one business day to confirm the week of ${S.week}.`
-      : 'Send the email below and your plan lands directly with Christian. He replies within one business day.';
-    $('#emailFallback').hidden = Boolean(received);
+    $('#doneKicker').textContent = received ? `Received · ${received}` : 'Last step';
+    $('#doneTitle').textContent = `Nice, ${first}. Now pick your 30-minute call.`;
+    $('#doneMsg').textContent = `Grab any open slot on Christian's calendar. On the call we check these numbers against your real ones and confirm a sprint start the week of ${new Date(S.week + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })}.`;
     $('#mailText').value = text;
-    $('#mailtoLink').href = `mailto:hello@pimentoworks.com?subject=${encodeURIComponent('Claiming my plan / ' + fd.get('business'))}&body=${encodeURIComponent(text)}`;
+    $('#mailtoLink').href = `mailto:hello@pimentoworks.com?subject=${encodeURIComponent('My plan / ' + fd.get('business'))}&body=${encodeURIComponent(text)}`;
     const roomHref = `${ROOM_URL}?from=claim&biz=${encodeURIComponent(fd.get('business'))}`;
     $('#doneRoom').href = roomHref;
     transition(() => go('done'));
