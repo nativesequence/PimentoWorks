@@ -67,11 +67,63 @@
     });
   }
 
-  /* ---------- Header, Scrollspy, Panels, Bleed, Georgia Map ---------- */
+  /* ---------- Header, Services Dropdown, Scrollspy, Panels, Bleed, Georgia Map ---------- */
   const header = $('#header');
   const darkSections = $$('.calc-sec, .bleed, .reach, .plan, .footer');
-  const navLinks = $$('.capsule a');
-  const navTargets = navLinks.map((a) => $(a.getAttribute('href')));
+  const navLinks = $$('.capsule > a, .capsule > .nav-dd > a');
+  const navTargets = navLinks.map((a) => {
+    const href = a.getAttribute('href');
+    return href?.startsWith('#') ? $(href) : null;
+  });
+  const servicesDd = $('#servicesDropdown');
+  const servicesTrigger = $('#servicesTrigger');
+  const isServicesOpen = () => Boolean(servicesDd?.classList.contains('is-open'));
+  let suppressFocusOpen = false;
+  const setServicesOpen = (open, dismissed = false) => {
+    if (!servicesDd || !servicesTrigger) return;
+    servicesDd.classList.toggle('is-open', open);
+    servicesDd.classList.toggle('is-dismissed', !open && dismissed);
+    servicesTrigger.setAttribute('aria-expanded', String(open));
+  };
+  if (servicesDd && servicesTrigger) {
+    servicesDd.addEventListener('pointerenter', () => setServicesOpen(true));
+    servicesDd.addEventListener('pointerleave', () => {
+      if (!servicesDd.matches(':focus-within')) setServicesOpen(false, false);
+      else servicesDd.classList.remove('is-open');
+    });
+    servicesDd.addEventListener('focusin', () => {
+      if (!suppressFocusOpen && !servicesDd.classList.contains('is-dismissed')) setServicesOpen(true);
+    });
+    servicesDd.addEventListener('focusout', (e) => {
+      if (!servicesDd.contains(e.relatedTarget)) {
+        if (!servicesDd.matches(':hover')) setServicesOpen(false, false);
+        else servicesDd.classList.remove('is-open');
+      }
+    });
+    $$('#servicesMenu a').forEach((link) => {
+      link.addEventListener('click', () => {
+        setServicesOpen(false, true);
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      });
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && (isServicesOpen() || servicesDd.matches(':hover, :focus-within'))) {
+        suppressFocusOpen = true;
+        setServicesOpen(false, true);
+        if (servicesDd.contains(document.activeElement)) servicesTrigger.focus();
+        suppressFocusOpen = false;
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (isServicesOpen() && !servicesDd.contains(e.target)) {
+        setServicesOpen(false, true);
+        if (document.activeElement instanceof HTMLElement && servicesDd.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+      }
+    });
+  }
+
   const hero = $('.hero');
   const panels = $$('.panel');
   const bleed = $('.bleed');
@@ -126,7 +178,7 @@
   const onFrame = () => {
     const y = scrollY;
     header.classList.toggle('is-scrolled', y > 36);
-    header.classList.toggle('is-hidden', y > 320 && y > lastY + 3 && !isMenuOpen());
+    header.classList.toggle('is-hidden', y > 320 && y > lastY + 3 && !isMenuOpen() && !isServicesOpen());
     if (y < lastY - 3) header.classList.remove('is-hidden');
     lastY = y;
 
@@ -187,6 +239,7 @@
   if (introSec) rev.observe(introSec);
 
   /* ---------- Sticky Phone Mockups (.fill) ---------- */
+  const fillSec = $('#fill');
   const fillSteps = $$('.fill__step');
   const fillMocks = $$('.mock');
   const fillPills = $$('[data-m-btn]');
@@ -194,14 +247,106 @@
   const fillCapTitle = $('#fillCapTitle');
   const fillCapBody = $('#fillCapBody');
   const fillGrid = $('.fill__grid');
+  const routeTimer = $('.route__t');
   let activeFillIdx = -1;
   let manualHoldUntil = 0;
+  let fillEnteredOnce = false;
+  let mockAnimToken = 0;
+  let mockTimers = [];
+  let callSec = 0;
+  let callInterval = 0;
 
-  const setMock = (i) => {
-    if (i === activeFillIdx) return;
+  const clearMockTimers = () => {
+    mockTimers.forEach((id) => clearTimeout(id));
+    mockTimers = [];
+    if (callInterval) {
+      clearInterval(callInterval);
+      callInterval = 0;
+    }
+    $$('.is-typing', fillSec || document).forEach((el) => el.classList.remove('is-typing'));
+  };
+
+  const restoreAllMockText = (mock) => {
+    $$('[data-type]', mock).forEach((el) => { el.textContent = el.dataset.type || ''; });
+  };
+
+  const typeInto = (container, el, text, charMs, token, onDone) => {
+    container.classList.add('is-typing');
+    el.textContent = '';
+    let idx = 0;
+    const step = () => {
+      if (token !== mockAnimToken) return;
+      idx += 1;
+      el.textContent = text.slice(0, idx);
+      if (idx < text.length) {
+        mockTimers.push(setTimeout(step, charMs));
+      } else {
+        container.classList.remove('is-typing');
+        onDone();
+      }
+    };
+    mockTimers.push(setTimeout(step, 120));
+  };
+
+  const playMockAnimation = (i) => {
+    const mock = fillMocks.find((m) => +m.dataset.m === i);
+    if (!mock) return;
+    clearMockTimers();
+    const token = ++mockAnimToken;
+
+    if (reduce) {
+      fillMocks.forEach((m) => {
+        restoreAllMockText(m);
+        m.classList.add('is-results');
+      });
+      if (routeTimer) routeTimer.textContent = '0:08';
+      return;
+    }
+
+    mock.classList.remove('is-results');
+    const typedEl = $('[data-type]', mock);
+
+    if (typedEl) {
+      const targetText = typedEl.dataset.type || '';
+      const hostBox = typedEl.closest('.mock__search, .bubble--q, .browser') || typedEl.parentElement;
+      const charMs = i === 0 ? 36 : i === 1 ? 24 : 22;
+      typeInto(hostBox, typedEl, targetText, charMs, token, () => {
+        if (token !== mockAnimToken) return;
+        mockTimers.push(setTimeout(() => {
+          if (token === mockAnimToken) mock.classList.add('is-results');
+        }, 180));
+      });
+      return;
+    }
+
+    if (i === 3 && routeTimer) {
+      callSec = 0;
+      routeTimer.textContent = '0:00';
+      callInterval = setInterval(() => {
+        if (token !== mockAnimToken) return;
+        callSec = callSec >= 8 ? 8 : callSec + 1;
+        routeTimer.textContent = '0:0' + callSec;
+        if (callSec >= 8) {
+          clearInterval(callInterval);
+          callInterval = 0;
+        }
+      }, 280);
+    }
+
+    mockTimers.push(setTimeout(() => {
+      if (token === mockAnimToken) mock.classList.add('is-results');
+    }, 90));
+  };
+
+  const setMock = (i, forceReplay = false) => {
+    if (i === activeFillIdx && !forceReplay) return;
     activeFillIdx = i;
     fillSteps.forEach((s) => s.classList.toggle('is-on', +s.dataset.m === i));
-    fillMocks.forEach((m) => m.classList.toggle('is-on', +m.dataset.m === i));
+    fillMocks.forEach((m) => {
+      const on = +m.dataset.m === i;
+      m.classList.toggle('is-on', on);
+      if (!on && !reduce) m.classList.remove('is-results');
+    });
     fillPills.forEach((p) => {
       const on = +p.dataset.mBtn === i;
       p.classList.toggle('is-on', on);
@@ -213,27 +358,42 @@
       fillCapTitle.textContent = $('h3', activeStep)?.textContent || '';
       fillCapBody.textContent = $('p', activeStep)?.textContent || '';
     }
+    if (fillEnteredOnce || forceReplay || reduce) {
+      playMockAnimation(i);
+    }
   };
+
   if (fillSteps.length && fillMocks.length) {
     setMock(0);
     fillSteps.forEach((s) => {
-      s.addEventListener('click', () => { manualHoldUntil = performance.now() + 900; setMock(+s.dataset.m); });
+      s.addEventListener('click', () => {
+        manualHoldUntil = performance.now() + 1200;
+        setMock(+s.dataset.m, true);
+      });
     });
     fillPills.forEach((p) => {
-      p.addEventListener('click', () => { manualHoldUntil = performance.now() + 1400; setMock(+p.dataset.mBtn); });
+      p.addEventListener('click', () => {
+        manualHoldUntil = performance.now() + 1500;
+        setMock(+p.dataset.mBtn, true);
+      });
     });
 
-    const routeTimer = $('.route__t');
-    const callMock = $('.mock--call');
-    if (routeTimer && callMock && !reduce) {
-      let sec = 0;
-      setInterval(() => {
-        if (!callMock.classList.contains('is-on')) { sec = 0; return; }
-        sec = sec >= 8 ? 8 : sec + 1;
-        routeTimer.textContent = '0:0' + sec;
-      }, 450);
+    const fillDevice = $('.device', fillSec);
+    if ((fillDevice || fillSec) && !reduce && 'IntersectionObserver' in window) {
+      const fillObs = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting) && !fillEnteredOnce) {
+          fillEnteredOnce = true;
+          playMockAnimation(Math.max(0, activeFillIdx));
+          fillObs.disconnect();
+        }
+      }, { threshold: 0.15 });
+      fillObs.observe(fillDevice || fillSec);
+    } else {
+      fillEnteredOnce = true;
+      playMockAnimation(0);
     }
   }
+
   const onFillSync = () => {
     if (!fillSteps.length || performance.now() < manualHoldUntil) return;
     if (innerWidth <= 639 && fillGrid) {

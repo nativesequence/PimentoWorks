@@ -146,7 +146,38 @@
       <a href="#studio">Checkup Studio</a>
       <a href="#calculator">Revenue Leak</a>
       <a href="#consolidation">One-Stop Shop</a>
-      <a href="#services">Services</a>
+      <div class="nav-dd" id="servicesDropdown">
+        <a href="#services" class="nav-dd__trigger" id="servicesTrigger" aria-expanded="false" aria-controls="servicesMenu">
+          <span>Services</span>
+          <svg class="nav-dd__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" /></svg>
+        </a>
+        <div class="nav-dd__panel" id="servicesMenu" role="region" aria-label="Managed services menu">
+          <div class="nav-dd__col">
+            <p class="nav-dd__head">Get Found</p>
+            <a class="nav-dd__item" href="#svc-visibility"><span class="nav-dd__code">D.01</span><span>Local SEO and Google Maps</span></a>
+            <a class="nav-dd__item" href="#svc-visibility"><span class="nav-dd__code">D.02</span><span>AI search visibility (GEO)</span></a>
+            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.03</span><span>Google and Meta ads</span></a>
+          </div>
+          <div class="nav-dd__col">
+            <p class="nav-dd__head">Get Chosen</p>
+            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.04</span><span>Websites that convert</span></a>
+            <a class="nav-dd__item" href="#svc-brand"><span class="nav-dd__code">D.05</span><span>Reviews and reputation</span></a>
+            <a class="nav-dd__item" href="#svc-brand"><span class="nav-dd__code">D.06</span><span>Video and local stories</span></a>
+          </div>
+          <div class="nav-dd__col">
+            <p class="nav-dd__head">Get Booked</p>
+            <a class="nav-dd__item" href="#svc-conversion"><span class="nav-dd__code">D.07</span><span>GA4 and call tracking</span></a>
+            <a class="nav-dd__item" href="#svc-portal"><span class="nav-dd__code">D.08</span><span>Live Outcomes Portal</span></a>
+            <a class="nav-dd__item" href="#consolidation"><span class="nav-dd__code">O.01</span><span>30-day Foundation Sprint</span></a>
+          </div>
+          <a class="nav-dd__card" href="#plan">
+            <span class="nav-dd__tag">Free</span>
+            <strong>Local Business Checkup</strong>
+            <span>Where each location ranks in Maps, what AI says about you, and where leads leak. Two minutes to request.</span>
+            <span class="nav-dd__cta">Get the checkup &rarr;</span>
+          </a>
+        </div>
+      </div>
       <a href="#work">Work</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -305,16 +336,16 @@
     <section class="intro paper" id="intro" aria-labelledby="introTitle">
       <div class="container">
         <div class="intro__statement">
-          <p class="intro__kicker">Modern growth still takes</p>
+          <p class="intro__kicker">Every great spread starts with</p>
           <h2 class="intro__line" id="introTitle">
-            a lot of
+            one
             <span class="annot">
               <svg class="annot__caret" viewBox="0 0 40 20" aria-hidden="true"><path d="M4 16 20 4l16 12" /></svg>
-              <span class="annot__word">real</span>
+              <span class="annot__word">humble</span>
             </span>
-            <span class="script">heart</span><svg class="scribble" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 28c60-14 140-20 286-10" /></svg>
+            <span class="script">red pepper</span><svg class="scribble" viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M6 28c60-14 140-20 286-10" /></svg>
           </h2>
-          <p class="intro__body">Local businesses have always grown the same way: neighbors trust you, talk about you, and come back. That still works. We just do it with today&rsquo;s tools, from Google Maps and AI search to a website that books, ads, video, and print. A pimento is small and red, and it is the part of pimento cheese everyone remembers. We want to be that for your business, and make you the obvious choice within a ten-minute drive.</p>
+          <p class="intro__body">Pimento cheese is the South&rsquo;s favorite thing to share, and it starts with a few simple ingredients put together right. Marketing works the same way. We take the pieces every local business already has, from reviews and a Google profile to a website and a phone line, and make them work together for every location across metro Atlanta.</p>
         </div>
 
         <div class="focus">
@@ -380,7 +411,7 @@
               <div class="mock mock--maps is-on" data-m="0">
                 <div class="mock__search">
                   <svg viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
-                  dentist in midtown atlanta
+                  <span class="mock__typed-wrap"><span class="mock__typed" data-type="dentist in midtown atlanta">dentist in midtown atlanta</span><span class="mock__caret" aria-hidden="true"></span></span>
                 </div>
                 <div class="mock__map">
                   <i style="left:22%;top:42%"></i>
@@ -413,7 +444,7 @@
 
               <!-- 02 AI Search -->
               <div class="mock mock--ai" data-m="1">
-                <div class="bubble bubble--q">Who&rsquo;s the best HVAC company in Decatur?</div>
+                <div class="bubble bubble--q"><span class="mock__typed" data-type="Who’s the best HVAC company in Decatur?">Who&rsquo;s the best HVAC company in Decatur?</span><span class="mock__caret" aria-hidden="true"></span></div>
                 <div class="bubble bubble--a">
                   <span class="ai-dot"></span>
                   <p>A well-reviewed option is <b>Your business</b>. They offer same-day repair across DeKalb County, upfront pricing, and a 4.9-star rating.</p>
@@ -426,7 +457,7 @@
 
               <!-- 03 Converting Site -->
               <div class="mock mock--page" data-m="2">
-                <div class="browser"><i></i><i></i><i></i><span>yourbusiness.com/decatur</span></div>
+                <div class="browser"><i></i><i></i><i></i><span class="mock__typed" data-type="yourbusiness.com/decatur">yourbusiness.com/decatur</span><span class="mock__caret" aria-hidden="true"></span></div>
                 <h4>Same-day AC repair in Decatur</h4>
                 <div class="mock__chips">
                   <span>Upfront pricing</span><span>Licensed</span><span>4.9 &#9733;</span>
@@ -943,7 +974,7 @@
 
         <div class="stack">
           <!-- Panel 1 -->
-          <article class="panel" style="--tint: #F4E0BA">
+          <article class="panel" id="svc-visibility" style="--tint: #F4E0BA">
             <div class="panel__text">
               <span class="panel__num">01 / 04</span>
               <h3>SEO, Maps &amp; AI Visibility</h3>
@@ -964,7 +995,7 @@
           </article>
 
           <!-- Panel 2 -->
-          <article class="panel" style="--tint: #F1D3C8">
+          <article class="panel" id="svc-conversion" style="--tint: #F1D3C8">
             <div class="panel__text">
               <span class="panel__num">02 / 04</span>
               <h3>Websites, Ads &amp; GA4 Attribution</h3>
@@ -985,7 +1016,7 @@
           </article>
 
           <!-- Panel 3: Live Outcomes Portal & Automated Weekly Guardrails -->
-          <article class="panel" style="--tint: #DAE4D0">
+          <article class="panel" id="svc-portal" style="--tint: #DAE4D0">
             <div class="panel__text">
               <span class="panel__num">03 / 04</span>
               <h3>Live Outcomes Portal &amp; Guardrails</h3>
@@ -1006,7 +1037,7 @@
           </article>
 
           <!-- Panel 4: Conversion UX, Read-Only Attribution & Local Brand -->
-          <article class="panel" style="--tint: #EFE1C8">
+          <article class="panel" id="svc-brand" style="--tint: #EFE1C8">
             <div class="panel__text">
               <span class="panel__num">04 / 04</span>
               <h3>Conversion UX, Attribution &amp; Local Brand</h3>
