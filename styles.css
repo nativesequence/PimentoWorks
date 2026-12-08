@@ -5546,6 +5546,281 @@ p, li { text-wrap: pretty; }
   .pr-compare { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ==========================================================================
+   2026 Frontier 14-Day Switchover Cutover Flight Deck (#switchover .sw-*)
+   ========================================================================== */
+.sw-grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+}
+
+/* Live Uptime Pill */
+.sw-uptime {
+  margin-top: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  padding: 0.48rem 0.9rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--pine) 10%, var(--white));
+  border: 1px solid color-mix(in oklch, var(--pine) 26%, transparent);
+  font-size: 0.78rem;
+}
+.sw-uptime__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #5aa36d;
+  box-shadow: 0 0 0 3px rgba(90, 163, 109, 0.25);
+  animation: grPulse 2.1s infinite;
+}
+.sw-uptime strong { color: var(--pine); font-weight: 800; }
+.sw-uptime span { color: var(--muted); }
+
+/* Interactive 14-Day Cutover Rail */
+.sw-rail {
+  list-style: none !important;
+  margin-top: 1.15rem !important;
+  display: grid;
+  gap: 0.65rem !important;
+}
+.sw-step {
+  position: relative;
+  overflow: hidden;
+  display: grid !important;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: 0.95rem !important;
+  align-items: start;
+  padding: 1.05rem 1.15rem !important;
+  border-radius: 18px !important;
+  border: 1px solid color-mix(in oklch, var(--ink) 12%, transparent) !important;
+  background:
+    radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklch, var(--pimento) 8%, transparent), transparent 65%),
+    color-mix(in oklch, var(--paper-soft) 86%, var(--white)) !important;
+  cursor: pointer;
+  transition: transform 0.3s var(--ease), border-color 0.25s ease, box-shadow 0.3s var(--ease), opacity 0.25s ease;
+}
+.sw-rail:has(.sw-step:hover) .sw-step:not(:hover):not(.is-on) { opacity: 0.74; }
+.sw-step:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in oklch, var(--ink) 26%, transparent) !important;
+}
+.sw-step.is-on {
+  background:
+    radial-gradient(280px circle at var(--mx, 30%) var(--my, 20%), color-mix(in oklch, var(--pine) 9%, transparent), transparent 70%),
+    var(--white) !important;
+  border-color: color-mix(in oklch, var(--pine) 55%, transparent) !important;
+  box-shadow: 0 20px 42px -28px rgba(34, 31, 26, 0.28);
+}
+.sw-step__day {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.36rem 0.55rem;
+  border-radius: 10px;
+  font-family: var(--f-display);
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--pimento);
+  background: color-mix(in oklch, var(--pimento) 10%, var(--paper));
+  border: 1px solid color-mix(in oklch, var(--pimento) 22%, transparent);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.sw-step.is-on .sw-step__day {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: var(--white);
+}
+.sw-step__body { display: grid; gap: 0.28rem; }
+.sw-step__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.sw-step__top b { font-family: var(--f-display); font-size: 1.02rem; font-weight: 800; color: var(--ink); }
+.sw-step__status {
+  font-style: normal;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  color: var(--muted);
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+.sw-step.is-on .sw-step__status {
+  background: color-mix(in oklch, var(--pine) 14%, transparent);
+  color: var(--pine);
+}
+.sw-step__body p { margin: 0; font-size: 0.86rem; line-height: 1.48; color: var(--muted); }
+.sw-checks {
+  display: none;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid color-mix(in oklch, var(--ink) 8%, transparent);
+}
+.sw-step.is-on .sw-checks { display: flex; }
+.sw-checks span {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--pine);
+  padding: 0.22rem 0.55rem;
+  border-radius: 8px;
+  background: color-mix(in oklch, var(--pine) 10%, transparent);
+}
+.sw-checks span::before { content: '\2713  '; font-weight: 800; }
+
+/* Right Side: Obsidian Governance Vault + Ownership Keyring */
+.sw-right { display: grid; gap: 1.1rem; }
+.sw-vault {
+  padding: 1.65rem !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(360px circle at 90% 8%, rgba(207, 161, 75, 0.14), transparent 58%),
+    radial-gradient(340px circle at 10% 95%, rgba(90, 163, 109, 0.16), transparent 58%),
+    #141713 !important;
+  color: #f5f1e6 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 30px 64px -32px rgba(20, 23, 19, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+.sw-vault__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+.sw-vault__pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: rgba(143, 195, 154, 0.16);
+  border: 1px solid rgba(143, 195, 154, 0.34);
+  color: #9fe0ad;
+}
+.sw-vault__tag { font-size: 0.7rem; font-weight: 700; color: #f4d180; text-transform: uppercase; letter-spacing: 0.05em; }
+.sw-vault h3 { font-family: var(--f-display); font-size: 1.4rem; color: #f5f1e6; margin: 0; }
+.sw-vault__list {
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0.95rem 0 1.25rem !important;
+  display: grid;
+  gap: 0.62rem;
+  font-size: 0.88rem;
+  color: rgba(245, 241, 230, 0.84);
+}
+.sw-vault__list li { position: relative; padding-left: 1.35rem; line-height: 1.48; }
+.sw-vault__list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: rgba(143, 195, 154, 0.24);
+  border: 2px solid #8fc39a;
+}
+.sw-vault__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.72rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(244, 209, 128, 0.36);
+  color: #f4d180;
+  font-family: var(--f-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.sw-vault__cta:hover { background: rgba(244, 209, 128, 0.14); border-color: #f4d180; transform: translateY(-1px); }
+
+/* Ownership Keyring Card */
+.sw-keys-card {
+  padding: 1.5rem !important;
+  border-radius: 24px !important;
+  background: var(--white) !important;
+  border: 1px solid color-mix(in oklch, var(--ink) 13%, transparent) !important;
+  box-shadow: 0 20px 44px -32px rgba(34, 31, 26, 0.2);
+}
+.sw-keys-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.sw-keys-card h3 { font-family: var(--f-display); font-size: 1.3rem; margin: 0; }
+.sw-yours-pill {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.22rem 0.58rem;
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--pine) 12%, transparent);
+  border: 1px solid color-mix(in oklch, var(--pine) 28%, transparent);
+  color: var(--pine);
+}
+.sw-keys-card p { margin: 0.65rem 0 1rem; font-size: 0.87rem; line-height: 1.5; color: var(--muted); }
+.sw-keyring {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+.sw-keyring span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.68rem;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper-soft);
+  border: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.sw-keyring span:hover { border-color: var(--pine); transform: translateY(-1px); }
+.sw-keyring i {
+  font-style: normal;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.66rem;
+  background: var(--pine);
+  color: var(--white);
+}
+
+@container (max-width: 860px) {
+  .sw-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 520px) {
+  .sw-step { grid-template-columns: minmax(0, 1fr); }
+  .sw-keyring { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-uptime__dot { animation: none; }
+}
+
+
 
 
 

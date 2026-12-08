@@ -1325,6 +1325,35 @@
     updateBillsComparison();
   }
 
+  /* ---------- 10b. Interactive 14-Day Switchover Cutover Rail (#swRail) ---------- */
+  const swRail = $('#swRail');
+  if (swRail) {
+    const swSteps = $$('.sw-step', swRail);
+    const selectSwStep = (idx) => {
+      swSteps.forEach((el, i) => {
+        const on = i === idx;
+        el.classList.toggle('is-on', on);
+        el.setAttribute('aria-expanded', String(on));
+      });
+    };
+    swSteps.forEach((el, i) => {
+      el.addEventListener('click', () => selectSwStep(i));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectSwStep(i);
+        }
+      });
+      if (!reduce) {
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          el.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        });
+      }
+    });
+  }
+
   /* ---------- 11. FAQ Accordion (One Open at a Time) ---------- */
   const accDetails = $$('[data-acc] details');
   accDetails.forEach((d) => d.addEventListener('toggle', () => {

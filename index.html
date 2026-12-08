@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-23" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-24" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -1078,32 +1078,111 @@
     <!-- 9. HOW THE SWITCH WORKS (14-DAY TIMELINE INSIDE 30-DAY SPRINT + TRUST CARDS) -->
     <section class="switch-sec paper" id="switchover" aria-labelledby="switchTitle">
       <div class="container">
-        <div class="switch-grid">
-          <div>
+        <div class="switch-grid sw-grid">
+          <div class="sw-left">
             <p class="eyebrow">Switching is the scary part</p>
             <h2 class="home-h2" id="switchTitle">Off your old vendors in 14 days, <em>phones ringing the whole time.</em></h2>
-            <p class="switch-sub">The vendor switch happens inside your 30-day Foundation Sprint.</p>
-            <ol class="switch-list">
-              <li><strong>Days 1-3</strong><span><b>Get your keys back.</b> Domain, Google profile, GA4, ads, and call numbers verified in your name.</span></li>
-              <li><strong>Days 4-7</strong><span><b>Build in parallel.</b> Speed fixes, conversion UX, and tracking staged privately while your live site keeps running.</span></li>
-              <li><strong>Days 8-11</strong><span><b>Switch after hours.</b> Same phone numbers, ad history preserved, every call and form path tested.</span></li>
-              <li><strong>Days 12-14</strong><span><b>Cancel the old bills.</b> Only once every line, tag, and form checks out clean.</span></li>
+            <p class="switch-sub">The vendor switch happens inside your 30-day Foundation Sprint. Click any window to inspect the safety checks:</p>
+
+            <div class="sw-uptime" aria-label="Zero downtime cutover status">
+              <span class="sw-uptime__dot" aria-hidden="true"></span>
+              <strong>Live Site &amp; Phones: 100% Online</strong>
+              <span>Zero-downtime parallel cutover</span>
+            </div>
+
+            <ol class="switch-list sw-rail" id="swRail">
+              <li class="sw-step is-on" data-sw-step="0" tabindex="0" role="button" aria-expanded="true">
+                <span class="sw-step__day">Days 1-3</span>
+                <div class="sw-step__body">
+                  <div class="sw-step__top">
+                    <b>Get your keys back.</b>
+                    <em class="sw-step__status">Ownership audit</em>
+                  </div>
+                  <p>Domain, Google profile, GA4, ads, and call numbers verified in your name.</p>
+                  <div class="sw-checks">
+                    <span>Registrar &amp; DNS verified</span>
+                    <span>GBP primary owner locked</span>
+                    <span>Ad &amp; GA4 admin confirmed</span>
+                  </div>
+                </div>
+              </li>
+              <li class="sw-step" data-sw-step="1" tabindex="0" role="button" aria-expanded="false">
+                <span class="sw-step__day">Days 4-7</span>
+                <div class="sw-step__body">
+                  <div class="sw-step__top">
+                    <b>Build in parallel.</b>
+                    <em class="sw-step__status">Private staging</em>
+                  </div>
+                  <p>Speed fixes, conversion UX, and tracking staged privately while your live site keeps running.</p>
+                  <div class="sw-checks">
+                    <span>Zero changes to live site</span>
+                    <span>Mobile LCP tuned &lt; 1.2s</span>
+                    <span>Call &amp; form events dry-tested</span>
+                  </div>
+                </div>
+              </li>
+              <li class="sw-step" data-sw-step="2" tabindex="0" role="button" aria-expanded="false">
+                <span class="sw-step__day">Days 8-11</span>
+                <div class="sw-step__body">
+                  <div class="sw-step__top">
+                    <b>Switch after hours.</b>
+                    <em class="sw-step__status">Night cutover</em>
+                  </div>
+                  <p>Same phone numbers, ad history preserved, every call and form path tested.</p>
+                  <div class="sw-checks">
+                    <span>Zero dropped calls</span>
+                    <span>301 redirects &amp; SEO intact</span>
+                    <span>Live test ring verified</span>
+                  </div>
+                </div>
+              </li>
+              <li class="sw-step" data-sw-step="3" tabindex="0" role="button" aria-expanded="false">
+                <span class="sw-step__day">Days 12-14</span>
+                <div class="sw-step__body">
+                  <div class="sw-step__top">
+                    <b>Cancel the old bills.</b>
+                    <em class="sw-step__status">Clean exit</em>
+                  </div>
+                  <p>Only once every line, tag, and form checks out clean.</p>
+                  <div class="sw-checks">
+                    <span>72h clean telemetry verified</span>
+                    <span>Old vendor access revoked</span>
+                    <span>One clean bill going forward</span>
+                  </div>
+                </div>
+              </li>
             </ol>
           </div>
 
-          <div class="switch-cards">
-            <div class="trust-card trust-card--pine">
+          <div class="switch-cards sw-right">
+            <div class="trust-card sw-vault">
+              <div class="sw-vault__head">
+                <span class="sw-vault__pill">L1 / L2 Guardrails</span>
+                <span class="sw-vault__tag">Human-first</span>
+              </div>
               <h3>What stays human</h3>
-              <ul>
+              <ul class="sw-vault__list">
                 <li>You approve every L2 draft before it goes live, or run native triggers inside your own CRM.</li>
                 <li>Zero unsupervised spam bots or AI receptionists pretending to be your staff.</li>
                 <li>A senior strategist owns your account, not a ticket queue.</li>
               </ul>
-              <a class="link-u trust-card__link" href="./automations/">Inspect our 22 safe workflows &rarr;</a>
+              <a class="sw-vault__cta" href="./automations/">Inspect our 22 safe workflows &rarr;</a>
             </div>
-            <div class="trust-card">
-              <h3>You own everything</h3>
-              <p>Website, domain, Google Business Profile, GA4, ad accounts, and CRM workflows are set up in your business&rsquo;s name from day one. If you ever leave, you take it all with you.</p>
+
+            <div class="trust-card sw-keys-card">
+              <div class="sw-keys-card__head">
+                <h3>You own everything</h3>
+                <span class="sw-yours-pill">100% in your name</span>
+              </div>
+              <p>Every asset is set up under your business&rsquo;s own logins from day one. If you ever leave, you take every key with you.</p>
+              <div class="sw-keyring">
+                <span><i>&#10003;</i>Domain &amp; DNS</span>
+                <span><i>&#10003;</i>Website Code</span>
+                <span><i>&#10003;</i>Google Profile</span>
+                <span><i>&#10003;</i>GA4 &amp; Call Logs</span>
+                <span><i>&#10003;</i>Ad Accounts</span>
+                <span><i>&#10003;</i>CRM Workflows</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1350,6 +1429,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-23" defer></script>
+  <script src="./app.js?v=20261208-24" defer></script>
 </body>
 </html>
