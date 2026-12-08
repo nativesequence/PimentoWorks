@@ -1,714 +1,360 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-room="../growth-room-preview/">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Pimento Works | Interactive Local Business Checkup Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pimento Works | Private Market Checkup</title>
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="Private interactive Local Business Checkup Studio by Pimento Works. Inspect 6 local growth pillars with transparent provenance, explore 5x5 Map Pack pins, and model capacity-aware ROI live." />
-  <meta name="theme-color" content="#141713" />
+  <meta name="description" content="A private, interactive checkup of how neighbors find, compare and choose local businesses: map rankings, AI answers, listings and the mobile site, with a plan and the math behind it." />
+  <meta name="theme-color" content="#0e100d" />
+  <meta name="color-scheme" content="dark" />
   <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
   <link rel="manifest" href="../manifest.webmanifest" />
-  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous" />
+  <link rel="preload" href="../fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./studio.css" />
   <script type="speculationrules">
-  {
-    "prerender": [
-      {
-        "source": "list",
-        "urls": ["../", "../fieldnotes/"],
-        "eagerness": "moderate"
-      }
-    ]
-  }
+  { "prerender": [{ "source": "list", "urls": ["../", "../growth-room-preview/"], "eagerness": "moderate" }] }
   </script>
 </head>
 <body>
-  <div class="accent-bar" aria-hidden="true"></div>
+  <a class="skip" href="#main">Skip to the checkup</a>
 
-  <!-- TOP STUDIO CHROME -->
-  <header class="topbar">
-    <div class="topbar__inner">
-      <div class="brand-group">
-        <a class="brand" href="../" aria-label="Back to Pimento Works home">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <path fill="#e25944" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
-            <path fill="none" stroke="#6f9c62" stroke-width="8" stroke-linecap="round" d="M50 27C47 13 53 6 64 3"/>
-          </svg>
-          <span class="brand__name">pimento works<i>.</i></span>
-        </a>
-        <span class="studio-pill" id="studioOriginPill">Demo Studio</span>
-        <a class="back-link" href="../">&larr; Sales Page</a>
-      </div>
-
-      <div class="topbar__controls">
-        <label class="sr-only" for="presetSelect" style="position:absolute;width:1px;height:1px;overflow:hidden">Select sample business</label>
-        <select id="presetSelect" class="preset-select" aria-label="Sample local business report">
-          <option value="hvac">Demo: Peachtree Comfort HVAC (Decatur, GA)</option>
-          <option value="dental">Demo: Magnolia Family Dental (Alpharetta, GA)</option>
-          <option value="bakery">Demo: Oak &amp; Grain Bakery (Marietta, GA)</option>
-          <option value="lawn">Demo: Southern Lawn &amp; Hardscape (Gainesville, GA)</option>
-        </select>
-
-        <button type="button" class="btn btn--ghost btn--sm" id="openProvenanceBtn">How we checked this</button>
-        <button type="button" class="btn btn--ghost btn--sm" id="shareStudioBtn" aria-label="Share this Checkup Studio report">Share</button>
-        <button type="button" class="btn btn--gold btn--sm" id="printBriefBtn" aria-label="Save or print 1-page Executive Brief">1-Page Brief</button>
-
-        <div class="mode-switch" role="group" aria-label="Studio mode">
-          <button type="button" class="is-on" data-studio-mode="checkup">Prospect Checkup</button>
-          <button type="button" data-studio-mode="portal">Client Growth Room</button>
-        </div>
-      </div>
+  <!-- ============ COLD OPEN: THE SCAN ============ -->
+  <div class="scan" id="scan" aria-hidden="true">
+    <div class="scan__grid" id="scanGrid"></div>
+    <div class="scan__copy">
+      <p class="mono scan__kicker" id="scanKicker">Private market checkup</p>
+      <h1 class="scan__name" id="scanName">Your business</h1>
+      <ol class="scan__steps mono" id="scanSteps">
+        <li data-n="25">intersections searched</li>
+        <li data-n="4">AI assistants asked</li>
+        <li data-n="14">directories compared</li>
+        <li data-n="1">mobile site inspected</li>
+      </ol>
     </div>
+    <button type="button" class="scan__skip mono" id="scanSkip">Skip intro</button>
+  </div>
+
+  <!-- ============ TOP CHROME ============ -->
+  <header class="chrome" id="chrome">
+    <a class="brand" href="../" aria-label="Pimento Works home">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#e25944" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/><path fill="none" stroke="#6f9c62" stroke-width="8" stroke-linecap="round" d="M50 27C47 13 53 6 64 3"/></svg>
+      <span>pimento works<i>.</i></span>
+    </a>
+    <div class="chrome__mid">
+      <span class="origin-pill mono" id="originPill">Demo Data</span>
+      <label class="preset" id="presetWrap"><span class="sr-only">Sample business</span>
+        <select id="presetSelect">
+          <option value="hvac">Peachtree Comfort HVAC · Decatur</option>
+          <option value="dental">Magnolia Family Dental · Alpharetta</option>
+          <option value="bakery">Oak &amp; Grain Bakery · Marietta</option>
+          <option value="lawn">Southern Lawn &amp; Hardscape · Gainesville</option>
+        </select>
+      </label>
+    </div>
+    <nav class="chrome__actions" aria-label="Checkup tools">
+      <button type="button" class="chip" id="listenBtn" aria-pressed="false"><span class="chip__icon" aria-hidden="true">&#9654;</span><span class="listen-label">Listen <span class="hide-sm">to the 60-sec brief</span></span></button>
+      <button type="button" class="chip" id="proofBtn">How we checked</button>
+      <button type="button" class="chip hide-sm" id="shareBtn">Share</button>
+      <a class="chip chip--hot" href="#claim">Claim my plan</a>
+    </nav>
   </header>
 
-  <main id="studioMain">
-    <!-- ==================== PROSPECT CHECKUP MODE ==================== -->
-    <div id="checkupModeView">
-      <section class="owner-desk container" aria-labelledby="ownerTitle">
-        <div class="owner-cover">
-          <span class="owner-kicker" id="ownerOrigin">Demo Data</span>
-          <h2 id="ownerTitle">What would it take to pay for growth?</h2>
-          <label class="focus-picker">My first priority
-            <select id="ownerPriority">
-              <option value="first">Start with the checkup finding</option>
-              <option value="radar">Show up when neighbors search</option>
-              <option value="xray">Turn mobile visitors into inquiries</option>
-              <option value="geo">Get recommended in AI search</option>
-              <option value="social">See what my ad spend leads to</option>
-            </select>
-          </label>
-          <p id="ownerFinding"></p>
-          <div class="owner-actions">
-            <button class="btn btn--gold" type="button" id="inspectMove">Inspect the first move</button>
-            <button class="btn btn--ghost" type="button" id="saveBrief">Download decision brief</button>
-          </div>
-          <a href="../growth-room-preview/">See a sample client's work receipts &rarr;</a>
+  <!-- ============ CHAPTER RAIL ============ -->
+  <nav class="rail" aria-label="Chapters" id="rail">
+    <a href="#hero" data-ch="hero"><b>00</b><span>The leak</span></a>
+    <a href="#replay" data-ch="replay"><b>01</b><span>The search</span></a>
+    <a href="#skyline" data-ch="skyline"><b>02</b><span>Your map</span></a>
+    <a href="#rival" data-ch="rival"><b>03</b><span>The rival</span></a>
+    <a href="#ai" data-ch="ai"><b>04</b><span>AI answers</span></a>
+    <a href="#xray" data-ch="xray"><b>05</b><span>Your site</span></a>
+    <a href="#plan" data-ch="plan"><b>06</b><span>The plan</span></a>
+    <a href="#ask" data-ch="ask"><b>07</b><span>Ask</span></a>
+    <a href="#claim" data-ch="claim"><b>08</b><span>Claim</span></a>
+  </nav>
+
+  <main id="main">
+
+    <!-- ============ 00 HERO: THE LEAK ============ -->
+    <section class="hero" id="hero" data-chapter>
+      <div class="hero__copy">
+        <p class="kicker mono" id="heroKicker">Demo Data · Private checkup</p>
+        <h1 class="hero__title" id="heroTitle">Every month, neighbors who need you call someone else first.</h1>
+        <p class="hero__lede" id="heroLede"></p>
+        <div class="hero__cta">
+          <a class="btn btn--hot" href="#replay" id="watchBtn">Watch a neighbor choose a rival <span aria-hidden="true">&darr;</span></a>
+          <a class="btn btn--ghost" href="#plan">Skip to the plan</a>
         </div>
-        <div class="owner-ticket">
-          <span class="owner-kicker">Monthly break-even worksheet &middot; Modeled</span>
-          <h3><strong id="hurdleCount"></strong> jobs to cover the fee</h3>
-          <p id="hurdleMath"></p>
-          <label for="trialJobs">Try a month with <output id="trialOut" for="trialJobs"></output> extra booked jobs</label>
-          <input type="range" id="trialJobs" min="0" max="12" step="1" value="1" />
-          <div class="ticket-result"><span>After job costs and retainer</span><strong id="trialProfit"></strong></div>
-          <p id="capacityNote"></p>
-          <button type="button" id="editAssumptions">Edit capacity, job value and margin &rarr;</button>
+        <ul class="triage" id="triage"></ul>
+      </div>
+      <aside class="leak" aria-labelledby="leakTitle">
+        <div class="leak__dial">
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="dialGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e25944"/><stop offset="1" stop-color="#d9ac52"/></linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="84" class="dial__track"/>
+            <circle cx="100" cy="100" r="84" class="dial__arc" id="dialArc" pathLength="100"/>
+            <g id="dialTicks"></g>
+          </svg>
+          <div class="leak__score"><strong id="scoreNum">--</strong><span>/ 100 baseline</span></div>
         </div>
-      </section>
-      <!-- HERO: LOCKED BASELINE + ACTION PLAN BUILDER -->
-      <section class="hero-deck">
-        <div class="container">
-          <div class="hero-grid">
-            <!-- Left: Layer 1 Locked Baseline Score & Clean Triage -->
-            <div class="deck-card">
-              <div class="score-hero">
-                <div class="big-ring" aria-label="Overall local health baseline score">
-                  <svg viewBox="0 0 100 100" aria-hidden="true">
-                    <circle class="big-ring__bg" cx="50" cy="50" r="42" />
-                    <circle class="big-ring__fg" id="overallRing" cx="50" cy="50" r="42" />
-                  </svg>
-                  <div class="big-ring__val">
-                    <strong id="overallScore" class="num">51</strong>
-                    <small>/ 100</small>
-                  </div>
-                </div>
+        <h2 class="leak__title mono" id="leakTitle">Modeled jobs reaching rivals</h2>
+        <p class="leak__big"><span id="leakMonth">$0</span><small>/ month</small></p>
+        <div class="leak__bar" aria-hidden="true"><i id="leakBar"></i></div>
+        <p class="leak__sofar"><strong id="leakSoFar">$0</strong> so far this month, at <span id="leakDay">0</span> days in.</p>
+        <p class="leak__math mono" id="leakMath"></p>
+        <button type="button" class="linkish" data-goto="money">Change these assumptions</button>
+      </aside>
+      <div class="pillars" id="pillars" role="list"></div>
+    </section>
 
-                <div>
-                  <h1 class="biz-title" id="bizTitle">Peachtree Comfort HVAC</h1>
-                  <p class="biz-meta">
-                    <span id="bizLoc">Decatur, GA</span>
-                    <span id="bizDomain" class="mono">peachtreecomfort.example</span>
-                  </p>
-                  <div class="biz-tags">
-                    <span class="tag-label tag-label--demo" id="scoreBadge">Demo Data · Baseline Locked</span>
-                    <span class="tag-label tag-label--modeled" id="leakBadge">Modeled Contribution: +$0/mo</span>
-                    <button type="button" class="truth-pill-btn" popovertarget="studioTruthPopover" aria-label="Explain Two-Layer Truth badges">Epistemic Rules</button>
-                  </div>
-                  <div id="studioTruthPopover" class="studio-popover" popover>
-                    <div class="studio-popover__head">
-                      <strong>Two-Layer Truth UI</strong>
-                      <button type="button" class="studio-popover__close" popovertarget="studioTruthPopover" popovertargetaction="hide" aria-label="Close">&times;</button>
-                    </div>
-                    <p>Layer 1 baselines (5x5 Map Pack pins, NAP conflicts, verbatim AI citations) stay strictly locked when you toggle fixes. Layer 2 updates only your Modeled Scenario and 30/60/90-Day Roadmap.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div class="triage-row">
-                <div class="triage-box triage-box--ok">
-                  <span class="triage-box__k">What&rsquo;s Working</span>
-                  <p id="triageWorking"></p>
-                </div>
-                <div class="triage-box triage-box--bad">
-                  <span class="triage-box__k">What&rsquo;s Broken</span>
-                  <p id="triageBroken"></p>
-                </div>
-                <div class="triage-box triage-box--win">
-                  <span class="triage-box__k">Fastest Quick Win</span>
-                  <p id="triageWin"></p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Right: Layer 2 Action Plan & Scenario Builder -->
-            <div class="deck-card">
-              <div class="deck-head">
-                <div>
-                  <h2>Action Plan &amp; Scenario Builder</h2>
-                  <span>Select priorities to update your Modeled Scenario and 30/60/90-Day Roadmap. Baseline evidence stays locked.</span>
-                </div>
-                <button type="button" class="btn btn--ghost btn--sm" id="toggleAllFixes">Select All</button>
-              </div>
-              <div class="switches" id="fixSwitches"></div>
-            </div>
-          </div>
-
-          <!-- Layer 2: Dynamic 30/60/90-Day Roadmap Strip -->
-          <div class="roadmap-strip" aria-live="polite">
-            <div class="roadmap-head">
-              <div>
-                <h3>Selected Action Plan &amp; 30/60/90-Day Roadmap</h3>
-                <p id="roadmapSummary">Select interventions above to sequence your Foundation Sprint and Growth milestones.</p>
-              </div>
-              <span class="tag-label tag-label--modeled" id="roadmapCountTag">0 / 4 Interventions Selected</span>
-            </div>
-            <div class="roadmap-grid">
-              <div class="roadmap-col">
-                <span class="roadmap-col__k">Days 1-30 · Foundation Sprint</span>
-                <span class="roadmap-col__sub">$2,500-$4,500 one-time · Core leak repairs &amp; tracking</span>
-                <ul class="roadmap-list" id="roadmap30"></ul>
-              </div>
-              <div class="roadmap-col">
-                <span class="roadmap-col__k">Days 31-60 · Growth Execution</span>
-                <span class="roadmap-col__sub">Growth ($2,500-$4,500/mo) · Pages, schema &amp; review velocity</span>
-                <ul class="roadmap-list" id="roadmap60"></ul>
-              </div>
-              <div class="roadmap-col">
-                <span class="roadmap-col__k">Days 61-90 · Verify &amp; Compound</span>
-                <span class="roadmap-col__sub">Re-scan 5x5 grid, verify GA4 attribution &amp; calibrate capacity</span>
-                <ul class="roadmap-list" id="roadmap90"></ul>
-              </div>
-            </div>
-          </div>
+    <!-- ============ 01 REPLAY ============ -->
+    <section class="chapter replay" id="replay" data-chapter aria-labelledby="replayTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>01</b> The search, replayed</p>
+        <h2 id="replayTitle">Watch a neighbor choose someone else.</h2>
+        <p class="chapter__lede">Pick where your customer lives. We replay what they see on their phone, using the locked baseline for that intersection.</p>
+      </header>
+      <div class="replay__stage">
+        <div class="phone" id="phone" aria-live="polite">
+          <div class="phone__notch"></div>
+          <div class="phone__status mono"><span id="phoneClock">9:47</span><span>5G &#9646;&#9646;&#9646;</span></div>
+          <div class="phone__screen" id="phoneScreen"></div>
         </div>
-      </section>
-
-      <!-- 6 CLICKABLE DIAGNOSTIC INSTRUMENT CARDS (BASELINE LOCKED) -->
-      <section class="instruments-sec" aria-label="Six diagnostic pillars">
-        <div class="container">
-          <div class="instruments-grid" id="instrumentsGrid"></div>
-        </div>
-      </section>
-
-      <!-- 5 INTERACTIVE DEEP-DIVE WORKBENCHES -->
-      <section class="wb-sec" id="workbenchSection">
-        <div class="container">
-          <div class="wb-tabs" role="tablist" aria-label="Diagnostic workbenches">
-            <button type="button" role="tab" class="wb-tab is-on" aria-selected="true" data-wb="radar"><i>01</i>5x5 Map Pack Radar</button>
-            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="xray"><i>02</i>Before / After Site X-Ray</button>
-            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="geo"><i>03</i>AI Search &amp; GEO Terminal</button>
-            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="roi"><i>04</i>ROI &amp; Vendor Consolidator</button>
-            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="lab"><i>05</i>Take-Home Quick Wins Lab</button>
-            <button type="button" role="tab" class="wb-tab" aria-selected="false" data-wb="social"><i>06</i>Social &amp; Active Ads</button>
+        <div class="replay__side">
+          <ol class="story" id="story"></ol>
+          <div class="replay__controls">
+            <button type="button" class="btn btn--small" id="replayPlay">Replay</button>
+            <span class="mono muted" id="replayWhere"></span>
           </div>
-
-          <!-- WORKBENCH 1: CARTOGRAPHIC 5x5 MAP PACK RADAR -->
-          <div class="wb-panel" id="wb-radar" role="tabpanel">
-            <div class="wb-head">
-              <div>
-                <h2>5x5 Map Pack Radar</h2>
-                <p>Inspect every neighborhood pin around HQ to see the exact Top 3 competitors capturing calls at that intersection, review velocity gaps, and web-wide NAP listing conflicts.</p>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
-                <span class="tag-label tag-label--demo" id="radarStatusTag">Demo Data Grid · Keyword: ac repair near me</span>
-                <button type="button" class="btn btn--ghost btn--sm" data-open-provenance="maps">How we checked this</button>
-              </div>
-            </div>
-
-            <div class="plan-notice" id="radarPlanNotice" hidden></div>
-
-            <div class="radar-toolbar">
-              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
-                <div class="radar-view-toggle" role="group" aria-label="Map radar presentation">
-                  <button type="button" class="is-on" data-radar-view="map" aria-pressed="true">Map Grid</button>
-                  <button type="button" data-radar-view="table" aria-pressed="false">Accessible Table</button>
-                </div>
-                <button type="button" class="btn btn--ghost btn--sm" id="toggleMapPitchBtn" aria-pressed="false">2.5D Relief</button>
-              </div>
-              <span class="mono" style="font-size:0.72rem;color:var(--ink-muted)" id="radarCoordsMeta">Baseline snapshot locked (toggles never alter observed pins)</span>
-            </div>
-
-            <div class="radar-grid">
-              <div>
-                <div id="radarMapWrap">
-                  <div class="radar-map" id="radarMapEl">
-                    <div id="radarMapLibre" class="radar-maplibre" aria-hidden="true"></div>
-                    <svg class="radar-svg" id="radarFallbackSvg" viewBox="0 0 600 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                      <rect width="600" height="510" fill="#182019" />
-                      <path d="M0 110 L600 95 M0 250 L600 265 M0 390 L600 370" stroke="rgba(245,241,230,0.08)" stroke-width="10" />
-                      <path d="M120 0 L150 510 M305 0 L290 510 M470 0 L445 510" stroke="rgba(245,241,230,0.08)" stroke-width="10" />
-                      <path d="M0 440 C160 320, 320 190, 600 120" fill="none" stroke="rgba(217,172,82,0.18)" stroke-width="6" />
-                      <path d="M60 0 C180 180, 380 280, 560 510" fill="none" stroke="rgba(90,163,109,0.16)" stroke-width="5" />
-                      <circle cx="300" cy="255" r="145" fill="none" stroke="rgba(245,241,230,0.08)" stroke-dasharray="5 7" />
-                      <circle cx="300" cy="255" r="230" fill="none" stroke="rgba(245,241,230,0.05)" stroke-dasharray="5 7" />
-                      <text id="mapLabelNW" x="24" y="34" fill="rgba(245,241,230,0.34)" font-size="12" font-family="Satoshi, sans-serif">North Corridor</text>
-                      <text id="mapLabelNE" x="455" y="34" fill="rgba(245,241,230,0.34)" font-size="12" font-family="Satoshi, sans-serif">East District</text>
-                      <text id="mapLabelSW" x="24" y="492" fill="rgba(245,241,230,0.34)" font-size="12" font-family="Satoshi, sans-serif">Southside</text>
-                      <text id="mapLabelSE" x="465" y="492" fill="rgba(245,241,230,0.34)" font-size="12" font-family="Satoshi, sans-serif">East Belt</text>
-                    </svg>
-                    <div class="radar-pins" id="radarPins" role="group" aria-label="25 Map Pack geo-grid intersections"></div>
-                  </div>
-                  <div class="radar-legend">
-                    <span><i style="background:#2f7d47"></i>Top 3 (#1-3)</span>
-                    <span><i style="background:#b58325"></i>Mid (#4-6)</span>
-                    <span><i style="background:#b33728"></i>Buried (#7+)</span>
-                  </div>
-                  <p class="map-attrib" id="mapAttribNote">Map backdrop: Cartographic grid &middot; OpenStreetMap contributors / OpenFreeMap when online</p>
-                </div>
-
-                <div class="radar-table-wrap" id="radarTableWrap" hidden>
-                  <table class="radar-table" aria-label="5x5 Map Pack intersections table">
-                    <thead>
-                      <tr>
-                        <th scope="col">Pin</th>
-                        <th scope="col">Intersection</th>
-                        <th scope="col">Rank</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Top Ranked Rival</th>
-                      </tr>
-                    </thead>
-                    <tbody id="radarTableBody"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <aside class="pin-detail" id="pinDetail" aria-live="polite"></aside>
-            </div>
-          </div>
-
-          <!-- WORKBENCH 2: BEFORE / AFTER MOBILE SITE X-RAY -->
-          <div class="wb-panel" id="wb-xray" role="tabpanel" hidden>
-            <div class="wb-head">
-              <div>
-                <h2>Before / After Mobile Site X-Ray</h2>
-                <p>Drag the wipe handle across the mobile viewport to compare the baseline site findings against a private Pimento Works conversion improvement concept.</p>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center">
-                <button type="button" class="btn btn--ghost btn--sm" data-wipe-preset="0">Current Site</button>
-                <button type="button" class="btn btn--gold btn--sm" data-wipe-preset="50">Split 50/50</button>
-                <button type="button" class="btn btn--ghost btn--sm" data-wipe-preset="100">Concept Build</button>
-                <button type="button" class="btn btn--ghost btn--sm" data-open-provenance="web">How we checked this</button>
-              </div>
-            </div>
-
-            <div class="xray-grid">
-              <div class="xray-stage">
-                <div class="xray-phone" id="xrayPhone" style="--wipe: 50%">
-                  <!-- BEFORE LAYER (DEMO OR LIVE OBSERVED SCREENSHOT) -->
-                  <div class="xray-layer xray-layer--before">
-                    <div class="xray-bar xray-bar--bad">
-                      <span id="xrayBeforeLabel">CURRENT SITE (DEMO)</span>
-                      <span id="xrayOldLcp">4.8s LCP</span>
-                    </div>
-                    <div class="xray-screenshot-wrap" id="xrayScreenshotWrap" hidden>
-                      <img id="xrayScreenshotImg" alt="Captured mobile screenshot of current website" />
-                    </div>
-                    <div class="xray-hero-old" id="xrayOldBanner">
-                      Oversized banner slider pushes headline &amp; phone button below the mobile fold
-                    </div>
-                    <p style="font-size:0.78rem;color:#524d44" id="xrayOldCopy">Welcome to our company. We have proudly served the area for years. Scroll down to find our contact form...</p>
-                    <div class="xray-audit-box xray-audit-box--bad" id="xrayBadList"></div>
-                  </div>
-
-                  <!-- AFTER LAYER (PRIVATE IMPROVEMENT CONCEPT - MODELED) -->
-                  <div class="xray-layer xray-layer--after">
-                    <div class="xray-bar xray-bar--good">
-                      <span>CONCEPT (MODELED)</span>
-                      <span>Target &lt; 1.5s</span>
-                    </div>
-                    <div class="xray-hero-new">
-                      <h4 id="xrayNewHeadline">Same-Day AC Repair in Decatur</h4>
-                      <p id="xrayNewSub">Upfront pricing · Licensed local crew · 4.9★ rated</p>
-                      <div class="xray-cta-row">
-                        <span class="c1">Book in 2 Taps</span>
-                        <span class="c2">Tap to Call</span>
-                      </div>
-                    </div>
-                    <div class="xray-audit-box xray-audit-box--good" id="xrayGoodList"></div>
-                  </div>
-
-                  <div class="xray-handle" id="xrayHandle" role="slider" tabindex="0" aria-label="Drag or use arrow keys to compare baseline and concept" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
-                </div>
-
-                <div class="xray-controls">
-                  <span class="mono" style="font-size:0.72rem;color:var(--ink-muted)">Baseline</span>
-                  <input type="range" id="xrayRange" min="0" max="100" value="50" aria-label="Before and after mobile comparison slider" />
-                  <span class="mono" style="font-size:0.72rem;color:var(--pine)">Concept</span>
-                </div>
-              </div>
-
-              <div class="xray-findings" id="xrayFindings"></div>
-            </div>
-          </div>
-
-          <!-- WORKBENCH 3: AI SEARCH & GEO TERMINAL -->
-          <div class="wb-panel" id="wb-geo" role="tabpanel" hidden>
-            <div class="wb-head">
-              <div>
-                <h2>AI Search &amp; GEO Visibility Terminal</h2>
-                <p>Inspect verbatim local buyer prompts across labeled AI surfaces: who gets recommended in the baseline snapshot, whether you are cited, and which third-party sources drive the answer.</p>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
-                <span class="tag-label tag-label--demo" id="geoHeaderTag">Demo Baseline · 4 AI Surfaces</span>
-                <button type="button" class="btn btn--ghost btn--sm" data-open-provenance="geo">How we checked this</button>
-              </div>
-            </div>
-
-            <div class="plan-notice" id="geoPlanNotice" hidden></div>
-
-            <div class="geo-grid">
-              <div class="prompt-list" id="geoPromptList" role="group" aria-label="Local buyer AI prompts"></div>
-              <div class="geo-terminal">
-                <div class="geo-engines" id="geoEngines" role="tablist" aria-label="AI search surfaces">
-                  <button type="button" role="tab" class="eng-btn is-on" aria-selected="true" data-eng="chatgpt">ChatGPT</button>
-                  <button type="button" role="tab" class="eng-btn" aria-selected="false" data-eng="googleai">Google AI Overviews</button>
-                  <button type="button" role="tab" class="eng-btn" aria-selected="false" data-eng="perplexity">Perplexity</button>
-                  <button type="button" role="tab" class="eng-btn" aria-selected="false" data-eng="gemini">Gemini</button>
-                </div>
-                <div class="geo-body" id="geoOutput" aria-live="polite"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- WORKBENCH 4: ROI & VENDOR STACK CONSOLIDATOR -->
-          <div class="wb-panel" id="wb-roi" role="tabpanel" hidden>
-            <div class="wb-head">
-              <div>
-                <h2>Capacity-Aware ROI &amp; Vendor Stack Consolidator</h2>
-                <p>Every input below is editable. Forecasts strictly cap incremental jobs by your real monthly crew capacity and compute contribution profit after job costs and retainer fees.</p>
-              </div>
-              <span class="tag-label tag-label--modeled">Modeled · Editable Assumptions</span>
-            </div>
-
-            <div class="roi-grid">
-              <div class="roi-box">
-                <h3>1. Capacity-Capped Contribution Model</h3>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sJobVal">Average job / new-customer value</label>
-                    <output id="sJobOut" for="sJobVal">$750</output>
-                  </div>
-                  <input type="range" id="sJobVal" min="150" max="5000" step="50" value="750" />
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sOpp">Monthly high-intent inquiries missed</label>
-                    <output id="sOppOut" for="sOpp">28 / mo</output>
-                  </div>
-                  <input type="range" id="sOpp" min="4" max="100" step="2" value="28" />
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sClose">Close rate on qualified local inquiries</label>
-                    <output id="sCloseOut" for="sClose">35%</output>
-                  </div>
-                  <input type="range" id="sClose" min="10" max="70" step="5" value="35" />
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sCapture">Expected capture rate of missed demand</label>
-                    <output id="sCaptureOut" for="sCapture">50%</output>
-                  </div>
-                  <input type="range" id="sCapture" min="15" max="75" step="5" value="50" />
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sCapacity">Available monthly job capacity (crew / chair cap)</label>
-                    <output id="sCapacityOut" for="sCapacity">12 jobs / mo</output>
-                  </div>
-                  <input type="range" id="sCapacity" min="1" max="60" step="1" value="12" />
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sMargin">Contribution margin % (after labor &amp; parts)</label>
-                    <output id="sMarginOut" for="sMargin">45%</output>
-                  </div>
-                  <input type="range" id="sMargin" min="15" max="85" step="5" value="45" />
-                </div>
-
-                <div class="cap-alert" id="sCapAlert" hidden></div>
-
-                <div class="roi-summary roi-summary--3">
-                  <div class="roi-stat">
-                    <span>Booked Jobs / Mo</span>
-                    <strong id="sBookedJobs">4.9</strong>
-                  </div>
-                  <div class="roi-stat">
-                    <span>Gross Revenue / Mo</span>
-                    <strong id="sGrossRev">$3,675</strong>
-                  </div>
-                  <div class="roi-stat">
-                    <span>Contribution Profit</span>
-                    <strong id="sContribMo" style="color:var(--pine)">+$1,654</strong>
-                  </div>
-                </div>
-
-                <div class="formula-note" id="sFormulaReadout">
-                  Formula: booked = min(opp * close * capture, capacity) | contribution = booked * job_value * margin%
-                </div>
-              </div>
-
-              <div class="roi-box">
-                <h3>2. Offer Tier &amp; Vendor Stack Comparison</h3>
-
-                <div class="tier-pills" role="group" aria-label="Pimento Works offer tier">
-                  <button type="button" class="is-on" data-pw-tier="growth">Growth ($2.5k-$4.5k/mo)</button>
-                  <button type="button" data-pw-tier="expansion">Expansion ($5k-$8.5k+/mo)</button>
-                </div>
-
-                <div class="slider-row">
-                  <div class="slider-row__top">
-                    <label for="sPwRetainer" id="sPwRetainerLabel">Growth monthly retainer</label>
-                    <output id="sPwRetainerOut" for="sPwRetainer">$3,000/mo</output>
-                  </div>
-                  <input type="range" id="sPwRetainer" min="2500" max="4500" step="250" value="3000" />
-                </div>
-
-                <div class="sprint-banner">
-                  <strong>Foundation Sprint ($2,500-$4,500 one-time, 30 days):</strong> repairs core GBP/NAP, mobile UX, and GA4 tracking before Growth begins. <strong>Media spend</strong> (Google Ads / Meta) is paid directly to platforms with zero markup and is separate from retainer fees. Enterprise (6+ locations): Custom.
-                </div>
-
-                <p style="font-size:0.8rem;color:var(--ink-dim)">Tap the agencies &amp; overlapping SaaS tools currently on your P&amp;L:</p>
-                <div class="vendor-chips" id="studioVendors"></div>
-
-                <div class="stack-bars">
-                  <div>
-                    <div class="sbar__label">
-                      <span>Current Fragmented Stack</span>
-                      <strong id="sOldStackTotal" class="mono" style="color:#ff9a8b">$3,249/mo</strong>
-                    </div>
-                    <div class="sbar__track" id="sOldBar"></div>
-                  </div>
-                  <div>
-                    <div class="sbar__label">
-                      <span id="sPwBarLabel">Pimento Works Growth Retainer</span>
-                      <strong id="sPwTotal" class="mono" style="color:var(--pine)">$3,000/mo</strong>
-                    </div>
-                    <div class="sbar__track"><div class="sbar__pw" id="sPwBar" style="width:92%"></div></div>
-                  </div>
-                </div>
-
-                <div class="roi-summary roi-summary--3">
-                  <div class="roi-stat">
-                    <span>Stack Savings / Yr</span>
-                    <strong id="sStackSaveYr">$2,988</strong>
-                  </div>
-                  <div class="roi-stat">
-                    <span>Net Monthly Impact</span>
-                    <strong id="sNetImpact" style="color:var(--pine)">-$1,097</strong>
-                  </div>
-                  <div class="roi-stat">
-                    <span>Jobs to Cover Retainer</span>
-                    <strong id="sPaybackJobs">9</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- WORKBENCH 5: TAKE-HOME QUICK WINS LAB -->
-          <div class="wb-panel" id="wb-lab" role="tabpanel" hidden>
-            <div class="wb-head">
-              <div>
-                <h2>Take-Home Quick Wins Lab</h2>
-                <p>Keep and use these right away, whether we work together or not. Every snippet is tailored to this business and ready to paste.</p>
-              </div>
-              <span class="tag-label tag-label--modeled">Copy-Ready Drafts (Review Before Publishing)</span>
-            </div>
-
-            <div class="lab-grid">
-              <article class="lab-card">
-                <div class="lab-card__head">
-                  <h3>Rewritten GBP Description</h3>
-                  <button type="button" class="btn btn--ghost btn--sm" data-copy="labGbp">Copy</button>
-                </div>
-                <pre class="lab-code" id="labGbp"></pre>
-              </article>
-
-              <article class="lab-card">
-                <div class="lab-card__head">
-                  <h3>Valid LocalBusiness JSON-LD</h3>
-                  <button type="button" class="btn btn--ghost btn--sm" data-copy="labSchema">Copy</button>
-                </div>
-                <pre class="lab-code" id="labSchema"></pre>
-              </article>
-
-              <article class="lab-card">
-                <div class="lab-card__head">
-                  <h3>Review-Reply Templates</h3>
-                  <button type="button" class="btn btn--ghost btn--sm" data-copy="labReviews">Copy</button>
-                </div>
-                <pre class="lab-code" id="labReviews"></pre>
-              </article>
-            </div>
-          </div>
-
-          <!-- WORKBENCH 6: SOCIAL & ACTIVE ADS INSPECTOR -->
-          <div class="wb-panel" id="wb-social" role="tabpanel" hidden>
-            <div class="wb-head">
-              <div>
-                <h2>Social &amp; Active Ads Inspector</h2>
-                <p>Inspect active paid search, Meta ad transparency, social profile proof, and ad-to-landing-page conversion tracking integrity before scaling spend.</p>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
-                <span class="tag-label tag-label--demo" id="socialStatusTag">Demo Data · Public Ad &amp; Social Transparency</span>
-                <button type="button" class="btn btn--ghost btn--sm" data-open-provenance="social">How we checked this</button>
-              </div>
-            </div>
-
-            <div class="plan-notice" id="socialPlanNotice" hidden></div>
-
-            <div class="social-grid">
-              <div class="social-cards" id="socialCards"></div>
-              <aside class="social-aside" id="socialAside" aria-live="polite"></aside>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== CLIENT GROWTH ROOM MODE (DEMO PREVIEW) ==================== -->
-    <section id="portalModeView" class="hero-deck" hidden>
-      <div class="container">
-        <div class="portal-banner">
-          <div>
-            <span class="tag-label tag-label--demo" id="portalOriginTag">Demo Preview · Illustrative Client Growth Room</span>
-            <h2 style="margin-top:0.45rem;font-size:1.5rem">Monthly Growth Room Preview for <span id="portalBizName">Peachtree Comfort HVAC</span></h2>
-            <p style="font-size:0.84rem;color:var(--ink-dim);margin-top:0.2rem">Once a business signs on, this private studio transitions into an authenticated Client Growth Room connected via scoped OAuth to GA4, Google Business Profile, and ad accounts. Figures below are illustrative demo data until first-party accounts are connected.</p>
-          </div>
-          <button type="button" class="btn btn--ghost btn--sm" id="backToCheckup">Return to Prospect Checkup</button>
-        </div>
-
-        <div class="portal-kpis">
-          <article class="kpi-card">
-            <span>Tracked Calls &amp; Bookings (Demo 30d)</span>
-            <strong class="num">84</strong>
-            <em>Demo Data · Connects to GA4 post-close</em>
-          </article>
-          <article class="kpi-card">
-            <span>5x5 Map Pack Top-3 Coverage (Demo)</span>
-            <strong class="num">88%</strong>
-            <em>Illustrative target · Monthly live re-scan</em>
-          </article>
-          <article class="kpi-card">
-            <span>AI Search Citations (Demo)</span>
-            <strong class="num">3 / 4</strong>
-            <em>Tracked by labeled surface monthly</em>
-          </article>
-          <article class="kpi-card">
-            <span>Blended Cost Per Booked Lead (Demo)</span>
-            <strong class="num">$64</strong>
-            <em>Direct media spend separated, zero markup</em>
-          </article>
-        </div>
-
-        <div class="guardrails-grid">
-          <div class="deck-card">
-            <div class="deck-head">
-              <h3>Automated Weekly Pulse Guardrails</h3>
-              <span class="tag-label tag-label--demo">Demo Status</span>
-            </div>
-            <div class="guard-list">
-              <div class="guard-row"><span>Website Uptime &amp; Mobile LCP Watch</span><span class="tag-label tag-label--demo">Demo OK</span></div>
-              <div class="guard-row"><span>GA4 &amp; Google Ads Conversion Tag Watch</span><span class="tag-label tag-label--demo">Demo Firing</span></div>
-              <div class="guard-row"><span>Authorized Synthetic Form Delivery Check</span><span class="tag-label tag-label--demo">Demo Ready</span></div>
-              <div class="guard-row"><span>Google Business Profile Edit Watch</span><span class="tag-label tag-label--demo">Demo Active</span></div>
-              <div class="guard-row"><span>1-3 Star Review Escalation Alert</span><span class="tag-label tag-label--demo">Demo Active</span></div>
-            </div>
-          </div>
-
-          <div class="deck-card">
-            <div class="deck-head">
-              <h3>Growth Ledger (Illustrative Entries)</h3>
-              <span class="mono" style="font-size:0.74rem;color:var(--ink-muted)">Append-Only Audit Trail</span>
-            </div>
-            <div class="guard-list">
-              <div class="guard-row"><span>Synced 14 directory listings (Apple, Yelp, Bing)</span><span class="mono" style="color:var(--gold)">Demo</span></div>
-              <div class="guard-row"><span>Published 3 neighborhood service pages + JSON-LD</span><span class="mono" style="color:var(--gold)">Demo</span></div>
-              <div class="guard-row"><span>Guided post-job review QR playbook + owner replies</span><span class="mono" style="color:var(--gold)">Demo</span></div>
-              <div class="guard-row"><span>Negative keyword hygiene across non-buying terms</span><span class="mono" style="color:var(--gold)">Demo</span></div>
-            </div>
+          <div class="minigrid-wrap">
+            <p class="mono muted">Customer location: tap an intersection</p>
+            <div class="minigrid" id="miniGrid" role="radiogroup" aria-label="Customer location"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- PRINTABLE 1-PAGE EXECUTIVE BRIEF -->
-    <section class="exec-print-sheet" id="execPrintSheet" aria-label="Printable 1-Page Executive Brief"></section>
+    <!-- ============ 02 SKYLINE ============ -->
+    <section class="chapter skyline" id="skyline" data-chapter aria-labelledby="skyTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>02</b> Your market, in 3D</p>
+        <h2 id="skyTitle">Where you show up, and where you vanish.</h2>
+        <p class="chapter__lede" id="skyLede"></p>
+      </header>
+      <div class="sky">
+        <div class="sky__viewport" id="skyViewport" tabindex="0" aria-label="3D market skyline. Drag or use arrow keys to rotate.">
+          <div class="sky__world" id="skyWorld">
+            <div class="sky__floor" id="skyFloor"></div>
+          </div>
+          <div class="sky__hud mono">
+            <span><i class="sw sw--top"></i>Top 3</span><span><i class="sw sw--mid"></i>#4-6</span><span><i class="sw sw--low"></i>#7+</span><span><i class="sw sw--na"></i>No rank</span>
+          </div>
+          <div class="sky__toggle">
+            <button type="button" class="chip is-on" data-skyview="3d" aria-pressed="true">3D</button>
+            <button type="button" class="chip" data-skyview="table" aria-pressed="false">Table</button>
+          </div>
+        </div>
+        <aside class="sky__panel" id="skyPanel" aria-live="polite"></aside>
+      </div>
+      <div class="sky__table" id="skyTable" hidden></div>
+      <div class="nap" id="nap"></div>
+    </section>
+
+    <!-- ============ 03 RIVAL ============ -->
+    <section class="chapter rival" id="rival" data-chapter aria-labelledby="rivalTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>03</b> Tale of the tape</p>
+        <h2 id="rivalTitle">The business winning your calls.</h2>
+        <p class="chapter__lede">Side by side, using only what the checkup recorded. Where something was not measured, we say so.</p>
+      </header>
+      <div class="tape" id="tape"></div>
+    </section>
+
+    <!-- ============ 04 AI ============ -->
+    <section class="chapter ai" id="ai" data-chapter aria-labelledby="aiTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>04</b> The new front door</p>
+        <h2 id="aiTitle">We asked four AI assistants what your customers ask.</h2>
+        <p class="chapter__lede" id="aiLede"></p>
+      </header>
+      <div class="ai__prompts" id="aiPrompts" role="tablist" aria-label="Buyer questions"></div>
+      <div class="ai__grid" id="aiGrid"></div>
+      <p class="fine mono" id="aiFine"></p>
+    </section>
+
+    <!-- ============ 05 X-RAY ============ -->
+    <section class="chapter xray" id="xray" data-chapter aria-labelledby="xrayTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>05</b> Site x-ray</p>
+        <h2 id="xrayTitle">Five seconds on your phone. Then they leave.</h2>
+        <p class="chapter__lede">Drag the line. Left is the baseline finding. Right is a private concept of the fix, labeled Modeled.</p>
+      </header>
+      <div class="xray__stage">
+        <div class="xphone" id="xphone">
+          <div class="xphone__layer xphone__old" id="xOld"></div>
+          <div class="xphone__layer xphone__new" id="xNew"></div>
+          <div class="xphone__handle" id="xHandle"><span></span></div>
+          <input type="range" min="0" max="100" value="50" id="xRange" class="xphone__range" aria-label="Compare baseline and concept" />
+        </div>
+        <div class="xray__findings">
+          <div class="checks">
+            <div><h3 class="mono bad">Baseline</h3><ul id="xBad"></ul></div>
+            <div><h3 class="mono good">After the fix (Modeled)</h3><ul id="xGood"></ul></div>
+          </div>
+          <div class="findings" id="xFindings"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 PLAN + MONEY ============ -->
+    <section class="chapter plan" id="plan" data-chapter aria-labelledby="planTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>06</b> Build your plan</p>
+        <h2 id="planTitle">Pick the moves. Watch the math.</h2>
+        <p class="chapter__lede">Everything above stays locked. These switches only change the plan and the modeled numbers, never your baseline rankings or AI answers.</p>
+      </header>
+      <div class="plan__grid">
+        <div class="moves" id="moves"></div>
+        <div class="flight">
+          <div class="flight__track" id="flight"></div>
+        </div>
+      </div>
+
+      <div class="money" id="money">
+        <div class="money__slots">
+          <p class="mono muted" id="slotsLabel">Your monthly job capacity</p>
+          <div class="slots" id="slots"></div>
+          <p class="slots__story" id="slotsStory"></p>
+          <div class="slots__legend mono"><span><i class="sl sl--booked"></i>Modeled new jobs</span><span><i class="sl sl--even"></i>Covers the fee</span><span><i class="sl sl--open"></i>Open capacity</span></div>
+        </div>
+        <div class="money__numbers">
+          <div class="num"><span class="mono">Foundation Sprint pays back in</span><strong id="mPayback">--</strong><small id="mPaybackNote"></small></div>
+          <div class="num"><span class="mono">Break-even on the Growth fee</span><strong id="mBreakeven">--</strong><small id="mBreakevenNote"></small></div>
+          <div class="num"><span class="mono">Modeled new jobs / month</span><strong id="mJobs">--</strong><small id="mJobsNote"></small></div>
+          <div class="num"><span class="mono">Contribution after job costs</span><strong id="mContrib">--</strong><small id="mContribNote"></small></div>
+        </div>
+        <details class="assume" id="assume">
+          <summary>Your assumptions (edit any of them)</summary>
+          <div class="assume__grid">
+            <label>Average job value <output id="oJob"></output><input type="range" id="aJob" min="100" max="6000" step="25" /></label>
+            <label>Inquiries going elsewhere / mo <output id="oOpp"></output><input type="range" id="aOpp" min="4" max="120" step="1" /></label>
+            <label>Your close rate <output id="oClose"></output><input type="range" id="aClose" min="5" max="90" step="1" /></label>
+            <label>Share we win back, full plan <output id="oCapture"></output><input type="range" id="aCapture" min="5" max="90" step="1" /></label>
+            <label>Open jobs you can take / mo <output id="oCap"></output><input type="range" id="aCap" min="1" max="80" step="1" /></label>
+            <label>Margin after labor &amp; parts <output id="oMargin"></output><input type="range" id="aMargin" min="10" max="85" step="1" /></label>
+            <label>Growth retainer <output id="oFee"></output><input type="range" id="aFee" min="2500" max="4500" step="250" /></label>
+            <label>Foundation Sprint (one-time) <output id="oSprint"></output><input type="range" id="aSprint" min="2500" max="4500" step="250" /></label>
+          </div>
+          <p class="fine mono">Formula: new jobs = min(inquiries &times; close rate &times; win-back share &times; plan coverage, open capacity). Contribution = jobs &times; job value &times; margin. Media spend is paid to the platforms directly at 0% markup and is not included.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ============ 07 ASK ============ -->
+    <section class="chapter ask" id="ask" data-chapter aria-labelledby="askTitle">
+      <header class="chapter__head">
+        <p class="kicker mono"><b>07</b> Ask this checkup</p>
+        <h2 id="askTitle">Ask anything. Out loud if you want.</h2>
+        <p class="chapter__lede" id="askLede">Answers come only from this report. If it is not in the evidence, it says so.</p>
+      </header>
+      <div class="askbox">
+        <div class="ask__log" id="askLog" aria-live="polite"></div>
+        <div class="ask__chips" id="askChips"></div>
+        <form class="ask__form" id="askForm">
+          <label class="sr-only" for="askInput">Your question</label>
+          <input id="askInput" autocomplete="off" placeholder="Why am I not showing up in Oakhurst?" />
+          <button type="button" class="ask__mic" id="askMic" aria-label="Ask with your voice" hidden>&#127908;</button>
+          <button type="submit" class="btn btn--small">Ask</button>
+        </form>
+        <p class="fine mono" id="askEngine"></p>
+      </div>
+      <div class="kit" id="kit">
+        <h3>Keep these, whether you hire us or not.</h3>
+        <div class="kit__grid" id="kitGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 08 CLAIM ============ -->
+    <section class="chapter claim" id="claim" data-chapter aria-labelledby="claimTitle">
+      <div class="claim__card">
+        <div class="claim__left">
+          <p class="kicker mono"><b>08</b> Your move</p>
+          <h2 id="claimTitle">Claim this plan.</h2>
+          <p class="claim__lede" id="claimLede"></p>
+          <ol class="claim__next" id="claimNext"></ol>
+          <a class="peek" href="../growth-room-preview/" id="peekLink">
+            <span class="mono">After you start</span>
+            <strong>See the Growth Room you get on day one &rarr;</strong>
+            <small>Every change, who approved it, how it was checked, and what it did.</small>
+          </a>
+        </div>
+        <form class="claim__form" id="claimForm" novalidate>
+          <div class="steps mono" aria-hidden="true"><span class="is-on">1 Plan</span><span>2 Start</span><span>3 You</span></div>
+          <fieldset class="step is-on" data-step="1">
+            <legend>Your first 30 days</legend>
+            <div id="claimMoves" class="claim__moves"></div>
+            <button type="button" class="btn btn--hot btn--wide" data-next>Looks right, next</button>
+          </fieldset>
+          <fieldset class="step" data-step="2">
+            <legend>When should the sprint start?</legend>
+            <div class="weeks" id="weeks" role="radiogroup" aria-label="Preferred start week"></div>
+            <label class="field">Best way to reach you
+              <select name="channel"><option>Phone call</option><option>Text</option><option>Email</option><option>Video call</option></select>
+            </label>
+            <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="button" class="btn btn--hot" data-next>Next</button></div>
+          </fieldset>
+          <fieldset class="step" data-step="3">
+            <legend>Where do we send your plan?</legend>
+            <label class="field">Your name<input name="name" required autocomplete="name" /></label>
+            <label class="field">Business<input name="business" required autocomplete="organization" /></label>
+            <label class="field">Email<input name="email" type="email" required autocomplete="email" /></label>
+            <label class="field">Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+            <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="submit" class="btn btn--hot" id="claimSubmit">Claim my plan</button></div>
+            <p class="fine">No contract to start a conversation. We review every request by hand within one business day.</p>
+          </fieldset>
+          <div class="step step--done" data-step="done" tabindex="-1">
+            <p class="kicker mono">Received</p>
+            <h3 id="doneTitle">Your plan is on Christian's desk.</h3>
+            <p id="doneMsg"></p>
+            <div class="email-fallback" id="emailFallback" hidden>
+              <a class="btn btn--hot" id="mailtoLink" href="#">Open the email draft</a>
+              <textarea id="mailText" rows="6" readonly aria-label="Email text"></textarea>
+            </div>
+            <div class="row">
+              <button type="button" class="btn btn--ghost" id="sharePartner">Send to my partner</button>
+              <a class="btn btn--ghost" href="../growth-room-preview/" id="doneRoom">Preview my Growth Room</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p class="mono" id="footNote"></p>
+      <p><a href="../">pimento works.</a> · Decatur, Georgia · Media spend paid directly to platforms at 0% markup.</p>
+    </footer>
   </main>
 
-  <!-- STICKY BOTTOM OUTCOMES DOCK -->
-  <aside class="dock" aria-label="Live outcomes summary">
-    <div class="dock__inner">
-      <div class="dock__metrics">
-        <div class="dock__stat">
-          <span>Action Plan</span>
-          <strong id="dockFixes">0 / 4</strong>
-        </div>
-        <div class="dock__stat">
-          <span id="dockScoreLabel">Demo Baseline</span>
-          <strong id="dockScore">51 / 100</strong>
-        </div>
-        <div class="dock__stat dock__stat--hi">
-          <span>Modeled Contribution / Mo</span>
-          <strong id="dockImpact">+$1,654 / mo</strong>
-        </div>
-      </div>
-      <button type="button" class="btn btn--pimento" id="openWalkthrough">Request a walkthrough &rarr;</button>
-    </div>
+  <!-- ============ DEAL DOCK ============ -->
+  <aside class="dock" id="dock" aria-label="Plan summary">
+    <div class="dock__stat"><span class="mono">Baseline</span><strong id="dScore">--</strong></div>
+    <div class="dock__stat"><span class="mono">Modeled leak / mo</span><strong id="dLeak">--</strong></div>
+    <div class="dock__stat hide-sm"><span class="mono">Plan</span><strong id="dPlan">0 / 4</strong></div>
+    <div class="dock__stat hide-sm"><span class="mono">Sprint payback</span><strong id="dPay">--</strong></div>
+    <a class="btn btn--hot" href="#claim">Claim my plan</a>
   </aside>
 
-  <!-- HOW WE CHECKED THIS PROVENANCE DRAWER -->
-  <dialog class="drawer" id="provenanceModal" aria-labelledby="provTitle">
-    <span class="drawer__pill" aria-hidden="true"></span>
-    <div class="modal__head">
-      <div>
-        <span class="tag-label tag-label--demo" id="provOriginBadge">Demo Data</span>
-        <h2 id="provTitle" style="margin-top:0.4rem">How we checked this</h2>
-      </div>
-      <button type="button" class="modal__close" id="closeProvenance" aria-label="Close evidence provenance drawer">&times;</button>
-    </div>
-
-    <dl class="drawer__meta" id="provSummaryMeta"></dl>
-    <div class="prov-list" id="provList"></div>
+  <!-- ============ PROOF DRAWER ============ -->
+  <dialog class="proof" id="proof" aria-labelledby="proofTitle">
+    <header><h2 id="proofTitle">How we checked this</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
+    <div id="proofBody"></div>
   </dialog>
 
-  <!-- WALKTHROUGH MODAL -->
-  <dialog class="modal" id="walkthroughModal" aria-labelledby="modalTitle">
-    <div class="modal__head">
-      <h2 id="modalTitle">Review my decision brief</h2>
-      <button type="button" class="modal__close" id="closeModal" aria-label="Close modal">&times;</button>
-    </div>
-    <p class="modal__summary" id="modalSummary"></p>
-    <form class="modal__form" id="modalForm">
-      <label>Business name<input name="business" required maxlength="120" autocomplete="organization" /></label>
-      <label>Your name<input type="text" name="name" required placeholder="Alex Morgan" /></label>
-      <label>Work email<input type="email" name="email" required placeholder="alex@yourbusiness.com" /></label>
-      <label>Preferred day/time (Eastern)<input type="text" name="time" placeholder="e.g. Thursday at 2:00 p.m." /></label>
-      <button type="submit" class="btn btn--gold">Prepare my email request</button>
-      <div id="emailRequest" hidden><a class="btn btn--gold" id="sendRequest">Open email draft</a><p>Send the draft to hello@pimentoworks.com to request a time. You can also copy the request below.</p><textarea aria-label="Walkthrough email draft" rows="6" readonly id="requestText"></textarea></div>
-      <p class="modal__msg" id="modalMsg" role="status"></p>
-    </form>
-  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous" defer></script>
-  <script src="./studio.js" defer></script>
+  <script type="module" src="./studio.js"></script>
 </body>
 </html>

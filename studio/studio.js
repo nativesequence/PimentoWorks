@@ -668,7 +668,7 @@ const ask = async (q) => {
       let acc = '';
       for await (const chunk of s.promptStreaming(q)) {
         acc = chunk.startsWith(acc) && acc ? chunk : acc + chunk;
-        out.textContent = acc.replace(/—/g, ', ');
+        out.textContent = acc.replace(/\u2014/g, ', ');
         log.scrollTop = log.scrollHeight;
       }
       return;

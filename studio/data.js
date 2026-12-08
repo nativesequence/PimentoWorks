@@ -105,8 +105,8 @@ export const REPORTS = {
     ],
     baseGrid: [
       9, 7, 6, 7, 10,
-      7, 5, 4, 5, 8,
-      8, 4, 3, 5, 9,
+      7, 5, 3, 5, 8,
+      8, 2, 3, 3, 9,
       9, 6, 6, 8, 11,
       11, 8, 9, 10, 12
     ],
@@ -123,12 +123,12 @@ export const REPORTS = {
     ],
     triage: {
       working: '4.7★ customer satisfaction and high emergency demand across Decatur zip codes.',
-      broken: 'Buried below Maps Top 3 on 24 of 25 grid pins, 4.8s mobile LCP, and zero GA4 call/Ads tracking.',
+      broken: 'Outside the Maps Top 3 on 21 of 25 grid pins, 4.8s mobile LCP, and zero GA4 call/Ads tracking.',
       win: 'Sync 14 NAP listings, add 8 GBP categories, and fix mobile above-the-fold CTA + GA4 tracking.'
     },
     defaultRoi: { job: 750, opp: 28, close: 35, capture: 50, capacity: 12, margin: 45 },
     pillars: [
-      { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 54, note: '1 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
+      { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 54, note: '4 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps', status: 'demo' },

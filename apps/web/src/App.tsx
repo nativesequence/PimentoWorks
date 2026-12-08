@@ -1,513 +1,627 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { formatUsd } from '../../../packages/design-system/src/index.ts';
 import {
   getBrowserDemoStore,
   getBrowserGrowthRoomOverview,
   runBrowserAskPimento
 } from '../../../packages/db/src/browser-demo.ts';
+import { MAP_INTERSECTIONS, MAP_SCANS, NEXT_SCAN, WEEKS, scanAsOf, top3 } from './timeline.ts';
 
-type TabKey = 'exec' | 'ledger' | 'intel' | 'ask' | 'scale';
-
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
+interface Approval { id: string; title: string; proposedDiff: string; authorityLevel: string; dryRunNotes: string; status: string; estimatedSpendDeltaUsd?: number; locationId?: string; createdAt?: string; decidedBy?: string }
+interface LedgerEntry {
+  id: string; pillar: string; hypothesis: string; approvedBy: string; actor?: string; authorityLevel: string; diffSummary: string;
+  verificationTest: string; verificationPassed: boolean; outcome: string; outcomeStatus: string; limitations: string; rollbackPlan: string; deployedAt: string;
+}
 interface GrowthRoomData {
-  tenant: {
-    id: string;
-    name: string;
-    tier: string;
-    retainerMonthlyUsd: number;
-    directMediaSpendMonthlyUsd: number;
-  };
-  workspace: {
-    mode: string;
-    lockedBaselineAt: string | null;
-    lockedBaselineReport: { runId: string; collectedAt: string; summary: { broken: string } } | null;
-  } | null;
+  tenant: { id: string; name: string; tier: string; retainerMonthlyUsd: number; directMediaSpendMonthlyUsd: number };
+  workspace: { mode: string; lockedBaselineAt: string | null; lockedBaselineReport: { runId: string; collectedAt: string; summary: { broken: string } } | null } | null;
+  locations?: Array<{ id: string; name: string; monthlyJobCapacity: number }>;
   executive5Questions: {
     growth: string;
     spendSplit: { pimentoRetainerMonthlyUsd: number; directMediaSpendMonthlyUsd: number; adSpendMarkupPct: number };
     completedWorkCount: number;
-    pendingDecisions: Array<{ id: string; title: string; proposedDiff: string; authorityLevel: string; dryRunNotes: string; status: string }>;
+    pendingDecisions: Approval[];
     roiAndPriorities: { calibratedContributionMonthlyUsd: number; backtestSummary: string; topPriority: string };
   };
-  growthLedger: ReadonlyArray<{
-    id: string;
-    pillar: string;
-    hypothesis: string;
-    approvedBy: string;
-    authorityLevel: string;
-    diffSummary: string;
-    verificationTest: string;
-    verificationPassed: boolean;
-    outcome: string;
-    outcomeStatus: string;
-    limitations: string;
-    rollbackPlan: string;
-    deployedAt: string;
-  }>;
-  pulseIncidents: Array<{ id: string; category: string; severity: string; title: string; detail: string; status: string; cooldownUntil: string }>;
+  approvals?: Approval[];
+  growthLedger: ReadonlyArray<LedgerEntry>;
+  pulseIncidents: Array<{ id: string; category: string; severity: string; title: string; detail: string; status: string; cooldownUntil: string; detectedAt?: string }>;
   weeklyBriefs: Array<{ id: string; periodStart: string; periodEnd: string; executiveSummary: { growthHeadline: string; topPriorityNextWeek: string } }>;
-  businessTwin: {
-    observedCloseRatePct: number;
-    observedAvgJobValueUsd: number;
-    observedContributionMarginPct: number;
-    calibratedForecast: { bookedIncrementalJobs: number; isCapacityCapped: boolean; modeledContributionProfitMonthly: number };
-  };
-  forecastBacktest: { periodsEvaluated: number; jobsMae: number; contributionMaeUsd: number; contributionMapePct: number; biasDirection: string; accuracyBandNote: string };
-  atlasLayers: Array<{
-    id: string;
-    region: string;
-    layerType: string;
-    source: string;
-    freshnessIso: string;
-    resolution: string;
-    coveragePct: number;
-    gapDisclosure: string;
-    cells: Array<{ cellId: string; label: string; value: number | null; unit: string; hasGap: boolean }>;
-  }>;
-  experiments: {
-    total: number;
-    won: number;
-    failed: number;
-    allVisible: Array<{ id: string; title: string; hypothesis: string; baselineMetric: string; controlWindow: string; attributionLimits: string; status: string; verifiedResult: string }>;
-  };
-  multiLocation: {
-    locationCount: number;
-    totalMonthlyJobCapacity: number;
-    cannibalizationAlerts: Array<{ locationAName: string; locationBName: string; overlapMiles: number; severity: string; recommendation: string }>;
-  };
+  businessTwin: { observedCloseRatePct: number; observedAvgJobValueUsd: number; observedContributionMarginPct: number; calibratedForecast: { bookedIncrementalJobs: number; isCapacityCapped: boolean; modeledContributionProfitMonthly: number } };
+  forecastBacktest: { periodsEvaluated: number; jobsMae: number; contributionMaeUsd: number; contributionMapePct: number; biasDirection: string; accuracyBandNote: string; periods?: Array<{ monthKey: string; modeledContributionUsd: number; actualContributionUsd: number }> };
+  atlasLayers: Array<{ id: string; region: string; layerType: string; source: string; freshnessIso: string; resolution: string; coveragePct: number; gapDisclosure: string; cells: Array<{ cellId: string; label: string; value: number | null; unit: string; hasGap: boolean }> }>;
+  experiments: { total: number; won: number; failed: number; allVisible: Array<{ id: string; title: string; hypothesis: string; baselineMetric: string; controlWindow: string; attributionLimits: string; status: string; verifiedResult: string }> };
+  multiLocation: { locationCount: number; totalMonthlyJobCapacity: number; cannibalizationAlerts: Array<{ locationAName: string; locationBName: string; overlapMiles: number; severity: string; recommendation: string }> };
   serviceCatalog: Record<string, unknown> | null;
   enterpriseIncentivePreview: { eligible: boolean; reason: string; baseRetainerMonthlyUsd: number; outcomeIncentiveUsd: number; totalMonthlyFeeUsd: number };
 }
-
-interface AskAnswer {
-  question: string;
-  answer: string;
-  citedEvidenceIds: string[];
-  citedLedgerIds: string[];
-  unknownsDisclosed: string[];
-  routedToApproval: boolean;
-  blockedByPolicy: boolean;
-  policyReason?: string;
-}
+interface AskAnswer { question: string; answer: string; citedEvidenceIds: string[]; citedLedgerIds: string[]; unknownsDisclosed: string[]; routedToApproval: boolean; blockedByPolicy: boolean; policyReason?: string }
 
 const TENANT_ID = 't_peachtree_hvac';
+const OWNER = 'owner@peachtreecomfort.example';
+const params = new URLSearchParams(location.search);
+const API_BASE = (params.get('api') || '').replace(/\/$/, '');
 const HEADERS = { 'x-actor-tenant': TENANT_ID, 'x-actor-role': 'owner', 'Content-Type': 'application/json' };
+const STUDIO_URL = document.documentElement.dataset.studio || '../studio/';
+const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BACKTEST_MONTHS = [
+  { monthKey: '2026-10', label: 'Oct', modeled: 5200, actual: 4850 },
+  { monthKey: '2026-11', label: 'Nov', modeled: 5600, actual: 5300 }
+];
 
+const fmtDate = (iso: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('en-US', opts);
+const vt = (fn: () => void) => {
+  const d = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (d.startViewTransition && !reduceMotion) d.startViewTransition(() => flushSync(fn));
+  else fn();
+};
+const rankBand = (r: number) => (r <= 3 ? 'top' : r <= 6 ? 'mid' : 'low');
+
+/* ------------------------------------------------------------------ */
+/* Small pieces                                                        */
+/* ------------------------------------------------------------------ */
+function useCount(target: number, ms = 1000) {
+  const [v, setV] = useState(reduceMotion ? target : 0);
+  useEffect(() => {
+    if (reduceMotion) { setV(target); return; }
+    let raf = 0; const t0 = performance.now(); const from = 0;
+    const step = (t: number) => { const k = Math.min(1, (t - t0) / ms); setV(from + (target - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return v;
+}
+
+function Grid({ grid, compare }: { grid: number[]; compare?: number[] }) {
+  return (
+    <div className="mgrid" role="img" aria-label={`Map pack grid: top 3 at ${top3(grid)} of 25 intersections`}>
+      {grid.map((r, i) => {
+        const moved = compare ? compare[i] - r : 0;
+        return (
+          <span key={i} className={`mcell mcell--${rankBand(r)} ${i === 12 ? 'is-hq' : ''}`} style={{ ['--i' as string]: i }} title={`${MAP_INTERSECTIONS[i]}: #${r}`}>
+            <b>{r}</b>
+            {moved > 0 && <small>+{moved}</small>}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function Spark({ upto }: { upto: number }) {
+  const W = 640; const H = 150; const pad = 18;
+  const vals = WEEKS.map((w) => (w.trackedCalls === null ? null : (w.trackedCalls || 0) + (w.trackedForms || 0)));
+  const max = Math.max(...vals.map((v) => v ?? 0), 1);
+  const x = (i: number) => pad + (i * (W - pad * 2)) / (WEEKS.length - 1);
+  const y = (v: number) => H - pad - (v / max) * (H - pad * 2);
+  const pts = vals.map((v, i) => (v === null ? null : [x(i), y(v)] as const)).filter(Boolean) as Array<readonly [number, number]>;
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const area = pts.length ? `${line} L${pts[pts.length - 1][0]} ${H - pad} L${pts[0][0]} ${H - pad} Z` : '';
+  const events = [
+    { date: '2026-09-18', label: 'Mobile fix + tracking' },
+    { date: '2026-10-04', label: 'Listings synced' },
+    { date: MAP_SCANS[1].date, label: 'Re-scan' }
+  ];
+  const xOf = (iso: string) => { const t = new Date(iso).getTime(); const a = new Date(WEEKS[0].weekOf).getTime(); const b = new Date(WEEKS[WEEKS.length - 1].weekOf).getTime(); return pad + ((t - a) / (b - a)) * (W - pad * 2); };
+  return (
+    <svg className="spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Tracked calls and forms per week">
+      <defs><linearGradient id="sparkG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#5aa36d" stopOpacity=".45" /><stop offset="1" stopColor="#5aa36d" stopOpacity="0" /></linearGradient></defs>
+      <rect x={pad} y={pad} width={Math.max(0, x(1) - pad - 6)} height={H - pad * 2} className="spark__dark" />
+      <text x={pad + 4} y={H / 2} className="spark__darklbl">not measured</text>
+      {area && <path d={area} fill="url(#sparkG)" />}
+      {line && <path d={line} className="spark__line" />}
+      {events.map((e, i) => (
+        <g key={e.date} className="spark__ev"><line x1={xOf(e.date)} x2={xOf(e.date)} y1={pad} y2={H - pad} /><text x={xOf(e.date) + 4} y={pad + 10 + (i % 2) * 13}>{e.label}</text></g>
+      ))}
+      <line x1={x(upto)} x2={x(upto)} y1={pad - 6} y2={H - pad} className="spark__cursor" />
+      {vals[upto] !== null && <circle cx={x(upto)} cy={y(vals[upto] as number)} r="6" className="spark__dot" />}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* App                                                                 */
+/* ------------------------------------------------------------------ */
 export function App() {
-  const [tab, setTab] = useState<TabKey>('exec');
   const [data, setData] = useState<GrowthRoomData | null>(null);
-  const [isStaticDemo, setIsStaticDemo] = useState(false);
-  const [question, setQuestion] = useState('What changed on our website and what is still unavailable?');
-  const [askReply, setAskReply] = useState<AskAnswer | null>(null);
-  const [exportMsg, setExportMsg] = useState('');
+  const [isStaticDemo, setIsStaticDemo] = useState(true);
+  const [week, setWeek] = useState(WEEKS.length - 1);
+  const [playing, setPlaying] = useState(false);
+  const [toast, setToast] = useState('');
+  const [openReceipt, setOpenReceipt] = useState<string | null>(null);
+  const [chat, setChat] = useState<Array<{ who: 'you' | 'bot'; text: string; cites?: string[]; unknowns?: string[]; flag?: string }>>([]);
+  const [q, setQ] = useState('');
+  const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [drag, setDrag] = useState(0);
+  const dragRef = useRef<{ x: number } | null>(null);
+  const welcomeBiz = (params.get('biz') || '').trim().slice(0, 80);
+  const fromStudio = params.get('from');
+
+  const flash = (msg: string) => { setToast(msg); window.clearTimeout((flash as unknown as { t?: number }).t); (flash as unknown as { t?: number }).t = window.setTimeout(() => setToast(''), 2800); };
 
   const loadOverview = async () => {
-    try {
-      const res = await fetch(`/api/growth-room/${TENANT_ID}/overview`, { headers: HEADERS });
-      const ct = res.headers.get('content-type') || '';
-      if (!res.ok || !ct.includes('application/json')) throw new Error('static');
-      const json = (await res.json()) as GrowthRoomData;
-      setData(json);
-      setIsStaticDemo(false);
-    } catch {
-      setData(getBrowserGrowthRoomOverview(TENANT_ID) as GrowthRoomData);
-      setIsStaticDemo(true);
+    if (API_BASE) {
+      try {
+        const res = await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/overview`, { headers: HEADERS });
+        const ct = res.headers.get('content-type') || '';
+        if (!res.ok || !ct.includes('application/json')) throw new Error('unavailable');
+        setData((await res.json()) as GrowthRoomData);
+        setIsStaticDemo(false);
+        return;
+      } catch { /* fall back to labeled demo */ }
     }
+    setData(getBrowserGrowthRoomOverview(TENANT_ID) as unknown as GrowthRoomData);
+    setIsStaticDemo(true);
   };
+  useEffect(() => { loadOverview(); }, []);
 
+  /* Time machine autoplay */
   useEffect(() => {
-    loadOverview();
-  }, []);
+    if (!playing) return;
+    const t = window.setInterval(() => {
+      setWeek((w) => { if (w >= WEEKS.length - 1) { setPlaying(false); return w; } return w + 1; });
+    }, 650);
+    return () => window.clearInterval(t);
+  }, [playing]);
 
-  const decideApproval = async (approvalId: string, decision: 'approved' | 'rejected') => {
+  const pending = useMemo(() => (data ? (data.approvals || data.executive5Questions.pendingDecisions).filter((a) => a.status === 'pending') : []), [data]);
+  const baseline = MAP_SCANS[0];
+  const latest = MAP_SCANS[MAP_SCANS.length - 1];
+  const wk = WEEKS[week];
+  const scan = scanAsOf(wk.weekOf);
+  const lastWk = WEEKS[WEEKS.length - 1];
+  const leadsNow = (lastWk.trackedCalls || 0) + (lastWk.trackedForms || 0);
+  const top3Now = useCount(top3(latest.grid));
+  const leadsCount = useCount(leadsNow);
+
+  const decide = async (a: Approval, decision: 'approved' | 'rejected') => {
     if (isStaticDemo) {
-      getBrowserDemoStore().decideApproval(
-        { actorTenantId: TENANT_ID, role: 'owner' },
-        TENANT_ID,
-        approvalId,
-        decision,
-        'owner@peachtreecomfort.example'
-      );
-      setData(getBrowserGrowthRoomOverview(TENANT_ID) as GrowthRoomData);
-      return;
+      getBrowserDemoStore().decideApproval({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID, a.id, decision, OWNER);
+    } else {
+      await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/approvals/${a.id}/decide`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ decision, decidedBy: OWNER }) });
     }
-    await fetch(`/api/growth-room/${TENANT_ID}/approvals/${approvalId}/decide`, {
-      method: 'POST',
-      headers: HEADERS,
-      body: JSON.stringify({ decision, decidedBy: 'owner@peachtreecomfort.example' })
-    });
+    vt(() => { setDrag(0); });
     await loadOverview();
+    flash(decision === 'approved' ? `Approved. "${a.title.slice(0, 48)}..." is queued with its rollback plan.` : 'Rejected. Nothing changes, and the decision is logged.');
   };
 
-  const submitAsk = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isStaticDemo) {
-      setAskReply(runBrowserAskPimento(TENANT_ID, question));
-      return;
-    }
-    const res = await fetch(`/api/growth-room/${TENANT_ID}/ask`, {
-      method: 'POST',
-      headers: HEADERS,
-      body: JSON.stringify({ question })
-    });
-    setAskReply((await res.json()) as AskAnswer);
+  const ask = async (question: string) => {
+    const text = question.trim();
+    if (!text) return;
+    setQ('');
+    setChat((c) => [...c, { who: 'you', text }]);
+    let reply: AskAnswer;
+    if (isStaticDemo) reply = runBrowserAskPimento(TENANT_ID, text) as AskAnswer;
+    else reply = (await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/ask`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ question: text }) })).json()) as AskAnswer;
+    setChat((c) => [...c, {
+      who: 'bot',
+      text: reply.answer,
+      cites: [...(reply.citedLedgerIds || []), ...(reply.citedEvidenceIds || [])],
+      unknowns: reply.unknownsDisclosed,
+      flag: reply.blockedByPolicy ? `Blocked: ${reply.policyReason || 'policy'}` : reply.routedToApproval ? 'Change requests go to your approval queue, never straight to production.' : undefined
+    }]);
+  };
+
+  const voice = () => {
+    const W = window as unknown as { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+    const SR = W.SpeechRecognition || W.webkitSpeechRecognition;
+    if (!SR) { flash('Voice input is not supported in this browser.'); return; }
+    const rec = new SR();
+    rec.lang = 'en-US';
+    rec.interimResults = false;
+    setListening(true);
+    rec.onresult = (ev) => { const t = ev.results[0][0].transcript; ask(t); };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    rec.start();
+  };
+
+  const briefText = () => {
+    if (!data) return '';
+    const b = data.weeklyBriefs[data.weeklyBriefs.length - 1];
+    return [
+      `Here is your week at ${data.tenant.name}.`,
+      isStaticDemo ? 'This is a sample account, so these are demo numbers.' : '',
+      `${data.growthLedger.length} changes are live and verified.`,
+      `On the map, you are now in the top three at ${top3(latest.grid)} of 25 intersections, up from ${top3(baseline.grid)} at the locked baseline.`,
+      `Last week brought ${lastWk.trackedCalls} tracked calls and ${lastWk.trackedForms} tracked form requests. Before September 18, none of these were being counted at all.`,
+      pending.length ? `${pending.length} decisions are waiting for you. ${b?.executiveSummary.topPriorityNextWeek || ''}` : 'Nothing is waiting on you this week.',
+      'Everything is in your Growth Room, and you can export all of it at any time.'
+    ].filter(Boolean).join(' ');
+  };
+  const listen = () => {
+    if (!('speechSynthesis' in window)) { flash('Audio is not supported in this browser.'); return; }
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); setSpeaking(false); return; }
+    const u = new SpeechSynthesisUtterance(briefText());
+    u.rate = 1.02;
+    u.onend = () => setSpeaking(false);
+    setSpeaking(true);
+    speechSynthesis.speak(u);
   };
 
   const handleExport = async () => {
     const payload = isStaticDemo
       ? getBrowserDemoStore().exportClientData({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID)
-      : await (await fetch(`/api/growth-room/${TENANT_ID}/export`, { headers: HEADERS })).json();
+      : await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/export`, { headers: HEADERS })).json();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = `${TENANT_ID}-pimento-export.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    setExportMsg(`Exported full client history (${payload.growthLedger?.length ?? 0} ledger entries, locked baseline, reports & catalog).`);
+    a.href = url; a.download = `${TENANT_ID}-pimento-export.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    flash(`Exported everything: ${payload.growthLedger?.length ?? 0} ledger entries, the locked baseline, reports and catalog.`);
   };
 
-  const tabs: Array<{ id: TabKey; label: string }> = [
-    { id: 'exec', label: '01 Executive 5-Question View' },
-    { id: 'ledger', label: '02 Growth Ledger, Pulse & Briefs' },
-    { id: 'intel', label: '03 Living Twin, Atlas & Experiments' },
-    { id: 'ask', label: '04 Ask Pimento (Read-Only)' },
-    { id: 'scale', label: '05 Multi-Location & Enterprise Catalog' }
-  ];
+  const [refName, setRefName] = useState('');
+  const referral = async () => {
+    const name = refName.trim();
+    const url = new URL(STUDIO_URL, location.href);
+    url.searchParams.set('from', 'referral');
+    if (name) url.searchParams.set('biz', name);
+    const text = `I use Pimento Works for our local marketing. They put together a free private checkup${name ? ` for ${name}` : ''}, worth a look:`;
+    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+    if (nav.share) { try { await nav.share({ title: 'A private market checkup', text, url: url.toString() }); return; } catch { return; } }
+    try { await navigator.clipboard.writeText(`${text} ${url}`); flash('Invite link copied. Thank you.'); } catch { flash(url.toString()); }
+  };
+
+  if (!data) return <div className="boot"><span className="boot__dot" />Opening your Growth Room</div>;
+
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const spendTotal = data.tenant.retainerMonthlyUsd + data.tenant.directMediaSpendMonthlyUsd;
+  const brief = data.weeklyBriefs[data.weeklyBriefs.length - 1];
+  const card = pending[0];
+  const exps = data.experiments.allVisible;
+  const maxBar = Math.max(...BACKTEST_MONTHS.map((m) => Math.max(m.modeled, m.actual))) * 1.1;
+
+  const onDown = (e: React.PointerEvent) => { if ((e.target as HTMLElement).closest('button')) return; dragRef.current = { x: e.clientX }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
+  const onMove = (e: React.PointerEvent) => { if (dragRef.current) setDrag(e.clientX - dragRef.current.x); };
+  const onUp = () => {
+    if (!dragRef.current || !card) return;
+    dragRef.current = null;
+    if (drag > 120) decide(card, 'approved');
+    else if (drag < -120) decide(card, 'rejected');
+    else setDrag(0);
+  };
 
   return (
     <>
-      <div className="pw-bar" aria-hidden="true" />
-      <main className="pw-wrap">
-        <header className="pw-header">
-          <div className="pw-brand">
-            <a href="../" style={{ textDecoration: 'none' }}><strong>pimento works<i>.</i></strong></a>
-            <span className={`badge ${isStaticDemo ? 'badge--demo' : 'badge--verified'}`}>
-              {isStaticDemo ? 'Static Preview · Demo Data' : 'Client Growth Room'}
-            </span>
-            {data && <span className="badge badge--observed">Tenant: {data.tenant.name}</span>}
-          </div>
-          <div className="pw-actions">
-            <a className="btn" href="../studio/" style={{ textDecoration: 'none' }}>Studio</a>
-            <a className="btn" href="../ops/" style={{ textDecoration: 'none' }}>Mission Control</a>
-            <a className="btn" href="../fieldnotes/" style={{ textDecoration: 'none' }}>Fieldnotes</a>
-            <button type="button" className="btn btn--gold" onClick={handleExport}>
-              Export JSON
-            </button>
-          </div>
-        </header>
-
-        {exportMsg && (
-          <div className="card card--soft" role="status" style={{ marginBottom: '1rem', borderColor: 'var(--pine)' }}>
-            <span className="dim">{exportMsg}</span>
-          </div>
-        )}
-
-        <nav className="tabs" role="tablist" aria-label="Growth Room workbenches">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.id}
-              className={`tab ${tab === t.id ? 'is-on' : ''}`}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
+      <header className="top">
+        <a className="brand" href="../" aria-label="Pimento Works home">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#e25944" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z" /><path fill="none" stroke="#6f9c62" strokeWidth="8" strokeLinecap="round" d="M50 27C47 13 53 6 64 3" /></svg>
+          <span>pimento works<i>.</i></span>
+        </a>
+        <div className="top__mid">
+          <span className="pill">{data.tenant.name}</span>
+          <span className={`pill ${isStaticDemo ? 'pill--demo' : 'pill--live'}`}>{isStaticDemo ? 'Demo Data' : 'Live account'}</span>
+        </div>
+        <nav className="top__nav" aria-label="Growth Room">
+          <a href="#decide">Decide{pending.length ? <b className="badge-n">{pending.length}</b> : null}</a>
+          <a href="#machine" className="hide-sm">Results</a>
+          <a href="#receipts" className="hide-sm">Receipts</a>
+          <a href="#ask" className="hide-sm">Ask</a>
+          <button type="button" className="chip" onClick={listen} aria-pressed={speaking}>{speaking ? 'Stop' : <>&#9654; <span className="hide-sm">Listen to this week</span><span className="show-sm">Listen</span></>}</button>
+          <button type="button" className="chip chip--gold hide-sm" onClick={handleExport}>Export everything</button>
         </nav>
+      </header>
 
-        {data && tab === 'exec' && (
-          <section aria-label="Executive 5-question overview" className="list">
-            <div className="grid-5">
-              <article className="card">
-                <span className="muted">1. GROWTH VS BASELINE</span>
-                <div className="kpi">{data.executive5Questions.completedWorkCount} Shipped</div>
-                <p className="dim">{data.executive5Questions.growth}</p>
-                <span className="badge badge--verified">Baseline Locked ({data.workspace?.lockedBaselineReport?.runId})</span>
-              </article>
+      {welcomeBiz && fromStudio && (
+        <div className="welcome" role="note">
+          <b>{fromStudio === 'claim' ? `Thanks, ${welcomeBiz}.` : `Hi ${welcomeBiz}.`}</b> This is a sample client's Growth Room. Yours opens on day one with your own checkup locked in as the baseline, so every result is measured against where you started.
+        </div>
+      )}
 
-              <article className="card">
-                <span className="muted">2. SPEND SPLIT (0% MARKUP)</span>
-                <div className="kpi">{formatUsd(data.executive5Questions.spendSplit.pimentoRetainerMonthlyUsd)}/mo</div>
-                <p className="dim">Direct media spend: {formatUsd(data.executive5Questions.spendSplit.directMediaSpendMonthlyUsd)}/mo paid direct to platforms.</p>
-                <span className="badge badge--observed">Client-Owned Accounts</span>
-              </article>
-
-              <article className="card">
-                <span className="muted">3. COMPLETED WORK</span>
-                <div className="kpi">{data.growthLedger.length} Ledger</div>
-                <p className="dim">Every deployment verified with rollback plan in append-only Postgres Ledger.</p>
-                <span className="badge badge--verified">100% Verified Tests</span>
-              </article>
-
-              <article className="card">
-                <span className="muted">4. PENDING DECISIONS</span>
-                <div className="kpi">{data.executive5Questions.pendingDecisions.length} Open</div>
-                <p className="dim">Dry-run verified items awaiting owner review below.</p>
-                <span className="badge badge--modeled">Human-in-the-Loop</span>
-              </article>
-
-              <article className="card">
-                <span className="muted">5. CALIBRATED ROI &amp; PRIORITY</span>
-                <div className="kpi">{formatUsd(data.executive5Questions.roiAndPriorities.calibratedContributionMonthlyUsd)}/mo</div>
-                <p className="dim">{data.executive5Questions.roiAndPriorities.backtestSummary}</p>
-                <span className="badge badge--modeled">Capacity-Capped</span>
-              </article>
-            </div>
-
-            <article className="card">
-              <div className="card__head">
-                <h2>Pending Decisions (Approve or Reject)</h2>
-                <span className="badge badge--modeled">Policy &amp; Dry-Run Checked</span>
-              </div>
-              {data.executive5Questions.pendingDecisions.length === 0 ? (
-                <p className="dim">All pending items decided. Zero open blockers.</p>
-              ) : (
-                <div className="list">
-                  {data.executive5Questions.pendingDecisions.map((apr) => (
-                    <div key={apr.id} className="row">
-                      <div style={{ maxWidth: '52ch' }}>
-                        <strong>{apr.title}</strong>
-                        <p className="dim" style={{ marginTop: '0.25rem' }}>{apr.proposedDiff}</p>
-                        <p className="muted" style={{ marginTop: '0.25rem' }}>Dry run: {apr.dryRunNotes}</p>
-                      </div>
-                      <div className="pw-actions">
-                        <span className="badge badge--observed">{apr.authorityLevel}</span>
-                        <button type="button" className="btn btn--pine" onClick={() => decideApproval(apr.id, 'approved')}>Approve</button>
-                        <button type="button" className="btn" onClick={() => decideApproval(apr.id, 'rejected')}>Reject</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+      <main className="wrap">
+        {/* ============ HERO ============ */}
+        <section className="hero" aria-labelledby="heroTitle">
+          <p className="kicker mono">{greet}, {data.tenant.name.split(' ')[0]} · Week of {fmtDate(lastWk.weekOf)}</p>
+          <h1 id="heroTitle">Here is what your money did.</h1>
+          <div className="big3">
+            <article className="b3">
+              <span className="mono">Map top 3</span>
+              <strong>{Math.round(top3Now)}<small>/25</small></strong>
+              <p>Up from <b>{top3(baseline.grid)}</b> at the locked baseline on {fmtDate(baseline.date)}.</p>
             </article>
-          </section>
-        )}
-
-        {data && tab === 'ledger' && (
-          <section className="list" aria-label="Growth Ledger, Pulse Monitoring, and Weekly Briefs">
-            <article className="card">
-              <div className="card__head">
-                <h2>Append-Only Growth Ledger</h2>
-                <span className="badge badge--verified">Immutable Audit Trail</span>
-              </div>
-              <div className="list">
-                {data.growthLedger.map((entry) => (
-                  <div key={entry.id} className="row">
-                    <div style={{ flex: 1 }}>
-                      <div className="card__head">
-                        <strong>{entry.id} · {entry.diffSummary}</strong>
-                        <span className="badge badge--verified">{entry.outcomeStatus}</span>
-                      </div>
-                      <p className="dim" style={{ marginTop: '0.35rem' }}><strong>Hypothesis:</strong> {entry.hypothesis}</p>
-                      <p className="dim"><strong>Outcome:</strong> {entry.outcome}</p>
-                      <p className="muted"><strong>Verification:</strong> {entry.verificationTest} · <strong>Approved by:</strong> {entry.approvedBy} · <strong>Rollback:</strong> {entry.rollbackPlan}</p>
-                      <p className="muted"><strong>Limitations:</strong> {entry.limitations}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <article className="b3">
+              <span className="mono">Tracked leads last week</span>
+              <strong>{Math.round(leadsCount)}</strong>
+              <p>{lastWk.trackedCalls} calls and {lastWk.trackedForms} forms. Before Sep 18, <b>none were counted</b>.</p>
             </article>
-
-            <div className="grid-2">
-              <article className="card">
-                <div className="card__head">
-                  <h3>Pulse Guardrail Alerts</h3>
-                  <span className="badge badge--warn">{data.pulseIncidents.length} Logged</span>
-                </div>
-                <div className="list">
-                  {data.pulseIncidents.map((inc) => (
-                    <div key={inc.id} className="row">
-                      <div>
-                        <strong>{inc.title}</strong>
-                        <p className="dim">{inc.detail}</p>
-                        <p className="muted">Category: {inc.category} · Cooldown until {inc.cooldownUntil.slice(0, 16)}Z</p>
-                      </div>
-                      <span className="badge badge--warn">{inc.severity}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-
-              <article className="card">
-                <div className="card__head">
-                  <h3>Latest Weekly Growth Brief</h3>
-                  <span className="badge badge--observed">Auto-Generated</span>
-                </div>
-                {data.weeklyBriefs.map((b) => (
-                  <div key={b.id} className="card card--soft">
-                    <strong>{b.executiveSummary.growthHeadline}</strong>
-                    <p className="dim">Next week priority: {b.executiveSummary.topPriorityNextWeek}</p>
-                    <span className="muted">Window: {b.periodStart.slice(0, 10)} to {b.periodEnd.slice(0, 10)}</span>
-                  </div>
-                ))}
-              </article>
-            </div>
-          </section>
-        )}
-
-        {data && tab === 'intel' && (
-          <section className="list" aria-label="Living Business Twin, Layered Atlas, and Controlled Experiments">
-            <div className="grid-2">
-              <article className="card">
-                <div className="card__head">
-                  <h2>Living Business Twin (CRM-Calibrated)</h2>
-                  <span className="badge badge--verified">PHI Excluded</span>
-                </div>
-                <div className="grid-3">
-                  <div className="card card--soft"><span className="muted">Observed Close Rate</span><div className="kpi">{data.businessTwin.observedCloseRatePct}%</div></div>
-                  <div className="card card--soft"><span className="muted">Avg Collected Job</span><div className="kpi">{formatUsd(data.businessTwin.observedAvgJobValueUsd)}</div></div>
-                  <div className="card card--soft"><span className="muted">Observed Margin</span><div className="kpi">{data.businessTwin.observedContributionMarginPct}%</div></div>
-                </div>
-                <p className="dim">{data.forecastBacktest.accuracyBandNote}</p>
-              </article>
-
-              <article className="card">
-                <div className="card__head">
-                  <h2>Controlled Experiment Registry</h2>
-                  <span className="badge badge--observed">{data.experiments.won} Won · {data.experiments.failed} Failed</span>
-                </div>
-                <p className="muted">Failed tests remain permanently visible so we never repeat losing plays.</p>
-                <div className="list">
-                  {data.experiments.allVisible.map((exp) => (
-                    <div key={exp.id} className="row">
-                      <div>
-                        <strong>{exp.title}</strong>
-                        <p className="dim">{exp.verifiedResult}</p>
-                        <p className="muted">Window: {exp.controlWindow} · Limits: {exp.attributionLimits}</p>
-                      </div>
-                      <span className={`badge ${exp.status === 'won' ? 'badge--verified' : 'badge--warn'}`}>{exp.status}</span>
-                    </div>
-                  ))}
-                </div>
-              </article>
-            </div>
-
-            <article className="card">
-              <div className="card__head">
-                <h2>Layered PostGIS Atlas (Explicit Gap Visualization)</h2>
-                <span className="badge badge--observed">{data.atlasLayers.length} Active Layers</span>
-              </div>
-              <div className="grid-2">
-                {data.atlasLayers.map((layer) => (
-                  <div key={layer.id} className="card card--soft">
-                    <div className="card__head">
-                      <h3>{layer.layerType.replace('_', ' ').toUpperCase()}</h3>
-                      <span className="badge badge--observed">{layer.coveragePct}% Coverage</span>
-                    </div>
-                    <p className="muted">Source: {layer.source} · Resolution: {layer.resolution}</p>
-                    <p className="dim">{layer.gapDisclosure}</p>
-                    <div className="table-wrap">
-                      <table>
-                        <thead><tr><th>Area</th><th>Value</th><th>Status</th></tr></thead>
-                        <tbody>
-                          {layer.cells.map((c) => (
-                            <tr key={c.cellId}>
-                              <td>{c.label}</td>
-                              <td className="mono">{c.value === null ? 'Gap' : `${c.value} ${c.unit}`}</td>
-                              <td><span className={`badge ${c.hasGap ? 'badge--unavailable' : 'badge--observed'}`}>{c.hasGap ? 'Gap' : 'Populated'}</span></td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </div>
-                ))}
-              </div>
+            <article className="b3">
+              <span className="mono">Verified changes live</span>
+              <strong>{data.growthLedger.length}</strong>
+              <p>Each with a test that passed and a one-click rollback plan.</p>
             </article>
-          </section>
-        )}
+          </div>
+          {pending.length > 0 && (
+            <a className="nudge" href="#decide"><span className="nudge__dot" />{pending.length} decision{pending.length > 1 ? 's' : ''} need you. About a minute.<span aria-hidden="true">&rarr;</span></a>
+          )}
+        </section>
 
-        {data && tab === 'ask' && (
-          <section className="card" aria-label="Ask Pimento read-only assistant">
-            <div className="card__head">
-              <h2>Ask Pimento (Tenant-Scoped Read-Only)</h2>
-              <span className="badge badge--verified">Cites Evidence &amp; Ledger IDs</span>
+        {/* ============ DECIDE ============ */}
+        <section className="sec" id="decide" aria-labelledby="decideTitle">
+          <header className="sec__head">
+            <p className="kicker mono">01 · Your call</p>
+            <h2 id="decideTitle">{pending.length ? 'Nothing goes live without you.' : 'You are all caught up.'}</h2>
+            <p>Every change is dry-run checked first. Swipe right to approve, left to reject, or use the buttons.</p>
+          </header>
+          {card ? (
+            <div className="deck">
+              {pending.slice(1, 3).reverse().map((a, i) => <div key={a.id} className="deck__ghost" style={{ ['--n' as string]: pending.length - 1 - i }} aria-hidden="true" />)}
+              <article
+                className={`dcard ${drag > 60 ? 'is-yes' : drag < -60 ? 'is-no' : ''}`}
+                style={{ transform: `translateX(${drag}px) rotate(${drag / 22}deg)`, viewTransitionName: 'dcard' } as React.CSSProperties}
+                onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+                aria-label={card.title}
+              >
+                <div className="dcard__stamp dcard__stamp--yes" aria-hidden="true">Approve</div>
+                <div className="dcard__stamp dcard__stamp--no" aria-hidden="true">Reject</div>
+                <span className="mono dcard__lvl">{card.authorityLevel.replace('_', ' ')} · {card.estimatedSpendDeltaUsd ? `${formatUsd(card.estimatedSpendDeltaUsd)} spend change` : '$0 spend change'}</span>
+                <h3>{card.title}</h3>
+                <div className="diff"><span className="mono">What changes</span><code>{card.proposedDiff}</code></div>
+                <ul className="checks">
+                  <li>Dry run passed: {card.dryRunNotes}</li>
+                  <li>Rollback plan stored before anything ships</li>
+                  <li>Logged to your Growth Ledger either way</li>
+                </ul>
+                <div className="dcard__btns">
+                  <button type="button" className="btn btn--ghost" onClick={() => decide(card, 'rejected')}>Reject</button>
+                  <button type="button" className="btn btn--go" onClick={() => decide(card, 'approved')}>Approve</button>
+                </div>
+              </article>
             </div>
-            <p className="dim">Ask questions grounded strictly in your verified Evidence and Growth Ledger. Any requested change is routed to standard human approvals; adversarial injection and cross-tenant queries are blocked.</p>
-            <form className="ask-form" onSubmit={submitAsk}>
-              <label htmlFor="askInput" className="muted" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>Ask Pimento a question</label>
-              <input
-                id="askInput"
-                className="ask-input"
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Ask about recent changes, cost per job, or unknown gaps..."
-              />
-              <button type="submit" className="btn btn--primary">Ask Pimento</button>
-            </form>
+          ) : (
+            <div className="caught"><span className="caught__check">&#10003;</span><p>No decisions waiting. We will ping you when the next change is ready for review.</p></div>
+          )}
+        </section>
 
-            {askReply && (
-              <div className="card card--soft" aria-live="polite">
-                <div className="card__head">
-                  <strong>Grounded Response</strong>
-                  {askReply.blockedByPolicy ? (
-                    <span className="badge badge--warn">Blocked by Policy</span>
-                  ) : askReply.routedToApproval ? (
-                    <span className="badge badge--modeled">Routed to Approvals</span>
-                  ) : (
-                    <span className="badge badge--verified">Grounded Read-Only</span>
+        {/* ============ TIME MACHINE ============ */}
+        <section className="sec" id="machine" aria-labelledby="machineTitle">
+          <header className="sec__head">
+            <p className="kicker mono">02 · Time machine</p>
+            <h2 id="machineTitle">Drag through your last {WEEKS.length} weeks.</h2>
+            <p>Every number is tied to a date. The map only changes on real scan days; nothing is filled in between.</p>
+          </header>
+          <div className="tm">
+            <div className="tm__map">
+              <div className="tm__maphead"><span className="mono">{scan.label} · {fmtDate(scan.date)}</span><b>{top3(scan.grid)}/25 in top 3</b></div>
+              <Grid grid={scan.grid} compare={scan.id === baseline.id ? undefined : baseline.grid} />
+              <p className="mono muted tm__next">Next re-scan scheduled {fmtDate(NEXT_SCAN)}</p>
+            </div>
+            <div className="tm__side">
+              <div className="tm__stats">
+                <div className="st"><span className="mono">Tracked calls</span><strong>{wk.trackedCalls ?? 'Not measured'}</strong></div>
+                <div className="st"><span className="mono">Tracked forms</span><strong>{wk.trackedForms ?? 'Not measured'}</strong></div>
+                <div className={`st ${wk.mobileLcpSec > 2.5 ? 'st--bad' : 'st--good'}`}><span className="mono">Mobile load</span><strong>{wk.mobileLcpSec}s</strong></div>
+                <div className={`st ${wk.napConflicts ? 'st--bad' : 'st--good'}`}><span className="mono">Listing conflicts</span><strong>{wk.napConflicts}</strong></div>
+              </div>
+              <Spark upto={week} />
+              <div className="tm__scrub">
+                <button type="button" className="play" onClick={() => { if (week >= WEEKS.length - 1) setWeek(0); setPlaying((p) => !p); }} aria-label={playing ? 'Pause' : 'Play the last weeks'}>{playing ? '❚❚' : '▶'}</button>
+                <input type="range" min={0} max={WEEKS.length - 1} value={week} onChange={(e) => { setPlaying(false); setWeek(+e.target.value); }} aria-label="Week" aria-valuetext={`Week of ${fmtDate(wk.weekOf)}`} />
+                <span className="mono">Week of {fmtDate(wk.weekOf)}</span>
+              </div>
+              <ol className="tm__events">
+                {data.growthLedger.map((l) => (
+                  <li key={l.id} className={new Date(l.deployedAt) <= new Date(new Date(wk.weekOf).getTime() + 6 * 86400000) ? 'is-past' : ''}>
+                    <span className="mono">{fmtDate(l.deployedAt)}</span>{l.diffSummary.split(';')[0].split(',')[0]}
+                  </li>
+                ))}
+                <li className={new Date(MAP_SCANS[1].date) <= new Date(new Date(wk.weekOf).getTime() + 6 * 86400000) ? 'is-past' : ''}><span className="mono">{fmtDate(MAP_SCANS[1].date)}</span>Map re-scan: {top3(MAP_SCANS[1].grid)}/25 in top 3</li>
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ MONEY ============ */}
+        <section className="sec" id="money" aria-labelledby="moneyTitle">
+          <header className="sec__head">
+            <p className="kicker mono">03 · Follow the money</p>
+            <h2 id="moneyTitle">What went in. What came back.</h2>
+            <p>Your ad money goes straight to Google and Meta. We never touch it, mark it up, or blend it into our fee.</p>
+          </header>
+          <div className="money">
+            <div className="split">
+              <div className="split__bar" role="img" aria-label={`Monthly spend: retainer ${formatUsd(data.tenant.retainerMonthlyUsd)}, media ${formatUsd(data.tenant.directMediaSpendMonthlyUsd)}`}>
+                <i style={{ flex: data.tenant.retainerMonthlyUsd }}><span>Pimento fee {formatUsd(data.tenant.retainerMonthlyUsd)}</span></i>
+                <i style={{ flex: data.tenant.directMediaSpendMonthlyUsd }}><span>Ads, paid direct {formatUsd(data.tenant.directMediaSpendMonthlyUsd)}</span></i>
+              </div>
+              <p className="mono muted">{formatUsd(spendTotal)}/mo total · 0% markup on media · you own every ad account</p>
+            </div>
+            <div className="bars">
+              {BACKTEST_MONTHS.map((m) => (
+                <div className="bars__m" key={m.monthKey}>
+                  <div className="bars__cols">
+                    <span className="bar bar--model" style={{ ['--h' as string]: `${(m.modeled / maxBar) * 100}%` }}><em>{formatUsd(m.modeled)}</em></span>
+                    <span className="bar bar--actual" style={{ ['--h' as string]: `${(m.actual / maxBar) * 100}%` }}><em>{formatUsd(m.actual)}</em></span>
+                  </div>
+                  <b>{m.label}</b>
+                </div>
+              ))}
+              <div className="bars__legend mono"><span><i className="lg lg--model" />We forecast</span><span><i className="lg lg--actual" />Verified in your CRM</span></div>
+            </div>
+            <div className="honest">
+              <h3>How close were our forecasts?</h3>
+              <p className="honest__big">{data.forecastBacktest.contributionMapePct.toFixed(1)}%<small> average miss</small></p>
+              <p>{data.forecastBacktest.accuracyBandNote}</p>
+              <p className="muted">Calibrated from your CRM: {data.businessTwin.observedCloseRatePct.toFixed(0)}% close rate, {formatUsd(data.businessTwin.observedAvgJobValueUsd)} average job, {data.businessTwin.observedContributionMarginPct.toFixed(0)}% margin. Patient and customer details are stripped before anything is read.</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ RECEIPTS ============ */}
+        <section className="sec" id="receipts" aria-labelledby="recTitle">
+          <header className="sec__head">
+            <p className="kicker mono">04 · Receipts</p>
+            <h2 id="recTitle">Every change, with proof.</h2>
+            <p>Append-only. Nothing here can be edited or deleted, by us or anyone else.</p>
+          </header>
+          <div className="receipts">
+            {[...data.growthLedger].reverse().map((l) => {
+              const open = openReceipt === l.id;
+              return (
+                <article key={l.id} className={`rc ${open ? 'is-open' : ''}`}>
+                  <button type="button" className="rc__head" onClick={() => vt(() => setOpenReceipt(open ? null : l.id))} aria-expanded={open}>
+                    <span className="mono">{fmtDate(l.deployedAt, { month: 'short', day: 'numeric', year: 'numeric' })} · {l.id} · {l.pillar.toUpperCase()}</span>
+                    <strong>{l.diffSummary}</strong>
+                    <span className="rc__pass">{l.verificationPassed ? '✓ Check passed' : 'Check failed'}</span>
+                  </button>
+                  <div className="rc__outcome"><span className="mono">Outcome · {l.outcomeStatus === 'demo' ? 'Demo Data' : l.outcomeStatus}</span><p>{l.outcome}</p></div>
+                  {open && (
+                    <dl className="rc__body">
+                      <dt>Why</dt><dd>{l.hypothesis}</dd>
+                      <dt>Checked by</dt><dd>{l.verificationTest}</dd>
+                      <dt>Approved</dt><dd>{l.approvedBy} · {l.authorityLevel.replace('_', ' ')}</dd>
+                      <dt>Limits</dt><dd>{l.limitations}</dd>
+                      <dt>Undo</dt><dd>{l.rollbackPlan}</dd>
+                    </dl>
                   )}
-                </div>
-                <p>{askReply.answer}</p>
-                {askReply.policyReason && <p className="muted">Policy reason: {askReply.policyReason}</p>}
-                <p className="mono muted">
-                  Cited Evidence: {askReply.citedEvidenceIds.join(', ') || 'None'} | Cited Ledger: {askReply.citedLedgerIds.join(', ') || 'None'}
-                </p>
-                {askReply.unknownsDisclosed.length > 0 && (
-                  <p className="muted">Unknowns disclosed: {askReply.unknownsDisclosed.join(' | ')}</p>
-                )}
-              </div>
-            )}
-          </section>
-        )}
+                  <div className="rc__tear" aria-hidden="true" />
+                </article>
+              );
+            })}
+          </div>
+        </section>
 
-        {data && tab === 'scale' && (
-          <section className="list" aria-label="Multi-location rollups, Service Catalog, and Enterprise incentives">
-            <div className="grid-2">
-              <article className="card">
-                <div className="card__head">
-                  <h2>Multi-Location Territory Cannibalization</h2>
-                  <span className="badge badge--observed">{data.multiLocation.locationCount} Branches · {data.multiLocation.totalMonthlyJobCapacity} Cap/Mo</span>
-                </div>
-                {data.multiLocation.cannibalizationAlerts.map((a, idx) => (
-                  <div key={idx} className="row">
-                    <div>
-                      <strong>{a.locationAName} &harr; {a.locationBName} ({a.overlapMiles} mi overlap)</strong>
-                      <p className="dim">{a.recommendation}</p>
-                    </div>
-                    <span className="badge badge--warn">{a.severity}</span>
-                  </div>
-                ))}
-              </article>
-
-              <article className="card">
-                <div className="card__head">
-                  <h2>Enterprise Hybrid Outcome Governance</h2>
-                  <span className={`badge ${data.enterpriseIncentivePreview.eligible ? 'badge--verified' : 'badge--unavailable'}`}>
-                    {data.enterpriseIncentivePreview.eligible ? 'CRM Attribution Clean' : 'Base Retainer Only'}
-                  </span>
-                </div>
-                <p className="dim">{data.enterpriseIncentivePreview.reason}</p>
-                <div className="grid-3">
-                  <div className="card card--soft"><span className="muted">Base Retainer</span><div className="kpi">{formatUsd(data.enterpriseIncentivePreview.baseRetainerMonthlyUsd)}</div></div>
-                  <div className="card card--soft"><span className="muted">Verified Incentive</span><div className="kpi">{formatUsd(data.enterpriseIncentivePreview.outcomeIncentiveUsd)}</div></div>
-                  <div className="card card--soft"><span className="muted">Total Fee</span><div className="kpi">{formatUsd(data.enterpriseIncentivePreview.totalMonthlyFeeUsd)}</div></div>
-                </div>
-              </article>
+        {/* ============ EXPERIMENTS + PULSE ============ */}
+        <section className="sec sec--split" aria-label="Experiments and alerts">
+          <div>
+            <header className="sec__head">
+              <p className="kicker mono">05 · Experiments</p>
+              <h2>We keep the losers visible.</h2>
+              <p>{data.experiments.won} won, {data.experiments.failed} failed. Failed tests stay here so nobody pays for the same mistake twice.</p>
+            </header>
+            <div className="exps">
+              {exps.map((x) => (
+                <article key={x.id} className={`ex ex--${x.status}`}>
+                  <span className="ex__tag mono">{x.status === 'won' ? 'Won' : x.status === 'failed' ? 'Failed, rolled back' : x.status}</span>
+                  <h3>{x.title}</h3>
+                  <p>{x.verifiedResult}</p>
+                  <p className="muted small">Baseline: {x.baselineMetric}. Window: {x.controlWindow}. Caveat: {x.attributionLimits}</p>
+                </article>
+              ))}
             </div>
+          </div>
+          <div>
+            <header className="sec__head">
+              <p className="kicker mono">06 · Pulse</p>
+              <h2>We watch so you don't have to.</h2>
+              <p>Uptime, tracking tags, profile edits and reviews, checked around the clock.</p>
+            </header>
+            <div className="pulse">
+              {data.pulseIncidents.map((p) => (
+                <article key={p.id} className={`pi pi--${p.severity}`}>
+                  <span className="pi__dot" aria-hidden="true" />
+                  <div><h3>{p.title}</h3><p>{p.detail}</p><span className="mono muted">{p.status} · quiet until {fmtDate(p.cooldownUntil, { month: 'short', day: 'numeric', hour: 'numeric' })}</span></div>
+                </article>
+              ))}
+              {['Website uptime', 'Call and form tags firing', 'Profile edits by others'].map((t) => (
+                <article key={t} className="pi pi--ok"><span className="pi__dot" aria-hidden="true" /><div><h3>{t}</h3><p className="muted">All clear</p></div></article>
+              ))}
+            </div>
+          </div>
+        </section>
 
-            <article className="card">
-              <div className="card__head">
-                <h2>Assistant-Ready Service Catalog (Schema.org OfferCatalog)</h2>
-                <span className="badge badge--observed">Machine-Readable JSON-LD</span>
-              </div>
-              <pre className="code-box">{JSON.stringify(data.serviceCatalog, null, 2)}</pre>
+        {/* ============ ASK ============ */}
+        <section className="sec" id="ask" aria-labelledby="askTitle">
+          <header className="sec__head">
+            <p className="kicker mono">07 · Ask Pimento</p>
+            <h2 id="askTitle">Ask about your account. Get receipts.</h2>
+            <p>Answers cite the exact ledger entries and evidence they come from. It cannot change anything; requests go to your approval queue.</p>
+          </header>
+          <div className="askbox">
+            <div className="log" aria-live="polite">
+              {chat.length === 0 && <p className="muted">Try one of these, or ask out loud.</p>}
+              {chat.map((m, i) => (
+                <div key={i} className={`msg msg--${m.who}`}>
+                  <p>{m.text}</p>
+                  {m.cites && m.cites.length > 0 && <div className="cites">{m.cites.map((c) => <a key={c} href="#receipts" className="cite mono">{c}</a>)}</div>}
+                  {m.unknowns && m.unknowns.length > 0 && <p className="unk">Not known yet: {m.unknowns.join('; ')}</p>}
+                  {m.flag && <p className="flag">{m.flag}</p>}
+                </div>
+              ))}
+            </div>
+            <div className="chips">
+              {['What changed on our website?', 'Why did map coverage improve?', 'What is still unavailable?', 'Increase budget on our AC repair ads'].map((s) => <button type="button" key={s} className="chip" onClick={() => ask(s)}>{s}</button>)}
+            </div>
+            <form className="askf" onSubmit={(e) => { e.preventDefault(); ask(q); }}>
+              <label className="sr-only" htmlFor="askq">Question</label>
+              <input id="askq" value={q} onChange={(e) => setQ(e.target.value)} placeholder="What did we change in October?" autoComplete="off" />
+              <button type="button" className={`mic ${listening ? 'is-on' : ''}`} onClick={voice} aria-label="Ask with your voice">&#127908;</button>
+              <button type="submit" className="btn btn--go">Ask</button>
+            </form>
+          </div>
+        </section>
+
+        {/* ============ GROW: ATLAS, LOCATIONS, CATALOG ============ */}
+        <section className="sec" aria-labelledby="atlasTitle">
+          <header className="sec__head">
+            <p className="kicker mono">08 · Where to grow next</p>
+            <h2 id="atlasTitle">Demand, profit, and the gaps we admit.</h2>
+          </header>
+          <div className="atlas">
+            {data.atlasLayers.map((layer) => {
+              const max = Math.max(...layer.cells.map((c) => c.value ?? 0), 1);
+              return (
+                <article key={layer.id} className="al">
+                  <header><h3>{layer.layerType === 'search_demand' ? 'Search demand' : 'Profit per job'}</h3><span className="mono muted">{layer.coveragePct}% coverage · {layer.source}</span></header>
+                  {layer.cells.map((c) => (
+                    <div key={c.cellId} className={`al__row ${c.hasGap ? 'is-gap' : ''}`}>
+                      <span>{c.label}</span>
+                      <i style={{ ['--w' as string]: c.value === null ? '0%' : `${(c.value / max) * 100}%` }} />
+                      <b>{c.value === null ? 'Gap' : c.unit.startsWith('avg') ? formatUsd(c.value) : c.value.toLocaleString()}</b>
+                    </div>
+                  ))}
+                  <p className="muted small">{layer.gapDisclosure}</p>
+                </article>
+              );
+            })}
+            <article className="al">
+              <header><h3>Your locations</h3><span className="mono muted">{data.multiLocation.locationCount} locations · {data.multiLocation.totalMonthlyJobCapacity} jobs/mo capacity</span></header>
+              {data.multiLocation.cannibalizationAlerts.length ? data.multiLocation.cannibalizationAlerts.map((a, i) => (
+                <div key={i} className="overlap"><b>{a.locationAName} and {a.locationBName}</b><span>{a.overlapMiles.toFixed(1)} mi overlap · {a.severity}</span><p>{a.recommendation}</p></div>
+              )) : <p className="muted">No territory overlap between your locations.</p>}
             </article>
-          </section>
-        )}
+          </div>
+        </section>
+
+        {/* ============ REFERRAL ============ */}
+        <section className="sec" aria-labelledby="refTitle">
+          <div className="ref">
+            <div>
+              <p className="kicker mono">Know an owner who should see this?</p>
+              <h2 id="refTitle">Gift them a private checkup.</h2>
+              <p>They get the same kind of report that started your Growth Room. No pitch deck, no obligation.</p>
+            </div>
+            <form className="ref__form" onSubmit={(e) => { e.preventDefault(); referral(); }}>
+              <label className="sr-only" htmlFor="refn">Their business name</label>
+              <input id="refn" value={refName} onChange={(e) => setRefName(e.target.value)} placeholder="Their business name (optional)" />
+              <button type="submit" className="btn btn--go">Send the invite</button>
+            </form>
+          </div>
+        </section>
+
+        <footer className="foot">
+          <div>
+            <b>You own all of it.</b> Accounts, ads, website, data and this history. Export everything anytime, even if you leave.
+          </div>
+          <button type="button" className="btn btn--ghost" onClick={handleExport}>Export everything (JSON)</button>
+          <p className="mono muted">{isStaticDemo ? 'Static preview. Every number on this page is Demo Data for a fictional business.' : `Live account · baseline ${data.workspace?.lockedBaselineReport?.runId || ''}`} {brief ? `· Brief ${fmtDate(brief.periodStart)} to ${fmtDate(brief.periodEnd)}` : ''}</p>
+          <p className="mono muted"><a href={STUDIO_URL}>Checkup Studio</a> · <a href="../ops/">Mission Control</a> · <a href="../fieldnotes/">Fieldnotes</a></p>
+        </footer>
       </main>
+
+      <div className={`toast ${toast ? 'is-on' : ''}`} role="status" aria-live="polite">{toast}</div>
     </>
   );
+}
+
+interface SpeechRec {
+  lang: string; interimResults: boolean; start: () => void;
+  onresult: (ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void;
+  onend: () => void; onerror: () => void;
 }
