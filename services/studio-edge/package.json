@@ -1,0 +1,6 @@
+{
+  "name": "@pimentoworks/studio-edge",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/worker.ts"
+}

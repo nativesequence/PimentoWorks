@@ -1,0 +1,27 @@
+{
+  "name": "pimento-works",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Pimento Works static site, Interactive Checkup Studio, Stage 1A versioned Zod schemas, lean CLI collector, and Cloudflare R2 signed-link gateway.",
+  "workspaces": [
+    "packages/schemas",
+    "tools/collector",
+    "services/studio-edge"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:schemas": "node --experimental-strip-types --test packages/schemas/src/*.test.ts",
+    "test:collector": "node --experimental-strip-types --test tools/collector/src/*.test.ts",
+    "test:edge": "node --experimental-strip-types --test services/studio-edge/src/*.test.ts",
+    "test": "npm run test:schemas && npm run test:collector && npm run test:edge",
+    "collect": "node --experimental-strip-types tools/collector/src/cli.ts"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3"
+  }
+}

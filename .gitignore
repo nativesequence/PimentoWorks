@@ -1,0 +1,14 @@
+# Dependencies & build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Private prospect artifacts & local collector runs (NEVER commit prospect PII)
+.local-runs/
+.env
+.env.*
+!.env.example
+
+# OS & editor files
+.DS_Store
+*.log

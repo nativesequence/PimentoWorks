@@ -1,0 +1,13 @@
+# Cloudflare Worker template for Stage 1A Private Checkup Studio Gateway
+# Copy to wrangler.toml (do not commit secrets) and set STUDIO_SIGNING_SECRET via `wrangler secret put`.
+
+name = "pimento-studio-edge"
+main = "src/worker.ts"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "STUDIO_REPORTS_BUCKET"
+bucket_name = "pimento-studio-reports-private"
+
+[vars]
+ALLOWED_ORIGIN = "https://pimentoworks.com"
