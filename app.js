@@ -1482,4 +1482,228 @@
     msg.textContent = 'You are on the list. First recipe card lands next month.';
     input.value = '';
   });
+
+  /* ---------- Tier 3 #10: Hero 8-Second Passive Quick Scan (SSE + Honest Static Fallback) ---------- */
+  const quickScanForm = $('#quickScanForm');
+  const quickScanInput = $('#quickScanInput');
+  const quickScanOut = $('#quickScanOut');
+  const quickScanBadge = $('#quickScanBadge');
+  const quickScanHost = $('#quickScanHost');
+  const quickScanSteps = $('#quickScanSteps');
+  const quickScanPrefillBtn = $('#quickScanPrefillBtn');
+  const quickScanStudioLink = $('#quickScanStudioLink');
+  let activeScanSource = null;
+
+  const isClientSafePublicUrl = (raw) => {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) return { ok: false, reason: 'Enter a public website domain (for example, peachtreecomfort.com).' };
+    const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    let parsed;
+    try { parsed = new URL(normalized); } catch { return { ok: false, reason: 'Malformed website URL.' }; }
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return { ok: false, reason: 'Only http(s) public websites are allowed.' };
+    }
+    const host = parsed.hostname.toLowerCase();
+    if (
+      !host.includes('.') ||
+      host === 'localhost' ||
+      host.endsWith('.local') ||
+      host.endsWith('.internal') ||
+      /^(127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+    ) {
+      return { ok: false, reason: 'Blocked by SSRF policy: enter a public business website domain.' };
+    }
+    return { ok: true, url: parsed.toString(), host };
+  };
+
+  if (quickScanForm && quickScanInput && quickScanOut) {
+    const urlParams = new URLSearchParams(location.search);
+    const edgeApiBase = (urlParams.get('edge') || window.PIMENTO_EDGE_API || '').replace(/\/$/, '');
+    const modePill = $('#quickScanModePill');
+    if (modePill && edgeApiBase) modePill.textContent = 'Live Edge SSE Ready';
+
+    let lastScannedUrl = '';
+    let lastScannedHost = '';
+
+    const pushScanStep = (title, detail) => {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = title;
+      const small = document.createElement('small');
+      small.textContent = detail;
+      li.append(strong, small);
+      quickScanSteps.appendChild(li);
+    };
+
+    quickScanForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (activeScanSource) {
+        activeScanSource.close();
+        activeScanSource = null;
+      }
+
+      const validation = isClientSafePublicUrl(quickScanInput.value);
+      quickScanOut.hidden = false;
+      quickScanSteps.innerHTML = '';
+
+      if (!validation.ok) {
+        quickScanBadge.className = 'quick-scan__badge quick-scan__badge--err';
+        quickScanBadge.textContent = 'SSRF / Validation Blocked';
+        quickScanHost.textContent = 'Not scanned';
+        pushScanStep('Invalid or private target blocked', validation.reason);
+        return;
+      }
+
+      lastScannedUrl = validation.url;
+      lastScannedHost = validation.host;
+      quickScanHost.textContent = validation.host;
+      if (quickScanStudioLink) {
+        quickScanStudioLink.href = `./studio/?biz=${encodeURIComponent(validation.host)}`;
+      }
+
+      if (edgeApiBase && typeof EventSource !== 'undefined') {
+        quickScanBadge.className = 'quick-scan__badge quick-scan__badge--obs';
+        quickScanBadge.textContent = 'Observed · Live Edge SSE';
+        const sseUrl = `${edgeApiBase}/api/live-checkup?url=${encodeURIComponent(validation.url)}`;
+        const es = new EventSource(sseUrl);
+        activeScanSource = es;
+
+        es.addEventListener('step', (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            pushScanStep(payload.label || payload.stage, payload.detail || '');
+          } catch {}
+        });
+        es.addEventListener('complete', (ev) => {
+          try {
+            const payload = JSON.parse(ev.data);
+            pushScanStep('Passive quick scan complete', payload.epistemicNote || 'Observed passive HTML scan finished.');
+          } catch {}
+          es.close();
+          activeScanSource = null;
+        });
+        es.addEventListener('error', () => {
+          quickScanBadge.className = 'quick-scan__badge quick-scan__badge--off';
+          quickScanBadge.textContent = 'Unavailable · Edge Unreachable';
+          pushScanStep(
+            'Edge collector unreachable',
+            'Zero synthetic data substituted. Request a concierge Checkup below for your verified 6-pillar report.'
+          );
+          es.close();
+          activeScanSource = null;
+        });
+        return;
+      }
+
+      // Honest Static Preview Mode: NEVER fabricate observed scores for a live URL
+      quickScanBadge.className = 'quick-scan__badge quick-scan__badge--off';
+      quickScanBadge.textContent = 'Static Preview · Edge Offline';
+      pushScanStep(
+        '01 · Public URL validated (SSRF-safe)',
+        `Target ${validation.host} passed public HTTP(S) format checks. Read-only GET policy active.`
+      );
+      pushScanStep(
+        '02 · Live HTML, TTFB & Mobile CTA check: Unavailable',
+        'Static GitHub Pages hosting cannot execute outbound edge crawls. Attach Cloudflare Worker (?edge=...) to stream live observed telemetry.'
+      );
+      pushScanStep(
+        '03 · 5x5 Map Pack Grid & AI Search (GEO): Concierge Tier 2',
+        'We never fabricate map rankings or scores for an uncollected site. Use the buttons below to request your real 6-pillar report or explore the interactive Demo Studio.'
+      );
+    });
+
+    quickScanPrefillBtn?.addEventListener('click', () => {
+      const wizSite = $('input[name="website"]', $('#wizard'));
+      const wizBiz = $('#wizBizInput');
+      if (wizSite && lastScannedUrl) wizSite.value = lastScannedUrl;
+      if (wizBiz && !wizBiz.value && lastScannedHost) wizBiz.value = lastScannedHost;
+      $('#plan')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* ---------- Tier 3 #12: Progressive WebMCP Tool Registration ---------- */
+  const webMcpTools = [
+    {
+      name: 'pimento_get_offer_pricing',
+      description: 'Return Pimento Works locked offer ladder, Foundation Sprint pricing, retainer ranges, and zero-markup media spend policy.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: async () => ({
+        currency: 'USD',
+        mediaSpendPolicy: 'Paid directly by client to Google/Meta with 0% agency markup.',
+        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, and ad accounts.',
+        tiers: [
+          { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge' },
+          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days)' },
+          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations' },
+          { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
+        ]
+      })
+    },
+    {
+      name: 'pimento_compute_capacity_roi',
+      description: 'Compute deterministic capacity-capped, contribution-margin-adjusted monthly ROI for a local business.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          avgJobValue: { type: 'number' },
+          monthlyOpportunities: { type: 'number' },
+          closeRatePct: { type: 'number' },
+          captureRatePct: { type: 'number' },
+          monthlyJobCapacity: { type: 'number' },
+          contributionMarginPct: { type: 'number' },
+          retainerMonthly: { type: 'number' }
+        }
+      },
+      execute: async (args = {}) => {
+        const avgJobValue = Math.max(0, Number(args.avgJobValue ?? 750));
+        const monthlyOpportunities = Math.max(0, Number(args.monthlyOpportunities ?? 28));
+        const closeRatePct = Math.min(100, Math.max(0, Number(args.closeRatePct ?? 35)));
+        const captureRatePct = Math.min(100, Math.max(0, Number(args.captureRatePct ?? 45)));
+        const monthlyJobCapacity = Math.max(1, Number(args.monthlyJobCapacity ?? 12));
+        const contributionMarginPct = Math.min(100, Math.max(5, Number(args.contributionMarginPct ?? 45)));
+        const retainerMonthly = Math.max(0, Number(args.retainerMonthly ?? 3000));
+
+        const potentialJobs = monthlyOpportunities * (closeRatePct / 100) * (captureRatePct / 100);
+        const bookedJobs = Math.min(potentialJobs, monthlyJobCapacity);
+        const grossRevenueMonthly = bookedJobs * avgJobValue;
+        const contributionProfitMonthly = grossRevenueMonthly * (contributionMarginPct / 100);
+        const netMonthlyImpact = contributionProfitMonthly - retainerMonthly;
+        return {
+          status: 'modeled',
+          isCapacityCapped: potentialJobs > monthlyJobCapacity,
+          potentialJobs: Number(potentialJobs.toFixed(2)),
+          bookedJobs: Number(bookedJobs.toFixed(2)),
+          grossRevenueMonthly: Math.round(grossRevenueMonthly),
+          contributionProfitMonthly: Math.round(contributionProfitMonthly),
+          retainerMonthly,
+          netMonthlyImpact: Math.round(netMonthlyImpact)
+        };
+      }
+    },
+    {
+      name: 'pimento_inspect_methodology',
+      description: 'Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, and V1 scope boundaries.',
+      inputSchema: { type: 'object', properties: {} },
+      execute: async () => ({
+        epistemicStatuses: ['Observed', 'Verified', 'Modeled', 'Demo Data', 'Unavailable'],
+        passiveCollectionPolicy: 'Read-only public HTTP/DOM inspection only. Never submits prospect forms or bypasses logins/CAPTCHAs.',
+        cohortSuppressionRule: 'k >= 10 distinct opt-in tenants required for published benchmarks.',
+        v1Exclusions: [
+          '24/7 AI/voice call reception or overflow reception',
+          'Automated missed-call SMS text-back bots',
+          'Automated outbound quote/estimate follow-up bots',
+          'Automated outbound past-customer reactivation or SMS promo blasts',
+          'Autonomous custom workflow agents or two-way CRM dispatch bots'
+        ]
+      })
+    }
+  ];
+
+  window.PimentoWebMCP = { schema: 'webmcp/0.1', tools: webMcpTools };
+  if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+    webMcpTools.forEach((tool) => {
+      try { navigator.modelContext.registerTool(tool); } catch {}
+    });
+  }
 })();

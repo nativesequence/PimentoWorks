@@ -1,0 +1,32 @@
+{
+  "name": "Pimento Works | Local Growth & Checkup Studio",
+  "short_name": "Pimento Works",
+  "description": "Done-for-you local growth partner in metro Atlanta with interactive Local Business Checkup Studio, Fieldnotes, and Client Growth Room.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141713",
+  "theme_color": "#f2e8d2",
+  "icons": [
+    {
+      "src": "./brand/mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Checkup Studio",
+      "short_name": "Studio",
+      "description": "Open the interactive Local Business Checkup Studio",
+      "url": "./studio/"
+    },
+    {
+      "name": "Fieldnotes & Index",
+      "short_name": "Fieldnotes",
+      "description": "Read methodology-transparent local market studies",
+      "url": "./fieldnotes/"
+    }
+  ]
+}

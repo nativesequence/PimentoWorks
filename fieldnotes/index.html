@@ -5,13 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Fieldnotes &amp; Local Growth Index | Pimento Works</title>
   <meta name="description" content="Methodology-transparent local market studies, permissioned service-business research, and the Pimento Works Local Growth Index for Georgia and Southeast operators." />
+  <meta name="theme-color" content="#f2e8d2" />
   <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.webmanifest" />
+  <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="../llms.txt" />
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["../", "../studio/"],
+        "eagerness": "moderate"
+      }
+    ]
+  }
+  </script>
   <style>
     @font-face { font-family: 'Cabinet Grotesk'; src: url(../fonts/cabinet-grotesk-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
     @font-face { font-family: 'Cabinet Grotesk'; src: url(../fonts/cabinet-grotesk-800.woff2) format('woff2'); font-weight: 800; font-display: swap; }
     @font-face { font-family: 'Satoshi'; src: url(../fonts/satoshi-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
     @font-face { font-family: 'Satoshi'; src: url(../fonts/satoshi-700.woff2) format('woff2'); font-weight: 700; font-display: swap; }
     @font-face { font-family: 'Gambetta'; src: url(../fonts/gambetta-400i.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+
+    @view-transition { navigation: auto; }
 
     :root {
       --paper: #f2e8d2;
@@ -29,13 +45,19 @@
       --f-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--f-body); line-height: 1.6; overflow-x: clip; }
+    html, body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: var(--f-body); line-height: 1.6; overflow-x: clip;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    }
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--pimento); outline-offset: 3px; border-radius: 6px; }
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
 
     .wrap { max-width: 74rem; margin: 0 auto; padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem; }
     .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
-    .brand { display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.04em; text-transform: lowercase; }
+    .brand { view-transition-name: pimento-brand; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none; font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.04em; text-transform: lowercase; }
     .brand i { font-style: normal; color: var(--pimento); }
     .nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.88rem; font-weight: 700; }
     .nav a { text-decoration: none; }
@@ -48,9 +70,30 @@
     .lede { max-width: 60ch; font-size: 1.05rem; color: var(--muted); margin: 1.15rem 0 0; }
 
     .section { padding: 2.5rem 0; border-bottom: 1px solid var(--line); }
+    .section-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; }
     h2 { font-family: var(--f-display); font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.3rem); margin: 0 0 0.75rem; letter-spacing: -0.025em; }
     .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin-top: 1.25rem; }
-    .card { background: var(--paper-soft); border: 1px solid var(--line); border-radius: 18px; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem; }
+    .card {
+      container-type: inline-size;
+      background: var(--paper-soft); border: 1px solid var(--line); border-radius: 18px;
+      padding: 1.25rem; display: flex; flex-direction: column; gap: 0.55rem;
+    }
+    @supports (color: color-mix(in oklch, red 50%, white)) {
+      .card { background: color-mix(in oklch, var(--paper-soft) 94%, var(--gold) 6%); }
+    }
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        @keyframes fnReveal {
+          from { opacity: 0.01; transform: translateY(18px); }
+          to { opacity: 1; transform: none; }
+        }
+        .card {
+          animation: fnReveal linear both;
+          animation-timeline: view();
+          animation-range: entry 5% cover 24%;
+        }
+      }
+    }
     .card h3 { font-family: var(--f-display); font-size: 1.18rem; margin: 0; line-height: 1.2; }
     .card p { margin: 0; font-size: 0.9rem; color: var(--muted); }
     .pill { display: inline-flex; width: fit-content; padding: 0.18rem 0.55rem; border-radius: 6px; font-family: var(--f-mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
@@ -68,6 +111,10 @@
 
     @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+      .card { animation: none !important; }
     }
   </style>
   <script type="application/ld+json">
@@ -104,8 +151,13 @@
       </section>
 
       <section class="section" aria-labelledby="indexTitle">
-        <p class="eyebrow">Consented Aggregate Intelligence (Pimento Network)</p>
-        <h2 id="indexTitle">Local Growth Index</h2>
+        <div class="section-row">
+          <div>
+            <p class="eyebrow">Consented Aggregate Intelligence (Pimento Network)</p>
+            <h2 id="indexTitle">Local Growth Index</h2>
+          </div>
+          <span id="edgeRegionBadge" class="pill pill--method">Static Preview Cohort (k &gt;= 10 enforced)</span>
+        </div>
         <p style="max-width:66ch;color:var(--muted)">
           Every published benchmark requires opt-in consent from at least <strong>10 distinct businesses</strong> (<code>k &gt;= 10</code>) in the same vertical and region. Smaller cohorts are explicitly shown as <strong>Suppressed</strong> to eliminate re-identification risk.
         </p>
@@ -177,24 +229,36 @@
   </div>
 
   <script>
-    // Optional progressive hydration when Pimento Works Platform API is mounted on the same origin
-    fetch('/api/fieldnotes/benchmarks')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
+    // Progressive hydration from Platform API or Cloudflare Edge Worker (?edge=...) with strict k >= 10 suppression
+    (async () => {
+      const qs = new URLSearchParams(location.search);
+      const edgeBase = (qs.get('edge') || window.PIMENTO_EDGE_API || '').replace(/\/$/, '');
+      const endpoint = edgeBase ? `${edgeBase}/api/edge/benchmarks` : '/api/fieldnotes/benchmarks';
+      try {
+        const res = await fetch(endpoint);
+        if (!res.ok) return;
+        const data = await res.json();
         if (!data || !Array.isArray(data.benchmarks) || !data.benchmarks.length) return;
+        const badge = document.getElementById('edgeRegionBadge');
+        if (badge && data.region) {
+          badge.textContent = `Edge Cohort: ${data.region} (k >= 10 enforced)`;
+        }
         const tbody = document.getElementById('indexBody');
-        tbody.innerHTML = data.benchmarks.map((b) => `
-          <tr>
-            <td>${b.vertical.toUpperCase()} &middot; ${b.region}</td>
-            <td>${b.interventionType}</td>
-            <td class="mono">${b.cohortSize} distinct opt-in tenants</td>
-            <td><span class="pill ${b.suppressed ? 'pill--supp' : 'pill--ok'}">${b.suppressed ? 'Suppressed (k < 10)' : 'Published (k >= 10)'}</span></td>
-            <td class="mono">${b.medianConversionLiftPct === null ? 'Suppressed' : '+' + b.medianConversionLiftPct + '%'}</td>
-            <td class="mono">${b.medianCostPerBookedJobUsd === null ? 'Suppressed' : '$' + Math.round(b.medianCostPerBookedJobUsd)}</td>
-          </tr>
-        `).join('');
-      })
-      .catch(() => {});
+        tbody.innerHTML = data.benchmarks.map((b) => {
+          const suppressed = Boolean(b.suppressed) || Number(b.cohortSize) < 10;
+          return `
+            <tr>
+              <td>${String(b.vertical || '').toUpperCase()} &middot; ${b.region}</td>
+              <td>${b.interventionType}</td>
+              <td class="mono">${b.cohortSize} distinct opt-in tenants</td>
+              <td><span class="pill ${suppressed ? 'pill--supp' : 'pill--ok'}">${suppressed ? 'Suppressed (k < 10)' : 'Published (k >= 10)'}</span></td>
+              <td class="mono">${suppressed || b.medianConversionLiftPct === null ? 'Suppressed' : '+' + Number(b.medianConversionLiftPct).toFixed(1) + '%'}</td>
+              <td class="mono">${suppressed || b.medianCostPerBookedJobUsd === null ? 'Suppressed' : '$' + Math.round(Number(b.medianCostPerBookedJobUsd))}</td>
+            </tr>
+          `;
+        }).join('');
+      } catch {}
+    })();
   </script>
 </body>
 </html>

@@ -6,9 +6,22 @@
   <title>Pimento Works | Interactive Local Business Checkup Studio</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="Private interactive Local Business Checkup Studio by Pimento Works. Inspect 6 local growth pillars with transparent provenance, explore 5x5 Map Pack pins, and model capacity-aware ROI live." />
+  <meta name="theme-color" content="#141713" />
   <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
+  <link rel="manifest" href="../manifest.webmanifest" />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="./studio.css" />
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["../", "../fieldnotes/"],
+        "eagerness": "moderate"
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <div class="accent-bar" aria-hidden="true"></div>
@@ -38,6 +51,7 @@
         </select>
 
         <button type="button" class="btn btn--ghost btn--sm" id="openProvenanceBtn">How we checked this</button>
+        <button type="button" class="btn btn--ghost btn--sm" id="shareStudioBtn" aria-label="Share this Checkup Studio report">Share</button>
 
         <div class="mode-switch" role="group" aria-label="Studio mode">
           <button type="button" class="is-on" data-studio-mode="checkup">Prospect Checkup</button>
@@ -77,6 +91,14 @@
                   <div class="biz-tags">
                     <span class="tag-label tag-label--demo" id="scoreBadge">Demo Data · Baseline Locked</span>
                     <span class="tag-label tag-label--modeled" id="leakBadge">Modeled Contribution: +$0/mo</span>
+                    <button type="button" class="truth-pill-btn" popovertarget="studioTruthPopover" aria-label="Explain Two-Layer Truth badges">Epistemic Rules</button>
+                  </div>
+                  <div id="studioTruthPopover" class="studio-popover" popover>
+                    <div class="studio-popover__head">
+                      <strong>Two-Layer Truth UI</strong>
+                      <button type="button" class="studio-popover__close" popovertarget="studioTruthPopover" popovertargetaction="hide" aria-label="Close">&times;</button>
+                    </div>
+                    <p>Layer 1 baselines (5x5 Map Pack pins, NAP conflicts, verbatim AI citations) stay strictly locked when you toggle fixes. Layer 2 updates only your Modeled Scenario and 30/60/90-Day Roadmap.</p>
                   </div>
                 </div>
               </div>
@@ -174,9 +196,12 @@
             <div class="plan-notice" id="radarPlanNotice" hidden></div>
 
             <div class="radar-toolbar">
-              <div class="radar-view-toggle" role="group" aria-label="Map radar presentation">
-                <button type="button" class="is-on" data-radar-view="map" aria-pressed="true">Map Grid</button>
-                <button type="button" data-radar-view="table" aria-pressed="false">Accessible Table</button>
+              <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center">
+                <div class="radar-view-toggle" role="group" aria-label="Map radar presentation">
+                  <button type="button" class="is-on" data-radar-view="map" aria-pressed="true">Map Grid</button>
+                  <button type="button" data-radar-view="table" aria-pressed="false">Accessible Table</button>
+                </div>
+                <button type="button" class="btn btn--ghost btn--sm" id="toggleMapPitchBtn" aria-pressed="false">2.5D Relief</button>
               </div>
               <span class="mono" style="font-size:0.72rem;color:var(--ink-muted)" id="radarCoordsMeta">Baseline snapshot locked (toggles never alter observed pins)</span>
             </div>
@@ -184,7 +209,7 @@
             <div class="radar-grid">
               <div>
                 <div id="radarMapWrap">
-                  <div class="radar-map">
+                  <div class="radar-map" id="radarMapEl">
                     <div id="radarMapLibre" class="radar-maplibre" aria-hidden="true"></div>
                     <svg class="radar-svg" id="radarFallbackSvg" viewBox="0 0 600 510" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
                       <rect width="600" height="510" fill="#182019" />
@@ -280,7 +305,7 @@
                     <div class="xray-audit-box xray-audit-box--good" id="xrayGoodList"></div>
                   </div>
 
-                  <div class="xray-handle" id="xrayHandle" aria-hidden="true"></div>
+                  <div class="xray-handle" id="xrayHandle" role="slider" tabindex="0" aria-label="Drag or use arrow keys to compare baseline and concept" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"></div>
                 </div>
 
                 <div class="xray-controls">
@@ -595,6 +620,7 @@
 
   <!-- HOW WE CHECKED THIS PROVENANCE DRAWER -->
   <dialog class="drawer" id="provenanceModal" aria-labelledby="provTitle">
+    <span class="drawer__pill" aria-hidden="true"></span>
     <div class="modal__head">
       <div>
         <span class="tag-label tag-label--demo" id="provOriginBadge">Demo Data</span>

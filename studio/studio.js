@@ -689,7 +689,29 @@
     };
   };
 
-  /* ---------- MapLibre GL JS Progressive Backdrop ---------- */
+  /* ---------- MapLibre GL JS Progressive Dark-Instrument Backdrop + 2.5D Relief ---------- */
+  let mapReliefOn = false;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const applyDarkInstrumentTint = (map) => {
+    try {
+      const style = map.getStyle();
+      if (!style || !Array.isArray(style.layers)) return;
+      style.layers.forEach((layer) => {
+        if (layer.type === 'background') {
+          map.setPaintProperty(layer.id, 'background-color', '#141713');
+        } else if (layer.type === 'fill' && /water/i.test(layer.id)) {
+          map.setPaintProperty(layer.id, 'fill-color', '#1b2720');
+        } else if (layer.type === 'fill' && /park|wood|land/i.test(layer.id)) {
+          map.setPaintProperty(layer.id, 'fill-color', '#1b221a');
+        } else if (layer.type === 'line' && /highway|motorway|trunk|primary/i.test(layer.id)) {
+          map.setPaintProperty(layer.id, 'line-color', '#cfa14b');
+          map.setPaintProperty(layer.id, 'line-opacity', 0.42);
+        }
+      });
+    } catch {}
+  };
+
   const syncMapLibre = (r) => {
     const container = $('#radarMapLibre');
     const fallbackSvg = $('#radarFallbackSvg');
@@ -699,21 +721,25 @@
       return;
     }
     const center = r.center || [-84.2963, 33.7748];
+    const customStyle = params.get('mapstyle') || window.PIMENTO_MAP_STYLE || 'https://tiles.openfreemap.org/styles/dark';
     if (!mapInstance) {
       try {
         mapInstance = new window.maplibregl.Map({
           container,
-          style: 'https://tiles.openfreemap.org/styles/positron',
+          style: customStyle,
           center,
           zoom: 11.4,
+          pitch: mapReliefOn ? 42 : 0,
+          bearing: mapReliefOn ? -14 : 0,
           interactive: false,
           attributionControl: false
         });
         mapInstance.on('load', () => {
           mapReady = true;
-          container.style.opacity = '0.32';
-          if (fallbackSvg) fallbackSvg.style.opacity = '0.25';
-          if (attrib) attrib.textContent = 'Map tiles: © OpenFreeMap · © OpenStreetMap contributors (MapLibre GL JS)';
+          applyDarkInstrumentTint(mapInstance);
+          container.style.opacity = '0.52';
+          if (fallbackSvg) fallbackSvg.style.opacity = '0.18';
+          if (attrib) attrib.textContent = 'GPU Vector Map: MapLibre GL JS (PMTiles-ready) · © OpenFreeMap · © OpenStreetMap contributors';
         });
         mapInstance.on('error', () => {
           if (fallbackSvg) fallbackSvg.style.opacity = '1';
@@ -722,9 +748,25 @@
         if (fallbackSvg) fallbackSvg.style.opacity = '1';
       }
     } else if (mapReady) {
-      mapInstance.jumpTo({ center, zoom: 11.4 });
+      mapInstance.easeTo({
+        center,
+        zoom: 11.4,
+        pitch: mapReliefOn ? 42 : 0,
+        bearing: mapReliefOn ? -14 : 0,
+        duration: reduceMotion ? 0 : 480
+      });
     }
   };
+
+  $('#toggleMapPitchBtn')?.addEventListener('click', (e) => {
+    mapReliefOn = !mapReliefOn;
+    const btn = e.currentTarget;
+    btn.setAttribute('aria-pressed', String(mapReliefOn));
+    btn.classList.toggle('btn--gold', mapReliefOn);
+    btn.classList.toggle('btn--ghost', !mapReliefOn);
+    $('#radarMapEl')?.classList.toggle('is-relief', mapReliefOn);
+    syncMapLibre(getCurrentReport());
+  });
 
   /* ---------- Render Hero + Action Plan Builder + 30/60/90 Roadmap ---------- */
   const renderHeroAndRoadmap = () => {
@@ -982,6 +1024,8 @@
     const v = Math.round(Math.max(0, Math.min(100, pct)));
     $('#xrayPhone').style.setProperty('--wipe', v + '%');
     $('#xrayRange').value = v;
+    const handle = $('#xrayHandle');
+    if (handle) handle.setAttribute('aria-valuenow', String(v));
     $$('[data-wipe-preset]').forEach((b) => {
       const active = +b.dataset.wipePreset === v;
       b.classList.toggle('btn--gold', active);
@@ -1035,6 +1079,13 @@
   xrayPhone.addEventListener('pointerdown', (e) => { draggingWipe = true; updateWipeFromPointer(e.clientX); });
   addEventListener('pointermove', (e) => { if (draggingWipe) updateWipeFromPointer(e.clientX); });
   addEventListener('pointerup', () => { draggingWipe = false; });
+  $('#xrayHandle')?.addEventListener('keydown', (e) => {
+    const cur = +$('#xrayRange').value || 50;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); setWipe(cur - 5); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); setWipe(cur + 5); }
+    else if (e.key === 'Home') { e.preventDefault(); setWipe(0); }
+    else if (e.key === 'End') { e.preventDefault(); setWipe(100); }
+  });
   $('#xrayRange').addEventListener('input', (e) => setWipe(+e.target.value));
   $$('[data-wipe-preset]').forEach((b) => b.addEventListener('click', () => setWipe(+b.dataset.wipePreset)));
 
@@ -1137,6 +1188,35 @@
     $$('[data-pw-tier]').forEach((b) => b.classList.toggle('is-on', b.dataset.pwTier === activeOfferTier));
   };
 
+  const odometerState = new WeakMap();
+  const setOdometer = (el, targetVal, formatter) => {
+    if (!el) return;
+    const prev = odometerState.get(el);
+    if (reduceMotion || prev === undefined || prev.val === targetVal) {
+      if (prev?.raf) cancelAnimationFrame(prev.raf);
+      el.textContent = formatter(targetVal);
+      odometerState.set(el, { val: targetVal, raf: 0 });
+      return;
+    }
+    if (prev.raf) cancelAnimationFrame(prev.raf);
+    const startVal = prev.val;
+    const startTime = performance.now();
+    const duration = 220;
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const cur = startVal + (targetVal - startVal) * eased;
+      el.textContent = formatter(cur);
+      if (t < 1) {
+        odometerState.set(el, { val: cur, raf: requestAnimationFrame(step) });
+      } else {
+        el.textContent = formatter(targetVal);
+        odometerState.set(el, { val: targetVal, raf: 0 });
+      }
+    };
+    odometerState.set(el, { val: startVal, raf: requestAnimationFrame(step) });
+  };
+
   const renderRoiAndDock = () => {
     const { r, isObserved, baseScore } = getDerived();
     const avgJobValue = +$('#sJobVal').value;
@@ -1190,8 +1270,8 @@
     }
 
     $('#sBookedJobs').textContent = f.bookedJobs.toFixed(1);
-    $('#sGrossRev').textContent = money(f.grossRevenueMonthly);
-    $('#sContribMo').textContent = signedMoney(f.contributionProfitMonthly);
+    setOdometer($('#sGrossRev'), f.grossRevenueMonthly, money);
+    setOdometer($('#sContribMo'), f.contributionProfitMonthly, signedMoney);
 
     $('#sFormulaReadout').textContent =
       `booked = min(${monthlyOpportunities} * ${closeRatePct}% * ${captureRatePct}%, ${monthlyJobCapacity}) = ${f.bookedJobs.toFixed(1)} jobs/mo | ` +
@@ -1204,9 +1284,9 @@
     `).join('');
     $('#sPwBar').style.width = `${((pwRetainerMonthly / maxScale) * 100).toFixed(1)}%`;
 
-    $('#sStackSaveYr').textContent = money(f.vendorStackSavingsMonthly * 12);
+    setOdometer($('#sStackSaveYr'), f.vendorStackSavingsMonthly * 12, money);
     const netEl = $('#sNetImpact');
-    netEl.textContent = signedMoney(f.netMonthlyImpact);
+    setOdometer(netEl, f.netMonthlyImpact, signedMoney);
     netEl.classList.toggle('is-neg', f.netMonthlyImpact < 0);
     netEl.style.color = f.netMonthlyImpact >= 0 ? 'var(--pine)' : '#ff9a8b';
     $('#sPaybackJobs').textContent = f.jobsToCoverRetainer === null ? 'N/A' : String(f.jobsToCoverRetainer);
@@ -1216,8 +1296,33 @@
     $('#dockFixes').textContent = `${activeFixes.size} / ${r.fixes.length}`;
     $('#dockScoreLabel').textContent = isObserved ? 'Observed Baseline' : 'Demo Baseline';
     $('#dockScore').textContent = baseScore === null ? 'N/A' : `${baseScore} / 100`;
-    $('#dockImpact').textContent = `${signedMoney(f.contributionProfitMonthly)} / mo`;
+    setOdometer($('#dockImpact'), f.contributionProfitMonthly, (v) => `${signedMoney(v)} / mo`);
   };
+
+  /* ---------- Native Web Share API + Clipboard Fallback ---------- */
+  $('#shareStudioBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const { bizName, isObserved } = getDerived();
+    const shareUrl = location.href;
+    const title = `Pimento Works Checkup Studio: ${bizName}`;
+    const text = `${isObserved ? 'Observed' : 'Demo'} 6-pillar local business checkup for ${bizName}.`;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title, text, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      const orig = btn.textContent;
+      btn.textContent = 'Link Copied!';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch {
+      btn.textContent = 'Copy URL';
+    }
+  });
 
   ['#sJobVal', '#sOpp', '#sClose', '#sCapture', '#sCapacity', '#sMargin'].forEach((sel) => {
     $(sel).addEventListener('input', renderRoiAndDock);

@@ -10,30 +10,121 @@
   <meta property="og:image" content="./images/pimento-field.jpg" />
   <meta name="theme-color" content="#f2e8d2" />
   <link rel="icon" href="./brand/mark.svg" type="image/svg+xml" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
+  <script type="speculationrules">
+  {
+    "prerender": [
+      {
+        "source": "list",
+        "urls": ["./studio/", "./fieldnotes/"],
+        "eagerness": "moderate"
+      }
+    ]
+  }
+  </script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ProfessionalService",
-    "name": "Pimento Works",
-    "slogan": "New-school engine. Old-school accountability.",
-    "url": "https://pimentoworks.com",
-    "description": "Done-for-you local growth partner for Georgia and multi-location businesses: Local Business Checkup Studio, Google Maps & Local SEO, AI search visibility (GEO), conversion-focused websites, reputation & review velocity, paid ads, and GA4 job-level attribution.",
-    "areaServed": [
-      { "@type": "City", "name": "Atlanta" },
-      { "@type": "State", "name": "Georgia" },
-      { "@type": "Country", "name": "United States" }
-    ],
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Atlanta",
-      "addressRegion": "GA",
-      "addressCountry": "US"
-    },
-    "telephone": "+1-678-555-0142",
-    "knowsLanguage": ["en", "es"]
+    "@graph": [
+      {
+        "@type": "ProfessionalService",
+        "@id": "https://pimentoworks.com/#org",
+        "name": "Pimento Works",
+        "slogan": "New-school engine. Old-school accountability.",
+        "url": "https://pimentoworks.com",
+        "description": "Done-for-you local growth partner for Georgia and multi-location businesses: Local Business Checkup Studio, Google Maps & Local SEO, AI search visibility (GEO), conversion-focused websites, reputation & review velocity, paid ads, and GA4 job-level attribution.",
+        "areaServed": [
+          { "@type": "City", "name": "Atlanta" },
+          { "@type": "State", "name": "Georgia" },
+          { "@type": "Country", "name": "United States" }
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Atlanta",
+          "addressRegion": "GA",
+          "addressCountry": "US"
+        },
+        "telephone": "+1-678-555-0142",
+        "knowsLanguage": ["en", "es"],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Pimento Works Local Growth Offer Ladder",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "name": "Free Checkup Studio",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "Private 6-pillar interactive local diagnostic report reviewing Maps, Website CRO, Reviews, Listings/NAP, AI Search (GEO), and Paid Media."
+            },
+            {
+              "@type": "Offer",
+              "name": "Foundation Sprint (30 Days)",
+              "priceSpecification": { "@type": "PriceSpecification", "minPrice": 2500, "maxPrice": 4500, "priceCurrency": "USD" },
+              "description": "One-time 30-day sprint to fix core visibility leaks, GBP/NAP conflicts, mobile conversion UX, and GA4 call/form tracking."
+            },
+            {
+              "@type": "Offer",
+              "name": "Growth Retainer (1 Location)",
+              "priceSpecification": { "@type": "UnitPriceSpecification", "minPrice": 2500, "maxPrice": 4500, "priceCurrency": "USD", "unitText": "MONTH" },
+              "description": "Ongoing managed local growth retainer. Media spend is separated and paid directly to Google/Meta with 0% markup."
+            },
+            {
+              "@type": "Offer",
+              "name": "Expansion Retainer (2-5 Locations)",
+              "priceSpecification": { "@type": "UnitPriceSpecification", "minPrice": 5000, "maxPrice": 8500, "priceCurrency": "USD", "unitText": "MONTH" },
+              "description": "Multi-location managed growth with per-location cost-per-booking scorecards."
+            }
+          ]
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How is Pimento Works priced, and how does the Foundation Sprint work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every engagement begins with a free Checkup Studio walkthrough. If you move forward, we start with a 30-day Foundation Sprint ($2,500-$4,500 one-time). Ongoing managed retainers are Growth ($2,500-$4,500/mo for 1 location), Expansion ($5,000-$8,500+/mo for 2-5 locations), or Enterprise (custom). Paid media spend is always separate with zero markup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who owns the website, GA4, Google Business Profile, and ad accounts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero agency markup."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <script type="application/json" id="pimento-webmcp-manifest">
+  {
+    "schema": "webmcp/0.1",
+    "provider": "Pimento Works",
+    "llmsTxt": "./llms.txt",
+    "tools": [
+      {
+        "name": "pimento_get_offer_pricing",
+        "description": "Return Pimento Works locked offer ladder, Foundation Sprint pricing, retainer ranges, and zero-markup media spend policy."
+      },
+      {
+        "name": "pimento_compute_capacity_roi",
+        "description": "Compute deterministic capacity-capped, contribution-margin-adjusted monthly ROI for a local business."
+      },
+      {
+        "name": "pimento_inspect_methodology",
+        "description": "Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, and V1 scope boundaries."
+      }
+    ]
   }
   </script>
 </head>
@@ -143,6 +234,29 @@
             <a class="btn btn--outline" href="./studio/">
               <span>Open Live Sample Studio &rarr;</span>
             </a>
+          </div>
+
+          <div class="quick-scan" aria-label="8-second passive website quick scan">
+            <div class="quick-scan__head">
+              <span class="quick-scan__k">8-Second Passive Quick Scan</span>
+              <span class="quick-scan__pill" id="quickScanModePill">Read-Only · Zero Form Submits</span>
+            </div>
+            <form class="quick-scan__form" id="quickScanForm" novalidate>
+              <label class="sr" for="quickScanInput">Your business website URL</label>
+              <input id="quickScanInput" type="text" inputmode="url" placeholder="Enter your domain (e.g. peachtreecomfort.com)" autocomplete="url" />
+              <button type="submit" class="quick-scan__btn">Run Passive Scan</button>
+            </form>
+            <div class="quick-scan__out" id="quickScanOut" aria-live="polite" hidden>
+              <div class="quick-scan__status">
+                <span class="quick-scan__badge quick-scan__badge--off" id="quickScanBadge">Checking</span>
+                <span class="mono" id="quickScanHost" style="font-size:0.72rem;color:rgba(245,241,230,0.7)"></span>
+              </div>
+              <ul class="quick-scan__steps" id="quickScanSteps"></ul>
+              <div class="quick-scan__actions">
+                <button type="button" class="quick-scan__act-primary" id="quickScanPrefillBtn">Request Full 6-Pillar Report &rarr;</button>
+                <a class="quick-scan__act-ghost" id="quickScanStudioLink" href="./studio/">Inspect Sample Studio</a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -506,7 +620,20 @@
               <p class="studio-biz__meta">
                 <span id="studioBizLoc">Decatur, GA &middot; Home Services</span>
                 <span id="studioBizScope">Demo Data &middot; Interactive Sample (6 pillars)</span>
+                <button type="button" class="truth-anchor-btn" popovertarget="homeTruthPopover" aria-label="Explain Two-Layer Truth data labels">Why Demo Data?</button>
               </p>
+              <div id="homeTruthPopover" class="truth-popover" popover>
+                <div class="truth-popover__head">
+                  <strong>Two-Layer Truth Standard</strong>
+                  <button type="button" class="truth-popover__close" popovertarget="homeTruthPopover" popovertargetaction="hide" aria-label="Close">&times;</button>
+                </div>
+                <p>Pimento Works never labels sample numbers as measured results or fabricates simulated rankings.</p>
+                <ul>
+                  <li><strong>Demo Data:</strong> Illustrative Georgia business fixtures used for public exploration.</li>
+                  <li><strong>Observed:</strong> Real timestamped passive checks on your actual site and listings.</li>
+                  <li><strong>Modeled:</strong> Editable capacity-capped scenarios that never alter locked baselines.</li>
+                </ul>
+              </div>
               <p class="studio-biz__leak" id="studioBizLeak">Modeled Demo Scenario: $7,800 / mo editable upside</p>
             </div>
 

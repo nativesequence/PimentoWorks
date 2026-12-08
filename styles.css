@@ -2021,9 +2021,188 @@ section { position: relative; }
   .wizard__foot #nextStep { margin-left: auto; }
 }
 
+/* ---------- 2026 Frontier Web Platform Layer (View Transitions, Scroll-Driven, Popover/Anchor, Container Queries, Quick Scan) ---------- */
+@view-transition {
+  navigation: auto;
+}
+.brand { view-transition-name: pimento-brand; }
+.studio-shell {
+  view-transition-name: pimento-studio-surface;
+  container-type: inline-size;
+  container-name: studio-shell;
+}
+.calc-inputs {
+  container-type: inline-size;
+  container-name: calc-panel;
+}
+::view-transition-old(pimento-studio-surface),
+::view-transition-new(pimento-studio-surface) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fluid typographic balance & tactile editorial paper grain */
+h1, h2, .section-title, .intro__line { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.hero__grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E");
+  opacity: 0.65;
+  mix-blend-mode: multiply;
+}
+@supports (color: color-mix(in oklch, red 50%, white)) {
+  .status-card {
+    background: color-mix(in oklch, var(--paper-soft) 92%, var(--gold) 8%);
+  }
+  .studio-shell {
+    border-color: color-mix(in oklch, var(--white) 14%, var(--gold) 10%);
+  }
+  .opt:has(input:checked) span {
+    background: color-mix(in oklch, var(--paper-soft) 88%, var(--gold) 12%);
+  }
+}
+
+@container studio-shell (max-width: 680px) {
+  .studio-head { grid-template-columns: 1fr; }
+  .report-grid { grid-template-columns: 1fr; }
+}
+
+/* Native CSS Scroll-Driven Animations (Compositor Thread, Progressive) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes pimentoScrollReveal {
+      from { opacity: 0.01; transform: translateY(22px) scale(0.99); }
+      to { opacity: 1; transform: none; }
+    }
+    .js .focus__grid .rise,
+    .js .services__grid .rise,
+    .js .work__grid .rise {
+      animation: pimentoScrollReveal linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 26%;
+    }
+  }
+}
+
+/* Native Popover API + CSS Anchor Positioning (Zero Clipping on 390px) */
+.truth-anchor-btn {
+  anchor-name: --home-truth-anchor;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  margin-left: 0.45rem; padding: 0.16rem 0.55rem; border-radius: 99px;
+  border: 1px solid rgba(217, 172, 82, 0.42);
+  background: rgba(217, 172, 82, 0.12); color: #f4d898;
+  font: 700 0.68rem/1.3 var(--f-body); letter-spacing: 0.04em;
+  text-transform: uppercase; cursor: pointer;
+  transition: background-color 0.2s, transform 0.2s var(--spring);
+}
+.truth-anchor-btn:hover { background: rgba(217, 172, 82, 0.22); }
+.truth-popover {
+  margin: 0; padding: 1rem 1.1rem; max-width: min(22rem, calc(100vw - 2rem));
+  border-radius: 16px; border: 1px solid rgba(245, 241, 230, 0.18);
+  background: #1c201a; color: #f5f1e6;
+  box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.72);
+  font-size: 0.82rem; line-height: 1.5;
+  position-anchor: --home-truth-anchor;
+  top: anchor(bottom);
+  left: anchor(left);
+  margin-top: 0.45rem;
+  position-try-fallbacks: flip-block, flip-inline;
+  transition: opacity 0.2s ease, transform 0.22s var(--ease), overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+}
+.truth-popover:popover-open { opacity: 1; transform: translateY(0); }
+@starting-style {
+  .truth-popover:popover-open { opacity: 0; transform: translateY(-6px); }
+}
+.truth-popover__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+.truth-popover__head strong { font-family: var(--f-display); font-size: 0.96rem; color: #f5f1e6; }
+.truth-popover__close {
+  border: 0; background: transparent; color: rgba(245, 241, 230, 0.72);
+  font-size: 1.15rem; line-height: 1; padding: 0.15rem 0.35rem; cursor: pointer;
+}
+.truth-popover p { margin: 0 0 0.5rem; color: rgba(245, 241, 230, 0.82); }
+.truth-popover ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; color: rgba(245, 241, 230, 0.78); font-size: 0.78rem; }
+
+/* Tier 3 #10: Hero 8-Second Passive Quick Scan Bar */
+.quick-scan {
+  margin-top: 1.15rem;
+  padding: 0.9rem 1rem;
+  border-radius: 18px;
+  background: rgba(250, 245, 232, 0.86);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 14px 30px -22px rgba(34, 31, 26, 0.38);
+  max-width: 34rem;
+}
+.quick-scan__head {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  flex-wrap: wrap; margin-bottom: 0.5rem;
+}
+.quick-scan__k {
+  font-size: 0.7rem; font-weight: 800; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--pine);
+}
+.quick-scan__pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem; font-weight: 700; padding: 0.16rem 0.48rem;
+  border-radius: 6px; background: rgba(61, 86, 53, 0.12); color: var(--pine);
+}
+.quick-scan__form {
+  display: flex; gap: 0.45rem; align-items: stretch;
+}
+.quick-scan__form input {
+  flex: 1 1 auto; min-width: 0; height: 2.65rem; padding: 0 0.85rem;
+  border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--white); color: var(--ink); font: 500 0.86rem var(--f-body);
+}
+.quick-scan__form input:focus { outline: 2px solid var(--pimento); outline-offset: 1px; }
+.quick-scan__btn {
+  flex: none; height: 2.65rem; padding: 0 0.95rem; border: 0; border-radius: 12px;
+  background: var(--ink); color: var(--white); font: 700 0.8rem var(--f-body);
+  cursor: pointer; white-space: nowrap; transition: background-color 0.2s, transform 0.2s var(--spring);
+}
+.quick-scan__btn:hover { background: var(--pimento); }
+.quick-scan__out {
+  margin-top: 0.75rem; padding: 0.8rem 0.9rem; border-radius: 14px;
+  background: #161a14; color: #f5f1e6; border: 1px solid rgba(245, 241, 230, 0.14);
+  font-size: 0.8rem; display: grid; gap: 0.55rem;
+}
+.quick-scan__out[hidden] { display: none; }
+.quick-scan__status {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem;
+}
+.quick-scan__badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.66rem; font-weight: 700; text-transform: uppercase;
+  padding: 0.18rem 0.5rem; border-radius: 6px;
+}
+.quick-scan__badge--obs { background: rgba(90, 163, 109, 0.2); color: #8ad69d; }
+.quick-scan__badge--off { background: rgba(217, 172, 82, 0.2); color: #f4d898; }
+.quick-scan__badge--err { background: rgba(226, 89, 68, 0.22); color: #ff9a8b; }
+.quick-scan__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.quick-scan__steps li {
+  padding: 0.45rem 0.6rem; border-radius: 9px; background: rgba(245, 241, 230, 0.05);
+  display: grid; gap: 0.12rem; line-height: 1.35;
+}
+.quick-scan__steps strong { font-size: 0.77rem; color: #f5f1e6; }
+.quick-scan__steps small { font-size: 0.72rem; color: rgba(245, 241, 230, 0.72); }
+.quick-scan__actions { display: flex; flex-wrap: wrap; gap: 0.45rem; padding-top: 0.2rem; }
+.quick-scan__actions a, .quick-scan__actions button {
+  padding: 0.42rem 0.75rem; border-radius: 99px; font: 700 0.74rem var(--f-body);
+  text-decoration: none; cursor: pointer; border: 1px solid rgba(245, 241, 230, 0.2);
+}
+.quick-scan__act-primary { background: var(--gold); color: #1c201a; border-color: transparent !important; }
+.quick-scan__act-ghost { background: transparent; color: #f5f1e6; }
+
+@media (max-width: 600px) {
+  .quick-scan__form { flex-direction: column; }
+  .quick-scan__btn { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .hero__track { animation: none; }
   .js .rise { opacity: 1; transform: none; }
   .panel { transform: none; filter: none; }
