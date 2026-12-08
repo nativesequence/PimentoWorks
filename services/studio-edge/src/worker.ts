@@ -4,7 +4,17 @@
  *    behind HMAC-SHA256 expiring signed invite tokens with X-Robots-Tag: noindex, nofollow.
  * 2. Streams passive SSRF-safe 8-second live mini-checkups over Server-Sent Events (/api/live-checkup).
  * 3. Serves and injects consented regional Local Growth Index benchmarks with strict k >= 10 suppression.
+ * 4. Takes Studio plan claims and self-serve checkup requests (D1 + email alert + Turnstile).
+ * 5. Records private-link read receipts (signed links only, with on-page notice and opt-out).
+ * 6. Answers checkup questions from the report only, with citations and a daily budget cap.
+ * 7. Sends Growth Room decision alerts over Web Push (VAPID, payload-less).
  */
+
+import { handleInquiry, type IntakeEnv } from './intake.ts';
+import { handleTrack, handleActivity, type TrackEnv } from './track.ts';
+import { handleAsk, type AskEnv, type AskClient } from './ask.ts';
+import { handlePushKey, handlePushSend, handlePushSubscribe, handlePushUnsubscribe, type PushEnv } from './push.ts';
+import { resolveOrigin } from './http.ts';
 
 export interface SignedTokenPayload {
   tenantId: string;
@@ -32,11 +42,15 @@ export interface RegionalBenchmarkRow {
   medianCostPerBookedJobUsd: number | null;
 }
 
-export interface WorkerEnv {
+export interface WorkerEnv extends IntakeEnv, Omit<TrackEnv, 'STUDIO_REPORTS_BUCKET'>, Omit<AskEnv, 'STUDIO_REPORTS_BUCKET'>, PushEnv {
   STUDIO_REPORTS_BUCKET: R2BucketLike;
   STUDIO_SIGNING_SECRET: string;
   ALLOWED_ORIGIN?: string;
   BENCHMARKS_JSON?: string;
+}
+
+export interface RequestDeps {
+  askClient?: (apiKey: string) => AskClient;
 }
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -355,15 +369,40 @@ export async function handleStudioRequest(
   request: Request,
   env: WorkerEnv,
   nowEpochSec = Math.floor(Date.now() / 1000),
-  fetcher: FetchLike = fetch
+  fetcher: FetchLike = fetch,
+  deps: RequestDeps = {}
 ): Promise<Response> {
   const url = new URL(request.url);
-  const origin = env.ALLOWED_ORIGIN || '*';
+  const origin = resolveOrigin(request, env.ALLOWED_ORIGIN);
+  const now = new Date(nowEpochSec * 1000);
 
   if (request.method === 'OPTIONS') {
     const headers = buildSecurityHeaders(origin, 'text/plain');
-    headers.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    headers.set('Access-Control-Max-Age', '86400');
     return new Response(null, { status: 204, headers });
+  }
+
+  if (request.method === 'POST') {
+    switch (url.pathname) {
+      case '/api/claim':
+        return handleInquiry(request, env, 'claim', origin, fetcher, now);
+      case '/api/lead':
+        return handleInquiry(request, env, 'lead', origin, fetcher, now);
+      case '/api/track':
+        return handleTrack(request, env, origin, now);
+      case '/api/ask':
+        return handleAsk(request, env, origin, deps.askClient, now);
+      case '/api/push/subscribe':
+        return handlePushSubscribe(request, env, origin, now);
+      case '/api/push/unsubscribe':
+        return handlePushUnsubscribe(request, env, origin);
+      case '/api/ops/push':
+        return handlePushSend(request, env, origin, fetcher, nowEpochSec);
+      default:
+        return new Response(JSON.stringify({ error: 'Not found' }), { status: 404, headers: buildSecurityHeaders(origin) });
+    }
   }
 
   if (request.method !== 'GET') {
@@ -372,6 +411,9 @@ export async function handleStudioRequest(
       headers: buildSecurityHeaders(origin)
     });
   }
+
+  if (url.pathname === '/api/push/key') return handlePushKey(env, origin);
+  if (url.pathname === '/api/ops/activity') return handleActivity(request, env, origin);
 
   /* ---------- Tier 3 #11: Public Edge Consented Benchmarks (k >= 10 Enforced) ---------- */
   if (url.pathname === '/api/edge/benchmarks') {

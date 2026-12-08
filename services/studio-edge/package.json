@@ -2,5 +2,8 @@
   "name": "@pimentoworks/studio-edge",
   "version": "1.0.0",
   "type": "module",
-  "main": "./src/worker.ts"
+  "main": "./src/worker.ts",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
 }

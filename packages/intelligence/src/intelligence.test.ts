@@ -5,7 +5,8 @@ import {
   buildAtlasLayer,
   summarizeExperiments,
   answerAskPimento,
-  buildNetworkBenchmark
+  buildNetworkBenchmark,
+  plainEnglish
 } from './index.ts';
 import { PolicyViolationError } from '../../policy/src/index.ts';
 
@@ -123,6 +124,41 @@ describe('Stage 3 Tenant-Scoped Read-Only Ask Pimento', () => {
     });
     assert.equal(change.routedToApproval, true);
     assert.equal(change.blockedByPolicy, false);
+  });
+
+  it('answers in plain English: dated, no raw ids or trade shorthand, labeled sources', () => {
+    const qa = answerAskPimento({
+      actorTenantId: 't_hvac_1',
+      targetTenantId: 't_hvac_1',
+      question: 'What changed on our website?',
+      evidenceRecords: evidence,
+      ledgerEntries: ledger
+    });
+    assert.match(qa.answer, /^On November 15, we added sticky header phone button and Google Analytics phone-tap tracking\./);
+    assert.match(qa.answer, /What happened: 18 tracked phone clicks in 14 days\./);
+    assert.doesNotMatch(qa.answer, /led-001|ev-web-1|\bCTA\b|\bGA4\b/);
+    assert.deepEqual(qa.sources?.map((x) => x.label), ['Website change, November 15', 'Latest website check, December 1']);
+
+    const gaps = answerAskPimento({
+      actorTenantId: 't_hvac_1',
+      targetTenantId: 't_hvac_1',
+      question: 'What is still unavailable?',
+      evidenceRecords: evidence,
+      ledgerEntries: ledger
+    });
+    assert.match(gaps.answer, /^One gap right now: AI search is not measured yet/);
+    assert.deepEqual(gaps.citedEvidenceIds, ['ev-geo-1']);
+
+    const history = answerAskPimento({
+      actorTenantId: 't_hvac_1',
+      targetTenantId: 't_hvac_1',
+      question: 'What did we change in November?',
+      evidenceRecords: evidence,
+      ledgerEntries: ledger
+    });
+    assert.equal(history.routedToApproval, false, 'a question about past changes is not a change request');
+
+    assert.equal(plainEnglish('Mobile LCP 4.8s -> 1.2s; 14 NAP conflicts; GBP 4/25'), 'phone load time 4.8 seconds to 1.2 seconds; 14 name, address and phone conflicts; Google Business Profile 4 of 25');
   });
 
   it('blocks adversarial prompt injection and cross-tenant queries', () => {

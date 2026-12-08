@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Pipeline | Pimento Works</title>
+  <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: 'Cabinet Grotesk'; src: url('../fonts/cabinet-grotesk-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('../fonts/satoshi-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('../fonts/satoshi-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    :root { --bg: #0e100d; --panel: #1a1e18; --line: rgb(242 232 210 / .12); --ink: #f2e8d2; --ink2: #c9c2ae; --muted: #8f9587; --hot: #e25944; --gold: #d9ac52; --green: #5aa36d; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 'Satoshi', system-ui, sans-serif; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 32px auto 80px; }
+    h1 { font: 800 clamp(2rem, 5vw, 3rem)/1 'Cabinet Grotesk', system-ui, sans-serif; letter-spacing: -.03em; margin: 0 0 6px; }
+    h2 { font: 800 1.4rem/1.1 'Cabinet Grotesk', system-ui, sans-serif; margin: 32px 0 10px; }
+    .mono { font-family: ui-monospace, Menlo, monospace; font-size: .74rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin: 18px 0; }
+    input, button { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+    button { background: var(--hot); border-color: var(--hot); color: #fff; font-weight: 700; cursor: pointer; }
+    .card { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); margin-bottom: 8px; }
+    .card b { font-size: 1.02rem; }
+    .hot { border-color: var(--hot); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .72rem; font-weight: 700; background: rgb(217 172 82 / .18); color: var(--gold); margin-left: 6px; }
+    .pill--claim { background: rgb(90 163 109 / .2); color: var(--green); }
+    .bars { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .bars span { font-size: .8rem; color: var(--ink2); background: rgb(242 232 210 / .06); padding: 2px 8px; border-radius: 8px; }
+    .empty, .err { color: var(--muted); }
+    .err { color: var(--hot); }
+    a { color: var(--gold); }
+    @media (max-width: 700px) { form { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="mono">Owner only · not indexed</p>
+    <h1>Pipeline</h1>
+    <p style="color: var(--ink2)">Who opened their private checkup, what they read, and every plan claim and checkup request. Data comes from your edge Worker; the key stays in this browser.</p>
+    <form id="cfg">
+      <input name="edge" placeholder="Edge URL, e.g. https://edge.pimentoworks.com" required />
+      <input name="key" type="password" placeholder="Owner key (ADMIN_KEY)" required autocomplete="current-password" />
+      <button type="submit">Load</button>
+    </form>
+    <p id="status" class="empty"></p>
+    <h2>Checkups being read</h2>
+    <div id="sessions"><p class="empty">Load to see activity.</p></div>
+    <h2>Claims and requests</h2>
+    <div id="inquiries"><p class="empty">Load to see activity.</p></div>
+  </main>
+  <script type="module">
+    const $ = (s) => document.querySelector(s);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const dur = (ms) => { const s = Math.round(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, '0')}s` : `${s}s`; };
+    const when = (iso) => new Date(iso).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    const form = $('#cfg');
+    try { form.edge.value = localStorage.getItem('pw-pipe-edge') || ''; form.key.value = sessionStorage.getItem('pw-pipe-key') || ''; } catch { /* ignore */ }
+    const load = async () => {
+      const edge = form.edge.value.trim().replace(/\/$/, '');
+      const key = form.key.value.trim();
+      try { localStorage.setItem('pw-pipe-edge', edge); sessionStorage.setItem('pw-pipe-key', key); } catch { /* ignore */ }
+      $('#status').textContent = 'Loading...';
+      try {
+        const res = await fetch(`${edge}/api/ops/activity`, { headers: { Authorization: `Bearer ${key}` }, credentials: 'omit' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || data.reason || `HTTP ${res.status}`);
+        const labels = data.sectionLabels || {};
+        $('#status').textContent = `Updated ${new Date().toLocaleTimeString()}.`;
+        $('#sessions').innerHTML = data.sessions.length ? data.sessions.map((s) => {
+          const sections = Object.entries(JSON.parse(s.sections || '{}')).sort((a, b) => b[1] - a[1]);
+          const hot = s.total_ms >= 300000 || sections.some(([k, ms]) => ['rival', 'plan', 'claim'].includes(k) && ms >= 60000);
+          return `<article class="card ${hot ? 'hot' : ''}"><b>${esc(s.tenant_id)} / ${esc(s.report_id)}${hot ? '<span class="pill">Good time to call</span>' : ''}</b>
+            <span class="mono">${esc(when(s.started_at))} · ${dur(s.total_ms)} reading · last seen ${esc(when(s.last_at))}</span>
+            <div class="bars">${sections.map(([k, ms]) => `<span>${esc(labels[k] || k)}: ${dur(ms)}</span>`).join('')}</div></article>`;
+        }).join('') : '<p class="empty">No private links opened yet.</p>';
+        $('#inquiries').innerHTML = data.inquiries.length ? data.inquiries.map((q) => `<article class="card"><b>${esc(q.business)}<span class="pill ${q.kind === 'claim' ? 'pill--claim' : ''}">${q.kind === 'claim' ? 'Plan claimed' : 'Checkup request'}</span></b>
+          <span>${esc(q.contact_name || '')} <a href="mailto:${esc(q.email)}">${esc(q.email)}</a>${q.phone ? ` · <a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>` : ''}${q.website ? ` · ${esc(q.website)}` : ''}</span>
+          <span class="mono">${esc(when(q.created_at))} · ${esc(q.source)}${q.channel ? ` · prefers ${esc(q.channel)}` : ''} · ${esc(q.id)}</span></article>`).join('') : '<p class="empty">No claims or requests yet.</p>';
+      } catch (err) {
+        $('#status').innerHTML = `<span class="err">Could not load: ${esc(err.message)}</span>`;
+      }
+    };
+    form.addEventListener('submit', (e) => { e.preventDefault(); load(); });
+    if (form.edge.value && form.key.value) load();
+  </script>
+</body>
+</html>

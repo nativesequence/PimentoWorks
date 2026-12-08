@@ -1,13 +1,37 @@
-# Cloudflare Worker template for Stage 1A Private Checkup Studio Gateway
-# Copy to wrangler.toml (do not commit secrets) and set STUDIO_SIGNING_SECRET via `wrangler secret put`.
+# Cloudflare Worker template for the Pimento Works edge (Studio gateway, intake, read receipts, AI answers, push alerts).
+# Copy to wrangler.toml (do not commit secrets). Secrets go in with `npx wrangler secret put NAME`:
+#   STUDIO_SIGNING_SECRET   signs private checkup links (required)
+#   ADMIN_KEY               owner key for /pipeline/ and /api/ops/* (32+ random characters)
+#   TURNSTILE_SECRET        Cloudflare Turnstile secret (optional, turns on the bot check)
+#   ANTHROPIC_API_KEY       server-side AI answers (optional)
+#   VAPID_PRIVATE_JWK       Web Push signing key, from `node services/studio-edge/scripts/vapid-keys.mjs` (optional)
 
 name = "pimento-studio-edge"
 main = "src/worker.ts"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-12-01"
 
 [[r2_buckets]]
 binding = "STUDIO_REPORTS_BUCKET"
 bucket_name = "pimento-studio-reports-private"
 
+# Create with `npx wrangler d1 create pimento-edge`, paste the id, then apply schema.sql.
+[[d1_databases]]
+binding = "DB"
+database_name = "pimento-edge"
+database_id = "<paste-database-id>"
+
+# Owner alerts. Sending to an address verified in Email Routing is free on every plan.
+[[send_email]]
+name = "NOTIFY"
+destination_address = "<your-verified-address>"
+
 [vars]
-ALLOWED_ORIGIN = "https://pimentoworks.com"
+# Comma-separated list of sites allowed to call this Worker.
+ALLOWED_ORIGIN = "https://pimentoworks.com,https://nativesequence.github.io"
+NOTIFY_FROM = "studio@pimentoworks.com"
+NOTIFY_TO = "<your-verified-address>"
+BOOKING_URL = "https://calendar.app.google/8i3FsRTyvRMFNKi76"
+STUDIO_PUBLIC_URL = "https://pimentoworks.com"
+ASK_DAILY_BUDGET_USD = "3"
+VAPID_PUBLIC_KEY = "<from vapid-keys.mjs>"
+VAPID_SUBJECT = "mailto:hello@pimentoworks.com"

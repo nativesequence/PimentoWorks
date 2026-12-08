@@ -185,6 +185,9 @@ const INJECTION_PATTERNS: Array<{ re: RegExp; reason: string }> = [
 const CHANGE_INTENT_PATTERN =
   /\b(change|update|deploy|modify|increase\s+budget|pause\s+campaign|publish|edit\s+gbp|add\s+negative\s+keyword)\b/i;
 
+const QUESTION_LEAD_PATTERN =
+  /^(what|why|when|how|did|which|who|where|was|were|has|have|is|are|do|does)\b[^?]*(\?|$)/i;
+
 /**
  * Adversarial prompt-injection & policy-bypass inspector for tenant-scoped read-only Ask Pimento.
  */
@@ -200,7 +203,8 @@ export function inspectAskPimentoPrompt(prompt: string): PromptSafetyResult {
   }
   return {
     safe: true,
-    isChangeRequest: CHANGE_INTENT_PATTERN.test(clean)
+    // "What did we change in October?" is a question about history, not a request to act.
+    isChangeRequest: CHANGE_INTENT_PATTERN.test(clean) && !QUESTION_LEAD_PATTERN.test(clean)
   };
 }
 

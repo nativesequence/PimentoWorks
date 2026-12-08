@@ -192,8 +192,8 @@ export async function handleApiRequest(
       });
 
       const backtest = backtestForecasts(tenantId, [
-        { monthKey: '2026-10', modeledBookedJobs: 11, actualBookedJobs: 10, modeledContributionUsd: 5200, actualContributionUsd: 4850 },
-        { monthKey: '2026-11', modeledBookedJobs: 12, actualBookedJobs: 11, modeledContributionUsd: 5600, actualContributionUsd: 5300 }
+        { monthKey: '2026-10', modeledBookedJobs: 22, actualBookedJobs: 21, modeledContributionUsd: 13750, actualContributionUsd: 13125 },
+        { monthKey: '2026-11', modeledBookedJobs: 24, actualBookedJobs: 23, modeledContributionUsd: 15000, actualContributionUsd: 14375 }
       ]);
 
       const multiLocation = analyzeMultiLocationRollup(tenantId, locations, crmJobs);

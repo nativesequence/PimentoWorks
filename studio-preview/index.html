@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-room="../growth-room-preview/">
+<html lang="en" data-room="../growth-room-preview/" data-edge="" data-turnstile="" data-book="https://calendar.app.google/8i3FsRTyvRMFNKi76" data-book-embed="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1aBmJqYKuhWnwY-3ohvnTL2EcDAESi6pWI-q006isN9ryosFVLoZpp_htpOMgN7UzyGyXIfw8B?gv=true">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -55,7 +55,8 @@
     </div>
     <nav class="chrome__actions" aria-label="Checkup tools">
       <button type="button" class="chip" id="listenBtn" aria-pressed="false"><span class="chip__icon" aria-hidden="true">&#9654;</span><span class="listen-label">Listen <span class="hide-sm">to the 60-sec brief</span></span></button>
-      <button type="button" class="chip" id="proofBtn">How we checked</button>
+      <button type="button" class="chip" id="quickBtn" aria-pressed="false"><span class="hide-sm">2-min version</span><span class="show-sm">2 min</span></button>
+      <button type="button" class="chip hide-sm" id="proofBtn">How we checked</button>
       <button type="button" class="chip hide-sm" id="shareBtn">Share</button>
       <a class="chip chip--hot" href="#claim">Claim my plan</a>
     </nav>
@@ -64,6 +65,7 @@
   <!-- ============ CHAPTER RAIL ============ -->
   <nav class="rail" aria-label="Chapters" id="rail">
     <a href="#hero" data-ch="hero"><b>00</b><span>The leak</span></a>
+    <a href="#mine" data-ch="mine" id="railMine"><b>&#9733;</b><span>Yours</span></a>
     <a href="#replay" data-ch="replay"><b>01</b><span>The search</span></a>
     <a href="#skyline" data-ch="skyline"><b>02</b><span>Your map</span></a>
     <a href="#rival" data-ch="rival"><b>03</b><span>The rival</span></a>
@@ -84,7 +86,7 @@
         <p class="hero__lede" id="heroLede"></p>
         <div class="hero__cta">
           <a class="btn btn--hot" href="#replay" id="watchBtn">Watch a neighbor choose a rival <span aria-hidden="true">&darr;</span></a>
-          <a class="btn btn--ghost" href="#plan">Skip to the plan</a>
+          <button type="button" class="btn btn--ghost" data-quick>Just the 2-minute version</button>
         </div>
         <ul class="triage" id="triage"></ul>
       </div>
@@ -108,6 +110,67 @@
         <button type="button" class="linkish" data-goto="money">Change these assumptions</button>
       </aside>
       <div class="pillars" id="pillars" role="list"></div>
+    </section>
+
+
+    <!-- ============ THE 2-MINUTE VERSION (shown in quick mode) ============ -->
+    <section class="chapter quick" id="quick" aria-labelledby="quickTitle">
+      <header class="chapter__head">
+        <p class="kicker mono">The 2-minute version</p>
+        <h2 id="quickTitle">Three things, then you decide.</h2>
+      </header>
+      <ol class="quick__list" id="quickList"></ol>
+      <div class="quick__cta">
+        <a class="btn btn--hot" href="#claim">Claim this plan</a>
+        <button type="button" class="btn btn--ghost" data-quick>See the full checkup</button>
+      </div>
+    </section>
+
+    <!-- ============ YOUR OWN BUSINESS: SELF-SERVE PASSIVE SCAN ============ -->
+    <section class="chapter mine" id="mine" data-chapter aria-labelledby="mineTitle">
+      <div class="mine__card">
+        <div class="mine__intro">
+          <p class="kicker mono"><b>&#9733;</b> Your business</p>
+          <h2 id="mineTitle">That was a sample. Now run it on yours.</h2>
+          <p class="chapter__lede">Type your website. In under a minute you see what we can check right now from the public web. The map grid, reviews, rivals and AI answers take a fuller run, which we do for you by hand.</p>
+          <form class="mine__form" id="mineForm" novalidate>
+            <label class="field">Business name<input name="business" required autocomplete="organization" placeholder="e.g. Decatur Air &amp; Heat" /></label>
+            <label class="field">Website<input name="website" required inputmode="url" autocomplete="url" placeholder="yourbusiness.com" /></label>
+            <button type="submit" class="btn btn--hot" id="mineGo">Run my free check</button>
+            <p class="fine">Read-only: we load your public homepage once, the way a browser would. We never submit forms or call you.</p>
+          </form>
+        </div>
+        <div class="mine__live" id="mineLive" hidden>
+          <ol class="mine__steps mono" id="mineSteps" aria-live="polite"></ol>
+          <div class="mine__results" id="mineResults"></div>
+          <div class="mine__locked" id="mineLocked">
+            <p class="mono muted">Needs the full run</p>
+            <div class="locked">
+              <article class="lock"><b>Google Maps, 25 spots around you</b><p>Where you rank at each intersection, against who.</p></article>
+              <article class="lock"><b>Reviews vs the top 3 rivals</b><p>Rating, 90-day pace and owner replies.</p></article>
+              <article class="lock"><b>AI answers</b><p>Whether ChatGPT, Gemini, Perplexity and Google AI name you.</p></article>
+              <article class="lock"><b>Listings</b><p>Name, address, phone and hours across the big directories.</p></article>
+            </div>
+          </div>
+          <form class="mine__unlock" id="mineUnlock" novalidate>
+            <p class="mine__unlock-title"><b>Unlock the full checkup.</b> Christian runs it and sends your private link, usually within one business day.</p>
+            <div class="mine__row">
+              <label class="field">Your name<input name="name" required autocomplete="name" /></label>
+              <label class="field">Email<input name="email" type="email" required autocomplete="email" /></label>
+            </div>
+            <label class="field">Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+            <label class="hp" aria-hidden="true">Company site<input name="company_site" tabindex="-1" autocomplete="off" /></label>
+            <div class="ts" data-turnstile-slot></div>
+            <button type="submit" class="btn btn--hot btn--wide" id="mineUnlockBtn">Send me the full checkup</button>
+          </form>
+          <div class="mine__done" id="mineDone" hidden tabindex="-1">
+            <p class="kicker mono">Requested</p>
+            <h3 id="mineDoneTitle">Your full checkup is on its way.</h3>
+            <p id="mineDoneMsg"></p>
+            <a class="btn btn--ghost book-link" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book the walkthrough now</a>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ============ 01 REPLAY ============ -->
@@ -293,38 +356,38 @@
           </a>
         </div>
         <form class="claim__form" id="claimForm" novalidate>
-          <div class="steps mono" aria-hidden="true"><span class="is-on">1 Plan</span><span>2 Start</span><span>3 You</span></div>
+          <div class="steps mono" aria-hidden="true"><span class="is-on">1 Plan</span><span>2 You</span><span>3 Book</span></div>
           <fieldset class="step is-on" data-step="1">
             <legend>Your first 30 days</legend>
             <div id="claimMoves" class="claim__moves"></div>
             <button type="button" class="btn btn--hot btn--wide" data-next>Looks right, next</button>
           </fieldset>
           <fieldset class="step" data-step="2">
-            <legend>When should the sprint start?</legend>
-            <div class="weeks" id="weeks" role="radiogroup" aria-label="Preferred start week"></div>
-            <label class="field">Best way to reach you
-              <select name="channel"><option>Phone call</option><option>Text</option><option>Email</option><option>Video call</option></select>
-            </label>
-            <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="button" class="btn btn--hot" data-next>Next</button></div>
-          </fieldset>
-          <fieldset class="step" data-step="3">
-            <legend>Where do we send your plan?</legend>
+            <legend>Who should Christian call?</legend>
             <label class="field">Your name<input name="name" required autocomplete="name" /></label>
             <label class="field">Business<input name="business" required autocomplete="organization" /></label>
             <label class="field">Email<input name="email" type="email" required autocomplete="email" /></label>
             <label class="field">Phone (optional)<input name="phone" type="tel" autocomplete="tel" /></label>
+            <label class="field">Best way to reach you
+              <select name="channel"><option>Video call</option><option>Phone call</option><option>Email</option></select>
+            </label>
+            <label class="hp" aria-hidden="true">Company site<input name="company_site" tabindex="-1" autocomplete="off" /></label>
+            <div class="ts" data-turnstile-slot></div>
             <div class="row"><button type="button" class="btn btn--ghost" data-back>Back</button><button type="submit" class="btn btn--hot" id="claimSubmit">Claim and pick a time</button></div>
-            <p class="fine">No contract to start a conversation. Next you pick a 30-minute call on Christian's calendar.</p>
+            <p class="fine">No contract to start a conversation. Next you pick a real 30-minute slot on Christian's calendar.</p>
           </fieldset>
           <div class="step step--done" data-step="done" tabindex="-1">
             <p class="kicker mono" id="doneKicker">Last step</p>
             <h3 id="doneTitle">Pick your 30-minute call.</h3>
             <p id="doneMsg"></p>
-            <a class="btn btn--hot btn--wide book-link" id="bookLink" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Pick a time on Christian's calendar &rarr;</a>
-            <div class="email-fallback" id="emailFallback">
-              <p class="fine">Want Christian to see your plan before the call? Send it along too.</p>
+            <div class="booking" id="booking">
+              <iframe id="bookFrame" title="Book a 30-minute call with Christian" loading="lazy" data-src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1aBmJqYKuhWnwY-3ohvnTL2EcDAESi6pWI-q006isN9ryosFVLoZpp_htpOMgN7UzyGyXIfw8B?gv=true"></iframe>
+            </div>
+            <a class="linkish book-link" id="bookLink" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Calendar not loading? Open it in a new tab &rarr;</a>
+            <div class="email-fallback" id="emailFallback" hidden>
+              <p class="fine">We could not reach our inbox just now. Send this so your plan is not lost:</p>
               <div class="row">
-                <a class="btn btn--ghost" id="mailtoLink" href="#">Email my plan</a>
+                <a class="btn btn--hot" id="mailtoLink" href="#">Email my plan</a>
                 <button type="button" class="btn btn--ghost" id="copyPlan">Copy my plan</button>
               </div>
               <details class="plan-text"><summary class="mono">See the plan text</summary><textarea id="mailText" rows="6" readonly aria-label="Plan text"></textarea></details>
@@ -360,6 +423,11 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <aside class="track-note" id="trackNote" hidden aria-label="Privacy notice">
+    <p><b>This private link tells Christian when it is opened and which sections are read</b>, so he can follow up at a good moment. No cookies, no other sites, no IP address stored.</p>
+    <div class="row"><button type="button" class="chip" id="trackOk">Fine by me</button><button type="button" class="chip" id="trackOff">Turn it off</button></div>
+  </aside>
 
   <script type="module" src="./studio.js"></script>
 </body>

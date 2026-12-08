@@ -126,7 +126,7 @@ export const REPORTS = {
       broken: 'Outside the Maps Top 3 on 21 of 25 grid pins, 4.8s mobile LCP, and zero GA4 call/Ads tracking.',
       win: 'Sync 14 NAP listings, add 8 GBP categories, and fix mobile above-the-fold CTA + GA4 tracking.'
     },
-    defaultRoi: { job: 750, opp: 28, close: 35, capture: 50, capacity: 12, margin: 45 },
+    defaultRoi: { job: 1100, opp: 36, close: 40, capture: 60, capacity: 12, margin: 45 },
     pillars: [
       { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 54, note: '4 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews', status: 'demo' },
@@ -245,7 +245,7 @@ export const REPORTS = {
       broken: 'Insurance info locked in a PDF, 9-field mobile request form, and wrong Friday hours on Apple Maps.',
       win: 'Add 2-tap online scheduling, publish indexed treatment/insurance pages, and sync 9 healthcare listings.'
     },
-    defaultRoi: { job: 1200, opp: 22, close: 40, capture: 45, capacity: 10, margin: 55 },
+    defaultRoi: { job: 1500, opp: 28, close: 45, capture: 50, capacity: 10, margin: 55 },
     pillars: [
       { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 66, note: '1 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 78, note: '4.9★ · 9 new in 90d', fixId: 'reviews', status: 'demo' },
@@ -364,7 +364,7 @@ export const REPORTS = {
       broken: '6MB PDF menu stalls on phones, 18% third-party order fees, and wrong Monday hours on Apple/Yelp.',
       win: 'Launch sub-second web menu with direct pre-ordering + office catering pages and fix 11 directory hours.'
     },
-    defaultRoi: { job: 320, opp: 32, close: 45, capture: 45, capacity: 24, margin: 50 },
+    defaultRoi: { job: 480, opp: 70, close: 55, capture: 55, capacity: 24, margin: 50 },
     pillars: [
       { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 72, note: '4 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 75, note: '4.8★ · 40 unreplied', fixId: 'reviews', status: 'demo' },
@@ -483,7 +483,7 @@ export const REPORTS = {
       broken: 'Buried outside Maps Top 3 on all 25 pins, 18 missing directories, broken iPhone quote form, and zero AI citations.',
       win: 'Fix mobile quote form + GA4 tracking, expand GBP service areas to Flowery Branch/Buford, and claim 18 listings.'
     },
-    defaultRoi: { job: 2800, opp: 14, close: 30, capture: 45, capacity: 6, margin: 40 },
+    defaultRoi: { job: 4200, opp: 16, close: 30, capture: 55, capacity: 6, margin: 40 },
     pillars: [
       { id: 'maps', wb: 'radar', name: 'Google Maps & GBP', score: 45, note: '0 of 25 pins in Top 3', fixId: 'maps', status: 'demo' },
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 62, note: '4.9★ · 38 total reviews', fixId: 'reviews', status: 'demo' },

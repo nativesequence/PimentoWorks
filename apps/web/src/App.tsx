@@ -1,12 +1,15 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { formatUsd } from '../../../packages/design-system/src/index.ts';
-import {
-  getBrowserDemoStore,
-  getBrowserGrowthRoomOverview,
-  runBrowserAskPimento
-} from '../../../packages/db/src/browser-demo.ts';
 import { MAP_INTERSECTIONS, MAP_SCANS, NEXT_SCAN, WEEKS, scanAsOf, top3 } from './timeline.ts';
+import { DEMO_LEADS, OUTCOME_LABEL, isMissed, telHref, type Lead, type LeadOutcome } from './leads.ts';
+import { MonthlyReport } from './report.tsx';
+import { usePhoneKit } from './phone.ts';
+
+/* The demo store (and its validators) loads only when someone decides, asks or exports.
+   First paint uses a prebuilt Demo Data snapshot, which keeps the first download small. */
+const demoStore = () => import('../../../packages/db/src/browser-demo.ts');
+const demoSnapshot = () => import('./demo-snapshot.ts').then((m) => m.default);
 
 /* ------------------------------------------------------------------ */
 /* Types                                                               */
@@ -39,7 +42,8 @@ interface GrowthRoomData {
   serviceCatalog: Record<string, unknown> | null;
   enterpriseIncentivePreview: { eligible: boolean; reason: string; baseRetainerMonthlyUsd: number; outcomeIncentiveUsd: number; totalMonthlyFeeUsd: number };
 }
-interface AskAnswer { question: string; answer: string; citedEvidenceIds: string[]; citedLedgerIds: string[]; unknownsDisclosed: string[]; routedToApproval: boolean; blockedByPolicy: boolean; policyReason?: string }
+interface AskAnswer { question: string; answer: string; citedEvidenceIds: string[]; citedLedgerIds: string[]; unknownsDisclosed: string[]; routedToApproval: boolean; blockedByPolicy: boolean; policyReason?: string; sources?: Array<{ id: string; label: string }> }
+export type { GrowthRoomData, LedgerEntry };
 
 const TENANT_ID = 't_peachtree_hvac';
 const OWNER = 'owner@peachtreecomfort.example';
@@ -49,8 +53,8 @@ const HEADERS = { 'x-actor-tenant': TENANT_ID, 'x-actor-role': 'owner', 'Content
 const STUDIO_URL = document.documentElement.dataset.studio || '../studio/';
 const reduceMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const BACKTEST_MONTHS = [
-  { monthKey: '2026-10', label: 'Oct', modeled: 5200, actual: 4850 },
-  { monthKey: '2026-11', label: 'Nov', modeled: 5600, actual: 5300 }
+  { monthKey: '2026-10', label: 'Oct', modeled: 13750, actual: 13125 },
+  { monthKey: '2026-11', label: 'Nov', modeled: 15000, actual: 14375 }
 ];
 
 const fmtDate = (iso: string, opts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Date(iso.length === 10 ? iso + 'T12:00:00' : iso).toLocaleDateString('en-US', opts);
@@ -133,7 +137,11 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [toast, setToast] = useState('');
   const [openReceipt, setOpenReceipt] = useState<string | null>(null);
-  const [chat, setChat] = useState<Array<{ who: 'you' | 'bot'; text: string; cites?: string[]; unknowns?: string[]; flag?: string }>>([]);
+  const [chat, setChat] = useState<Array<{ who: 'you' | 'bot'; text: string; cites?: Array<{ id: string; label: string }>; unknowns?: string[]; flag?: string }>>([]);
+  const [thinking, setThinking] = useState(false);
+  const [leadFilter, setLeadFilter] = useState<'all' | 'call' | 'form' | 'reply'>('all');
+  const [leadMarks, setLeadMarks] = useState<Record<string, LeadOutcome>>(() => { try { return JSON.parse(localStorage.getItem('pw-gr-leads') || '{}'); } catch { return {}; } });
+  const [reportOpen, setReportOpen] = useState(() => params.get('report') === '1');
   const [q, setQ] = useState('');
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -143,7 +151,9 @@ export function App() {
   const fromStudio = params.get('from');
 
   const flash = (msg: string) => { setToast(msg); window.clearTimeout((flash as unknown as { t?: number }).t); (flash as unknown as { t?: number }).t = window.setTimeout(() => setToast(''), 2800); };
+  const phone = usePhoneKit({ tenantId: TENANT_ID, flash });
 
+  const storeLoaded = useRef(false);
   const loadOverview = async () => {
     if (API_BASE) {
       try {
@@ -155,7 +165,8 @@ export function App() {
         return;
       } catch { /* fall back to labeled demo */ }
     }
-    setData(getBrowserGrowthRoomOverview(TENANT_ID) as unknown as GrowthRoomData);
+    const store = storeLoaded.current ? await demoStore() : null;
+    setData((store ? store.getBrowserGrowthRoomOverview(TENANT_ID) : await demoSnapshot()) as unknown as GrowthRoomData);
     setIsStaticDemo(true);
   };
   useEffect(() => { loadOverview(); }, []);
@@ -169,6 +180,11 @@ export function App() {
     return () => window.clearInterval(t);
   }, [playing]);
 
+  const needsReply = DEMO_LEADS.filter((l) => (leadMarks[l.id] || l.outcome) === 'new').length;
+  const markLead = (id: string, outcome: LeadOutcome) => {
+    setLeadMarks((m) => { const next = { ...m, [id]: outcome }; try { localStorage.setItem('pw-gr-leads', JSON.stringify(next)); } catch { /* ignore */ } return next; });
+    flash(outcome === 'booked' ? 'Marked booked. It counts toward this month\'s results.' : `Marked ${OUTCOME_LABEL[outcome].toLowerCase()}.`);
+  };
   const pending = useMemo(() => (data ? (data.approvals || data.executive5Questions.pendingDecisions).filter((a) => a.status === 'pending') : []), [data]);
   const baseline = MAP_SCANS[0];
   const latest = MAP_SCANS[MAP_SCANS.length - 1];
@@ -181,6 +197,8 @@ export function App() {
 
   const decide = async (a: Approval, decision: 'approved' | 'rejected') => {
     if (isStaticDemo) {
+      const { getBrowserDemoStore } = await demoStore();
+      storeLoaded.current = true;
       getBrowserDemoStore().decideApproval({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID, a.id, decision, OWNER);
     } else {
       await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/approvals/${a.id}/decide`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ decision, decidedBy: OWNER }) });
@@ -196,14 +214,29 @@ export function App() {
     setQ('');
     setChat((c) => [...c, { who: 'you', text }]);
     let reply: AskAnswer;
-    if (isStaticDemo) reply = runBrowserAskPimento(TENANT_ID, text) as AskAnswer;
-    else reply = (await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/ask`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ question: text }) })).json()) as AskAnswer;
+    setThinking(true);
+    try {
+      if (isStaticDemo) {
+        const { runBrowserAskPimento } = await demoStore();
+        storeLoaded.current = true;
+        reply = runBrowserAskPimento(TENANT_ID, text) as AskAnswer;
+      } else {
+        reply = (await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/ask`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ question: text }) })).json()) as AskAnswer;
+      }
+    } catch {
+      setThinking(false);
+      setChat((c) => [...c, { who: 'bot', text: "I couldn't reach your account just now, so I won't guess. Try again in a moment." }]);
+      return;
+    }
+    setThinking(false);
+    const labels = new Map((reply.sources || []).map((x) => [x.id, x.label]));
+    const answerIsAboutGaps = reply.citedLedgerIds.length === 0 && /gap/i.test(reply.answer);
     setChat((c) => [...c, {
       who: 'bot',
       text: reply.answer,
-      cites: [...(reply.citedLedgerIds || []), ...(reply.citedEvidenceIds || [])],
-      unknowns: reply.unknownsDisclosed,
-      flag: reply.blockedByPolicy ? `Blocked: ${reply.policyReason || 'policy'}` : reply.routedToApproval ? 'Change requests go to your approval queue, never straight to production.' : undefined
+      cites: [...(reply.citedLedgerIds || []), ...(reply.citedEvidenceIds || [])].map((id) => ({ id, label: labels.get(id) || id })),
+      unknowns: answerIsAboutGaps || reply.blockedByPolicy ? [] : reply.unknownsDisclosed,
+      flag: reply.blockedByPolicy ? 'Blocked for safety. Nothing was looked up.' : reply.routedToApproval ? 'Read-only: I never change anything myself.' : undefined
     }]);
   };
 
@@ -246,7 +279,7 @@ export function App() {
 
   const handleExport = async () => {
     const payload = isStaticDemo
-      ? getBrowserDemoStore().exportClientData({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID)
+      ? (await demoStore()).getBrowserDemoStore().exportClientData({ actorTenantId: TENANT_ID, role: 'owner' }, TENANT_ID)
       : await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/export`, { headers: HEADERS })).json();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -275,6 +308,10 @@ export function App() {
   const spendTotal = data.tenant.retainerMonthlyUsd + data.tenant.directMediaSpendMonthlyUsd;
   const brief = data.weeklyBriefs[data.weeklyBriefs.length - 1];
   const card = pending[0];
+  const leads = DEMO_LEADS.map((l) => ({ ...l, outcome: leadMarks[l.id] || l.outcome }));
+  const shown = leads.filter((l) => leadFilter === 'all' || (leadFilter === 'reply' ? l.outcome === 'new' : l.kind === leadFilter));
+  const booked = leads.filter((l) => l.outcome === 'booked').length;
+  const missed = leads.filter((l) => isMissed(l) && l.outcome === 'new').length;
   const exps = data.experiments.allVisible;
   const maxBar = Math.max(...BACKTEST_MONTHS.map((m) => Math.max(m.modeled, m.actual))) * 1.1;
 
@@ -301,11 +338,12 @@ export function App() {
         </div>
         <nav className="top__nav" aria-label="Growth Room">
           <a href="#decide">Decide{pending.length ? <b className="badge-n">{pending.length}</b> : null}</a>
+          <a href="#leads">Leads{needsReply ? <b className="badge-n badge-n--quiet">{needsReply}</b> : null}</a>
           <a href="#machine" className="hide-sm">Results</a>
           <a href="#receipts" className="hide-sm">Receipts</a>
           <a href="#ask" className="hide-sm">Ask</a>
-          <button type="button" className="chip" onClick={listen} aria-pressed={speaking}>{speaking ? 'Stop' : <>&#9654; <span className="hide-sm">Listen to this week</span><span className="show-sm">Listen</span></>}</button>
-          <button type="button" className="chip chip--gold hide-sm" onClick={handleExport}>Export everything</button>
+          <button type="button" className="chip" onClick={listen} aria-pressed={speaking} aria-label={speaking ? 'Stop' : 'Listen to this week'}>{speaking ? 'Stop' : <>&#9654;<span className="hide-sm"> Listen to this week</span></>}</button>
+          <button type="button" className="chip chip--gold" onClick={() => setReportOpen(true)}><span className="hide-sm">Monthly report (PDF)</span><span className="show-sm">PDF</span></button>
         </nav>
       </header>
 
@@ -377,12 +415,70 @@ export function App() {
           ) : (
             <div className="caught"><span className="caught__check">&#10003;</span><p>No decisions waiting. We will ping you when the next change is ready for review.</p></div>
           )}
+          <div className="keep" aria-label="On your phone">
+            <div className="keep__row">
+              <span className="keep__icon" aria-hidden="true">&#128276;</span>
+              <div><b>Get a buzz when a decision is waiting</b><p>One alert per decision, nothing else. No sales messages.</p></div>
+              <button type="button" className={`btn ${phone.alerts === 'on' || phone.alerts === 'sample' ? 'btn--ghost' : 'btn--go'}`} onClick={phone.toggleAlerts} disabled={phone.alerts === 'blocked'} aria-pressed={phone.alerts === 'on' || phone.alerts === 'sample'}>
+                {phone.alerts === 'on' ? 'Alerts on' : phone.alerts === 'sample' ? 'Sample on' : phone.alerts === 'blocked' ? 'Blocked in browser' : 'Turn on alerts'}
+              </button>
+            </div>
+            {!phone.installed && (
+              <div className="keep__row">
+                <span className="keep__icon" aria-hidden="true">&#128241;</span>
+                <div><b>Put the Growth Room on your home screen</b><p>{phone.ios ? 'In Safari, tap Share, then Add to Home Screen. Opens like an app.' : 'Opens like an app, straight to your decisions.'}</p></div>
+                <button type="button" className="btn btn--ghost" onClick={phone.install}>{phone.canInstall ? 'Add to home screen' : 'How to add it'}</button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ============ LEADS ============ */}
+        <section className="sec" id="leads" aria-labelledby="leadsTitle">
+          <header className="sec__head">
+            <p className="kicker mono">02 · Lead inbox</p>
+            <h2 id="leadsTitle">Every call and form, as it came in.</h2>
+            <p>Week of {fmtDate(lastWk.weekOf)}: {leads.length} leads, {booked} booked so far{missed ? `, ${missed} missed call${missed > 1 ? 's' : ''} to return` : ''}. Calls come in through your tracking lines; nothing is answered or texted by a bot.</p>
+          </header>
+          {isStaticDemo ? (
+            <>
+              <div className="lfilter" role="tablist" aria-label="Show">
+                {([['all', `All ${leads.length}`], ['call', `Calls ${leads.filter((l) => l.kind === 'call').length}`], ['form', `Forms ${leads.filter((l) => l.kind === 'form').length}`], ['reply', `Needs a reply ${needsReply}`]] as const).map(([k, label]) => (
+                  <button key={k} type="button" role="tab" aria-selected={leadFilter === k} className={`chip ${leadFilter === k ? 'is-on' : ''}`} onClick={() => setLeadFilter(k)}>{label}</button>
+                ))}
+              </div>
+              <ol className="inbox">
+                {shown.map((l: Lead) => (
+                  <li key={l.id} className={`lead lead--${l.kind} ${isMissed(l) ? 'is-missed' : ''} lead--${l.outcome}`}>
+                    <span className="lead__ico" aria-hidden="true">{l.kind === 'call' ? '\u260E' : '\u2709'}</span>
+                    <div className="lead__main">
+                      <p className="lead__top"><b>{l.who}</b><span>{l.service}</span></p>
+                      {l.kind === 'form' ? <p className="lead__msg">"{l.message}"</p> : <p className="lead__msg">{isMissed(l) ? 'Missed call. No voicemail left.' : `Talked ${Math.floor((l.durationSec || 0) / 60)}m ${String((l.durationSec || 0) % 60).padStart(2, '0')}s`}</p>}
+                      <p className="mono lead__meta">{new Date(l.at).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })} · {l.source} · {l.location}</p>
+                    </div>
+                    <div className="lead__act">
+                      {l.outcome === 'new'
+                        ? <a className="btn btn--go btn--sm" href={telHref(l.phone)}>Call back</a>
+                        : <span className={`lpill lpill--${l.outcome}`}>{OUTCOME_LABEL[l.outcome]}</span>}
+                      <label className="sr-only" htmlFor={`o-${l.id}`}>Outcome for {l.who}</label>
+                      <select id={`o-${l.id}`} value={l.outcome} onChange={(e) => markLead(l.id, e.target.value as LeadOutcome)}>
+                        {(Object.keys(OUTCOME_LABEL) as LeadOutcome[]).map((o) => <option key={o} value={o}>{OUTCOME_LABEL[o]}</option>)}
+                      </select>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mono muted small">Demo Data: fictional callers, 555-01xx numbers. Marks you make stay in this browser only.</p>
+            </>
+          ) : (
+            <div className="caught"><p>Your lead inbox fills in once your call-tracking lines and website forms are connected. Until then, nothing is shown rather than guessed.</p></div>
+          )}
         </section>
 
         {/* ============ TIME MACHINE ============ */}
         <section className="sec" id="machine" aria-labelledby="machineTitle">
           <header className="sec__head">
-            <p className="kicker mono">02 · Time machine</p>
+            <p className="kicker mono">03 · Time machine</p>
             <h2 id="machineTitle">Drag through your last {WEEKS.length} weeks.</h2>
             <p>Every number is tied to a date. The map only changes on real scan days; nothing is filled in between.</p>
           </header>
@@ -420,7 +516,7 @@ export function App() {
         {/* ============ MONEY ============ */}
         <section className="sec" id="money" aria-labelledby="moneyTitle">
           <header className="sec__head">
-            <p className="kicker mono">03 · Follow the money</p>
+            <p className="kicker mono">04 · Follow the money</p>
             <h2 id="moneyTitle">What went in. What came back.</h2>
             <p>Your ad money goes straight to Google and Meta. We never touch it, mark it up, or blend it into our fee.</p>
           </header>
@@ -456,7 +552,7 @@ export function App() {
         {/* ============ RECEIPTS ============ */}
         <section className="sec" id="receipts" aria-labelledby="recTitle">
           <header className="sec__head">
-            <p className="kicker mono">04 · Receipts</p>
+            <p className="kicker mono">05 · Receipts</p>
             <h2 id="recTitle">Every change, with proof.</h2>
             <p>Append-only. Nothing here can be edited or deleted, by us or anyone else.</p>
           </header>
@@ -491,7 +587,7 @@ export function App() {
         <section className="sec sec--split" aria-label="Experiments and alerts">
           <div>
             <header className="sec__head">
-              <p className="kicker mono">05 · Experiments</p>
+              <p className="kicker mono">06 · Experiments</p>
               <h2>We keep the losers visible.</h2>
               <p>{data.experiments.won} won, {data.experiments.failed} failed. Failed tests stay here so nobody pays for the same mistake twice.</p>
             </header>
@@ -508,7 +604,7 @@ export function App() {
           </div>
           <div>
             <header className="sec__head">
-              <p className="kicker mono">06 · Pulse</p>
+              <p className="kicker mono">07 · Pulse</p>
               <h2>We watch so you don't have to.</h2>
               <p>Uptime, tracking tags, profile edits and reviews, checked around the clock.</p>
             </header>
@@ -529,9 +625,9 @@ export function App() {
         {/* ============ ASK ============ */}
         <section className="sec" id="ask" aria-labelledby="askTitle">
           <header className="sec__head">
-            <p className="kicker mono">07 · Ask Pimento</p>
+            <p className="kicker mono">08 · Ask Pimento</p>
             <h2 id="askTitle">Ask about your account. Get receipts.</h2>
-            <p>Answers cite the exact ledger entries and evidence they come from. It cannot change anything; requests go to your approval queue.</p>
+            <p>Plain answers from your own records, with the receipts they came from. It can read, never change; anything you want changed comes back to you as a decision.</p>
           </header>
           <div className="askbox">
             <div className="log" aria-live="polite">
@@ -539,11 +635,12 @@ export function App() {
               {chat.map((m, i) => (
                 <div key={i} className={`msg msg--${m.who}`}>
                   <p>{m.text}</p>
-                  {m.cites && m.cites.length > 0 && <div className="cites">{m.cites.map((c) => <a key={c} href="#receipts" className="cite mono">{c}</a>)}</div>}
-                  {m.unknowns && m.unknowns.length > 0 && <p className="unk">Not known yet: {m.unknowns.join('; ')}</p>}
+                  {m.cites && m.cites.length > 0 && <div className="cites"><span className="mono">Based on</span>{m.cites.map((c) => <a key={c.id} href="#receipts" className="cite" title={c.id}>{c.label}</a>)}</div>}
+                  {m.unknowns && m.unknowns.length > 0 && <p className="unk">Not measured yet: {m.unknowns.join('; ')}.</p>}
                   {m.flag && <p className="flag">{m.flag}</p>}
                 </div>
               ))}
+              {thinking && <div className="msg msg--thinking"><p>Looking through your receipts...</p></div>}
             </div>
             <div className="chips">
               {['What changed on our website?', 'Why did map coverage improve?', 'What is still unavailable?', 'Increase budget on our AC repair ads'].map((s) => <button type="button" key={s} className="chip" onClick={() => ask(s)}>{s}</button>)}
@@ -560,7 +657,7 @@ export function App() {
         {/* ============ GROW: ATLAS, LOCATIONS, CATALOG ============ */}
         <section className="sec" aria-labelledby="atlasTitle">
           <header className="sec__head">
-            <p className="kicker mono">08 · Where to grow next</p>
+            <p className="kicker mono">09 · Where to grow next</p>
             <h2 id="atlasTitle">Demand, profit, and the gaps we admit.</h2>
           </header>
           <div className="atlas">
@@ -615,6 +712,7 @@ export function App() {
         </footer>
       </main>
 
+      {reportOpen && <MonthlyReport data={data} isDemo={isStaticDemo} month={BACKTEST_MONTHS[BACKTEST_MONTHS.length - 1]} onClose={() => setReportOpen(false)} />}
       <div className={`toast ${toast ? 'is-on' : ''}`} role="status" aria-live="polite">{toast}</div>
     </>
   );

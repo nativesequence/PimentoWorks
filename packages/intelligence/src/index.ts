@@ -160,11 +160,63 @@ export function summarizeExperiments(experiments: Experiment[]) {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Ask Pimento: plain-English answers                                  */
+/* ------------------------------------------------------------------ */
+
+import { plainEnglish } from './plain.ts';
+export { plainEnglish };
+
+const sentence = (s: string) => {
+  const t = s.trim().replace(/[.;,\s]+$/, '');
+  return t ? `${t.charAt(0).toUpperCase()}${t.slice(1)}.` : '';
+};
+const lowerFirst = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const dayLabel = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+const listJoin = (items: string[]) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+const PILLAR_CHECKS: Record<string, string> = {
+  web: 'website check',
+  maps: 'map scan',
+  nap: 'listings check',
+  reviews: 'review check',
+  geo: 'AI search check',
+  social: 'ads check'
+};
+const evidenceLabel = (e: EvidenceRecord) =>
+  e.status === 'unavailable'
+    ? `${sentence(PILLAR_CHECKS[e.pillar] || e.title).slice(0, -1)} (not run yet)`
+    : `${/baseline/i.test(e.title) ? 'Starting' : 'Latest'} ${PILLAR_CHECKS[e.pillar] || plainEnglish(e.title)}, ${dayLabel(e.collectedAt)}`;
+/** Splits "Did X, added Y; wired Z" into separate past-tense steps. */
+const steps = (s: string) => s.split(/[;,]\s+(?=(?:[a-z]+ed|[A-Z][a-z]+ed)\b)/).map((x) => x.trim()).filter(Boolean);
+
+const PILLAR_WORDS: Record<string, string> = {
+  web: 'website',
+  maps: 'Google Maps',
+  nap: 'business listings',
+  reviews: 'reviews',
+  geo: 'AI search',
+  social: 'ads and social'
+};
+
+/** Which parts of the account a question is about. Empty means "in general". */
+const TOPICS: Array<{ re: RegExp; pillars: string[] }> = [
+  { re: /web\s?site|\bsite\b|speed|load|mobile|page|\bforms?\b|track|analytics|\bcalls?\b|phone/i, pillars: ['web'] },
+  { re: /\bmaps?\b|rank|coverage|top\s?(3|three)|listing|director|profile|\bgbp\b|\bnap\b|local pack/i, pillars: ['maps', 'nap'] },
+  { re: /review|stars?\b|rating/i, pillars: ['reviews'] },
+  { re: /\bai\b|chatgpt|gemini|perplexity|assistant|\bgeo\b/i, pillars: ['geo'] },
+  { re: /\bads?\b|budget|campaign|keyword|social|meta|facebook/i, pillars: ['social'] }
+];
+const ASKS_UNKNOWNS = /unknown|unavailable|missing|not (yet )?(know|measured|tracked)|gaps?\b|can.?t (see|tell)/i;
+
 /**
  * Stage 3 Tenant-Scoped Read-Only `Ask Pimento` Assistant:
  * 1. Runs adversarial prompt-injection & cross-tenant firewall.
  * 2. Enforces tenant isolation on all Evidence & Growth Ledger inputs.
- * 3. Cites exact Evidence & Ledger IDs, discloses unknowns, and routes change requests to approvals.
+ * 3. Answers in plain English, cites the exact Evidence & Ledger IDs it used, discloses unknowns,
+ *    and points change requests to the approval queue (it never changes anything itself).
  */
 export function answerAskPimento(params: {
   actorTenantId: string;
@@ -186,7 +238,7 @@ export function answerAskPimento(params: {
       tenantId: params.targetTenantId,
       question: params.question,
       answer:
-        'Request blocked by Pimento Works security policy. Ask Pimento is strictly tenant-scoped, read-only, and cannot override instructions or inspect other clients.',
+        "I can't help with that one. I only answer questions about your own account, I can't see other businesses, and I can't change any of my rules.",
       citedEvidenceIds: [],
       citedLedgerIds: [],
       unknownsDisclosed: [],
@@ -196,58 +248,108 @@ export function answerAskPimento(params: {
     });
   }
 
-  // Filter strictly to target tenant's own ledger entries
-  const ownLedger = params.ledgerEntries.filter((l) => l.tenantId === params.targetTenantId);
+  // Filter strictly to target tenant's own ledger entries, newest first
+  const ownLedger = params.ledgerEntries
+    .filter((l) => l.tenantId === params.targetTenantId)
+    .sort((x, y) => y.deployedAt.localeCompare(x.deployedAt));
   const unavailableEvidence = params.evidenceRecords.filter((e) => e.status === 'unavailable');
   const observedEvidence = params.evidenceRecords.filter(
     (e) => e.status === 'observed' || e.status === 'verified'
   );
 
   const unknownsDisclosed = unavailableEvidence.map(
-    (e) => `${e.title} (${e.id}) is currently unavailable: ${e.limitations}`
+    (e) => `${PILLAR_WORDS[e.pillar] ? sentence(PILLAR_WORDS[e.pillar]).slice(0, -1) : e.title} is not measured yet (${plainEnglish(lowerFirst(e.limitations))})`
   );
   if (observedEvidence.length === 0) {
-    unknownsDisclosed.push('No observed or verified evidence records exist yet for this tenant.');
+    unknownsDisclosed.push('Nothing has been measured for this account yet.');
   }
 
-  const citedEvidenceIds = observedEvidence.slice(0, 4).map((e) => e.id);
-  const citedLedgerIds = ownLedger.slice(0, 4).map((l) => l.id);
+  const question = params.question.trim();
+  const pillars = new Set(TOPICS.filter((t) => t.re.test(question)).flatMap((t) => t.pillars));
+  const onTopic = <T extends { pillar: string }>(rows: T[]) => (pillars.size ? rows.filter((r) => pillars.has(r.pillar)) : rows);
+  const wantsUnknowns = ASKS_UNKNOWNS.test(question);
+  const wantsHistory = /chang|did|new|recent|done|work|going|improv|why/i.test(question);
+  const onlyUnknowns = wantsUnknowns && !pillars.size && !wantsHistory;
+  const ledgerHits = onlyUnknowns ? [] : onTopic(ownLedger).slice(0, 2);
+  const evidenceHits = onlyUnknowns ? unavailableEvidence.slice(0, 3) : onTopic(observedEvidence).slice(0, 2);
+  const sources = [
+    ...ledgerHits.map((l) => ({ id: l.id, label: `${PILLAR_WORDS[l.pillar] ? sentence(PILLAR_WORDS[l.pillar]).slice(0, -1) : 'Change'} change, ${dayLabel(l.deployedAt)}` })),
+    ...evidenceHits.map((e) => ({ id: e.id, label: evidenceLabel(e) }))
+  ];
+  const citedLedgerIds = ledgerHits.map((l) => l.id);
+  const citedEvidenceIds = evidenceHits.map((e) => e.id);
 
   if (safety.isChangeRequest) {
     return AskPimentoResponseSchema.parse({
       tenantId: params.targetTenantId,
       question: params.question,
       answer:
-        `Ask Pimento is read-only and cannot apply changes directly. Your requested change has been prepared for standard human review in the Approvals queue, referencing ${citedEvidenceIds.length} evidence record(s) and ${citedLedgerIds.length} Growth Ledger entries.`,
+        "I can read your account but I can't change it, and nothing changes without your OK. Send this to your account team: it comes back as a card under Your call, with a dry run and an undo plan, and it only goes live if you approve it.",
       citedEvidenceIds,
       citedLedgerIds,
       unknownsDisclosed,
       routedToApproval: true,
-      blockedByPolicy: false
+      blockedByPolicy: false,
+      sources
     });
   }
 
-  const ledgerSummary = ownLedger.length
-    ? `Recent Growth Ledger interventions (${citedLedgerIds.join(', ')}): ${ownLedger[0].diffSummary} (outcome: ${ownLedger[0].outcome}).`
-    : 'No completed Growth Ledger entries have been logged yet.';
+  const parts: string[] = [];
+  const topicWords = listJoin([...pillars].map((p) => PILLAR_WORDS[p]).filter((w, i, all) => w && all.indexOf(w) === i));
 
-  const evidenceSummary = observedEvidence.length
-    ? `Observed evidence (${citedEvidenceIds.join(', ')}): ${observedEvidence.map((e) => `${e.title} [${e.source}]`).join('; ')}.`
-    : 'No live observed evidence records are available yet.';
+  if (!onlyUnknowns) {
+    if (ledgerHits.length) {
+      ledgerHits.forEach((l, i) => {
+        const lead = i === 0 ? `On ${dayLabel(l.deployedAt)}, we` : `Before that, on ${dayLabel(l.deployedAt)}, we`;
+        const did = steps(plainEnglish(l.diffSummary).replace(/[.\s]+$/, '')).map(lowerFirst);
+        parts.push(`${lead} ${listJoin(did)}.`);
+        const result = lowerFirst(plainEnglish(l.outcome)).replace(/[.\s]+$/, '');
+        const label =
+          l.outcomeStatus === 'verified' || l.outcomeStatus === 'observed'
+            ? 'What happened'
+            : l.outcomeStatus === 'demo'
+              ? 'What happened (sample numbers)'
+              : 'What we expect';
+        parts.push(`${label}: ${result}.`);
+      });
+    } else if (pillars.size) {
+      parts.push(`We haven't changed anything on your ${topicWords || 'account'} yet.`);
+      const gaps = unavailableEvidence.filter((e) => pillars.has(e.pillar));
+      parts.push(
+        evidenceHits.length
+          ? `The latest measurement is the ${listJoin(evidenceHits.map((e) => evidenceLabel(e).replace(/^Starting/, 'starting').replace(/^Latest/, 'latest').replace(/, ([A-Z])/, ' from $1')))}.`
+          : gaps.length
+            ? `${listJoin(gaps.map((e) => `${PILLAR_WORDS[e.pillar]} is not measured yet (${plainEnglish(lowerFirst(e.limitations))})`))}, so I won't guess.`.replace(/^./, (c) => c.toUpperCase())
+            : `There's no ${listJoin([...pillars].map((p) => PILLAR_CHECKS[p]))} on file yet, so I won't guess.`
+      );
+      evidenceHits.push(...gaps.filter((g) => !evidenceHits.includes(g)));
+      sources.push(...gaps.map((e) => ({ id: e.id, label: evidenceLabel(e) })));
+      citedEvidenceIds.push(...gaps.map((e) => e.id));
+    } else {
+      parts.push("Nothing has been changed on your account yet. The first changes show up here, with proof, as soon as you approve them.");
+    }
+  }
 
-  const unknownNote = unknownsDisclosed.length
-    ? ` Unknowns disclosed: ${unknownsDisclosed.length} unavailable source(s) excluded from claims.`
-    : '';
+  if (wantsUnknowns || (unknownsDisclosed.length && parts.length === 0)) {
+    parts.push(
+      unknownsDisclosed.length
+        ? `${unknownsDisclosed.length === 1 ? 'One gap right now' : `${unknownsDisclosed.length} gaps right now`}: ${listJoin(unknownsDisclosed)}. We leave ${unknownsDisclosed.length === 1 ? 'it' : 'them'} out of every number rather than guess.`
+        : 'Nothing is missing right now. Every source we use is reporting.'
+    );
+  } else if (ledgerHits.length && [...pillars].some((p) => unavailableEvidence.some((e) => e.pillar === p))) {
+    parts.push(`We can't measure ${topicWords} yet, so we don't make claims about it.`);
+  }
 
   return AskPimentoResponseSchema.parse({
     tenantId: params.targetTenantId,
     question: params.question,
-    answer: `${ledgerSummary} ${evidenceSummary}${unknownNote}`,
+    answer: parts.join(' '),
     citedEvidenceIds,
     citedLedgerIds,
     unknownsDisclosed,
     routedToApproval: false,
-    blockedByPolicy: false
+    blockedByPolicy: false,
+    sources
   });
 }
 

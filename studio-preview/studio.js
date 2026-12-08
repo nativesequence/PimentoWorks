@@ -14,6 +14,11 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const params = new URLSearchParams(location.search);
 const ROOM_URL = document.documentElement.dataset.room || '../growth-room/';
 const BOOK_URL = document.documentElement.dataset.book || 'https://calendar.app.google/8i3FsRTyvRMFNKi76';
+const BOOK_EMBED = document.documentElement.dataset.bookEmbed || '';
+/* The edge Worker (services/studio-edge). Set data-edge on <html>, or it comes from a private link's ?api=. */
+const EDGE = (document.documentElement.dataset.edge || window.PIMENTO_EDGE || params.get('api') || '').replace(/\/$/, '');
+const TURNSTILE_KEY = document.documentElement.dataset.turnstile || '';
+const QUICK_ORDER = ['hero', 'quick', 'plan', 'claim'];
 
 /* ---------------- State ---------------- */
 const S = {
@@ -25,7 +30,9 @@ const S = {
   pin: 12,
   prompt: 0,
   skyRot: { x: 58, z: -38 },
-  week: null
+  quick: params.get('quick') === '1',
+  current: 'hero',
+  askHistory: []
 };
 
 const report = () => S.live || REPORTS[S.key];
@@ -574,11 +581,13 @@ const renderMoney = () => {
   $('#dLeak').textContent = money(leakMonthly());
   $('#dPlan').textContent = `${S.fixes.size} / ${report().fixes.length}`;
   $('#dPay').textContent = paybackText(m.payback);
+  if (S.quick) renderQuick();
 };
 
 /* ---------------- 07 Ask (on-device AI when available) ---------------- */
 let lm = null;
 let lmState = 'unknown';
+let serverAsk = EDGE ? 'try' : 'off';
 const facts = () => {
   const { r, biz, score, top3, ranks, youRating, youVel, origin } = derive();
   const m = model();
@@ -632,13 +641,19 @@ const ruleAnswer = (q) => {
 
 const initLM = async () => {
   try {
-    if (!('LanguageModel' in self)) { lmState = 'none'; return; }
-    const av = await self.LanguageModel.availability({ expectedOutputs: [{ type: 'text', languages: ['en'] }] });
-    lmState = av === 'available' ? 'ready' : 'none';
+    if (!('LanguageModel' in self)) lmState = 'none';
+    else {
+      const av = await self.LanguageModel.availability({ expectedOutputs: [{ type: 'text', languages: ['en'] }] });
+      lmState = av === 'available' ? 'ready' : 'none';
+    }
   } catch { lmState = 'none'; }
   renderAskEngine();
 };
 const renderAskEngine = () => {
+  if (serverAsk !== 'off') {
+    $('#askEngine').textContent = 'Answered by Pimento\'s AI using only this report, with the facts it used shown under each answer. Your question is sent to answer it and is not stored.';
+    return;
+  }
   $('#askEngine').textContent = lmState === 'ready'
     ? 'Answered on your device by your browser\'s built-in AI, grounded only in this report. Nothing you type leaves this page.'
     : 'Answered from this report by Pimento\'s evidence rules. Nothing you type leaves this page.';
@@ -663,6 +678,31 @@ const ask = async (q) => {
   out.className = 'msg msg--bot';
   log.appendChild(out);
   log.scrollTop = log.scrollHeight;
+  if (serverAsk !== 'off') {
+    out.classList.add('is-thinking');
+    out.textContent = 'Checking the report...';
+    const token = params.get('token');
+    const { origin } = derive();
+    const res = await postEdge('/api/ask', token ? { question: q, token, history: S.askHistory } : { question: q, report: { label: origin, ...facts() }, history: S.askHistory }, 30000);
+    out.classList.remove('is-thinking');
+    if (res.ok && res.data.status === 'ok') {
+      const d = res.data;
+      const extra = d.scope === 'needs_human' ? ' Christian makes changes only after you approve them.' : '';
+      out.textContent = d.answer + extra;
+      if (d.citations?.length) {
+        const pretty = (t) => t.replace(/^([^=]+)=/, (m0, k) => `${k.trim().replace(/\[(\d+)\]/g, ' $1').replace(/\./g, ' › ')}: `);
+        out.insertAdjacentHTML('beforeend', `<details class="cites"><summary class="mono">From this report (${d.citations.length})</summary><ul>${d.citations.map((c) => `<li>${esc(pretty(c.text))}</li>`).join('')}</ul></details>`);
+      }
+      if (d.unknowns?.length) out.insertAdjacentHTML('beforeend', `<small class="unknowns">Not in this checkup: ${esc(d.unknowns.join('; '))}</small>`);
+      S.askHistory = [...S.askHistory, { q, a: d.answer }].slice(-4);
+      log.scrollTop = log.scrollHeight;
+      return;
+    }
+    if (res.data?.status === 'declined') { out.textContent = res.data.reason; return; }
+    serverAsk = 'off';
+    renderAskEngine();
+    out.textContent = '';
+  }
   if (lmState === 'ready') {
     try {
       const s = await lmSession();
@@ -760,14 +800,6 @@ const wireListen = () => {
 };
 
 /* ---------------- 08 Claim ---------------- */
-const nextMondays = () => {
-  const out = [];
-  const d = new Date();
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
-  for (let i = 0; i < 4; i += 1) { out.push(new Date(d)); d.setDate(d.getDate() + 7); }
-  return out;
-};
 const renderClaimMoves = () => {
   const r = report();
   $('#claimMoves').innerHTML = r.fixes.map((f) => `<label class="cm ${S.fixes.has(f.id) ? 'is-on' : ''}"><input type="checkbox" data-claimfix="${esc(f.id)}" ${S.fixes.has(f.id) ? 'checked' : ''}/><span><b>${esc(sub(f.title))}</b><small class="mono">${f.phase === '30' ? 'Days 1-30' : 'Days 31-60'}</small></span></label>`).join('');
@@ -777,13 +809,6 @@ const renderClaimMoves = () => {
 };
 const renderClaim = () => {
   const { biz, isObserved } = derive();
-  $('#weeks').innerHTML = nextMondays().map((d, i) => {
-    const label = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const v = d.toISOString().slice(0, 10);
-    const on = S.week ? S.week === v : i === 0;
-    if (!S.week && on) S.week = v;
-    return `<button type="button" role="radio" aria-checked="${on}" class="wk ${on ? 'is-on' : ''}" data-week="${v}"><span class="mono">Mon</span><b>${label}</b></button>`;
-  }).join('');
   $('#claimNext').innerHTML = [
     ['Today', 'You claim the plan and pick a 30-minute call on Christian\'s calendar.'],
     ['On the call', 'We check these numbers against your real ones, together.'],
@@ -801,31 +826,77 @@ const claimText = (fd) => {
   return [
     `Christian, I want to claim this plan for ${fd.get('business')}.`,
     `${fd.get('name')} · ${fd.get('email')}${fd.get('phone') ? ' · ' + fd.get('phone') : ''}`,
-    `Preferred sprint start: week of ${S.week}. Reach me by: ${fd.get('channel')}.`,
+    `Reach me by: ${fd.get('channel')}.`,
     `Checkup: ${origin} · ${biz}, ${r.city}`,
     `Selected moves:\n${sel || '- Discuss together'}`,
     `Modeled (my assumptions): ${S.a.opp} inquiries/mo elsewhere, ${S.a.close}% close, ${money(S.a.job)} avg job, ${S.a.cap} open slots, ${S.a.margin}% margin. Sprint ${money(S.a.sprint)} pays back in ${paybackText(m.payback)}. Growth fee ${money(S.a.fee)}/mo breaks even at ${m.breakeven} jobs.`
   ].join('\n\n');
 };
+/* ---------------- Edge calls, Turnstile ---------------- */
+const postEdge = async (path, body, timeout = 12000) => {
+  if (!EDGE) return { ok: false, status: 0, data: { status: 'unavailable' } };
+  try {
+    const res = await fetch(`${EDGE}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'omit',
+      signal: AbortSignal.timeout(timeout)
+    });
+    const data = await res.json().catch(() => ({}));
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 0, data: { status: 'unavailable' } };
+  }
+};
+let tsLoad = null;
+const tsWidgets = new WeakMap();
+const mountTurnstile = async (form) => {
+  if (!TURNSTILE_KEY || !EDGE) return;
+  const slot = form.querySelector('[data-turnstile-slot]');
+  if (!slot || tsWidgets.has(slot)) return;
+  tsLoad ||= new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    sc.async = true;
+    sc.onload = resolve;
+    sc.onerror = reject;
+    document.head.appendChild(sc);
+  });
+  try {
+    await tsLoad;
+    tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme: 'light', size: 'flexible' }));
+  } catch { /* the edge decides; without a token it answers 403 and we fall back */ }
+};
+const turnstileToken = (form) => {
+  const slot = form.querySelector('[data-turnstile-slot]');
+  const id = slot && tsWidgets.get(slot);
+  try { return id !== undefined && self.turnstile ? self.turnstile.getResponse(id) || '' : ''; } catch { return ''; }
+};
+const showBooking = () => {
+  const f = $('#bookFrame');
+  if (BOOK_EMBED && f && !f.src) f.src = f.dataset.src || BOOK_EMBED;
+  if (!BOOK_EMBED) $('#booking').hidden = true;
+};
+
 const wireClaim = () => {
   const form = $('#claimForm');
   $$('.book-link').forEach((el) => { el.href = BOOK_URL; });
   $('#copyPlan').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText($('#mailText').value); toast('Plan copied. Paste it into the booking notes or an email.'); }
+    try { await navigator.clipboard.writeText($('#mailText').value); toast('Plan copied. Paste it into an email to hello@pimentoworks.com.'); }
     catch { $('.plan-text').open = true; $('#mailText').select(); }
   });
   const go = (n) => {
     $$('.step', form).forEach((s) => s.classList.toggle('is-on', s.dataset.step === String(n)));
     $$('.steps span', form).forEach((s, i) => s.classList.toggle('is-on', i < (n === 'done' ? 3 : n)));
     const cur = $(`.step[data-step="${n}"]`, form);
-    (cur.querySelector('input,button,select') || cur).focus({ preventScroll: true });
+    (cur.querySelector('input:not([tabindex="-1"]),button,select') || cur).focus({ preventScroll: true });
+    if (n === 2) mountTurnstile(form);
   };
   let step = 1;
   form.addEventListener('click', (e) => {
-    if (e.target.closest('[data-next]')) { step = Math.min(3, step + 1); transition(() => go(step)); }
+    if (e.target.closest('[data-next]')) { step = Math.min(2, step + 1); transition(() => go(step)); }
     if (e.target.closest('[data-back]')) { step = Math.max(1, step - 1); transition(() => go(step)); }
-    const wk = e.target.closest('[data-week]');
-    if (wk) { S.week = wk.dataset.week; $$('[data-week]').forEach((b) => { const on = b === wk; b.classList.toggle('is-on', on); b.setAttribute('aria-checked', on); }); }
   });
   form.addEventListener('change', (e) => {
     const c = e.target.closest('[data-claimfix]');
@@ -842,30 +913,30 @@ const wireClaim = () => {
     const btn = $('#claimSubmit');
     btn.disabled = true;
     btn.textContent = 'Sending...';
-    let received = null;
-    const api = window.PIMENTO_API_BASE;
-    if (api) {
-      try {
-        const res = await fetch(api.replace(/\/$/, '') + '/api/public/intake', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ businessName: fd.get('business'), contactName: fd.get('name'), contactEmail: fd.get('email'), goals: ['Claim checkup plan', text] }),
-          signal: AbortSignal.timeout(12000)
-        });
-        if (res.ok) received = (await res.json()).intakeId || null;
-      } catch { /* fall through to email draft */ }
-    }
-    try { localStorage.setItem('pw-claim', JSON.stringify({ biz: fd.get('business'), name: fd.get('name'), week: S.week, moves: [...S.fixes], at: Date.now() })); } catch { /* private mode */ }
+    const { r } = derive();
+    const res = await postEdge('/api/claim', {
+      name: fd.get('name'), business: fd.get('business'), email: fd.get('email'), phone: fd.get('phone'), channel: fd.get('channel'),
+      company_site: fd.get('company_site'), turnstileToken: turnstileToken(form),
+      moves: r.fixes.filter((x) => S.fixes.has(x.id)).map((x) => sub(x.title)),
+      planText: text, reportRef: params.get('token') ? 'private-link' : `demo:${S.key}`, source: S.live ? 'studio-private-link' : 'studio-demo'
+    });
+    const received = res.ok && res.data?.id ? res.data.id : null;
+    try { localStorage.setItem('pw-claim', JSON.stringify({ biz: fd.get('business'), name: fd.get('name'), moves: [...S.fixes], at: Date.now(), id: received })); } catch { /* private mode */ }
     btn.disabled = false;
-    btn.textContent = 'Claim my plan';
+    btn.textContent = 'Claim and pick a time';
     const first = String(fd.get('name')).split(' ')[0];
-    $('#doneKicker').textContent = received ? `Received · ${received}` : 'Last step';
-    $('#doneTitle').textContent = `Nice, ${first}. Now pick your 30-minute call.`;
-    $('#doneMsg').textContent = `Grab any open slot on Christian's calendar. On the call we check these numbers against your real ones and confirm a sprint start the week of ${new Date(S.week + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric" })}.`;
+    $('#doneKicker').textContent = received ? 'Received · now book' : 'Last step';
+    $('#doneTitle').textContent = `Nice, ${first}. Now grab a 30-minute slot.`;
+    $('#doneMsg').textContent = received
+      ? 'Christian already has your plan. Pick any open time below and you are booked: the invite lands in your inbox right away.'
+      : 'Pick any open time below. On the call we check these numbers against your real ones.';
+    $('#emailFallback').hidden = Boolean(received);
     $('#mailText').value = text;
     $('#mailtoLink').href = `mailto:hello@pimentoworks.com?subject=${encodeURIComponent('My plan / ' + fd.get('business'))}&body=${encodeURIComponent(text)}`;
     const roomHref = `${ROOM_URL}?from=claim&biz=${encodeURIComponent(fd.get('business'))}`;
     $('#doneRoom').href = roomHref;
+    showBooking();
+    document.body.classList.add('is-claimed');
     transition(() => go('done'));
     confetti();
   });
@@ -935,6 +1006,197 @@ const renderProof = () => {
     <p class="fine">We only read public pages and listings. We never submit forms, call, or book anything on your website.</p>`;
 };
 
+/* ---------------- Your business: self-serve passive check ---------------- */
+const CHECKS = [
+  ['https', 'Secure connection', 'Browsers warn people away from sites without HTTPS.'],
+  ['hasViewportMeta', 'Built for phones', 'Without it, phones show a shrunken desktop page.'],
+  ['hasTelCta', 'Tap-to-call button', 'Most local customers call straight from the search result or your homepage.'],
+  ['hasFormElement', 'Inquiry form', 'Some people would rather type than call, especially after hours.'],
+  ['hasLocalBusinessSchema', 'Business details for Google and AI', 'Structured LocalBusiness data helps search engines and assistants describe you correctly.'],
+  ['hasGa4OrGtm', 'Lead tracking', 'Without GA4 or Tag Manager you cannot tell which pages and ads bring calls.'],
+  ['hasOpenGraph', 'Link preview', 'Controls how your site looks when someone texts or shares it.']
+];
+const MINE = { scan: null, business: '', website: '' };
+
+const readSse = async (url, onEvent, timeout = 20000) => {
+  const res = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(timeout) });
+  if (!res.ok || !res.body) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `HTTP ${res.status}`);
+  }
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buf = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += value;
+    let cut;
+    while ((cut = buf.indexOf('\n\n')) >= 0) {
+      const chunk = buf.slice(0, cut);
+      buf = buf.slice(cut + 2);
+      const ev = /^event: (.+)$/m.exec(chunk)?.[1];
+      const data = /^data: (.+)$/m.exec(chunk)?.[1];
+      if (ev && data) onEvent(ev, JSON.parse(data));
+    }
+  }
+};
+
+const mineStep = (label, state = 'is-on', detail = '') => {
+  $('#mineSteps').insertAdjacentHTML('beforeend', `<li class="${state}"><b>${esc(label)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</li>`);
+};
+
+const renderMineResults = (x) => {
+  const passed = CHECKS.filter(([k]) => x[k] === true).length;
+  const speed = x.ttfbMs < 600 ? ['good', 'Fast'] : x.ttfbMs < 1400 ? ['ok', 'Okay'] : ['bad', 'Slow'];
+  $('#mineResults').innerHTML = `
+    <div class="mres__head">
+      <p class="mres__score"><strong>${passed}</strong><span>of ${CHECKS.length} basics in place</span></p>
+      <p class="mres__speed mres__speed--${speed[0]}"><strong>${x.ttfbMs} ms</strong><span>${speed[1]} server response</span></p>
+    </div>
+    <ul class="mres__list">${CHECKS.map(([k, name, why]) => `<li class="${x[k] ? 'is-ok' : 'is-miss'}"><i aria-hidden="true">${x[k] ? '&#10003;' : '&#10005;'}</i><span><b>${esc(name)}</b><small>${x[k] ? 'In place.' : esc(why)}</small></span></li>`).join('')}</ul>
+    <p class="fine mono">Observed ${esc(new Date(x.collectedAt).toLocaleString())} from ${esc(x.finalUrl)}. Homepage only, one read-only request.</p>`;
+};
+
+const wireMine = () => {
+  const form = $('#mineForm');
+  const unlock = $('#mineUnlock');
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const business = form.elements.business.value.trim();
+    const website = form.elements.website.value.trim();
+    if (!business) { form.elements.business.focus(); form.elements.business.reportValidity?.(); return; }
+    if (!/^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(website)) {
+      form.elements.website.setCustomValidity('Enter your website, like yourbusiness.com');
+      form.elements.website.reportValidity();
+      form.elements.website.setCustomValidity('');
+      return;
+    }
+    Object.assign(MINE, { business, website, scan: null });
+    const go = $('#mineGo');
+    go.disabled = true;
+    go.textContent = 'Checking...';
+    $('#mineLive').hidden = false;
+    $('#mineSteps').innerHTML = '';
+    $('#mineResults').innerHTML = '';
+    $('#mineDone').hidden = true;
+    unlock.hidden = true;
+    if (!EDGE) {
+      mineStep('Live checks are switched off on this preview page', 'is-off', 'Leave your details below and Christian runs the full checkup for you.');
+    } else {
+      mineStep(`Looking up ${website}`);
+      try {
+        await readSse(`${EDGE}/api/live-checkup?url=${encodeURIComponent(website)}`, (ev, d) => {
+          if (ev === 'step' && d.stage !== 'ssrf_check') mineStep(d.label, 'is-on', d.detail);
+          if (ev === 'error') mineStep(d.label || 'Could not read the site', 'is-off', d.detail || '');
+          if (ev === 'complete' && d.result) { MINE.scan = d.result; renderMineResults(d.result); }
+        });
+      } catch (err) {
+        mineStep('We could not reach that site from here', 'is-off', String(err.message || ''));
+      }
+    }
+    go.disabled = false;
+    go.textContent = 'Check again';
+    $('.mine__unlock-title').innerHTML = MINE.scan
+      ? '<b>Unlock the full checkup.</b> The map grid, reviews, rivals and AI answers need a fuller run. Christian runs it and sends your private link, usually within one business day.'
+      : '<b>Get your full checkup.</b> Christian runs it by hand and sends your private link, usually within one business day.';
+    unlock.hidden = false;
+    mountTurnstile(unlock);
+    const claimBiz = $('#claimForm').elements.business;
+    if (!claimBiz.value) claimBiz.value = business;
+    $('#mineLive').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  unlock.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(unlock);
+    const bad = ['name', 'email'].find((k) => !unlock.elements[k].checkValidity() || !String(fd.get(k)).trim());
+    if (bad) { unlock.elements[bad].focus(); unlock.elements[bad].reportValidity?.(); return; }
+    const btn = $('#mineUnlockBtn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    const res = await postEdge('/api/lead', {
+      business: MINE.business, website: MINE.website, name: fd.get('name'), email: fd.get('email'), phone: fd.get('phone'),
+      company_site: fd.get('company_site'), turnstileToken: turnstileToken(unlock), scan: MINE.scan, source: 'studio-self-serve'
+    });
+    btn.disabled = false;
+    btn.textContent = 'Send me the full checkup';
+    const first = String(fd.get('name')).split(' ')[0];
+    const done = $('#mineDone');
+    if (res.ok) {
+      $('#mineDoneTitle').textContent = `Thanks, ${first}. Your full checkup is on its way.`;
+      $('#mineDoneMsg').textContent = `Christian has your request. Your private link goes to ${fd.get('email')}, usually within one business day. Want to walk through it together? Book a time now.`;
+    } else {
+      const body = [`Please run a full checkup for ${MINE.business} (${MINE.website}).`, `${fd.get('name')} · ${fd.get('email')}${fd.get('phone') ? ' · ' + fd.get('phone') : ''}`,
+        MINE.scan ? `Quick check: ${CHECKS.filter(([k]) => MINE.scan[k] === true).length} of ${CHECKS.length} basics in place, ${MINE.scan.ttfbMs} ms server response.` : ''].filter(Boolean).join('\n\n');
+      $('#mineDoneTitle').textContent = `One last tap, ${first}.`;
+      $('#mineDoneMsg').innerHTML = `Our inbox is not connected on this page, so send this request by email: <a href="mailto:hello@pimentoworks.com?subject=${encodeURIComponent('Full checkup: ' + MINE.business)}&body=${encodeURIComponent(body)}">email the request</a>. Or book a time now.`;
+    }
+    unlock.hidden = true;
+    done.hidden = false;
+    done.focus({ preventScroll: true });
+  });
+};
+
+/* ---------------- The 2-minute version ---------------- */
+const renderQuick = () => {
+  const { r, biz, origin } = derive();
+  const m = model();
+  const items = [
+    ['What is costing you customers', sub(r.triage.broken)],
+    ['What to fix first', sub(r.triage.win)],
+    ['What it is worth (modeled)', `The 30-day Foundation Sprint (${money(S.a.sprint)} one-time) pays back in ${paybackText(m.payback).toLowerCase()}. The full plan models ${money(m.plan.contributionProfitMonthly)} a month after job costs, against a ${money(S.a.fee)} Growth fee.`]
+  ];
+  $('#quickList').innerHTML = items.map(([t, d], i) => `<li><span class="mono">0${i + 1}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('')
+    + `<li class="quick__note mono">${origin === 'Demo Data' ? `${esc(biz)} is a fictional sample. Numbers are Demo Data.` : `Observed for ${esc(biz)}. Modeled numbers use the assumptions in the plan.`}</li>`;
+};
+const setQuick = (on, scroll = true) => {
+  S.quick = on;
+  document.body.classList.toggle('is-quick', on);
+  $('#quickBtn').setAttribute('aria-pressed', String(on));
+  const heroQuick = $('#hero [data-quick]');
+  if (heroQuick) heroQuick.textContent = on ? 'See the full checkup' : 'Just the 2-minute version';
+  const u = new URL(location.href);
+  if (on) u.searchParams.set('quick', '1'); else u.searchParams.delete('quick');
+  history.replaceState(null, '', u);
+  if (on) renderQuick();
+  if (scroll) scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+};
+
+/* ---------------- Read receipts (private links only, with notice and opt-out) ---------------- */
+const TR = { on: false, sid: '', buf: {} };
+const flushTrack = (extra = []) => {
+  if (!TR.on) return;
+  const events = [...extra, ...Object.entries(TR.buf).map(([section, ms]) => ({ t: 'dwell', section, ms }))];
+  TR.buf = {};
+  if (!events.length) return;
+  const payload = JSON.stringify({ token: params.get('token'), sid: TR.sid, events });
+  const url = `${EDGE}/api/track`;
+  if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([payload], { type: 'text/plain' })))) {
+    fetch(url, { method: 'POST', body: payload, keepalive: true, credentials: 'omit', headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+  }
+};
+const initTracking = () => {
+  if (!params.get('token') || !EDGE || navigator.globalPrivacyControl) return;
+  try { if (localStorage.getItem('pw-notrack') === '1') return; } catch { /* storage blocked: still show notice */ }
+  TR.on = true;
+  TR.sid = [...crypto.getRandomValues(new Uint8Array(12))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  let acked = false;
+  try { acked = localStorage.getItem('pw-track-ack') === '1'; } catch { /* ignore */ }
+  $('#trackNote').hidden = acked;
+  $('#trackOk').addEventListener('click', () => { try { localStorage.setItem('pw-track-ack', '1'); } catch { /* ignore */ } $('#trackNote').hidden = true; });
+  $('#trackOff').addEventListener('click', () => {
+    TR.on = false;
+    try { localStorage.setItem('pw-notrack', '1'); } catch { /* ignore */ }
+    $('#trackNote').hidden = true;
+    toast('Turned off. Nothing more is sent from this page.');
+  });
+  flushTrack([{ t: 'open' }]);
+  setInterval(() => { if (TR.on && document.visibilityState === 'visible') TR.buf[S.current] = (TR.buf[S.current] || 0) + 1000; }, 1000);
+  setInterval(() => flushTrack(), 20000);
+  addEventListener('pagehide', () => flushTrack());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushTrack(); });
+};
+
 /* ---------------- Cold open ---------------- */
 const runScan = async () => {
   const scan = $('#scan');
@@ -961,6 +1223,7 @@ const wireObservers = () => {
   const io = new IntersectionObserver((ents) => ents.forEach((e) => {
     if (!e.isIntersecting) return;
     const id = e.target.id;
+    S.current = id;
     $$('#rail a').forEach((a) => a.classList.toggle('is-on', a.dataset.ch === id));
     e.target.classList.add('is-seen');
     if (id === 'replay' && !e.target.dataset.played) { e.target.dataset.played = '1'; playReplay(); }
@@ -990,6 +1253,8 @@ const renderAll = () => {
   renderKit();
   renderClaim();
   renderProof();
+  document.body.classList.toggle('is-live', Boolean(S.live));
+  if (S.quick) renderQuick();
 };
 
 const wire = () => {
@@ -1040,6 +1305,9 @@ const wire = () => {
     try { await navigator.clipboard.writeText(location.href); toast('Private link copied.'); } catch { toast(location.href); }
   });
   $('#sharePartner').addEventListener('click', shareCard);
+  $('#quickBtn').addEventListener('click', () => transition(() => setQuick(!S.quick)));
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-quick]')) transition(() => setQuick(!S.quick)); });
+  wireMine();
   wireSkyline();
   wireAsk();
   wireListen();
@@ -1073,5 +1341,7 @@ const hydrateLive = async () => {
   wire();
   initLM();
   if (await liveP) renderAll();
+  if (S.quick) setQuick(true, false);
+  initTracking();
   runScan();
 })();

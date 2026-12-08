@@ -218,7 +218,9 @@ export const AskPimentoResponseSchema = z.object({
   unknownsDisclosed: z.array(z.string()),
   routedToApproval: z.boolean().default(false),
   blockedByPolicy: z.boolean().default(false),
-  policyReason: z.string().optional()
+  policyReason: z.string().optional(),
+  /** Plain-language label for each cited id, for display next to the answer. */
+  sources: z.array(z.object({ id: z.string().min(1), label: z.string().min(1) })).optional()
 });
 export type AskPimentoResponse = z.infer<typeof AskPimentoResponseSchema>;
 
