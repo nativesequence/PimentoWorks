@@ -1920,5 +1920,28 @@
       }
     });
   }
+
+  /* ---------- Floating Frosted-Glass Header Dock (.site-header.is-scrolled) ---------- */
+  const siteHeader = $('#header');
+  if (siteHeader) {
+    let headerTick = false;
+    const syncHeader = () => {
+      headerTick = false;
+      const y = window.scrollY || 0;
+      siteHeader.classList.toggle('is-scrolled', y > 28);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(100, Math.max(0, (y / maxScroll) * 100));
+      siteHeader.style.setProperty('--scroll-pct', `${pct.toFixed(1)}%`);
+    };
+    window.addEventListener('scroll', () => {
+      if (!headerTick) {
+        headerTick = true;
+        requestAnimationFrame(syncHeader);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', syncHeader, { passive: true });
+    syncHeader();
+  }
 })();
+
 

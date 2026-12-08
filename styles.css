@@ -6515,6 +6515,130 @@ p, li { text-wrap: pretty; }
   .ax-grid { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
+/* ==========================================================================
+   2026 Frontier Floating Frosted-Glass Header Dock (.site-header)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  padding: 0;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+  transition: padding 0.36s var(--ease);
+}
+.site-header__inner {
+  position: relative;
+  overflow: hidden;
+  max-width: 100% !important;
+  padding: 0.9rem clamp(1.25rem, 4vw, 3rem) !important;
+  background: rgba(242, 232, 210, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid transparent;
+  border-bottom-color: rgba(28, 34, 25, 0.08);
+  border-radius: 0;
+  transition:
+    max-width 0.38s var(--ease),
+    padding 0.38s var(--ease),
+    border-radius 0.38s var(--ease),
+    background-color 0.35s ease,
+    box-shadow 0.38s var(--ease),
+    border-color 0.35s ease;
+}
+.site-header__inner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: var(--scroll-pct, 0%);
+  background: linear-gradient(90deg, var(--pimento), var(--gold));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+/* Scrolled Floating Frosted-Glass Dock State */
+.site-header.is-scrolled {
+  padding: 0.65rem clamp(0.75rem, 2.5vw, 1.5rem) 0;
+}
+.site-header.is-scrolled .site-header__inner {
+  max-width: min(var(--max), 100%) !important;
+  padding: 0.58rem 0.85rem 0.58rem 1.2rem !important;
+  border-radius: 999px;
+  background: rgba(250, 245, 232, 0.72);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 20px 44px -22px rgba(20, 23, 19, 0.34),
+    0 0 0 1px rgba(28, 34, 25, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88);
+}
+.site-header.is-scrolled .site-header__inner::after {
+  opacity: 0.85;
+}
+
+/* Segmented Pill Nav Rail */
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem !important;
+  padding: 0.24rem;
+  border-radius: 999px;
+  background: rgba(28, 34, 25, 0.045);
+  border: 1px solid rgba(28, 34, 25, 0.07);
+}
+.site-nav a {
+  padding: 0.42rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.site-nav a:hover {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--pimento);
+}
+.site-nav a[aria-current="page"] {
+  background: var(--white);
+  color: var(--pimento);
+  box-shadow: 0 2px 8px -4px rgba(28, 34, 25, 0.25);
+}
+
+/* Refined Right Actions */
+.site-header__book {
+  padding: 0.46rem 0.85rem !important;
+  border-radius: 999px;
+  border: 1px solid rgba(28, 34, 25, 0.14) !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+  text-decoration: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.site-header__book:hover {
+  background: var(--white) !important;
+  border-color: rgba(28, 34, 25, 0.36) !important;
+  transform: translateY(-1px);
+}
+.site-header__book::after { display: none !important; }
+
+@media (max-width: 1080px) {
+  .site-nav { display: none !important; }
+  .site-header.is-scrolled .site-header__inner {
+    border-radius: 20px;
+    padding: 0.6rem 0.9rem !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .site-header__inner { transition: none; }
+}
+
+
 
 
 
