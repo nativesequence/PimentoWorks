@@ -1614,7 +1614,14 @@
         return;
       }
 
-      const expanded = new Set();
+      const flowNodes = (w) => {
+        const cat = w.category;
+        const n1 = cat.includes('Speed') ? 'New Lead' : cat.includes('Estimate') ? 'Open Quote' : cat.includes('Review') ? 'New Review' : cat.includes('Field') ? 'Job Signal' : cat.includes('Guardrails') ? '24/7 Probe' : 'CRM Data';
+        const n2 = w.authority === 'L2_PREPARE' ? '1-Click OK' : w.authority === 'L3_EXECUTE' ? '$0 Policy' : w.authorityBadge.includes('CRM') ? 'CRM Rail' : w.authority === 'L0_OBSERVE' ? 'Watchdog' : 'L1 Triage';
+        const n3 = cat.includes('Speed') ? 'Team Alert' : cat.includes('Estimate') ? 'CRM Queue' : cat.includes('Review') ? 'GBP / CRM' : cat.includes('Field') ? 'Maps & AI' : cat.includes('Guardrails') ? 'Protected' : 'Brief';
+        return [n1, n2, n3];
+      };
+
       autoGrid.innerHTML = list.map((w) => {
         const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
         const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
@@ -1622,6 +1629,7 @@
           ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
         const picked = shortlist.has(w.id);
+        const [n1, n2, n3] = flowNodes(w);
         return `
           <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
             <div class="auto-card__top ax-card__top">
@@ -1633,6 +1641,13 @@
             </div>
             <h4>${w.title}</h4>
             <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
+            <div class="ax-flow" aria-hidden="true">
+              <span class="ax-fn ax-fn--1">${n1}</span>
+              <span class="ax-wire ax-wire--1"><i></i></span>
+              <span class="ax-fn ax-fn--2">${n2}</span>
+              <span class="ax-wire ax-wire--2"><i></i></span>
+              <span class="ax-fn ax-fn--3">${n3}</span>
+            </div>
             <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
             <div class="ax-pipe" hidden>
               <div class="ax-node">

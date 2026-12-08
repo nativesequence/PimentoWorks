@@ -6875,6 +6875,85 @@ p, li { text-wrap: pretty; }
   z-index: 1;
 }
 
+/* Hover-Animated 3-Node Workflow Signal Visualizer (.ax-flow) */
+.ax-flow {
+  margin: 0.8rem 0 0.25rem;
+  padding: 0.55rem 0.6rem;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr auto;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ax-fn {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding: 0.24rem 0.48rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  color: rgba(245, 241, 230, 0.72);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+.ax-wire {
+  position: relative;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.ax-wire i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #9fe0ad, #f4d180);
+  opacity: 0;
+}
+.ax-card:hover .ax-wire--1 i,
+.ax-card:focus-within .ax-wire--1 i {
+  opacity: 1;
+  animation: axPacket 1.6s ease-in-out infinite;
+}
+.ax-card:hover .ax-wire--2 i,
+.ax-card:focus-within .ax-wire--2 i {
+  opacity: 1;
+  animation: axPacket 1.6s ease-in-out 0.45s infinite;
+}
+.ax-card:hover .ax-fn--1,
+.ax-card:focus-within .ax-fn--1 {
+  color: #f5f1e6;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.ax-card:hover .ax-fn--2,
+.ax-card:focus-within .ax-fn--2 {
+  color: #f4d180;
+  background: rgba(244, 209, 128, 0.14);
+  border-color: rgba(244, 209, 128, 0.45);
+  box-shadow: 0 0 14px -4px rgba(244, 209, 128, 0.55);
+}
+.ax-card:hover .ax-fn--3,
+.ax-card:focus-within .ax-fn--3 {
+  color: #9fe0ad;
+  background: rgba(90, 163, 109, 0.18);
+  border-color: rgba(143, 195, 154, 0.5);
+  box-shadow: 0 0 14px -4px rgba(90, 163, 109, 0.6);
+}
+@keyframes axPacket {
+  0% { left: -45%; }
+  100% { left: 105%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-wire i { animation: none !important; opacity: 0.6; left: 0; width: 100%; }
+}
+
+
 
 
 
