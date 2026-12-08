@@ -39,14 +39,14 @@
 
       <nav class="site-nav" aria-label="Primary">
         <a href="../#how">How it works</a>
-        <a href="../studio/">Sample Studio</a>
+        <a href="../studio/">Checkup Studio</a>
         <a href="../automations/">Automations</a>
         <a href="../#pricing">Pricing</a>
         <a href="./" aria-current="page">About</a>
       </nav>
 
       <div class="site-header__actions">
-        <a class="site-header__book link-u" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Book a call</a>
+        <button type="button" class="site-header__book link-u" data-book-open aria-haspopup="dialog" aria-controls="bookDialog">Book a call</button>
         <a class="btn btn--pimento btn--sm" href="../#start">
           <span>Get my free checkup</span>
         </a>
@@ -345,6 +345,22 @@
       </div>
     </div>
   </footer>
+
+  <dialog class="book-dialog" id="bookDialog" aria-labelledby="bookDialogTitle">
+    <div class="book-dialog__head">
+      <div>
+        <p class="book-dialog__k">30-Minute Walkthrough</p>
+        <h2 class="book-dialog__title" id="bookDialogTitle">Book a call with Christian</h2>
+      </div>
+      <div class="book-dialog__tools">
+        <a class="link-u book-dialog__ext" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">Open in new tab &rarr;</a>
+        <button type="button" class="book-dialog__close" data-book-close aria-label="Close booking calendar">&times;</button>
+      </div>
+    </div>
+    <div class="book-dialog__frame">
+      <iframe id="bookIframe" title="Book 30 minutes with Christian Gregory" data-src="https://calendar.app.google/8i3FsRTyvRMFNKi76" loading="lazy"></iframe>
+    </div>
+  </dialog>
 
   <script src="../app.js" defer></script>
 </body>

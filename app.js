@@ -95,6 +95,39 @@
     $$('a[href^="#"]', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   }
 
+  /* ---------- Embedded Book-a-Call Calendar Dropdown ---------- */
+  const bookDialog = $('#bookDialog');
+  const bookIframe = $('#bookIframe');
+  if (bookDialog && bookIframe) {
+    const openBookDialog = () => {
+      if (!bookIframe.getAttribute('src') && bookIframe.dataset.src) {
+        bookIframe.setAttribute('src', bookIframe.dataset.src);
+      }
+      if (!bookDialog.open) bookDialog.showModal();
+    };
+    const closeBookDialog = () => {
+      if (bookDialog.open) bookDialog.close();
+    };
+    $$('[data-book-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openBookDialog();
+      });
+    });
+    $$('a[href^="https://calendar.app.google/"]').forEach((link) => {
+      if (link.closest('#bookDialog')) return;
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        openBookDialog();
+      });
+    });
+    $$('[data-book-close]', bookDialog).forEach((btn) => btn.addEventListener('click', closeBookDialog));
+    bookDialog.addEventListener('click', (e) => {
+      if (e.target === bookDialog) closeBookDialog();
+    });
+  }
+
   /* ---------- Scroll Reveals (About & Subpages) ---------- */
   const rises = $$('.rise');
   if (rises.length) {
