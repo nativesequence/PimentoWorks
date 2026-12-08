@@ -3157,7 +3157,7 @@ p, li { text-wrap: pretty; }
 .roi-footnote { margin-top: 0.85rem; font-size: 0.76rem; color: rgba(245, 241, 230, 0.62); }
 
 /* 7. Outcomes + Growth Room Preview */
-.outcomes-sec { padding: var(--section) 0; }
+.outcomes-sec { padding: var(--section) 0; border-top: 1px solid var(--line); }
 .outcomes-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; margin-top: 2.25rem; }
 .outcome-card {
   background: var(--paper-soft); border: 1px solid var(--line); border-radius: 20px;
