@@ -269,23 +269,32 @@
     };
     renderRadar();
 
-    // Privacy-safe Cloudflare edge city localization (zero browser popup, keeps Demo Data label)
-    if (EDGE_API) {
-      fetch(`${EDGE_API}/api/geo`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((geo) => {
-          if (!geo || !geo.city || geo.city.toLowerCase() === 'decatur') return;
-          activeCity = geo.city;
-          const locLabel = geo.region ? `${geo.city}, ${geo.region}` : geo.city;
-          const bizLocEl = $('#radarBizLoc');
-          const aiPromptEl = $('#radarAiPrompt');
-          if (bizLocEl) bizLocEl.textContent = `Sample HVAC Shop · ${locLabel}`;
-          if (aiPromptEl) aiPromptEl.textContent = `\u201CBest emergency AC repair near ${geo.city}?\u201D`;
-          gridPlaces = buildLocalPlaces(geo.city);
-          renderRadar();
-        })
-        .catch(() => { /* silently keep Decatur, GA fixture */ });
-    }
+    // Privacy-safe edge city localization (zero browser popup, keeps Demo Data label)
+    const applyGeo = (geo) => {
+      if (!geo || !geo.city || String(geo.city).toLowerCase() === 'decatur') return false;
+      activeCity = String(geo.city);
+      const region = geo.region ? String(geo.region) : '';
+      const locLabel = region ? `${activeCity}, ${region}` : activeCity;
+      const bizLocEl = $('#radarBizLoc');
+      const aiPromptEl = $('#radarAiPrompt');
+      if (bizLocEl) bizLocEl.textContent = `Sample HVAC Shop \u00B7 ${locLabel}`;
+      if (aiPromptEl) aiPromptEl.textContent = `\u201CBest emergency AC repair near ${activeCity}?\u201D`;
+      gridPlaces = buildLocalPlaces(activeCity);
+      renderRadar();
+      return true;
+    };
+    const geoPromise = EDGE_API
+      ? fetch(`${EDGE_API}/api/geo`).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+      : Promise.resolve(null);
+    geoPromise
+      .then((geo) => {
+        if (applyGeo(geo)) return;
+        return fetch('https://get.geojs.io/v1/ip/geo.json')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((fb) => applyGeo(fb))
+          .catch(() => {});
+      })
+      .catch(() => { /* silently keep Decatur, GA fixture */ });
 
     // 3-lens switcher (Map Radar / AI Search / Mobile Speed)
     const lenses = $$('[data-lens]', heroRadarCard);
