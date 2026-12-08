@@ -9,7 +9,7 @@ async function body<T = Record<string, unknown>>(r: Response): Promise<T> {
 }
 
 async function researchedProspect(h: ReturnType<typeof makeHarness>, extra: Record<string, string> = {}) {
-  const csv = `company,website,email,first name,category,city,offer\nAcme Robotics,acme.example,dana@acme.example,Dana,warehouse robotics,Atlanta,ai-search\n`;
+  const csv = `company,website,email,first name,category,city,offer\nAcme Robotics,acme.example,dana@acme.example,Dana,warehouse robotics,Atlanta,ai-answers\n`;
   const imp = await body<{ created: number; ids: string[]; queued: number }>(await h.req('/api/prospects', { method: 'POST', body: JSON.stringify({ csv, research: true, ...extra }) }));
   assert.equal(imp.created, 1);
   assert.equal(imp.queued, 1);
@@ -26,7 +26,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
     await h.req(`/api/prospects/${pid}/draft`),
   );
   assert.equal(draft.content.generatedBy, 'claude');
-  assert.equal(draft.nextId, 'NS-001');
+  assert.equal(draft.nextId, 'PW-001');
   const claude = draft.content.engines.find((e) => e.engine === 'claude')!;
   assert.equal(claude.status, 'ok');
   assert.equal(claude.citesDomain, false);
@@ -44,7 +44,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
     await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid }) }),
   );
   const s = pub.specimen;
-  assert.equal(s.id, 'NS-001');
+  assert.equal(s.id, 'PW-001');
   assert.ok(s.roomUrl.startsWith('https://for.test/acme-robotics-'));
   const dup = await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid }) });
   assert.equal(dup.status, 409, 'second live room for same contact is refused');
@@ -66,7 +66,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(dl.headers.get('content-type'), 'application/ld+json; charset=utf-8');
   JSON.parse(await dl.text());
   const md = await (await h.room(`/${s.slug}/brief.md`)).text();
-  assert.match(md, /# AI Search Readout: Acme Robotics/);
+  assert.match(md, /# Private AI Answer Check: Acme Robotics/);
   assert.match(md, /Not probed: no ChatGPT API key configured/);
   let detail = await body<{ specimen: { views: number; humanReads: number; copies: number; downloadsJson: number; downloadsMd: number } }>(await h.req(`/api/specimens/${s.id}`));
   assert.deepEqual([detail.specimen.views, detail.specimen.humanReads, detail.specimen.copies, detail.specimen.downloadsJson, detail.specimen.downloadsMd], [1, 1, 1, 1, 1]);
@@ -82,8 +82,8 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(t1.status, 200, await t1.clone().text());
   assert.equal(h.sent.length, 1);
   const raw1 = h.sent[0].raw;
-  assert.match(raw1, /^X-Outreach-Specimen: NS-001$/m);
-  assert.match(raw1, /^List-Unsubscribe: <https:\/\/for\.test\/u\/NS-001\./m);
+  assert.match(raw1, /^X-Outreach-Specimen: PW-001$/m);
+  assert.match(raw1, /^List-Unsubscribe: <https:\/\/for\.test\/u\/PW-001\./m);
   assert.equal(h.sent[0].threadId, undefined);
 
   // Queue: Touch 02 due two business days later (Thu), warm signal right now
@@ -145,7 +145,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   // CSV export
   const csv = await (await h.req('/api/export.csv')).text();
   assert.match(csv.split('\r\n')[0], /^specimen_id,company/);
-  assert.match(csv, /NS-001,Acme Robotics/);
+  assert.match(csv, /PW-001,Acme Robotics/);
 });
 
 test('DNC is enforced at publish and send, reply 03 suppresses, expiry returns 410 with late-hit tracking', async () => {

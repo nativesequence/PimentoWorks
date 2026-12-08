@@ -11,34 +11,12 @@ export const DEFAULT_MODELS = {
 export function defaultBrands(env: AppEnv): Brand[] {
   return [
     {
-      id: 'native-sequence',
-      name: 'Native Sequence',
-      idPrefix: 'NS',
-      senderName: env.SENDER_NAME || 'Christian Gregory',
-      senderEmail: '',
-      signature: 'Christian Gregory\nNative Sequence, Atlanta GA',
-      address: 'Native Sequence, Atlanta, GA',
-      website: 'https://nativesequence.com',
-      bookingUrl: '',
-      palette: {
-        paper: '#f3eee4',
-        ink: '#16150f',
-        accent: '#6b5cf6',
-        accent2: '#17a8bb',
-        accent3: '#e8a33d',
-        night: '#0e1013',
-        nightInk: '#ebe5d8',
-      },
-      voice:
-        'Calm, exact, senior. Short sentences. Lead with one specific observation about their company, never flattery. No hype words (revolutionary, game-changing, unlock, leverage, synergy). No em dashes or en dashes. Never promise rankings or mentions in AI answers.',
-    },
-    {
       id: 'pimento-works',
       name: 'Pimento Works',
       idPrefix: 'PW',
       senderName: env.SENDER_NAME || 'Christian Gregory',
       senderEmail: '',
-      signature: 'Christian Gregory\nPimento Works, Georgia',
+      signature: 'Christian Gregory\nPimento Works, Atlanta GA',
       address: 'Pimento Works, Atlanta, GA',
       website: 'https://pimentoworks.com',
       bookingUrl: '',
@@ -52,57 +30,68 @@ export function defaultBrands(env: AppEnv): Brand[] {
         nightInk: '#f2e8d2',
       },
       voice:
-        'Warm, plain-spoken, local. Talk like a neighbor who knows the trade. One concrete thing we saw, one thing they can fix this week. No jargon, no hype, no em dashes or en dashes. Never promise map rankings, never describe automated texting, call answering or reactivation bots.',
+        'Warm, plain-spoken, local. Talk like a neighbor who knows the trade. One concrete thing we saw, one thing they can fix this week. No jargon, no hype, no em dashes or en dashes. Never promise map or AI rankings. Never describe AI call answering, missed-call text-back, automated quote follow-up texts, reactivation blasts or any other bot that talks to their customers. If price comes up, ad spend is always separate and paid straight to the ad platforms with zero markup.',
     },
   ];
 }
 
+/** Retired brand ids. Saved settings that still carry them are cleaned on load. */
+const RETIRED_BRANDS = new Set(['native-sequence']);
+
+// Every outreach offer is a door into the same place: the Free Checkup Studio (6 pillars, reviewed live
+// with the founder, no obligation). The room shows only what this Studio can observe from outside
+// (Pillar 2 site basics and Pillar 5 AI answers); the boundaries say so plainly.
+const CHECKUP_NEXT =
+  'The full Free Checkup Studio covers all six pillars, including the Google Maps grid, reviews and listings, and is reviewed live with the founder. Free, no obligation.';
+
 export const DEFAULT_OFFERS: Offer[] = [
   {
-    id: 'ai-search',
-    brand: 'native-sequence',
-    name: 'AI Search Readout',
-    short: 'GEO / AEO / modern SEO',
-    promise: 'How ChatGPT, Perplexity, Gemini and Claude describe the company today, and the structured-data patch that makes the company easier to describe accurately.',
-    roomTitle: 'AI Search Readout',
-    deliverables: ['4-engine readout with sources', 'AI crawler access audit', 'Schema.org @graph JSON-LD patch', 'Markdown brief'],
-    boundaries:
-      'No one can guarantee placement or mentions inside AI answers. This readout covers the engineering levers a team controls: crawl access, entity clarity, structured data and citable third-party sources.',
-    probeFocus: 'how AI assistants identify, describe and cite the company, and whether answers are accurate',
-  },
-  {
-    id: 'one-room',
-    brand: 'native-sequence',
-    name: 'One Room, Not Four Vendors',
-    short: 'Brand + web + growth',
-    promise: 'Where brand, flagship site and discovery are pulling in different directions, and the smallest set of moves that puts them back in one room.',
-    roomTitle: 'Structural Brand Brief',
-    deliverables: ['Positioning consistency check', 'Flagship site craft notes', 'Discovery alignment fixes', 'Markdown brief'],
-    boundaries: 'This is an outside-in read from public signals only. It does not replace a working session with the team that owns the brand.',
-    probeFocus: 'how consistently the company is positioned across its own site and how assistants summarize it',
-  },
-  {
-    id: 'applied-ai',
-    brand: 'native-sequence',
-    name: 'Applied AI & Sequence Labs',
-    short: 'Prototypes + governed agents',
-    promise: 'One workflow where a governed AI agent or an MCP knowledge surface would remove real work, with a feasibility read and a prototype outline.',
-    roomTitle: 'Applied AI Feasibility Brief',
-    deliverables: ['Candidate workflow and feasibility read', 'MCP knowledge surface sketch', 'Guardrails and human approval points', 'Markdown brief'],
-    boundaries: 'Feasibility notes are based on public information. Nothing here touches company systems; every agent design keeps a human approval step.',
-    probeFocus: 'what the company does, its products, and where public information shows repeatable knowledge work',
-  },
-  {
-    id: 'market-checkup',
+    id: 'checkup',
     brand: 'pimento-works',
-    name: 'Private Market Checkup',
-    short: 'Local maps + AI answers + site basics',
-    promise: 'What a nearby customer sees when they search for the trade, what AI assistants say about the business, and the three fixes worth doing first.',
-    roomTitle: 'Private Market Checkup',
-    deliverables: ['AI answer readout with sources', 'Site basics and crawl access', 'LocalBusiness JSON-LD patch', 'Take-home fix list'],
-    boundaries:
-      'No one can guarantee map or AI rankings. Everything here is from public pages and live AI answers on the date shown. Fixes only touch things the business controls.',
-    probeFocus: 'whether AI assistants recommend the business for its trade in its city, and whether facts like services, area and hours are right',
+    name: 'Free Checkup Studio',
+    short: '6-pillar local growth checkup',
+    promise:
+      'What a nearby customer sees when they look for the trade: whether AI assistants recommend the business, whether the site answers on a phone, and the three fixes worth doing first.',
+    roomTitle: 'Private Checkup',
+    deliverables: ['AI answer readout with sources', 'Site basics: speed, tap-to-call, crawl access', 'LocalBusiness JSON-LD patch', 'Take-home fix list'],
+    boundaries: `No one can guarantee map or AI rankings. Everything here comes from public pages and live AI answers on the date shown, and the fixes only touch things the business owns. ${CHECKUP_NEXT}`,
+    probeFocus: 'whether AI assistants recommend the business for its trade in its city, and whether facts like services, service area, phone and hours are right',
+  },
+  {
+    id: 'ai-answers',
+    brand: 'pimento-works',
+    name: 'AI Answer Check',
+    short: 'Pillar 5: AI search visibility',
+    promise:
+      'Whether ChatGPT, Perplexity, Gemini and Claude name the business when a nearby customer asks for the trade, whether what they say is right, and the schema patch that makes it easier to describe accurately.',
+    roomTitle: 'Private AI Answer Check',
+    deliverables: ['4-assistant answer readout with sources', 'AI crawler access check', 'LocalBusiness and Service JSON-LD patch', 'Take-home fix list'],
+    boundaries: `No one can guarantee placement or mentions inside AI answers. This check covers the levers the business controls: crawler access, clear business facts, structured data and the listings assistants cite. ${CHECKUP_NEXT}`,
+    probeFocus: 'which local providers AI assistants recommend for the trade in the city, whether this business is named, and which sources they cite',
+  },
+  {
+    id: 'lead-leaks',
+    brand: 'pimento-works',
+    name: 'Website Lead Leak Check',
+    short: 'Pillar 2: conversion UX, speed, tracking',
+    promise:
+      'What a customer on a phone runs into on the site: how fast it answers, whether calling is one tap, what the first screen says, and the basics Google and AI assistants read, with the leaks worth closing first.',
+    roomTitle: 'Private Lead Leak Check',
+    deliverables: ['Mobile response and tap-to-call read', 'Crawl, sitemap and schema basics', 'AI answer readout with sources', 'Take-home fix list'],
+    boundaries: `This is a passive outside-in read of public pages. Nothing was submitted, booked or called. Conversion tracking, call attribution and form checks need access the business grants, and are part of the full checkup. ${CHECKUP_NEXT}`,
+    probeFocus: 'whether AI assistants have the right phone number, hours, services and service area for the business, and where those facts come from',
+  },
+  {
+    id: 'one-partner',
+    brand: 'pimento-works',
+    name: 'One Partner, Not Five Vendors',
+    short: 'Foundation Sprint, then Growth',
+    promise:
+      'Where the SEO shop, ads agency, web host and review tool leave gaps between them, as seen from outside, and what one accountable partner would fix first in a 30-day Foundation Sprint.',
+    roomTitle: 'Private Growth Checkup',
+    deliverables: ['Outside-in read of site, schema and AI answers', 'Where public facts disagree', 'First 30 days, in order', 'Take-home fix list'],
+    boundaries: `This is an outside-in read from public signals only, not a review of any vendor's work. Clients own their domain, site, Business Profile, analytics and ad accounts from day one, and ad spend is paid straight to the platforms with zero markup. ${CHECKUP_NEXT}`,
+    probeFocus: 'how consistently assistants and the site describe the business, its services and service area, and where the facts disagree',
   },
 ];
 
@@ -134,13 +123,16 @@ export function loadSettings(db: Db, env: AppEnv): Settings {
   const base = defaultSettings(env);
   const saved = getMeta<Partial<Settings>>(db, 'settings');
   if (!saved) return base;
+  const brands = (saved.brands ?? []).filter((b) => !RETIRED_BRANDS.has(b.id));
+  const brandIds = new Set((brands.length ? brands : base.brands).map((b) => b.id));
+  const offers = (saved.offers ?? []).filter((o) => brandIds.has(o.brand));
   return {
     ...base,
     ...saved,
     enginesEnabled: { ...base.enginesEnabled, ...(saved.enginesEnabled ?? {}) },
     models: { ...base.models, ...(saved.models ?? {}) },
-    brands: saved.brands?.length ? saved.brands : base.brands,
-    offers: saved.offers?.length ? saved.offers : base.offers,
+    brands: brands.length ? brands : base.brands,
+    offers: offers.length ? offers : base.offers,
   };
 }
 

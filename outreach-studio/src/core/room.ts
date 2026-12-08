@@ -170,7 +170,7 @@ ${c.nextFixes.length ? `<div class="fixes">${c.nextFixes.map((f) => fixBlock(f, 
 <div class="two"><div>
 <p>Found on the site today: ${scan?.jsonLdTypes.length ? scan.jsonLdTypes.map((t) => `<span class="chip">${e(t)}</span>`).join(' ') : '<span class="chip bad">none</span>'}</p>
 ${scan?.jsonLdErrors ? `<p>${scan.jsonLdErrors} block(s) failed to parse.</p>` : ''}
-<p class="lede">The patch on the right is a single Schema.org <span class="mono">@graph</span> that ties the organization, the website and its services to stable ids. Paste it into the site <span class="mono">&lt;head&gt;</span> as one <span class="mono">application/ld+json</span> script and validate it.</p>
+<p class="lede">The patch on the right is a single Schema.org <span class="mono">@graph</span> that ties the business, the website, its services and service area to stable ids. Paste it into the site <span class="mono">&lt;head&gt;</span> as one <span class="mono">application/ld+json</span> script and validate it.</p>
 <div class="btns"><button class="btn primary" type="button" data-copy>Copy JSON-LD</button><a class="btn" href="${e(v.roomUrl)}/patch.jsonld" download>Download .jsonld</a></div>
 </div>
 <pre class="mono" id="jsonld" tabindex="0" aria-label="JSON-LD patch">${e(c.jsonLd)}</pre></div></section>

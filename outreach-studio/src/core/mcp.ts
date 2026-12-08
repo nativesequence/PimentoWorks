@@ -39,7 +39,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_specimen',
-    description: 'Full detail for one Specimen (by id like NS-042 or slug): readout, copy, timeline.',
+    description: 'Full detail for one Specimen (by id like PW-042 or slug): readout, copy, timeline.',
     inputSchema: obj({ id: { type: 'string' } }, ['id']),
     annotations: { readOnlyHint: true },
     run: async (app, a) => {

@@ -23,8 +23,9 @@ interface Co {
   first?: string;
   category: string;
   city: string;
-  brand: 'native-sequence' | 'pimento-works';
+  brand: 'pimento-works';
   offer: string;
+  noTel?: boolean;
   desc: string;
   services: string[];
   audience: string;
@@ -41,48 +42,49 @@ interface Co {
 
 const COS: Co[] = [
   {
-    company: 'Larkspur Analytics',
-    domain: 'larkspur-analytics.example',
-    email: 'maya@larkspur-analytics.example',
+    company: 'Larkspur Lawn & Hardscape',
+    domain: 'larkspurlawn.example',
+    email: 'maya@larkspurlawn.example',
     first: 'Maya',
-    category: 'B2B revenue analytics software',
+    category: 'landscaping and hardscape',
     city: 'Atlanta, GA',
-    brand: 'native-sequence',
-    offer: 'ai-search',
-    desc: 'Larkspur builds revenue analytics for B2B finance teams, with forecasting that reads straight from the CRM.',
-    services: ['Revenue forecasting', 'Pipeline analytics', 'Board reporting'],
-    audience: 'CFOs and RevOps leads at 50 to 500 person SaaS companies',
+    brand: 'pimento-works',
+    offer: 'ai-answers',
+    desc: 'Larkspur designs and builds patios, retaining walls and low-water landscapes across intown Atlanta.',
+    services: ['Patios and walkways', 'Retaining walls', 'Landscape design'],
+    audience: 'Homeowners in Virginia-Highland, Morningside and Candler Park',
     jsonLd: false,
     blocked: ['GPTBot', 'OAI-SearchBot', 'ClaudeBot'],
     llms: false,
-    alts: 'Clari, Gong Forecast and BoostUp',
+    alts: 'two larger landscape companies',
     cites: { perplexity: true },
     named: false,
-    headline: 'Three of four assistants describe Larkspur from a 2024 funding post, and its robots.txt blocks the crawlers that would read the current site.',
-    fix: { title: 'Unblock OAI-SearchBot and ClaudeBot', why: 'Search assistants can only cite pages their crawler is allowed to read. Training crawlers can stay blocked.', steps: ['Allow OAI-SearchBot, ClaudeBot and PerplexityBot in robots.txt', 'Keep GPTBot blocked if you prefer to opt out of training', 'Re-run the check in a week'] },
-    fit: [86, ['Clear crawler block on search bots', 'Category answers name three competitors, not Larkspur', 'Hiring two RevOps roles']],
+    headline: 'Three of four assistants describe Larkspur from a 2023 directory listing, and its robots.txt blocks the crawlers that would read the current site.',
+    fix: { title: 'Unblock OAI-SearchBot and ClaudeBot', why: 'Assistants can only cite pages their search crawler is allowed to read. A security plugin added the block; training crawlers can stay blocked.', steps: ['Allow OAI-SearchBot, ClaudeBot and PerplexityBot in robots.txt', 'Keep GPTBot blocked if you prefer to opt out of training', 'Re-run the check in a week'] },
+    fit: [86, ['Clear crawler block on search bots', 'Category answers name two competitors, not Larkspur', 'Spring patio season is when people ask']],
   },
   {
-    company: 'Cobalt Freight Software',
-    domain: 'cobaltfreight.example',
-    email: 'dev@cobaltfreight.example',
+    company: 'Cobalt Electric Co',
+    domain: 'cobaltelectric.example',
+    email: 'dev@cobaltelectric.example',
     first: 'Dev',
-    category: 'freight brokerage TMS software',
-    city: 'Chattanooga, TN',
-    brand: 'native-sequence',
-    offer: 'ai-search',
-    desc: 'Cobalt makes a transportation management system for small freight brokerages.',
-    services: ['Load board', 'Carrier onboarding', 'Broker TMS'],
-    audience: 'Freight brokerages with 5 to 60 agents',
+    category: 'residential electrician',
+    city: 'Kennesaw, GA',
+    brand: 'pimento-works',
+    offer: 'lead-leaks',
+    noTel: true,
+    desc: 'Cobalt Electric handles panel upgrades, EV charger installs and repairs for homes in Cobb County.',
+    services: ['Panel upgrades', 'EV charger installation', 'Electrical repair'],
+    audience: 'Homeowners in Kennesaw, Acworth and Marietta',
     jsonLd: true,
     blocked: [],
     llms: false,
-    alts: 'Rose Rocket, Tai TMS and Aljex',
+    alts: 'two franchise electricians',
     cites: { chatgpt: true, gemini: true },
     named: true,
-    headline: 'Gemini and ChatGPT cite cobaltfreight.example directly, but every assistant lists Cobalt as an enterprise tool and misses the small-broker focus.',
-    fix: { title: 'Name the audience in the Organization entity', why: 'Assistants repeat the audience they can read. The current JSON-LD says what Cobalt is, not who it is for.', steps: ['Add audience and knowsAbout to the Organization node', 'Add a Service node for each plan', 'Mirror the same line in the homepage hero'] },
-    fit: [78, ['Cited already, framing is off', 'Strong structured data base to build on']],
+    headline: 'Gemini and ChatGPT name Cobalt for electricians in Kennesaw, but the site has no tap-to-call link and the phone number is an image.',
+    fix: { title: 'Make calling one tap', why: 'The people assistants send over are on phones. A number they cannot tap is a call that goes to the next name on the list.', steps: ['Replace the phone image with a tel: link in the header', 'Repeat it above the fold on the EV charger page', 'Use the same number as the Google Business Profile'] },
+    fit: [78, ['Already named, the site loses the call', 'One-day fix with a visible payoff']],
   },
   {
     company: 'Northside HVAC',
@@ -92,7 +94,7 @@ const COS: Co[] = [
     category: 'HVAC repair',
     city: 'Decatur, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'checkup',
     desc: 'Northside HVAC is a family-run heating and cooling repair company serving Decatur and east Atlanta.',
     services: ['AC repair', 'Furnace repair', 'Maintenance plans'],
     audience: 'Homeowners in Decatur, Avondale Estates and Kirkwood',
@@ -114,7 +116,7 @@ const COS: Co[] = [
     category: 'family dentist',
     city: 'Marietta, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'ai-answers',
     desc: 'Brightwater Dental is a family and cosmetic dental practice in Marietta.',
     services: ['Family dentistry', 'Invisalign', 'Same-day crowns'],
     audience: 'Families in east Cobb County',
@@ -129,26 +131,26 @@ const COS: Co[] = [
     fit: [72, ['One-line fix with visible payoff', 'Already named by two assistants']],
   },
   {
-    company: 'Halden & Pike Architects',
+    company: 'Halden & Pike Kitchen',
     domain: 'haldenpike.example',
-    email: 'studio@haldenpike.example',
+    email: 'sofia@haldenpike.example',
     first: 'Sofia',
-    category: 'adaptive reuse architecture firm',
-    city: 'Birmingham, AL',
-    brand: 'native-sequence',
-    offer: 'one-room',
-    desc: 'Halden & Pike is an architecture studio focused on adaptive reuse of industrial buildings.',
-    services: ['Adaptive reuse', 'Historic tax credit projects', 'Master planning'],
-    audience: 'Developers and cities with mill and warehouse stock',
+    category: 'restaurant',
+    city: 'Macon, GA',
+    brand: 'pimento-works',
+    offer: 'one-partner',
+    desc: 'Halden & Pike is a wood-fired Southern kitchen in downtown Macon with a private dining room.',
+    services: ['Dinner service', 'Private dining', 'Catering'],
+    audience: 'Diners and event planners in Macon',
     jsonLd: false,
     blocked: [],
     llms: false,
-    alts: 'two national firms',
+    alts: 'two downtown restaurants',
     cites: { claude: true },
     named: false,
-    headline: 'Claude cites Halden & Pike for adaptive reuse, the other three describe it as a general residential architect.',
-    fix: { title: 'Lead every page with adaptive reuse', why: 'The site title and first paragraph say architecture and interiors, which is what three assistants repeat.', steps: ['Rewrite the title and meta description', 'Add a project list with building type and year', 'Ship the Organization patch'] },
-    fit: [69, ['Clear positioning gap', 'Small team, quick decisions']],
+    headline: 'Claude lists Halden & Pike for private dining in Macon, the other three give old hours and no catering, and the site and listings disagree on both.',
+    fix: { title: 'Put one set of hours and services everywhere', why: 'The site, the Business Profile and two directories each show different hours, so assistants pick one at random.', steps: ['Pick the true hours and services list', 'Update the site, Business Profile, Yelp and Apple Business Connect the same day', 'Ship the Restaurant JSON-LD with openingHours'] },
+    fit: [69, ['Facts disagree across four places', 'Owner runs marketing between services']],
   },
   {
     company: 'Fernbank Roofing Co',
@@ -158,7 +160,7 @@ const COS: Co[] = [
     category: 'roof replacement',
     city: 'Atlanta, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'checkup',
     desc: 'Fernbank Roofing replaces and repairs residential roofs across intown Atlanta.',
     services: ['Roof replacement', 'Storm damage repair', 'Gutters'],
     audience: 'Homeowners inside the Perimeter',
@@ -173,26 +175,26 @@ const COS: Co[] = [
     fit: [84, ['Name collision is fixable in a day', 'Storm season starts in March']],
   },
   {
-    company: 'Meridian Legal Ops',
-    domain: 'meridianlegalops.example',
-    email: 'grant@meridianlegalops.example',
+    company: 'Meridian Garage Door Co',
+    domain: 'meridiangaragedoor.example',
+    email: 'grant@meridiangaragedoor.example',
     first: 'Grant',
-    category: 'legal operations consulting',
-    city: 'Nashville, TN',
-    brand: 'native-sequence',
-    offer: 'applied-ai',
-    desc: 'Meridian helps in-house legal teams set up intake, matter management and spend tracking.',
-    services: ['Legal intake design', 'Matter management rollout', 'Outside counsel spend'],
-    audience: 'General counsel at mid-size companies',
+    category: 'garage door repair',
+    city: 'Smyrna, GA',
+    brand: 'pimento-works',
+    offer: 'lead-leaks',
+    desc: 'Meridian repairs and installs residential garage doors and openers in Smyrna and Vinings.',
+    services: ['Spring replacement', 'Opener repair', 'New garage doors'],
+    audience: 'Homeowners in Smyrna, Vinings and Mableton',
     jsonLd: false,
     blocked: [],
     llms: true,
-    alts: 'two Big Four practices',
+    alts: 'two national franchises',
     cites: { perplexity: true, claude: true },
     named: true,
-    headline: 'Meridian is cited by Perplexity and Claude and named in the category answer, a good base for an applied AI intake pilot.',
-    fix: { title: 'Pilot an AI intake triage on one request type', why: 'Their own content already lays out the intake taxonomy an assistant would need.', steps: ['Pick NDAs as the first request type', 'Draft the triage rules with the team', 'Review every routed request for two weeks'] },
-    fit: [61, ['Visible in answers already', 'Offer fit is less direct']],
+    headline: 'Meridian is named by Perplexity and Claude for garage door repair in Smyrna, but ChatGPT and Gemini read an old phone number from a 2021 directory listing.',
+    fix: { title: 'Put one phone number everywhere', why: 'A broken spring is an urgent call. An old number in an AI answer is a call that never reaches Meridian.', steps: ['Fix the number on the two old directory listings', 'Ship the LocalBusiness JSON-LD with the current telephone', 'Match the Google Business Profile exactly'] },
+    fit: [61, ['Visible in answers already', 'Owner says the site is handled by a nephew']],
   },
   {
     company: 'Summit Ridge Plumbing',
@@ -202,7 +204,7 @@ const COS: Co[] = [
     category: 'emergency plumber',
     city: 'Roswell, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'checkup',
     desc: 'Summit Ridge is a 24-hour residential plumbing company in Roswell and Alpharetta.',
     services: ['Emergency plumbing', 'Water heaters', 'Drain cleaning'],
     audience: 'Homeowners in north Fulton County',
@@ -222,7 +224,7 @@ const COS: Co[] = [
     category: 'wholesale bakery',
     city: 'Athens, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'checkup',
     desc: '',
     services: [],
     audience: '',
@@ -243,7 +245,7 @@ const COS: Co[] = [
     category: 'pediatric physical therapy',
     city: 'Savannah, GA',
     brand: 'pimento-works',
-    offer: 'market-checkup',
+    offer: 'checkup',
     desc: '',
     services: [],
     audience: '',
@@ -263,7 +265,7 @@ const byText = (s: string) => COS.find((c) => s.includes(c.company) || s.include
 
 function siteHtml(c: Co): string {
   const ld = c.jsonLd ? `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${c.company}","url":"https://${c.domain}/"}</script>` : '';
-  return `<!doctype html><html lang="en"><head><title>${c.company} | ${c.services[0] ?? c.category}</title><meta name="description" content="${c.desc}"><link rel="canonical" href="https://${c.domain}/">${ld}</head><body><h1>${c.services[0] ?? c.company}</h1><a href="https://www.linkedin.com/company/${c.domain.split('.')[0]}">LinkedIn</a><a href="tel:+15555550142">Call</a><p>${(c.desc + ' ').repeat(30)}</p></body></html>`;
+  return `<!doctype html><html lang="en"><head><title>${c.company} | ${c.services[0] ?? c.category}</title><meta name="description" content="${c.desc}"><link rel="canonical" href="https://${c.domain}/">${ld}</head><body><h1>${c.services[0] ?? c.company}</h1><a href="https://www.linkedin.com/company/${c.domain.split('.')[0]}">LinkedIn</a>${c.noTel ? '<img src="/phone.png" alt="Call us">' : '<a href="tel:+15555550142">Call</a>'}<p>${(c.desc + ' ').repeat(30)}</p></body></html>`;
 }
 
 function robots(c: Co): string {
@@ -360,7 +362,7 @@ const fetchMock = async (input: string | URL | Request, init?: RequestInit): Pro
       return json({ ...base, stop_reason: 'end_turn', content: [{ type: 'text', text, citations: cites(c, 'claude').map((x) => ({ type: 'web_search_result_location', url: x.url, title: x.title, cited_text: 'x', encrypted_index: 'e' })) }] });
     }
     if (String(b.system ?? '').startsWith('Classify')) {
-      const cmd: Record<string, number> = { 'Larkspur Analytics': 0, 'Fernbank Roofing Co': 1, 'Meridian Legal Ops': 2 };
+      const cmd: Record<string, number> = { 'Larkspur Lawn & Hardscape': 0, 'Fernbank Roofing Co': 1, 'Meridian Garage Door Co': 2 };
       const t = TRIAGE[cmd[c.company] ?? 0];
       return json({ ...base, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(t[1]) }] });
     }
@@ -521,7 +523,7 @@ await visit(sid.Larkspur.slug, 'Atlanta', { engaged: 92, copy: true, download: t
 clock.t = D(3, 18);
 reply(sid.Fernbank.thread!, 'Luis Ortega <luis@fernbankroofing.example>', '02\n\nThe Ohio mix-up explains a lot of odd calls. Thursday works.\n\nOn Wed, Dec 2 wrote:\n> 01  Send the raw brief');
 await sync(D(3, 18, 5));
-reply(sid.Meridian.thread!, 'Grant Hale <grant@meridianlegalops.example>', '03\n\nThanks, not for us right now.');
+reply(sid.Meridian.thread!, 'Grant Hale <grant@meridiangaragedoor.example>', '03\n\nThanks, not for us right now.');
 await sync(D(4, 16));
 await importAndResearch('Cobalt', D(7, 13));
 await publish('Cobalt', D(7, 13, 25));
@@ -535,14 +537,14 @@ await send('Northside', 1, D(7, 15, 3));
 clock.t = D(7, 22, 15);
 await visit(sid.Northside.slug, 'Decatur', { engaged: 81, copy: true, dwell: 260_000 });
 clock.t = D(7, 23);
-reply(sid.Larkspur.thread!, 'Maya Chen <maya@larkspur-analytics.example>', '01\n\nSend it over, our web person can ship the robots change this week.\n\nOn Thu, Dec 3 wrote:\n> 03  Archive now');
+reply(sid.Larkspur.thread!, 'Maya Chen <maya@larkspurlawn.example>', '01\n\nSend it over, our web person can ship the robots change this week.\n\nOn Thu, Dec 3 wrote:\n> 03  Archive now');
 await sync(D(7, 23, 5));
 await importAndResearch('Summit', D(8, 13, 10));
 await importAndResearch('Tidewater', D(8, 13, 30), false);
 await importAndResearch('Quarry', D(8, 13, 32), false);
 await publish('Brightwater', D(8, 14, 5));
 clock.t = D(8, 14, 20);
-await visit(sid.Cobalt.slug, 'Chattanooga', { engaged: 66, dwell: 150_000 });
+await visit(sid.Cobalt.slug, 'Kennesaw', { engaged: 66, dwell: 150_000 });
 clock.t = D(8, 14, 35);
 await visit(sid.Halden.slug, 'Birmingham'); // archived room: late hit
 clock.t = D(8, 14, 48);

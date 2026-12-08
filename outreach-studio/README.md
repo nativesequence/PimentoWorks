@@ -2,7 +2,16 @@
 
 A one-operator outbound studio. It researches a company, builds them a private, time-limited **Specimen Room** (a dark, evidence-first readout of how AI answer engines and their own site describe them, with a ready-to-paste JSON-LD patch), writes the emails around it, sends them from your Gmail only when you click, and tells you who actually read the room.
 
-Built for Native Sequence and Pimento Works out of the box, and for any number of brands and offers through Settings.
+Built for Pimento Works out of the box: every offer is a door into the Free Checkup Studio. More brands and offers can be added in Settings.
+
+| Offer | Angle | Room |
+| --- | --- | --- |
+| Free Checkup Studio (default) | 6-pillar local growth checkup | AI answers, site basics, LocalBusiness patch, fix list |
+| AI Answer Check | Pillar 5: AI search visibility | 4-assistant readout, crawler access, schema patch |
+| Website Lead Leak Check | Pillar 2: conversion UX, speed, tracking | Mobile response, tap-to-call, crawl and schema basics |
+| One Partner, Not Five Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
+
+Every room says plainly what it could and could not observe, and points to the full Free Checkup Studio (reviewed live with the founder, no obligation) as the next step. No offer mentions Layer C bots, and none promises rankings.
 
 ## What it does
 

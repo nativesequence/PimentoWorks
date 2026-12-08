@@ -19,10 +19,9 @@ export function buildJsonLd(
       return p.domain ? `https://${p.domain}` : 'https://example.com';
     }
   })();
-  const local = offer.brand === 'pimento-works';
   const sameAs = [...new Set([...(scan?.sameAs ?? []), ...(scan?.socialLinks ?? [])])].slice(0, 8);
   const org: Record<string, unknown> = {
-    '@type': local ? 'LocalBusiness' : 'Organization',
+    '@type': 'LocalBusiness',
     '@id': `${origin}/#organization`,
     name: p.company,
     url: `${origin}/`,
@@ -81,21 +80,31 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
       fixes.push({
         headline: `${dom} publishes no structured data, so assistants have to infer what ${p.company} is from page copy.`,
         fix: {
-          title: 'Ship an Organization and WebSite @graph',
-          why: 'A single JSON-LD graph gives every engine the same name, description, services and official profiles to anchor on.',
-          steps: ['Paste the JSON-LD patch from this room into the site head', 'Validate with the Schema.org validator', 'Keep sameAs links to profiles the company controls'],
+          title: 'Ship a LocalBusiness and Service @graph',
+          why: 'A single JSON-LD graph gives Google and every assistant the same name, services, service area and official profiles to anchor on.',
+          steps: ['Paste the JSON-LD patch from this room into the site head', 'Match the name and phone to the Google Business Profile exactly', 'Validate with the Schema.org validator'],
           effort: 'S',
         },
       });
     else if (!scan.jsonLdTypes.some((t) => /Organization|LocalBusiness|Corporation/i.test(t)))
       fixes.push({
-        headline: `${dom} has structured data (${scan.jsonLdTypes.slice(0, 3).join(', ') || 'unknown types'}) but no Organization entity tying it together.`,
+        headline: `${dom} has structured data (${scan.jsonLdTypes.slice(0, 3).join(', ') || 'unknown types'}) but no LocalBusiness entity tying it together.`,
         fix: {
-          title: 'Anchor the existing markup to one Organization entity',
-          why: 'Without an Organization node, engines cannot connect the site, its services and its profiles into one entity.',
-          steps: ['Add the Organization node from the patch with a stable @id', 'Point existing nodes at it with publisher or provider', 'Validate and re-crawl'],
+          title: 'Anchor the existing markup to one LocalBusiness entity',
+          why: 'Without a LocalBusiness node, engines cannot connect the site, its services, service area and profiles into one business.',
+          steps: ['Add the LocalBusiness node from the patch with a stable @id', 'Point existing nodes at it with publisher or provider', 'Validate and re-crawl'],
           effort: 'S',
         },
+      });
+    if (!scan.phoneLinks)
+      fixes.push({
+        headline: `${dom} has no tap-to-call link, so a customer on a phone has to copy the number by hand.`,
+        fix: { title: 'Make calling one tap', why: 'Most local service searches happen on a phone, and every extra step loses calls.', steps: ['Wrap the phone number in a tel: link in the header', 'Repeat it above the fold on service pages', 'Use the same number as the Google Business Profile'], effort: 'S' },
+      });
+    if ((scan.responseMs ?? 0) > 2500)
+      fixes.push({
+        headline: `${dom} took ${((scan.responseMs ?? 0) / 1000).toFixed(1)}s to answer the first request, before anything drew on screen.`,
+        fix: { title: 'Cut the first response time', why: 'A slow first byte delays everything on a phone connection and loses impatient callers.', steps: ['Turn on page caching at the host or CDN', 'Check for slow plugins on the homepage', 'Re-test from a phone on cellular'], effort: 'M' },
       });
     if (scan.jsonLdErrors)
       fixes.push({
@@ -105,7 +114,7 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
     if (!scan.llmsTxt)
       fixes.push({
         headline: `${dom} has no llms.txt summary for AI agents.`,
-        fix: { title: 'Publish a short llms.txt', why: 'A plain-text map of key pages helps agents and assistants find the canonical answers.', steps: ['List the 5 to 10 pages that answer what the company does', 'Serve it at /llms.txt', 'Link the same pages from the footer'], effort: 'S' },
+        fix: { title: 'Publish a short llms.txt', why: 'A plain-text map of key pages helps agents and assistants find the canonical answers.', steps: ['List the 5 to 10 pages that answer what the business does and where', 'Serve it at /llms.txt', 'Link the same pages from the footer'], effort: 'S' },
       });
   }
   const uncited = engines.filter((e) => e.status === 'ok' && !e.citesDomain).map((e) => e.label);
@@ -115,7 +124,7 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
       fix: {
         title: 'Give engines a page worth citing',
         why: 'When answers cite third parties instead of the company site, the company does not control how it is framed.',
-        steps: ['Publish one plain About page that states what the company does, for whom, and where', 'Link it from the homepage and the Organization JSON-LD', 'Earn two or three third-party profiles that repeat the same facts'],
+        steps: ['Publish one plain page per core service that names the service area', 'Link them from the homepage and the LocalBusiness JSON-LD', 'Keep the Google Business Profile and main listings on the same name, phone and hours'],
         effort: 'M',
       },
     });
@@ -146,10 +155,10 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
 export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, headline: string, ttlHours: number): EmailCopy {
   const company = p.company;
   const subjects: Record<string, string[]> = {
-    'ai-search': [`How AI describes ${company} (ungated ${ttlHours}h brief)`, `What ChatGPT says about ${company}`, `${company} in four AI answers`],
-    'one-room': [`One read on ${company}'s brand and site`, `${company}: brand, site and search in one room`, `A short structural read for ${company}`],
-    'applied-ai': [`A working AI idea for ${company}`, `One workflow ${company} could hand to an agent`, `${company}: a feasibility note`],
-    'market-checkup': [`What nearby customers see for ${company}`, `${company} in local AI answers`, `A private checkup for ${company}`],
+    checkup: [`What nearby customers see for ${company}`, `A private checkup for ${company}`, `${company}, from a customer's phone`],
+    'ai-answers': [`What AI assistants say about ${company}`, `${company} in four AI answers`, `Who ChatGPT recommends instead of ${company}`],
+    'lead-leaks': [`Where ${company}'s site loses calls`, `${company}'s site on a phone`, `A lead leak check for ${company}`],
+    'one-partner': [`One read on ${company}'s site, search and listings`, `${company}: where the vendors leave gaps`, `A first 30 days for ${company}`],
   };
   const list = subjects[offer.id] ?? [`A private brief for ${company}`, `${company}: ${offer.name}`, `Made for ${company}`];
   const senderFirst = firstName(brand.senderName);

@@ -118,12 +118,12 @@ test('two-reader email: no pixels, plain-text twin carries everything, MIME has 
   const brand = defaultBrands({ SENDER_NAME: 'Chris Operator' } as never)[0];
   const offer = DEFAULT_OFFERS[0];
   const copy = defaultCopy({ company: 'Acme', firstName: 'Dana' }, brand, offer, 'Acme is not cited.', 72);
-  const r = renderEmail({ step: 1, copy, subject: copy.t1Subject, brand, specimenId: 'NS-001', company: 'Acme', roomUrl: 'https://for.test/acme-x', roomLive: true, expiresAt: Date.UTC(2026, 11, 11), unsubscribeUrl: 'https://for.test/u/NS-001.sig', senderEmail: 'me@studio.test', timezone: TZ });
+  const r = renderEmail({ step: 1, copy, subject: copy.t1Subject, brand, specimenId: 'PW-001', company: 'Acme', roomUrl: 'https://for.test/acme-x', roomLive: true, expiresAt: Date.UTC(2026, 11, 11), unsubscribeUrl: 'https://for.test/u/PW-001.sig', senderEmail: 'me@studio.test', timezone: TZ });
   assert.ok(!/<img/i.test(r.html), 'no images or pixels');
-  for (const needle of ['https://for.test/acme-x', '01', '02', '03', 'NS-001', 'Hi Dana,', 'https://for.test/u/NS-001.sig']) assert.ok(r.text.includes(needle), needle);
+  for (const needle of ['https://for.test/acme-x', '01', '02', '03', 'PW-001', 'Hi Dana,', 'https://for.test/u/PW-001.sig']) assert.ok(r.text.includes(needle), needle);
   assert.equal(findDashes(r.html + r.text), 0);
   assert.ok(!copy.t1Subject.includes('NS-'), 'subject carries no ID code');
-  const mime = buildMime({ from: { name: 'Chris', email: 'me@studio.test' }, to: 'dana@acme.example', subject: 'Héllo', html: r.html, text: r.text, messageId: '<a@b>', unsubscribeUrl: 'https://for.test/u/x', specimenId: 'NS-001', date: 0 });
+  const mime = buildMime({ from: { name: 'Chris', email: 'me@studio.test' }, to: 'dana@acme.example', subject: 'Héllo', html: r.html, text: r.text, messageId: '<a@b>', unsubscribeUrl: 'https://for.test/u/x', specimenId: 'PW-001', date: 0 });
   assert.match(mime, /^List-Unsubscribe-Post: List-Unsubscribe=One-Click$/m);
   assert.match(mime, /^Subject: =\?UTF-8\?B\?/m);
   assert.match(mime, /multipart\/alternative/);
@@ -134,5 +134,23 @@ test('JSON-LD patch is a valid @graph anchored to stable ids', () => {
   assert.equal(g['@context'], 'https://schema.org');
   assert.equal(g['@graph'][0]['@id'], 'https://acme.example/#organization');
   assert.equal(g['@graph'][1].publisher['@id'], 'https://acme.example/#organization');
+  assert.equal(g['@graph'][0]['@type'], 'LocalBusiness');
   assert.equal(g['@graph'][2]['@type'], 'Service');
+});
+
+test('defaults are Pimento Works only, and saved settings drop the retired brand', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const { nodeDb, setMeta } = await import('../src/core/db.ts');
+  const { loadSettings } = await import('../src/core/config.ts');
+  const brands = defaultBrands({} as never);
+  assert.deepEqual(brands.map((b) => b.id), ['pimento-works']);
+  assert.ok(DEFAULT_OFFERS.every((o) => o.brand === 'pimento-works' && /Free Checkup Studio/.test(o.boundaries)));
+  assert.ok(DEFAULT_OFFERS.every((o) => !/text-back|receptionist|reactivation/i.test(`${o.promise} ${o.deliverables.join(' ')}`)));
+  const db = nodeDb(new DatabaseSync(':memory:'));
+  db.script('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);');
+  const old = { ...brands[0], id: 'native-sequence', name: 'Old brand' };
+  setMeta(db, 'settings', { brands: [old, brands[0]], offers: [{ ...DEFAULT_OFFERS[0], id: 'old', brand: 'native-sequence' }, DEFAULT_OFFERS[1]] });
+  const s = loadSettings(db, {} as never);
+  assert.deepEqual(s.brands.map((b) => b.id), ['pimento-works']);
+  assert.deepEqual(s.offers.map((o) => o.id), [DEFAULT_OFFERS[1].id]);
 });

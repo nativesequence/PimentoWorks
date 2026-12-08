@@ -153,7 +153,7 @@ export type ReplyCommand = '01' | '02' | '03' | null;
 export type ReplyIntent = 'interested' | 'question' | 'not_now' | 'referral' | 'unsubscribe' | 'negative' | 'other';
 
 export interface Specimen {
-  id: string; // NS-042
+  id: string; // PW-042
   num: number;
   slug: string;
   prospectId: string | null;

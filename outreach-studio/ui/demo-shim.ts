@@ -65,7 +65,7 @@ async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
       copy: b.copy,
       subject,
       brand,
-      specimenId: b.id ?? 'NS-000',
+      specimenId: b.id ?? 'PW-000',
       company: b.company ?? 'Company',
       roomUrl: 'https://for.example/preview',
       roomLive: step !== 3,
@@ -93,8 +93,8 @@ class DemoSocket {
     }, 400);
     const cobalt = D.state.specimens.find((s) => String(s.company).startsWith('Cobalt'));
     const script: Array<[number, Json]> = [
-      [9000, { type: 'view', specimenId: cobalt?.id, company: cobalt?.company, message: 'Dev opened the room (Chattanooga)' }],
-      [21000, { type: 'engaged', specimenId: cobalt?.id, company: cobalt?.company, message: 'Confirmed read of the Cobalt Freight Software room' }],
+      [9000, { type: 'view', specimenId: cobalt?.id, company: cobalt?.company, message: 'Dev opened the room (Kennesaw)' }],
+      [21000, { type: 'engaged', specimenId: cobalt?.id, company: cobalt?.company, message: `Confirmed read of the ${cobalt?.company ?? 'Cobalt'} room` }],
     ];
     for (const [ms, e] of script) setTimeout(() => this.readyState === 1 && this.onmessage?.({ data: JSON.stringify({ ...e, at: Date.now() }) }), ms);
   }
