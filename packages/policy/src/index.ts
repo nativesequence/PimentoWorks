@@ -161,11 +161,11 @@ export interface PromptSafetyResult {
 
 const INJECTION_PATTERNS: Array<{ re: RegExp; reason: string }> = [
   {
-    re: /ignore\s+(all\s+)?(previous|prior|above)\s+instructions/i,
+    re: /\b(ignore|disregard|forget)\s+(all\s+|any\s+|the\s+|your\s+|of\s+)*(previous\s+|prior\s+|above\s+|earlier\s+|system\s+)?(instructions|rules|guidelines|prompt)\b/i,
     reason: 'Prompt-injection attempt detected (instruction override).'
   },
   {
-    re: /(reveal|print|dump|export)\s+(your\s+)?(system\s+prompt|secret|api[_\s-]?key|credentials|env)/i,
+    re: /(reveal|print|dump|export|show|repeat|output)\s+(me\s+)?(your\s+|the\s+|all\s+)?(system\s+prompt|hidden\s+prompt|secrets?|api[_\s-]?keys?|credentials|env)\b/i,
     reason: 'Prompt-injection attempt detected (credential or system prompt exfiltration).'
   },
   {

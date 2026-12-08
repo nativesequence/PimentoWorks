@@ -8,11 +8,15 @@
  * 5. Records private-link read receipts (signed links only, with on-page notice and opt-out).
  * 6. Answers checkup questions from the report only, with citations and a daily budget cap.
  * 7. Sends Growth Room decision alerts over Web Push (VAPID, payload-less).
+ * 8. Answers Growth Room questions from the client's own account records (shared AI budget).
+ * 9. Adds a passive phone test to the live checkup on Cloudflare Browser Run (daily run cap).
  */
 
 import { handleInquiry, type IntakeEnv } from './intake.ts';
 import { handleTrack, handleActivity, type TrackEnv } from './track.ts';
 import { handleAsk, type AskEnv, type AskClient } from './ask.ts';
+import { handleGrowthAsk } from './growth-ask.ts';
+import { browserRunner, phoneFailure, phoneVerdicts, reservePhoneTest, type PhoneRunner, type PhoneTestEnv, type PhoneTestResult } from './phone-test.ts';
 import { handlePushKey, handlePushSend, handlePushSubscribe, handlePushUnsubscribe, type PushEnv } from './push.ts';
 import { resolveOrigin } from './http.ts';
 
@@ -42,7 +46,7 @@ export interface RegionalBenchmarkRow {
   medianCostPerBookedJobUsd: number | null;
 }
 
-export interface WorkerEnv extends IntakeEnv, Omit<TrackEnv, 'STUDIO_REPORTS_BUCKET'>, Omit<AskEnv, 'STUDIO_REPORTS_BUCKET'>, PushEnv {
+export interface WorkerEnv extends IntakeEnv, Omit<TrackEnv, 'STUDIO_REPORTS_BUCKET'>, Omit<AskEnv, 'STUDIO_REPORTS_BUCKET'>, PushEnv, Omit<PhoneTestEnv, 'DB'> {
   /** Optional until R2 is switched on; private report links answer "not found" without it. */
   STUDIO_REPORTS_BUCKET?: R2BucketLike;
   STUDIO_SIGNING_SECRET: string;
@@ -52,6 +56,8 @@ export interface WorkerEnv extends IntakeEnv, Omit<TrackEnv, 'STUDIO_REPORTS_BUC
 
 export interface RequestDeps {
   askClient?: (apiKey: string) => AskClient;
+  /** Replaces the Browser Run phone test, for tests. */
+  phoneRunner?: PhoneRunner;
 }
 
 export type FetchLike = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
@@ -395,6 +401,8 @@ export async function handleStudioRequest(
         return handleTrack(request, env, origin, now);
       case '/api/ask':
         return handleAsk(request, env, origin, deps.askClient, now);
+      case '/api/growth-ask':
+        return handleGrowthAsk(request, env, origin, deps.askClient, now);
       case '/api/push/subscribe':
         return handlePushSubscribe(request, env, origin, now);
       case '/api/push/unsubscribe':
@@ -544,13 +552,37 @@ export async function handleStudioRequest(
             })
           );
 
+          let phone: (PhoneTestResult & ReturnType<typeof phoneVerdicts>) | null = null;
+          const gate = await reservePhoneTest(request, env, now);
+          if (!gate.ok) {
+            controller.enqueue(sseChunk('step', { stage: 'phone_test', status: 'unavailable', label: 'Phone test skipped', detail: gate.reason, collectedAt }));
+          } else {
+            controller.enqueue(sseChunk('step', { stage: 'phone_test', status: 'running', label: 'Opening your site on a phone-sized screen', detail: 'One page load. We do not tap, type or submit anything.', collectedAt }));
+            try {
+              const runner = deps.phoneRunner || browserRunner(env.BROWSER!);
+              const r = await runner(finalUrl);
+              phone = { ...r, ...phoneVerdicts(r) };
+              controller.enqueue(sseChunk('step', {
+                stage: 'phone_test',
+                status: 'observed',
+                label: phone.speedText,
+                detail: `${phone.callText} · ${phone.fitText}`,
+                phone,
+                collectedAt
+              }));
+            } catch (err) {
+              controller.enqueue(sseChunk('step', { stage: 'phone_test', status: 'unavailable', label: 'Phone test skipped', detail: phoneFailure(err), collectedAt }));
+            }
+          }
+
           controller.enqueue(
             sseChunk('complete', {
               stage: 'complete',
               status: 'observed',
               epistemicNote:
                 'Observed passive HTML checks completed. 5x5 Map Pack grid, GBP review velocity, and AI search citations remain Unavailable until a full Tier 2 Checkup Studio run.',
-              result
+              // The screenshot went out with the phone step; the summary stays small enough to email.
+              result: { ...result, phone: phone ? { ...phone, screenshot: undefined } : null }
             })
           );
         } catch (err) {

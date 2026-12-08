@@ -1016,7 +1016,7 @@ const CHECKS = [
   ['hasGa4OrGtm', 'Lead tracking', 'Without GA4 or Tag Manager you cannot tell which pages and ads bring calls.'],
   ['hasOpenGraph', 'Link preview', 'Controls how your site looks when someone texts or shares it.']
 ];
-const MINE = { scan: null, business: '', website: '' };
+const MINE = { scan: null, shot: '', business: '', website: '' };
 
 const readSse = async (url, onEvent, timeout = 20000) => {
   const res = await fetch(url, { credentials: 'omit', signal: AbortSignal.timeout(timeout) });
@@ -1045,6 +1045,16 @@ const mineStep = (label, state = 'is-on', detail = '') => {
   $('#mineSteps').insertAdjacentHTML('beforeend', `<li class="${state}"><b>${esc(label)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</li>`);
 };
 
+const renderPhone = (p) => {
+  const callOk = p.callVisible && !(p.callHeightPx !== null && p.callHeightPx < 40);
+  const rows = [[p.speed === 'good', p.speedText], [callOk, p.callText], [p.fitsScreen, p.fitText]];
+  return `<div class="mres__phone">
+      ${MINE.shot ? `<figure class="mres__shot"><img src="${MINE.shot}" alt="Your homepage's first screen on a phone" width="195" height="422"><figcaption class="mono">What a phone shows first</figcaption></figure>` : ''}
+      <div><p class="mres__phonehead"><b>On a phone</b><span class="mres__badge mres__badge--${esc(p.speed)}">${esc(p.speed === 'good' ? 'Fast' : p.speed === 'ok' ? 'Okay' : 'Slow')}</span></p>
+      <ul class="mres__list">${rows.map(([ok, t]) => `<li class="${ok ? 'is-ok' : 'is-miss'}"><i aria-hidden="true">${ok ? '&#10003;' : '&#10005;'}</i><span><b>${esc(t)}</b></span></li>`).join('')}</ul></div>
+    </div>`;
+};
+
 const renderMineResults = (x) => {
   const passed = CHECKS.filter(([k]) => x[k] === true).length;
   const speed = x.ttfbMs < 600 ? ['good', 'Fast'] : x.ttfbMs < 1400 ? ['ok', 'Okay'] : ['bad', 'Slow'];
@@ -1054,7 +1064,8 @@ const renderMineResults = (x) => {
       <p class="mres__speed mres__speed--${speed[0]}"><strong>${x.ttfbMs} ms</strong><span>${speed[1]} server response</span></p>
     </div>
     <ul class="mres__list">${CHECKS.map(([k, name, why]) => `<li class="${x[k] ? 'is-ok' : 'is-miss'}"><i aria-hidden="true">${x[k] ? '&#10003;' : '&#10005;'}</i><span><b>${esc(name)}</b><small>${x[k] ? 'In place.' : esc(why)}</small></span></li>`).join('')}</ul>
-    <p class="fine mono">Observed ${esc(new Date(x.collectedAt).toLocaleString())} from ${esc(x.finalUrl)}. Homepage only, one read-only request.</p>`;
+    ${x.phone ? renderPhone(x.phone) : ''}
+    <p class="fine mono">Observed ${esc(new Date(x.collectedAt).toLocaleString())} from ${esc(x.finalUrl)}. Homepage only, read-only${x.phone ? ', plus one page load in a phone-sized browser' : ''}. We never tap, type or submit anything.</p>`;
 };
 
 const wireMine = () => {
@@ -1071,7 +1082,7 @@ const wireMine = () => {
       form.elements.website.setCustomValidity('');
       return;
     }
-    Object.assign(MINE, { business, website, scan: null });
+    Object.assign(MINE, { business, website, scan: null, shot: '' });
     const go = $('#mineGo');
     go.disabled = true;
     go.textContent = 'Checking...';
@@ -1086,10 +1097,11 @@ const wireMine = () => {
       mineStep(`Looking up ${website}`);
       try {
         await readSse(`${EDGE}/api/live-checkup?url=${encodeURIComponent(website)}`, (ev, d) => {
-          if (ev === 'step' && d.stage !== 'ssrf_check') mineStep(d.label, 'is-on', d.detail);
+          if (ev === 'step' && d.stage !== 'ssrf_check') mineStep(d.label, d.status === 'unavailable' ? 'is-off' : 'is-on', d.detail);
+          if (ev === 'step' && d.stage === 'phone_test' && d.phone?.screenshot?.startsWith('data:image/jpeg;base64,')) MINE.shot = d.phone.screenshot;
           if (ev === 'error') mineStep(d.label || 'Could not read the site', 'is-off', d.detail || '');
           if (ev === 'complete' && d.result) { MINE.scan = d.result; renderMineResults(d.result); }
-        });
+        }, 45000);
       } catch (err) {
         mineStep('We could not reach that site from here', 'is-off', String(err.message || ''));
       }
@@ -1127,7 +1139,8 @@ const wireMine = () => {
       $('#mineDoneMsg').textContent = `Christian has your request. Your private link goes to ${fd.get('email')}, usually within one business day. Want to walk through it together? Book a time now.`;
     } else {
       const body = [`Please run a full checkup for ${MINE.business} (${MINE.website}).`, `${fd.get('name')} · ${fd.get('email')}${fd.get('phone') ? ' · ' + fd.get('phone') : ''}`,
-        MINE.scan ? `Quick check: ${CHECKS.filter(([k]) => MINE.scan[k] === true).length} of ${CHECKS.length} basics in place, ${MINE.scan.ttfbMs} ms server response.` : ''].filter(Boolean).join('\n\n');
+        MINE.scan ? `Quick check: ${CHECKS.filter(([k]) => MINE.scan[k] === true).length} of ${CHECKS.length} basics in place, ${MINE.scan.ttfbMs} ms server response.` : '',
+        MINE.scan?.phone ? `On a phone: ${MINE.scan.phone.speedText}. ${MINE.scan.phone.callText}. ${MINE.scan.phone.fitText}.` : ''].filter(Boolean).join('\n\n');
       $('#mineDoneTitle').textContent = `One last tap, ${first}.`;
       $('#mineDoneMsg').innerHTML = `Our inbox is not connected on this page, so send this request by email: <a href="mailto:hello@pimentoworks.com?subject=${encodeURIComponent('Full checkup: ' + MINE.business)}&body=${encodeURIComponent(body)}">email the request</a>. Or book a time now.`;
     }

@@ -354,3 +354,4 @@ html.has-report { overflow: hidden; }
 .never h3 { margin: 0 0 8px; font: 700 1rem var(--body); color: var(--hot); }
 .never ul { margin: 0; padding-left: 18px; color: var(--ink2); font-size: .9rem; }
 .never li { margin: 6px 0; }
+.msg__ai { display: inline-block; margin-bottom: 4px; font-size: .6rem; letter-spacing: .04em; color: var(--muted); }

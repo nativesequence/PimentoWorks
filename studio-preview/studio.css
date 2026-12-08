@@ -628,6 +628,17 @@ main { position: relative; z-index: 2; }
 .mres__list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
 .mres__list li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
 .mres__list i { font-style: normal; font-weight: 800; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; }
+.mres__phone { margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: start; padding: 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.mres__phone .mres__list { margin: 0; }
+.mres__shot { margin: 0; display: grid; gap: 6px; justify-items: center; }
+.mres__shot img { width: 132px; height: auto; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 16px; border: 5px solid var(--ink, #1d1b16); box-shadow: 0 8px 22px rgba(0,0,0,.14); background: #fff; }
+.mres__shot figcaption { font-size: .7rem; color: var(--ink2); text-align: center; }
+.mres__phonehead { margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.mres__badge { font-size: .75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
+.mres__badge--good { background: color-mix(in srgb, var(--green) 16%, transparent); color: var(--green); }
+.mres__badge--ok { background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold); }
+.mres__badge--bad { background: color-mix(in srgb, var(--hot) 14%, transparent); color: var(--hot); }
+@media (max-width: 520px) { .mres__phone { grid-template-columns: 1fr; } .mres__shot img { width: 150px; } }
 .mres__list .is-ok i { background: rgb(90 163 109 / .2); color: var(--green); }
 .mres__list .is-miss i { background: rgb(226 89 68 / .2); color: var(--hot); }
 .mres__list b { display: block; font-size: .95rem; }

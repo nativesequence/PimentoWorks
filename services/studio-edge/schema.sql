@@ -54,3 +54,11 @@ CREATE TABLE IF NOT EXISTS push_subs (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS push_subs_tenant ON push_subs (tenant_id);
+
+-- Phone test runs on Cloudflare Browser Run, per UTC day and caller, to stay inside the daily allowance.
+CREATE TABLE IF NOT EXISTS browser_runs (
+  day TEXT NOT NULL,
+  ip_hash TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, ip_hash)
+);

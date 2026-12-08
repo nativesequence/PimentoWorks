@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { handleStudioRequest, signStudioToken, type WorkerEnv } from './worker.ts';
-import { flattenReport, type AskClient } from './ask.ts';
+import { flattenReport, MAX_CALL_USD, type AskClient } from './ask.ts';
 import { isAllowedPushEndpoint, vapidJwt } from './push.ts';
 import type { D1Like, D1StatementLike } from './http.ts';
 
@@ -182,7 +182,7 @@ describe('Server-side AI answers grounded in the report', () => {
   });
 
   it('stops at the daily budget cap and downgrades uncited answers to not_in_report', async () => {
-    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test', ASK_DAILY_BUDGET_USD: '0.01' });
+    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test', ASK_DAILY_BUDGET_USD: '0.045' });
     const client: AskClient = { beta: { messages: { create: async () => answer({ answer: 'Probably about ten.', citations: [], unknowns: ['call volume'], scope: 'answered' }) } } };
     const first = await handleStudioRequest(post('/api/ask', { question: 'Calls per week?', report: { label: 'Demo Data', x: 1 } }), env, NOW, fetch, { askClient: () => client });
     assert.equal(((await first.json()) as { scope: string }).scope, 'not_in_report');
@@ -230,5 +230,133 @@ describe('Growth Room push alerts', () => {
     const res = await handleStudioRequest(post('/api/ops/push', { tenantId: 't_peachtree_hvac' }, { Authorization: `Bearer ${ADMIN}` }), env, NOW, fakePush);
     assert.deepEqual(await res.json(), { ok: true, devices: 2, sent: 1, removed: 1 });
     assert.match(calls[0].auth || '', new RegExp(`^vapid t=.+, k=${pub}$`));
+  });
+});
+
+describe('Growth Room AI answers from the account records', () => {
+  const facts = [
+    { id: 'L1', label: 'Website change, September 18', text: 'Demo Data. Mobile booking button added; load time down from 4.8 to 2.1 seconds. Check passed.' },
+    { id: 'W12', label: 'Week of December 7', text: '13 tracked calls and 8 tracked form requests (sample numbers).' }
+  ];
+  const reply = (payload: object) =>
+    ({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: { input_tokens: 2000, output_tokens: 150 }, content: [{ type: 'text', text: JSON.stringify(payload) }] }) as never;
+
+  it('answers from labeled Demo Data records, returns labeled citations, and shares the daily budget', async () => {
+    let system = '';
+    const client: AskClient = {
+      beta: { messages: { create: async (p) => { system = JSON.stringify(p.system); return reply({ answer: 'On September 18 we added a booking button (sample numbers).', citations: ['L1', 'nope'], unknowns: [], scope: 'answered' }); } } }
+    };
+    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test' });
+    const res = await handleStudioRequest(post('/api/growth-ask', { question: 'What changed in September?', facts }), env, NOW, fetch, { askClient: () => client });
+    assert.equal(res.status, 200);
+    const body = (await res.json()) as { citations: Array<{ id: string; label: string }>; scope: string };
+    assert.deepEqual(body.citations.map((c) => [c.id, c.label]), [['L1', 'Website change, September 18']]);
+    assert.match(system, /L1 \(Website change, September 18\)/);
+    assert.match(system, /read-only/i);
+    const spend = (env.DB as ReturnType<typeof makeD1>).db.prepare('SELECT calls FROM ask_spend').get() as { calls: number };
+    assert.equal(spend.calls, 1, 'growth answers count against the same budget as checkup answers');
+  });
+
+  it('refuses unlabeled public records and malformed record lists before calling the model', async () => {
+    let calls = 0;
+    const client: AskClient = { beta: { messages: { create: async () => { calls++; return reply({}); } } } };
+    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test' });
+    const real = await handleStudioRequest(post('/api/growth-ask', { question: 'Calls?', facts: [{ id: 'W1', text: '40 calls' }] }), env, NOW, fetch, { askClient: () => client });
+    assert.equal(real.status, 422);
+    const bad = await handleStudioRequest(post('/api/growth-ask', { question: 'Calls?', facts: [{ id: 'has space', text: 'Demo Data' }] }), env, NOW, fetch, { askClient: () => client });
+    assert.equal(bad.status, 422);
+    assert.equal(calls, 0);
+  });
+});
+
+describe('Phone test on the live checkup', () => {
+  const html = '<html><head><title>Decatur Air</title><meta name="viewport" content="width=device-width"></head><body><a href="tel:+14045550100">Call</a></body></html>';
+  const site: typeof fetch = async () => new Response(html, { status: 200, headers: { 'Content-Type': 'text/html' } });
+  const events = async (res: Response) =>
+    (await res.text()).split('\n\n').filter(Boolean).map((c) => ({ ev: /^event: (.+)$/m.exec(c)?.[1], data: JSON.parse(/^data: (.+)$/m.exec(c)?.[1] || '{}') }));
+  const shot = { finalUrl: 'https://decaturair.example/', loadMs: 3100, mainContentMs: 2200, callVisible: true, callAnywhere: true, callHeightPx: 32, fitsScreen: false, blockedRequests: 1, screenshot: 'data:image/jpeg;base64,AAAA' };
+  const get = () => new Request('https://edge.test/api/live-checkup?url=decaturair.example', { headers: { Origin: 'https://pimentoworks.com', 'CF-Connecting-IP': '203.0.113.7' } });
+
+  it('says the phone test is off when Browser Run is not bound, and keeps the basics', async () => {
+    const { env } = makeEnv();
+    const all = await events(await handleStudioRequest(get(), env, NOW, site));
+    const phone = all.find((e) => e.data.stage === 'phone_test');
+    assert.equal(phone?.data.status, 'unavailable');
+    assert.match(phone?.data.detail, /not switched on/);
+    assert.equal(all.at(-1)?.ev, 'complete');
+    assert.equal(all.at(-1)?.data.result.phone, null);
+  });
+
+  it('streams the screenshot and plain-English verdicts, then stops at the per-caller daily limit', async () => {
+    const { env } = makeEnv({ BROWSER: { fetch } });
+    let runs = 0;
+    const phoneRunner = async () => { runs++; return shot; };
+    const all = await events(await handleStudioRequest(get(), env, NOW, site, { phoneRunner }));
+    const done = all.find((e) => e.data.stage === 'phone_test' && e.data.status === 'observed');
+    assert.equal(done?.data.label, 'Main content showed in 2.2 seconds on a phone');
+    assert.match(done?.data.detail, /visible, but small to tap/);
+    assert.match(done?.data.detail, /scroll sideways/);
+    assert.equal(done?.data.phone.screenshot, shot.screenshot);
+    const summary = all.at(-1)?.data.result.phone;
+    assert.equal(summary.speed, 'good');
+    assert.equal(summary.screenshot, undefined, 'the summary leaves the image out');
+
+    await handleStudioRequest(get(), env, NOW, site, { phoneRunner });
+    await handleStudioRequest(get(), env, NOW, site, { phoneRunner });
+    const fourth = await events(await handleStudioRequest(get(), env, NOW, site, { phoneRunner }));
+    assert.equal(runs, 3);
+    assert.match(fourth.find((e) => e.data.stage === 'phone_test')?.data.detail, /3 times today/);
+  });
+
+  it('respects the account-wide daily cap and turns browser errors into plain sentences', async () => {
+    const { env } = makeEnv({ BROWSER: { fetch }, BROWSER_DAILY_RUNS: '1' });
+    const failing = async () => { throw new Error('Unable to create new browser: code: 429: message: Browser time limit exceeded for today'); };
+    const first = await events(await handleStudioRequest(get(), env, NOW, site, { phoneRunner: failing }));
+    assert.match(first.find((e) => e.data.stage === 'phone_test' && e.data.status === 'unavailable')?.data.detail, /busy right now/);
+    const second = await events(await handleStudioRequest(get(), env, NOW, site, { phoneRunner: async () => shot }));
+    assert.match(second.find((e) => e.data.stage === 'phone_test')?.data.detail, /daily limit/);
+  });
+});
+
+describe('Spending limits on AI answers', () => {
+  const reply = { model: 'claude-opus-5-5', stop_reason: 'end_turn', usage: { input_tokens: 1000, output_tokens: 100 }, content: [{ type: 'text', text: JSON.stringify({ answer: 'Four.', citations: ['F1'], unknowns: [], scope: 'answered' }) }] } as never;
+  const ask = (env: WorkerEnv, client: AskClient, body: object = { question: 'How many pins?', report: { label: 'Demo Data' } }) =>
+    handleStudioRequest(post('/api/ask', body), env, NOW, fetch, { askClient: () => client });
+
+  it('a budget of 0 switches AI answers off without calling the model, even on a fresh day', async () => {
+    let calls = 0;
+    const client: AskClient = { beta: { messages: { create: async () => { calls++; return reply; } } } };
+    for (const extra of [{ ASK_DAILY_BUDGET_USD: '0' }, { ASK_MONTHLY_BUDGET_USD: '0' }]) {
+      const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test', ...extra });
+      const res = await ask(env, client);
+      assert.equal(res.status, 503);
+      assert.match(((await res.json()) as { reason: string }).reason, /switched off/);
+    }
+    assert.equal(calls, 0);
+  });
+
+  it('stops at the monthly cap, counting every day this month across both Q&A routes', async () => {
+    let calls = 0;
+    const client: AskClient = { beta: { messages: { create: async () => { calls++; return reply; } } } };
+    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test', ASK_MONTHLY_BUDGET_USD: '30' });
+    const db = (env.DB as ReturnType<typeof makeD1>).db;
+    const today = new Date(NOW * 1000).toISOString().slice(0, 10);
+    db.prepare('INSERT INTO ask_spend (day, usd, calls) VALUES (?, ?, ?)').run(`${today.slice(0, 7)}-01`, 29.99, 900);
+    db.prepare('INSERT INTO ask_spend (day, usd, calls) VALUES (?, ?, ?)').run('2000-01-01', 500, 1);
+    const res = await ask(env, client);
+    assert.equal(res.status, 503);
+    assert.match(((await res.json()) as { reason: string }).reason, /Monthly AI budget of \$30\.00/);
+    assert.equal(calls, 0);
+  });
+
+  it('caps how much text one question can send, so no single call is expensive', async () => {
+    let sentChars = 0;
+    const client: AskClient = { beta: { messages: { create: async (p) => { sentChars = JSON.stringify(p.system).length; return reply; } } } };
+    const { env } = makeEnv({ ANTHROPIC_API_KEY: 'sk-test' });
+    const facts = Array.from({ length: 120 }, (_, i) => ({ id: `X${i}`, label: 'Demo Data', text: 'x'.repeat(690) }));
+    const res = await handleStudioRequest(post('/api/growth-ask', { question: 'Summarize everything', facts }), env, NOW, fetch, { askClient: () => client });
+    assert.equal(res.status, 200);
+    assert.ok(sentChars < 66_000, `sent ${sentChars} characters`);
+    assert.ok(MAX_CALL_USD < 0.1, `worst case per answer is ${MAX_CALL_USD}`);
   });
 });

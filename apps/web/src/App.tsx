@@ -4,7 +4,8 @@ import { formatUsd } from '../../../packages/design-system/src/index.ts';
 import { MAP_INTERSECTIONS, MAP_SCANS, NEXT_SCAN, WEEKS, scanAsOf, top3 } from './timeline.ts';
 import { DEMO_LEADS, OUTCOME_LABEL, isMissed, telHref, type Lead, type LeadOutcome } from './leads.ts';
 import { MonthlyReport } from './report.tsx';
-import { usePhoneKit } from './phone.ts';
+import { EDGE, usePhoneKit } from './phone.ts';
+import { buildGrowthFacts } from './growth-facts.ts';
 
 /* The demo store (and its validators) loads only when someone decides, asks or exports.
    First paint uses a prebuilt Demo Data snapshot, which keeps the first download small. */
@@ -48,6 +49,8 @@ interface GrowthRoomData {
 const TIER_RANK: Record<string, number> = { foundation_sprint: 1, growth: 2, expansion: 3, enterprise: 3 };
 const GATE_WORDS = (a: AutomationItem) => (a.authority === 'L2_PREPARE' ? 'Waits for your OK' : a.authority === 'CRM_NATIVE' ? 'Runs inside your own CRM' : a.authority === 'L0_OBSERVE' ? 'Watches only' : 'Internal only, never sent to customers');
 interface AutomationItem { id: string; number: string; title: string; category: string; layer: string; authority: string; authorityBadge: string; tier: string; tierLabel: string; trigger: string; action: string; humanGate: string; outcome: string; hipaaSafeMode: boolean }
+interface ChatMsg { who: 'you' | 'bot'; text: string; cites?: Array<{ id: string; label: string }>; unknowns?: string[]; flag?: string; ai?: boolean }
+interface EdgeAnswer { status: string; answer?: string; reason?: string; citations?: Array<{ id: string; label?: string }>; unknowns?: string[]; scope?: string }
 interface AskAnswer { question: string; answer: string; citedEvidenceIds: string[]; citedLedgerIds: string[]; unknownsDisclosed: string[]; routedToApproval: boolean; blockedByPolicy: boolean; policyReason?: string; sources?: Array<{ id: string; label: string }> }
 export type { GrowthRoomData, LedgerEntry };
 
@@ -143,7 +146,7 @@ export function App() {
   const [playing, setPlaying] = useState(false);
   const [toast, setToast] = useState('');
   const [openReceipt, setOpenReceipt] = useState<string | null>(null);
-  const [chat, setChat] = useState<Array<{ who: 'you' | 'bot'; text: string; cites?: Array<{ id: string; label: string }>; unknowns?: string[]; flag?: string }>>([]);
+  const [chat, setChat] = useState<ChatMsg[]>([]);
   const [thinking, setThinking] = useState(false);
   const [leadFilter, setLeadFilter] = useState<'all' | 'call' | 'form' | 'reply'>('all');
   const [leadMarks, setLeadMarks] = useState<Record<string, LeadOutcome>>(() => { try { return JSON.parse(localStorage.getItem('pw-gr-leads') || '{}'); } catch { return {}; } });
@@ -215,6 +218,36 @@ export function App() {
     flash(decision === 'approved' ? `Approved. "${a.title.slice(0, 48)}..." is queued with its rollback plan.` : 'Rejected. Nothing changes, and the decision is logged.');
   };
 
+  /* AI answers from the account records, on the edge Worker. Returns null to fall back to the
+     built-in answers: no edge, AI switched off, daily budget reached, or the service is busy. */
+  const askEdge = async (question: string): Promise<ChatMsg | null> => {
+    if (!data) return null;
+    const history: Array<{ q: string; a: string }> = [];
+    chat.forEach((m, i) => { const next = chat[i + 1]; if (m.who === 'you' && next?.who === 'bot') history.push({ q: m.text, a: next.text }); });
+    try {
+      const res = await fetch(`${EDGE}/api/growth-ask`, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question, facts: buildGrowthFacts(data, { isDemo: isStaticDemo, backtest: BACKTEST_MONTHS, leadMarks }), history: history.slice(-4) }),
+        signal: AbortSignal.timeout(30_000)
+      });
+      const body = (await res.json()) as EdgeAnswer;
+      if (body.status === 'declined') return { who: 'bot', text: body.reason || "That one is outside what your records can answer.", ai: true };
+      if (!res.ok || body.status !== 'ok' || !body.answer) return null;
+      return {
+        who: 'bot',
+        text: body.answer,
+        ai: true,
+        cites: (body.citations || []).map((c) => ({ id: c.id, label: c.label || c.id })),
+        unknowns: body.scope === 'needs_human' ? [] : body.unknowns,
+        flag: body.scope === 'needs_human' ? 'Read-only: I never change anything myself. Changes come to you in Decide.' : undefined
+      };
+    } catch {
+      return null;
+    }
+  };
+
   const ask = async (question: string) => {
     const text = question.trim();
     if (!text) return;
@@ -227,6 +260,10 @@ export function App() {
         const { runBrowserAskPimento } = await demoStore();
         storeLoaded.current = true;
         reply = runBrowserAskPimento(TENANT_ID, text) as AskAnswer;
+        // Safety rules run on the device first: blocked prompts and change requests are answered here
+        // and never reach the AI.
+        const ai = EDGE && data && !reply.blockedByPolicy && !reply.routedToApproval ? await askEdge(text) : null;
+        if (ai) { setThinking(false); setChat((c) => [...c, ai]); return; }
       } else {
         reply = (await (await fetch(`${API_BASE}/api/growth-room/${TENANT_ID}/ask`, { method: 'POST', headers: HEADERS, body: JSON.stringify({ question: text }) })).json()) as AskAnswer;
       }
@@ -645,6 +682,7 @@ export function App() {
               {chat.length === 0 && <p className="muted">Try one of these, or ask out loud.</p>}
               {chat.map((m, i) => (
                 <div key={i} className={`msg msg--${m.who}`}>
+                  {m.ai && <span className="msg__ai mono">AI answer · only from your records</span>}
                   <p>{m.text}</p>
                   {m.cites && m.cites.length > 0 && <div className="cites"><span className="mono">Based on</span>{m.cites.map((c) => <a key={c.id} href="#receipts" className="cite" title={c.id}>{c.label}</a>)}</div>}
                   {m.unknowns && m.unknowns.length > 0 && <p className="unk">Not measured yet: {m.unknowns.join('; ')}.</p>}

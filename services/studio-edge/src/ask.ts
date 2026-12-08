@@ -13,6 +13,8 @@ export interface AskEnv {
   DB?: D1Like;
   ANTHROPIC_API_KEY?: string;
   ASK_DAILY_BUDGET_USD?: string;
+  /** Ceiling per calendar month (UTC) across both Q&A routes. Default $30. "0" switches AI answers off. */
+  ASK_MONTHLY_BUDGET_USD?: string;
   ASK_MODEL?: string;
   STUDIO_SIGNING_SECRET: string;
   /** Optional until R2 is switched on; private report links answer "not found" without it. */
@@ -29,10 +31,34 @@ export const DEFAULT_ASK_MODEL = 'claude-opus-5-5';
 const PRICE = { input: 4, output: 20, cacheWrite: 5, cacheRead: 0.2 };
 const PER_IP_DAILY = 30;
 const MAX_FACTS = 500;
+// Answers are two to four sentences of JSON, so this is generous; it also bounds what one call can cost.
+const MAX_OUTPUT_TOKENS = 1200;
+/** Facts sent to the model are capped at this many characters in total (about 15,000 tokens). */
+export const MAX_FACT_CHARS = 60_000;
+/** Worst case for one answer: the full fact cap plus prompt as fresh input, and every output token. About 9 cents. */
+export const MAX_CALL_USD = ((MAX_FACT_CHARS / 4 + 2_000) * PRICE.input + MAX_OUTPUT_TOKENS * PRICE.output) / 1_000_000;
+const budgetOf = (raw: string | undefined, fallback: number) => {
+  const n = Number(raw ?? fallback);
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+};
+
+/** Keeps facts in order until the character cap, so no request can be made arbitrarily expensive. */
+export function capFacts(facts: Fact[]): Fact[] {
+  let total = 0;
+  const out: Fact[] = [];
+  for (const f of facts) {
+    total += f.text.length + (f.label?.length || 0) + 12;
+    if (total > MAX_FACT_CHARS) break;
+    out.push(f);
+  }
+  return out;
+}
 
 export interface Fact {
   id: string;
   text: string;
+  /** Plain-English source name shown to the owner, e.g. "Website change, September 18". */
+  label?: string;
 }
 
 const SKIP_KEYS = new Set(['screenshots', 'artifacts', 'token', 'signature', 'raw', 'html']);
@@ -110,11 +136,120 @@ export function costOf(usage: Anthropic.Beta.Messages.BetaUsage): number {
   );
 }
 
+/** Inputs to one grounded answer: the facts, the prompt, and the request it came from. */
+export interface GroundedAsk {
+  request: Request;
+  env: { DB: D1Like; ANTHROPIC_API_KEY: string; ASK_DAILY_BUDGET_USD?: string; ASK_MONTHLY_BUDGET_USD?: string; ASK_MODEL?: string; STUDIO_SIGNING_SECRET: string };
+  origin: string;
+  body: Record<string, unknown>;
+  question: string;
+  facts: Fact[];
+  system: string;
+  factsHeading: string;
+  declined: string;
+  makeClient: (apiKey: string) => AskClient;
+  now: Date;
+}
+
+/** Shared by the checkup and Growth Room routes: the shared daily budget, the per-caller cap,
+    the model call, cost recording, and mapping cited ids back to the facts actually supplied. */
+export async function runGroundedAsk(g: GroundedAsk): Promise<Response> {
+  const { env, origin, now } = g;
+  const day = now.toISOString().slice(0, 10);
+  // Spend limits. Each check leaves room for the most this one answer could cost (all its facts
+  // as fresh input plus every output token), so a cap is never passed. "0" switches AI answers off.
+  const facts = capFacts(g.facts);
+  const chars = facts.reduce((t, f) => t + f.text.length + (f.label?.length || 0) + 12, 0);
+  const worstCase = ((chars / 4 + 2_000) * PRICE.input + MAX_OUTPUT_TOKENS * PRICE.output) / 1_000_000;
+  const daily = budgetOf(env.ASK_DAILY_BUDGET_USD, 3);
+  const monthly = budgetOf(env.ASK_MONTHLY_BUDGET_USD, 30);
+  if (!daily || !monthly) return json(503, { status: 'unavailable', reason: 'AI answers are switched off. Built-in answers still work.' }, origin);
+  const spend = await env.DB.prepare('SELECT usd, calls FROM ask_spend WHERE day = ?').bind(day).first<{ usd: number; calls: number }>();
+  if (Number(spend?.usd || 0) + worstCase > daily) {
+    return json(503, { status: 'unavailable', reason: `Daily AI budget of $${daily.toFixed(2)} reached. Built-in answers still work.` }, origin);
+  }
+  const ym = day.slice(0, 7);
+  const month = await env.DB.prepare('SELECT COALESCE(SUM(usd), 0) AS usd FROM ask_spend WHERE day >= ? AND day <= ?').bind(`${ym}-01`, `${ym}-31`).first<{ usd: number }>();
+  if (Number(month?.usd || 0) + worstCase > monthly) {
+    return json(503, { status: 'unavailable', reason: `Monthly AI budget of $${monthly.toFixed(2)} reached. Built-in answers still work.` }, origin);
+  }
+  const who = await ipHash(g.request, env.STUDIO_SIGNING_SECRET);
+  const perIp = await env.DB.prepare('SELECT n FROM ask_ip WHERE day = ? AND ip_hash = ?').bind(day, who).first<{ n: number }>();
+  if (perIp && Number(perIp.n) >= PER_IP_DAILY) return json(429, { status: 'error', error: 'Daily question limit reached. Bring the rest to the call.' }, origin);
+
+  const history = Array.isArray(g.body.history) ? g.body.history.slice(-4) : [];
+  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [];
+  for (const turn of history) {
+    if (!turn || typeof turn !== 'object') continue;
+    const t = turn as Record<string, unknown>;
+    const q = clean(t.q, 400);
+    const a = clean(t.a, 1200);
+    if (q && a) messages.push({ role: 'user', content: q }, { role: 'assistant', content: a });
+  }
+  messages.push({ role: 'user', content: g.question });
+
+  const model = env.ASK_MODEL || DEFAULT_ASK_MODEL;
+  const factLines = facts.map((f) => `${f.id}${f.label ? ` (${f.label})` : ''}: ${f.text}`).join('\n');
+  let res: Anthropic.Beta.Messages.BetaMessage;
+  try {
+    res = await g.makeClient(env.ANTHROPIC_API_KEY).beta.messages.create({
+      model,
+      max_tokens: MAX_OUTPUT_TOKENS,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: 'low', format: { type: 'json_schema', schema: OUTPUT_SCHEMA as unknown as Record<string, unknown> } },
+      system: [
+        { type: 'text', text: g.system },
+        { type: 'text', text: `${g.factsHeading}:\n${factLines}`, cache_control: { type: 'ephemeral' } }
+      ],
+      messages
+    });
+  } catch (err) {
+    if (err instanceof Anthropic.RateLimitError) return json(503, { status: 'unavailable', reason: 'The AI service is busy. Try again in a minute.' }, origin);
+    if (err instanceof Anthropic.APIError) return json(503, { status: 'unavailable', reason: `AI service error (${err.status ?? 'network'}).` }, origin);
+    return json(503, { status: 'unavailable', reason: 'AI service unreachable.' }, origin);
+  }
+
+  const costUsd = costOf(res.usage);
+  await env.DB.prepare(
+    'INSERT INTO ask_spend (day, usd, calls) VALUES (?, ?, 1) ON CONFLICT(day) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1'
+  )
+    .bind(day, costUsd)
+    .run();
+  await env.DB.prepare('INSERT INTO ask_ip (day, ip_hash, n) VALUES (?, ?, 1) ON CONFLICT(day, ip_hash) DO UPDATE SET n = n + 1')
+    .bind(day, who)
+    .run();
+
+  if (res.stop_reason === 'refusal') return json(200, { status: 'declined', reason: g.declined }, origin);
+
+  const text = res.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
+  let parsed: { answer?: string; citations?: string[]; unknowns?: string[]; scope?: string };
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return json(503, { status: 'unavailable', reason: 'The AI answer could not be read. Try rephrasing.' }, origin);
+  }
+  const byId = new Map(facts.map((f) => [f.id, f]));
+  const citations = (parsed.citations || []).map((id) => byId.get(String(id))).filter((f): f is Fact => Boolean(f)).slice(0, 6);
+  const scope = parsed.scope === 'not_in_report' || parsed.scope === 'needs_human' ? parsed.scope : 'answered';
+  const answer: AskAnswer = {
+    answer: clean(parsed.answer, 1500),
+    citations,
+    unknowns: (parsed.unknowns || []).map((u) => clean(u, 200)).filter(Boolean).slice(0, 4),
+    scope: scope === 'answered' && !citations.length ? 'not_in_report' : scope,
+    model: res.model,
+    costUsd: Math.round(costUsd * 10000) / 10000
+  };
+  return json(200, { status: 'ok', ...answer }, origin);
+}
+
+export const defaultAskClient = (apiKey: string): AskClient => new Anthropic({ apiKey, maxRetries: 1, timeout: 25_000 });
+
 export async function handleAsk(
   request: Request,
   env: AskEnv,
   origin: string,
-  makeClient: (apiKey: string) => AskClient = (apiKey) => new Anthropic({ apiKey, maxRetries: 1, timeout: 25_000 }),
+  makeClient: (apiKey: string) => AskClient = defaultAskClient,
   now = new Date()
 ): Promise<Response> {
   if (!env.ANTHROPIC_API_KEY) return json(503, { status: 'unavailable', reason: 'AI answers are not configured on this edge.' }, origin);
@@ -141,77 +276,17 @@ export async function handleAsk(
   const facts = flattenReport(report);
   if (!facts.length) return json(422, { status: 'error', error: 'The report has no readable facts.' }, origin);
 
-  const day = now.toISOString().slice(0, 10);
-  const budget = Number(env.ASK_DAILY_BUDGET_USD || '3');
-  const spend = await env.DB.prepare('SELECT usd, calls FROM ask_spend WHERE day = ?').bind(day).first<{ usd: number; calls: number }>();
-  if (spend && Number(spend.usd) >= budget) {
-    return json(503, { status: 'unavailable', reason: `Daily AI budget of $${budget.toFixed(2)} reached. On-device answers still work.` }, origin);
-  }
-  const who = await ipHash(request, env.STUDIO_SIGNING_SECRET);
-  const perIp = await env.DB.prepare('SELECT n FROM ask_ip WHERE day = ? AND ip_hash = ?').bind(day, who).first<{ n: number }>();
-  if (perIp && Number(perIp.n) >= PER_IP_DAILY) return json(429, { status: 'error', error: 'Daily question limit reached. Bring the rest to the call.' }, origin);
-
-  const history = Array.isArray(body.history) ? body.history.slice(-4) : [];
-  const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [];
-  for (const turn of history) {
-    if (!turn || typeof turn !== 'object') continue;
-    const t = turn as Record<string, unknown>;
-    const q = clean(t.q, 400);
-    const a = clean(t.a, 1200);
-    if (q && a) messages.push({ role: 'user', content: q }, { role: 'assistant', content: a });
-  }
-  messages.push({ role: 'user', content: question });
-
-  const model = env.ASK_MODEL || DEFAULT_ASK_MODEL;
-  let res: Anthropic.Beta.Messages.BetaMessage;
-  try {
-    res = await makeClient(env.ANTHROPIC_API_KEY).beta.messages.create({
-      model,
-      max_tokens: 4000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: OUTPUT_SCHEMA as unknown as Record<string, unknown> } },
-      system: [
-        { type: 'text', text: SYSTEM },
-        { type: 'text', text: `Checkup facts:\n${facts.map((f) => `${f.id}: ${f.text}`).join('\n')}`, cache_control: { type: 'ephemeral' } }
-      ],
-      messages
-    });
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return json(503, { status: 'unavailable', reason: 'The AI service is busy. Try again in a minute.' }, origin);
-    if (err instanceof Anthropic.APIError) return json(503, { status: 'unavailable', reason: `AI service error (${err.status ?? 'network'}).` }, origin);
-    return json(503, { status: 'unavailable', reason: 'AI service unreachable.' }, origin);
-  }
-
-  const costUsd = costOf(res.usage);
-  await env.DB.prepare(
-    'INSERT INTO ask_spend (day, usd, calls) VALUES (?, ?, 1) ON CONFLICT(day) DO UPDATE SET usd = usd + excluded.usd, calls = calls + 1'
-  )
-    .bind(day, costUsd)
-    .run();
-  await env.DB.prepare('INSERT INTO ask_ip (day, ip_hash, n) VALUES (?, ?, 1) ON CONFLICT(day, ip_hash) DO UPDATE SET n = n + 1')
-    .bind(day, who)
-    .run();
-
-  if (res.stop_reason === 'refusal') return json(200, { status: 'declined', reason: 'That question is outside what this checkup can answer.' }, origin);
-
-  const text = res.content.map((b) => (b.type === 'text' ? b.text : '')).join('');
-  let parsed: { answer?: string; citations?: string[]; unknowns?: string[]; scope?: string };
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    return json(503, { status: 'unavailable', reason: 'The AI answer could not be read. Try rephrasing.' }, origin);
-  }
-  const byId = new Map(facts.map((f) => [f.id, f]));
-  const citations = (parsed.citations || []).map((id) => byId.get(String(id))).filter((f): f is Fact => Boolean(f)).slice(0, 6);
-  const scope = parsed.scope === 'not_in_report' || parsed.scope === 'needs_human' ? parsed.scope : 'answered';
-  const answer: AskAnswer = {
-    answer: clean(parsed.answer, 1500),
-    citations,
-    unknowns: (parsed.unknowns || []).map((u) => clean(u, 200)).filter(Boolean).slice(0, 4),
-    scope: scope === 'answered' && !citations.length ? 'not_in_report' : scope,
-    model: res.model,
-    costUsd: Math.round(costUsd * 10000) / 10000
-  };
-  return json(200, { status: 'ok', ...answer }, origin);
+  return runGroundedAsk({
+    request,
+    env: { ...env, DB: env.DB, ANTHROPIC_API_KEY: env.ANTHROPIC_API_KEY },
+    origin,
+    body,
+    question,
+    facts,
+    system: SYSTEM,
+    factsHeading: 'Checkup facts',
+    declined: 'That question is outside what this checkup can answer.',
+    makeClient,
+    now
+  });
 }

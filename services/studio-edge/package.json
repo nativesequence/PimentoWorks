@@ -4,6 +4,7 @@
   "type": "module",
   "main": "./src/worker.ts",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0"
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@cloudflare/puppeteer": "^2.0.1"
   }
 }

@@ -15,6 +15,12 @@ const SCAN = {
   collectedAt: '2026-12-08T15:00:00.000Z'
 };
 
+const PHONE = {
+  finalUrl: 'https://example.com/', loadMs: 3900, mainContentMs: 3400, callVisible: false, callAnywhere: true, callHeightPx: null, fitsScreen: true, blockedRequests: 0,
+  speed: 'ok', speedText: 'Main content showed in 3.4 seconds on a phone', callText: 'Call button is there, but only after scrolling', fitText: 'Page fits the phone screen'
+};
+const SHOT = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCABUACcDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDqaKKKyLCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooA//Z';
+
 async function mockEdge(ctx, calls) {
   await ctx.route(`${EDGE}/**`, async (route) => {
     const req = route.request();
@@ -26,7 +32,9 @@ async function mockEdge(ctx, calls) {
       return route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: sse([
         ['step', { stage: 'ssrf_check', label: 'ok' }],
         ['step', { stage: 'fetch_html', label: 'HTTP 200 · 420ms TTFB', detail: 'HTTPS active' }],
-        ['complete', { result: SCAN }]
+        ['step', { stage: 'phone_test', status: 'running', label: 'Opening your site on a phone-sized screen' }],
+        ['step', { stage: 'phone_test', status: 'observed', label: PHONE.speedText, detail: `${PHONE.callText} · ${PHONE.fitText}`, phone: { ...PHONE, screenshot: SHOT } }],
+        ['complete', { result: { ...SCAN, phone: PHONE } }]
       ]) });
     }
     if (u.pathname === '/api/lead' || u.pathname === '/api/claim') return route.fulfill({ status: 200, headers: cors, body: JSON.stringify({ ok: true, id: 'inq_test123', stored: true, notified: true }) });
@@ -118,7 +126,10 @@ describe('Checkup Studio', { skip: !pw && 'Playwright not installed' }, () => {
     await page.click('#mineGo');
     await page.waitForSelector('.mres__score');
     assert.match(await page.textContent('.mres__score'), /4\s*of 7 basics/);
-    assert.equal(await page.locator('.mres__list .is-miss').count(), 3);
+    assert.equal(await page.locator('.mres__list .is-miss').count(), 5, '3 basics, plus a slower-than-good load and a call button below the fold');
+    assert.equal(await page.getAttribute('.mres__shot img', 'src'), SHOT);
+    assert.match(await page.textContent('.mres__phone'), /3\.4 seconds.*only after scrolling.*fits the phone screen/s);
+    assert.equal(await page.textContent('.mres__badge'), 'Okay');
     await page.fill('#mineUnlock [name=name]', 'Sam Owner');
     await page.fill('#mineUnlock [name=email]', 'sam@example.com');
     await page.click('#mineUnlockBtn');
@@ -126,6 +137,8 @@ describe('Checkup Studio', { skip: !pw && 'Playwright not installed' }, () => {
     const lead = calls.find((c) => c.path === '/api/lead');
     assert.equal(lead.body.website, 'example.com');
     assert.equal(lead.body.scan.ttfbMs, 420);
+    assert.equal(lead.body.scan.phone.callText, PHONE.callText);
+    assert.ok(!JSON.stringify(lead.body).includes('base64'), 'the screenshot is not emailed');
 
     await page.fill('#askInput', 'How many spots am I in the top three?');
     await page.press('#askInput', 'Enter');
