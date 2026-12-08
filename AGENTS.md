@@ -6,7 +6,7 @@ This file defines mandatory operating rules for every human contributor and AI c
 
 ## 1. Governing Documentation Spine
 
-Before editing code or copy, read and obey all six canonical documents at the repository root:
+Before editing code or copy, read and obey all eight canonical documents at the repository root:
 1. `MASTER_BRIEF.md` (v2.1 canonical product, offer, and math specification)
 2. `AGENTS.md` (this file: workflow, editorial, safety, and release gate rules)
 3. `ARCHITECTURE.md` (current static layout, Stage 1A bridge, target monorepo, Postgres/PostGIS + R2 contracts)
@@ -14,6 +14,7 @@ Before editing code or copy, read and obey all six canonical documents at the re
 5. `STATE.md` (current repo inventory, completed milestones, active blockers, next tasks)
 6. `POLICIES.md` (evidence taxonomy, Two-Layer Truth UI, tenant isolation, agent authority levels, client ownership)
 7. `AUTOMATIONS_BRIEF.md` (canonical 22-workflow Layer A + Layer B automation catalog and Layer C firewall)
+8. `OUTREACH_BRIEF.md` (prospect outreach: evidence-only claims, L2 approval of every email, CAN-SPAM, deliverability, and the Outreach Desk in `services/outreach/` + `outreach/`)
 
 Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 

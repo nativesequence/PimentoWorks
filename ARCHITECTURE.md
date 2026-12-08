@@ -24,9 +24,13 @@ PimentoWorks/
 ├── tools/
 │   └── collector/              # Stage 1A: Lean CLI collector (Playwright, PageSpeed, DataForSEO/Places, SSRF & cost guard)
 ├── services/
-│   └── studio-edge/            # Stage 1A: Cloudflare Worker + R2 signed expiring token gateway (X-Robots-Tag: noindex)
+│   ├── studio-edge/            # Stage 1A: Cloudflare Worker + R2 signed expiring token gateway (X-Robots-Tag: noindex)
+│   └── outreach/               # Outreach Desk Worker: sourcing, claim-checked email, Gmail send, replies, MCP
+├── outreach/                   # Owner-only Outreach Desk console (noindex)
 └── .local-runs/                # Gitignored local pilot outputs (report.json + real screenshots)
 ```
+
+The Outreach Desk (`services/outreach/`, a Cloudflare Worker that shares the `pimento-edge` D1 database with `services/studio-edge`) sources prospects, turns collector evidence into claim-checked emails, sends them through the Gmail API only after owner approval, reads replies, and links each prospect to a signed private checkup in `/studio/`. See `OUTREACH_BRIEF.md` section 8 for its data flow and contracts.
 
 ---
 

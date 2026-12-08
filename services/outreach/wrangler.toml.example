@@ -1,0 +1,74 @@
+# Cloudflare Worker template for the Pimento Works Outreach Desk (OUTREACH_BRIEF.md).
+# Copy to wrangler.toml (gitignored) and fill in the <...> values. Never commit secrets.
+#
+# Secrets go in with `npx wrangler secret put NAME` (run from services/outreach/):
+#   OUTREACH_ADMIN_KEY       owner key for the console, the API and /mcp (32+ random characters, NOT the edge ADMIN_KEY)
+#   OUTREACH_SIGNING_SECRET  signs unsubscribe links and seals the Gmail refresh token (32+ random characters)
+#   STUDIO_SIGNING_SECRET    the SAME value the studio edge uses, so private checkup links open in /studio/
+#   GOOGLE_CLIENT_ID         Google OAuth client (Web application) for the sending mailbox
+#   GOOGLE_CLIENT_SECRET     its secret
+#   ANTHROPIC_API_KEY        optional: AI draft polish and reading unclear replies (capped by OUTREACH_AI_DAILY_BUDGET_USD)
+#   GOOGLE_PLACES_API_KEY    optional: prospect search (capped by PLACES_DAILY_BUDGET_USD)
+
+name = "pimento-outreach"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# The desk shares the edge database so it can read checkup-link read receipts (view_sessions).
+# Apply the desk tables once: npx wrangler d1 execute pimento-edge --remote --file=schema.sql
+[[d1_databases]]
+binding = "DB"
+database_name = "pimento-edge"
+database_id = "<same-id-as-services/studio-edge/wrangler.toml>"
+
+# Sends, follow-ups, reply sync and the 7 AM digest. Sends only happen inside the ET send windows.
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Owner alerts (replies, hot reads, the morning digest). Address must be verified in Email Routing.
+[[send_email]]
+name = "NOTIFY"
+destination_address = "<your-verified-address>"
+
+# Optional: store attached prospect reports where the studio edge serves private links from.
+# [[r2_buckets]]
+# binding = "STUDIO_REPORTS_BUCKET"
+# bucket_name = "pimento-studio-reports-private"
+
+[vars]
+# Where the owner console lives (CORS allow-list) and this Worker's public URL (unsubscribe + OAuth callback).
+ALLOWED_ORIGIN = "https://pimentoworks.com"
+CONSOLE_URL = "https://pimentoworks.com/outreach/"
+OUTREACH_PUBLIC_URL = "https://pimento-outreach.<your-subdomain>.workers.dev"
+
+# Private checkup links: same site and edge the Studio already uses. Links last 7 to 45 days.
+STUDIO_PUBLIC_URL = "https://pimentoworks.com"
+STUDIO_EDGE_URL = "https://pimento-studio-edge.<your-subdomain>.workers.dev"
+PROSPECT_TENANT_ID = "prospects"
+LINK_TTL_DAYS = "21"
+
+# Who the email is from. Use a separate sending domain, never pimentoworks.com itself.
+SENDER_NAME = "<Your Name>"
+SENDER_FIRST_NAME = "<First>"
+SENDER_COMPANY = "Pimento Works"
+SENDER_CITY = "Atlanta"
+OUTREACH_REPLY_TO = ""
+OUTREACH_SENDING_DOMAIN = "<getpimento.com>"
+OUTREACH_DKIM_SELECTOR = "google"
+# CAN-SPAM: a real postal address (a PO box or registered mail box is fine). Sending is blocked without it.
+POSTAL_ADDRESS = "<street, city, state ZIP>"
+BOOKING_URL = "https://calendar.app.google/8i3FsRTyvRMFNKi76"
+
+# Volume. Warm-up starts at 8 a day and adds 6 a week up to this ceiling. SEND_PAUSED = "1" stops all sends.
+OUTREACH_DAILY_CEILING = "30"
+OUTREACH_PER_TICK = "3"
+SEND_PAUSED = "0"
+PRIORITY_VERTICALS = "hvac,plumbing,roofing,electrical"
+
+# Spend caps in USD per UTC day. "0" turns that feature off. No cap, no call.
+OUTREACH_AI_DAILY_BUDGET_USD = "2"
+PLACES_COST_PER_CALL_USD = "0.035"
+PLACES_DAILY_BUDGET_USD = "2"
+
+NOTIFY_FROM = "outreach@pimentoworks.com"
+NOTIFY_TO = "<your-verified-address>"

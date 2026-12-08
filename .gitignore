@@ -15,3 +15,4 @@ dist/
 
 # Local Worker config (holds your account ids and email address)
 services/studio-edge/wrangler.toml
+services/outreach/wrangler.toml

@@ -1,0 +1,11 @@
+{
+  "name": "@pimentoworks/outreach",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/worker.ts",
+  "description": "Pimento Works Outreach Desk: evidence-locked, human-approved founder outreach (Cloudflare Worker + D1 + Gmail API + MCP).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  }
+}

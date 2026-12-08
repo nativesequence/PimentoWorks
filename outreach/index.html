@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Outreach Desk | Pimento Works</title>
+  <link rel="icon" href="../brand/mark.svg" type="image/svg+xml" />
+  <style>
+    @font-face { font-family: 'Cabinet Grotesk'; src: url('../fonts/cabinet-grotesk-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+    @font-face { font-family: 'Cabinet Grotesk'; src: url('../fonts/cabinet-grotesk-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('../fonts/satoshi-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('../fonts/satoshi-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    @font-face { font-family: 'Satoshi'; src: url('../fonts/satoshi-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+    :root {
+      --bg: #141713; --panel: #1c201a; --panel2: #232820; --line: rgb(242 232 210 / .13); --line2: rgb(242 232 210 / .22);
+      --ink: #f2e8d2; --ink2: #cfc8b4; --muted: #9da293; --hot: #e25944; --green: #5aa36d; --gold: #d9ac52;
+      --r: 14px; color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 'Satoshi', system-ui, sans-serif; overflow-x: hidden; }
+    a { color: var(--gold); }
+    :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 6px; }
+    .skip { position: absolute; left: -9999px; top: 8px; background: var(--gold); color: #141713; padding: 8px 12px; border-radius: 8px; font-weight: 700; z-index: 10; }
+    .skip:focus { left: 8px; }
+    header.top { border-bottom: 1px solid var(--line); background: #10130f; }
+    .wrap { width: min(1240px, calc(100% - 28px)); margin: 0 auto; }
+    .topbar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; padding: 16px 0 12px; }
+    .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+    h1 { font: 800 clamp(1.6rem, 4vw, 2.3rem)/1 'Cabinet Grotesk', system-ui, sans-serif; letter-spacing: -.03em; margin: 0; }
+    h2 { font: 800 1.25rem/1.15 'Cabinet Grotesk', system-ui, sans-serif; letter-spacing: -.01em; margin: 0 0 10px; }
+    h3 { font: 700 1.02rem/1.2 'Cabinet Grotesk', system-ui, sans-serif; margin: 0 0 6px; }
+    .mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: .72rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+    .muted { color: var(--muted); }
+    .ink2 { color: var(--ink2); }
+    .conn { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+    .conn label { display: grid; gap: 3px; font-size: .78rem; color: var(--muted); }
+    .conn input { width: min(300px, 100%); }
+    input, select, textarea, button { font: inherit; color: var(--ink); }
+    input, select, textarea { padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel); min-width: 0; max-width: 100%; }
+    textarea { width: 100%; resize: vertical; line-height: 1.45; }
+    button, .btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel2); font-weight: 700; cursor: pointer; text-decoration: none; color: var(--ink); min-height: 40px; }
+    button:hover, .btn:hover { border-color: var(--ink2); }
+    button.primary { background: var(--hot); border-color: var(--hot); color: #fff; }
+    button.good { background: var(--green); border-color: var(--green); color: #0d120c; }
+    button.ghost { background: transparent; }
+    button.small { padding: 5px 10px; min-height: 32px; font-size: .86rem; }
+    button[disabled] { opacity: .5; cursor: not-allowed; }
+    nav.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 0; }
+    nav.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--ink2); padding: 10px 12px; white-space: nowrap; }
+    nav.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--hot); }
+    .count { display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--hot); color: #fff; font-size: .72rem; line-height: 18px; text-align: center; }
+    main { padding: 22px 0 90px; }
+    section[role="tabpanel"] { display: grid; gap: 18px; }
+    .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+    .panel > header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .list { display: grid; gap: 8px; }
+    .item { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+    .item.hot { border-color: var(--hot); }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .row.between { justify-content: space-between; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: .74rem; font-weight: 700; background: rgb(242 232 210 / .08); color: var(--ink2); white-space: nowrap; }
+    .chip.obs { background: rgb(90 163 109 / .2); color: #8fd19f; }
+    .chip.demo { background: rgb(217 172 82 / .18); color: var(--gold); }
+    .chip.na { background: rgb(157 162 147 / .18); color: var(--muted); }
+    .chip.block { background: rgb(226 89 68 / .2); color: #ff9585; }
+    .chip.warn { background: rgb(217 172 82 / .18); color: var(--gold); }
+    .chip.ok { background: rgb(90 163 109 / .2); color: #8fd19f; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+    .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .stat b { display: block; font: 800 1.5rem/1.1 'Cabinet Grotesk', system-ui, sans-serif; }
+    .stages { display: flex; flex-wrap: wrap; gap: 6px; }
+    form.fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); align-items: end; }
+    form.fields label, .field { display: grid; gap: 4px; font-size: .82rem; color: var(--ink2); min-width: 0; }
+    form.fields .wide { grid-column: 1 / -1; }
+    .email { white-space: pre-wrap; font: 400 .9rem/1.5 ui-monospace, Menlo, monospace; background: #10130f; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-wrap: anywhere; }
+    .issues { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+    .issues li { font-size: .84rem; }
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: .78rem; }
+    .scroll { overflow-x: auto; }
+    .empty { color: var(--muted); font-size: .9rem; margin: 0; }
+    details { border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #171b16; }
+    details summary { cursor: pointer; color: var(--ink2); font-size: .84rem; }
+    dl.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 8px 0 2px; font-size: .84rem; }
+    dl.kv dt { color: var(--muted); }
+    dl.kv dd { margin: 0; overflow-wrap: anywhere; }
+    #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); z-index: 30; display: grid; gap: 6px; pointer-events: none; }
+    #toast div { pointer-events: auto; background: #0c0e0b; border: 1px solid var(--line2); border-left: 4px solid var(--green); border-radius: 10px; padding: 10px 14px; box-shadow: 0 10px 30px rgb(0 0 0 / .5); }
+    #toast div.err { border-left-color: var(--hot); }
+    dialog { width: min(980px, 100%); max-width: 100%; max-height: 100dvh; height: 100dvh; margin: 0 0 0 auto; padding: 0; border: 0; border-left: 1px solid var(--line2); background: var(--bg); color: var(--ink); }
+    dialog::backdrop { background: rgb(0 0 0 / .6); }
+    .drawer-head { position: sticky; top: 0; z-index: 2; background: #10130f; border-bottom: 1px solid var(--line); padding: 14px 18px; display: flex; gap: 12px; align-items: start; justify-content: space-between; }
+    .drawer-body { padding: 16px 18px 60px; display: grid; gap: 14px; }
+    .gate { border: 1px dashed var(--gold); border-radius: 12px; padding: 12px 14px; background: rgb(217 172 82 / .06); }
+    .locked { opacity: .6; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #gate-screen { display: none; }
+    body.nokey #gate-screen { display: block; }
+    body.nokey #app { display: none; }
+    @media (max-width: 640px) {
+      .wrap { width: calc(100% - 20px); }
+      .panel { padding: 12px; }
+      .conn { width: 100%; }
+      .conn label, .conn input { width: 100%; }
+      dl.kv { grid-template-columns: 1fr; }
+      .drawer-head, .drawer-body { padding-left: 12px; padding-right: 12px; }
+    }
+    @media (prefers-reduced-motion: no-preference) { button, .btn { transition: border-color .15s, background .15s; } }
+  </style>
+</head>
+<body class="nokey">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <h1>Outreach Desk</h1>
+          <span class="mono">Owner only · not indexed</span>
+        </div>
+        <form class="conn" id="conn" autocomplete="off">
+          <label>Desk URL <input id="api" type="url" inputmode="url" placeholder="https://pimento-outreach.example.workers.dev" required /></label>
+          <label>Owner key <input id="key" type="password" placeholder="OUTREACH_ADMIN_KEY" required /></label>
+          <button type="submit">Connect</button>
+          <button type="button" class="ghost" id="forget">Forget key</button>
+        </form>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Outreach Desk sections" id="tabs">
+        <button role="tab" id="tab-today" aria-controls="p-today" aria-selected="true">Today <span class="count" id="c-today" hidden></span></button>
+        <button role="tab" id="tab-find" aria-controls="p-find" aria-selected="false" tabindex="-1">Find prospects</button>
+        <button role="tab" id="tab-deliver" aria-controls="p-deliver" aria-selected="false" tabindex="-1">Deliverability</button>
+        <button role="tab" id="tab-dnc" aria-controls="p-dnc" aria-selected="false" tabindex="-1">Do not contact</button>
+        <button role="tab" id="tab-metrics" aria-controls="p-metrics" aria-selected="false" tabindex="-1">What works</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="gate-screen" class="panel">
+      <h2>Connect the desk</h2>
+      <p class="ink2">Paste the Outreach Worker URL and the owner key (<code>OUTREACH_ADMIN_KEY</code>). The key stays in this tab only and is gone when you close it.</p>
+      <p class="muted">Nothing here sends on its own. Every first email, follow-up and reply waits for your approval. The desk only acts alone to protect: unsubscribes, bounces and hostile replies stop contact at once.</p>
+    </div>
+
+    <div id="app">
+      <section role="tabpanel" id="p-today" aria-labelledby="tab-today" tabindex="0">
+        <div class="panel" id="health"></div>
+        <div class="grid">
+          <div class="panel"><header><h2>Replies to answer</h2><span class="mono">sequence already stopped</span></header><div class="list" id="l-replies"></div></div>
+          <div class="panel"><header><h2>Reading their checkup now</h2><span class="mono">call while it is fresh</span></header><div class="list" id="l-hot"></div></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><header><h2>Approve sequences</h2><span class="mono">claim-checked</span></header><div class="list" id="l-approve"></div></div>
+          <div class="panel"><header><h2>Fact-check checkups</h2><span class="mono">review gate</span></header><div class="list" id="l-review"></div></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><header><h2>Ready to draft</h2></header><div class="list" id="l-draft"></div></div>
+          <div class="panel"><header><h2>Needs a checkup or a contact</h2></header><div class="list" id="l-new"></div></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><header><h2>In sequence</h2></header><div class="list" id="l-scheduled"></div></div>
+          <div class="panel"><header><h2>Failed sends</h2></header><div class="list" id="l-failed"></div></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="p-find" aria-labelledby="tab-find" tabindex="0" hidden>
+        <div class="grid">
+          <div class="panel">
+            <h2>Search Google Places</h2>
+            <p class="muted">Public business listings only. Each search is costed against the daily cap. No key or no budget left means it says so and stops.</p>
+            <form class="fields" id="f-source">
+              <label>Vertical
+                <select name="vertical" required>
+                  <option value="hvac">HVAC</option><option value="plumbing">Plumbing</option><option value="roofing">Roofing</option>
+                  <option value="electrical">Electrical</option><option value="garage door">Garage door</option><option value="pest control">Pest control</option>
+                  <option value="landscaping">Landscaping</option><option value="dental">Dental</option><option value="med spa">Med spa</option>
+                  <option value="auto repair">Auto repair</option><option value="law firm">Law firm</option>
+                </select>
+              </label>
+              <label>Area <input name="area" value="Atlanta, GA" /></label>
+              <label class="wide">Custom query (optional) <input name="query" placeholder="emergency plumber Decatur GA" /></label>
+              <div><button class="primary" type="submit">Search and add</button></div>
+            </form>
+            <div id="source-out" class="list" style="margin-top:10px"></div>
+          </div>
+          <div class="panel">
+            <h2>Add one by hand</h2>
+            <form class="fields" id="f-add">
+              <label>Business <input name="business" required /></label>
+              <label>Vertical <input name="vertical" required placeholder="plumbing" /></label>
+              <label>City <input name="city" /></label>
+              <label>Website <input name="website" inputmode="url" /></label>
+              <label>Email <input name="email" type="email" /></label>
+              <label>Where you found the email <input name="emailSource" placeholder="contact page URL, or 'given to me'" /></label>
+              <label>First name <input name="firstName" /></label>
+              <label>Phone <input name="phone" type="tel" /></label>
+              <div><button class="primary" type="submit">Add prospect</button></div>
+            </form>
+          </div>
+        </div>
+        <div class="grid">
+          <div class="panel">
+            <h2>Import a CSV</h2>
+            <p class="muted">Columns: business, vertical, city, website, email, email_source, first_name, phone. Up to 200 rows. Only addresses the business published itself or gave you. Never bought lists.</p>
+            <form class="fields" id="f-import">
+              <label class="wide">CSV file <input type="file" accept=".csv,text/csv" name="file" /></label>
+              <label class="wide">or paste <textarea name="csv" rows="5" placeholder="business,vertical,city,website,email"></textarea></label>
+              <div><button type="submit">Import</button></div>
+            </form>
+            <p id="import-out" class="ink2" role="status"></p>
+          </div>
+          <div class="panel">
+            <h2>Find someone already in the desk</h2>
+            <form class="row" id="f-search" role="search">
+              <label class="sr" for="q">Search prospects</label>
+              <input id="q" name="q" placeholder="Business, domain or email" style="flex:1" />
+              <button type="submit">Search</button>
+            </form>
+            <div id="search-out" class="list" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="p-deliver" aria-labelledby="tab-deliver" tabindex="0" hidden>
+        <div class="grid">
+          <div class="panel"><header><h2>Sending mailbox</h2></header><div id="mailbox"></div></div>
+          <div class="panel"><header><h2>Health gate</h2></header><div id="d-health"></div></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><header><h2>Setup</h2></header><div class="list" id="d-setup"></div></div>
+          <div class="panel"><header><h2>Sending domain DNS</h2><span class="mono" id="d-domain"></span></header><div class="list" id="d-dns"></div></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="p-dnc" aria-labelledby="tab-dnc" tabindex="0" hidden>
+        <div class="panel">
+          <h2>Do-not-contact list</h2>
+          <p class="muted">Permanent. An email address blocks that address; a domain blocks everyone at it. Unsubscribes, bounces and hostile replies land here on their own.</p>
+          <form class="fields" id="f-dnc">
+            <label>Email or domain <input name="key" required placeholder="owner@business.com or business.com" /></label>
+            <label>Reason <input name="reason" placeholder="Asked by phone" /></label>
+            <div><button class="primary" type="submit">Add</button></div>
+          </form>
+          <div class="scroll" style="margin-top:12px"><table><thead><tr><th scope="col">Address or domain</th><th scope="col">Reason</th><th scope="col">How</th><th scope="col">Added</th></tr></thead><tbody id="dnc-rows"></tbody></table></div>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="p-metrics" aria-labelledby="tab-metrics" tabindex="0" hidden>
+        <div class="panel">
+          <header><h2>Last 30 days</h2><button id="export">Export CSV</button></header>
+          <div class="stats" id="m-total"></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><h2>By finding that opened the conversation</h2><p class="muted">Which observed finding starts replies. Lean on the winners.</p><div class="scroll" id="m-hook"></div></div>
+          <div class="panel"><h2>By vertical</h2><div class="scroll" id="m-vertical"></div></div>
+        </div>
+        <div class="grid">
+          <div class="panel"><h2>Pipeline</h2><div class="stages" id="m-stages"></div></div>
+          <div class="panel"><h2>Spend</h2><div id="m-spend"></div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="drawer" aria-labelledby="dr-title">
+    <div class="drawer-head">
+      <div style="min-width:0">
+        <p class="mono" id="dr-stage"></p>
+        <h2 id="dr-title" style="margin:2px 0 0">Prospect</h2>
+      </div>
+      <button type="button" id="dr-close" aria-label="Close prospect">Close</button>
+    </div>
+    <div class="drawer-body" id="dr-body"></div>
+  </dialog>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (s, el = document) => el.querySelector(s);
+    const KEY_STORE = 'pimento.outreach.key';
+    const API_STORE = 'pimento.outreach.api';
+    const state = { api: localStorage.getItem(API_STORE) || '', key: sessionStorage.getItem(KEY_STORE) || '', today: null, current: null };
+
+    /* ---------- tiny safe DOM builder (never innerHTML with data) ---------- */
+    function h(tag, attrs, ...kids) {
+      const el = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v === null || v === undefined || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else if (k === 'text') el.textContent = v;
+        else el.setAttribute(k, v === true ? '' : String(v));
+      }
+      for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+      return el;
+    }
+    const fill = (el, ...kids) => { el.replaceChildren(...kids.flat().filter(Boolean)); return el; };
+    const empty = (t) => h('p', { class: 'empty' }, t);
+    const when = (s) => { if (!s) return ''; const d = new Date(s); return Number.isFinite(d.getTime()) ? d.toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : s; };
+    const pct = (n, d) => (d ? `${Math.round((n / d) * 100)}%` : '-');
+    const label = (s) => String(s || '').replace(/_/g, ' ');
+
+    function toast(msg, err) {
+      const t = h('div', { class: err ? 'err' : '' }, msg);
+      $('#toast').append(t);
+      setTimeout(() => t.remove(), err ? 9000 : 4500);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(state.api.replace(/\/+$/, '') + path, {
+        method: opts.method || 'GET',
+        headers: { Authorization: `Bearer ${state.key}`, ...(opts.body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
+        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+      });
+      if (opts.raw) { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res; }
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) { setKeyed(false); throw new Error('The owner key was not accepted.'); }
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    async function act(btn, fn, okMsg) {
+      if (btn) btn.disabled = true;
+      try { const out = await fn(); if (okMsg) toast(typeof okMsg === 'function' ? okMsg(out) : okMsg); return out; }
+      catch (e) { toast(e.message || 'Failed', true); return null; }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    /* ---------- connection ---------- */
+    function setKeyed(on) { document.body.classList.toggle('nokey', !on); }
+    $('#api').value = state.api;
+    $('#conn').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      state.api = $('#api').value.trim();
+      state.key = $('#key').value.trim();
+      localStorage.setItem(API_STORE, state.api);
+      sessionStorage.setItem(KEY_STORE, state.key);
+      $('#key').value = '';
+      setKeyed(true);
+      await loadToday();
+    });
+    $('#forget').addEventListener('click', () => { sessionStorage.removeItem(KEY_STORE); state.key = ''; setKeyed(false); toast('Key forgotten for this tab.'); });
+
+    /* ---------- tabs (arrow keys, Home/End) ---------- */
+    const tabs = [...document.querySelectorAll('[role="tab"]')];
+    const loaders = { 'p-today': () => loadToday(), 'p-find': () => {}, 'p-deliver': () => loadDeliver(), 'p-dnc': () => loadDnc(), 'p-metrics': () => loadMetrics() };
+    function selectTab(tab, focus) {
+      for (const t of tabs) {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      }
+      if (focus) tab.focus();
+      if (state.key) loaders[tab.getAttribute('aria-controls')]();
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => selectTab(t));
+      t.addEventListener('keydown', (e) => {
+        const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+        if (n === undefined) return;
+        e.preventDefault();
+        selectTab(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+
+    /* ---------- shared bits ---------- */
+    function findingChip(f) {
+      const cls = f.status === 'observed' ? 'obs' : f.status === 'demo' ? 'demo' : 'na';
+      const txt = f.status === 'observed' ? 'Observed' : f.status === 'demo' ? 'Demo Data' : 'Unavailable';
+      return h('span', { class: `chip ${cls}` }, txt);
+    }
+    function provenance(f) {
+      return h('details', {}, h('summary', {}, 'How we checked this'),
+        h('dl', { class: 'kv' },
+          h('dt', {}, 'Source'), h('dd', {}, f.source || '-'),
+          h('dt', {}, 'Checked'), h('dd', {}, when(f.collectedAt) || '-'),
+          h('dt', {}, 'Method'), h('dd', {}, f.method || '-'),
+          h('dt', {}, 'Limits'), h('dd', {}, f.limitations || '-'),
+          h('dt', {}, 'They can check'), h('dd', {}, f.checkYourself || '-')));
+    }
+    function issuesList(issues) {
+      if (!issues || !issues.length) return h('p', { class: 'chip ok' }, 'Claim check passed');
+      return h('ul', { class: 'issues' }, issues.map((i) => h('li', {}, h('span', { class: `chip ${i.severity}` }, i.severity === 'block' ? 'Blocked' : 'Check'), ' ', i.message)));
+    }
+    function openBtn(p) { return h('button', { class: 'small', type: 'button', onclick: () => openProspect(p.id), 'aria-label': `Open ${p.business}` }, 'Open'); }
+    function line(p, ...extra) {
+      return h('div', { class: 'item' },
+        h('div', { class: 'row between' }, h('b', {}, p.business), openBtn(p)),
+        h('div', { class: 'row muted' }, label(p.vertical), p.city ? `· ${p.city}` : '', p.fitScore != null ? h('span', { class: 'chip' }, `Fit ${p.fitScore}`) : null, h('span', { class: 'chip' }, label(p.stage))),
+        ...extra);
+    }
+
+    /* ---------- Today ---------- */
+    async function loadToday() {
+      const t = await act(null, () => api('/api/outreach/today'));
+      if (!t) return;
+      state.today = t;
+      const hp = t.health;
+      fill($('#health'),
+        h('div', { class: 'row between' },
+          h('div', {},
+            h('h2', {}, hp.paused ? 'Sending is paused' : hp.ok ? 'Sending is healthy' : 'Sending is held'),
+            h('p', { class: 'ink2', style: 'margin:0' },
+              `${hp.sentToday} of ${hp.cap} sent today (warm-up cap). `,
+              t.mailbox ? `From ${t.mailbox.email}. ` : 'No mailbox connected. ',
+              t.lastSync ? `Replies checked ${when(t.lastSync)}.` : 'Replies not checked yet.'),
+            ...(hp.reasons || []).map((r) => h('p', { class: 'chip block', style: 'margin:6px 0 0' }, r)),
+            hp.pausedReason ? h('p', { class: 'chip warn', style: 'margin:6px 0 0' }, hp.pausedReason) : null),
+          h('div', { class: 'row' },
+            h('button', { type: 'button', onclick: (e) => act(e.currentTarget, () => api('/api/outreach/run', { method: 'POST', body: { what: 'sync' } }), 'Replies checked.').then(loadToday) }, 'Check replies now'),
+            h('button', { type: 'button', onclick: (e) => act(e.currentTarget, () => api('/api/outreach/run', { method: 'POST', body: { what: 'send' } }), (o) => `${(o.sent && o.sent.sent || []).length} sent.`).then(loadToday) }, 'Send what is due'))),
+        h('div', { class: 'stages', style: 'margin-top:12px' }, Object.entries(t.pipeline || {}).map(([k, v]) => h('span', { class: 'chip' }, `${label(k)} ${v}`))));
+
+      fill($('#l-replies'), t.replies.length ? t.replies.map(replyCard) : empty('No replies waiting.'));
+      fill($('#l-hot'), t.hot.length ? t.hot.map((x) => h('div', { class: 'item hot' },
+        h('div', { class: 'row between' }, h('b', {}, x.business), openBtn(x)),
+        h('p', { style: 'margin:0' }, `${Math.round(x.reading.totalMs / 60000)} min reading, ${x.reading.sessions} visit(s), last ${when(x.reading.lastAt)}.`),
+        x.phone ? h('a', { class: 'btn', href: `tel:${x.phone.replace(/[^\d+]/g, '')}` }, `Call ${x.phone}`) : h('span', { class: 'muted' }, 'No phone on file.'))) : empty('Nobody is reading a checkup right now.'));
+      fill($('#l-approve'), t.toApprove.length ? t.toApprove.map(approveCard) : empty('Nothing waiting for approval.'));
+      fill($('#l-review'), t.toReview.length ? t.toReview.map((p) => line(p, h('p', { class: 'muted', style: 'margin:0' }, `${(p.findings || []).length} findings to check by hand.`))) : empty('No checkups waiting for a fact-check.'));
+      fill($('#l-draft'), t.toDraft.length ? t.toDraft.map((p) => line(p, p.email ? h('div', { class: 'row' },
+        h('button', { class: 'small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/draft`, { method: 'POST', body: {} }), 'Drafted. Review it under Approve.').then(loadToday) }, 'Draft'),
+        h('button', { class: 'small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/draft`, { method: 'POST', body: { useAi: true } }), (o) => o.aiNote || `Drafted (${o.author}).`).then(loadToday) }, 'Draft with AI polish')) : h('p', { class: 'muted', style: 'margin:0' }, 'Needs an email address.'))) : empty('Nothing ready to draft.'));
+      const needs = [...t.newProspects, ...t.needsContact.filter((p) => p.stage !== 'new')];
+      fill($('#l-new'), needs.length ? needs.slice(0, 40).map((p) => line(p, h('p', { class: 'muted', style: 'margin:0' }, [!p.reportId ? 'Attach a checkup report.' : '', !p.email ? 'Find a published email.' : ''].filter(Boolean).join(' ')))) : empty('Nothing waiting.'));
+      fill($('#l-scheduled'), t.scheduled.length ? t.scheduled.map((p) => {
+        const next = (p.messages || []).find((m) => m.status === 'approved');
+        return line(p, h('p', { class: 'muted', style: 'margin:0' }, next ? `Touch ${next.touch} goes ${when(next.send_after)}` : 'All touches sent.'),
+          h('div', {}, h('button', { class: 'small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/stop`, { method: 'POST', body: { reason: 'Stopped from Today' } }), 'Stopped.').then(loadToday) }, 'Stop sequence')));
+      }) : empty('No live sequences.'));
+      fill($('#l-failed'), t.failed.length ? t.failed.map((p) => line(p, ...(p.messages || []).filter((m) => m.status === 'failed').map((m) => h('p', { class: 'chip block', style: 'margin:0' }, `Touch ${m.touch}: ${m.error || 'failed'}`)))) : empty('No failed sends.'));
+      const c = t.replies.length + t.hot.length + t.toApprove.length;
+      const badge = $('#c-today'); badge.hidden = !c; badge.textContent = c;
+    }
+
+    function replyCard(r) {
+      const ta = h('textarea', { rows: 6, 'aria-label': `Reply to ${r.business}` });
+      ta.value = r.draft_body || '';
+      return h('div', { class: 'item' },
+        h('div', { class: 'row between' }, h('b', {}, r.business), h('span', { class: 'chip' }, label(r.intent), r.classifier === 'ai' ? ' (AI read)' : '')),
+        h('p', { class: 'email', style: 'margin:0' }, r.snippet),
+        r.draft_body ? h('div', { class: 'field' }, 'Prepared answer (edit, then send)', ta) : h('p', { class: 'muted', style: 'margin:0' }, 'No prepared answer for this kind of reply. Answer from Gmail, then mark handled.'),
+        h('div', { class: 'row' },
+          r.draft_body ? h('button', { class: 'primary small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/replies/${r.id}/send`, { method: 'POST', body: { body: ta.value } }), 'Reply sent in the same thread.').then(loadToday) }, 'Send reply') : null,
+          h('button', { class: 'small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/replies/${r.id}/handled`, { method: 'POST', body: {} }), 'Marked handled.').then(loadToday) }, 'Mark handled'),
+          h('button', { class: 'small', type: 'button', onclick: () => openProspect(r.prospect_id) }, 'Open')));
+    }
+
+    function messageView(m, findings, editable) {
+      const cited = (m.cited ? (Array.isArray(m.cited) ? m.cited : JSON.parse(m.cited || '[]')) : []);
+      const used = findings.filter((f) => cited.includes(f.id));
+      const subj = h('input', { 'aria-label': `Touch ${m.touch} subject`, style: 'width:100%' }); subj.value = m.subject;
+      const body = h('textarea', { rows: 11, 'aria-label': `Touch ${m.touch} body` }); body.value = m.body_text;
+      const issuesBox = h('div', {}, issuesList(m.lintIssues));
+      return h('div', { class: 'item' },
+        h('div', { class: 'row between' }, h('b', {}, `Touch ${m.touch}`), h('div', { class: 'row' }, h('span', { class: 'chip' }, label(m.status)), m.author === 'ai' ? h('span', { class: 'chip warn' }, 'AI polished') : null, m.send_after ? h('span', { class: 'chip' }, when(m.send_after)) : null, m.sent_at ? h('span', { class: 'chip ok' }, `Sent ${when(m.sent_at)}`) : null)),
+        editable ? subj : h('p', { style: 'margin:0' }, h('b', {}, m.subject)),
+        editable ? body : h('div', { class: 'email' }, m.body_text),
+        used.length ? h('div', { class: 'row' }, h('span', { class: 'mono' }, 'Cites'), used.map((f) => h('span', { class: 'row' }, findingChip(f), h('span', { class: 'ink2', style: 'font-size:.84rem' }, f.sentence)))) : null,
+        used.map(provenance),
+        issuesBox,
+        editable ? h('div', {}, h('button', { class: 'small', type: 'button', onclick: async (e) => {
+          const out = await act(e.currentTarget, () => api(`/api/outreach/messages/${m.id}`, { method: 'PATCH', body: { subject: subj.value, body: body.value } }), 'Saved and re-checked.');
+          if (out) fill(issuesBox, issuesList(out.lintIssues));
+        } }, 'Save and re-check')) : null);
+    }
+
+    function approveCard(p) {
+      const drafts = (p.messages || []).filter((m) => m.status === 'draft');
+      const blocked = drafts.some((m) => (m.lintIssues || []).some((i) => i.severity === 'block'));
+      const first = drafts.find((m) => m.touch === 1) || drafts[0];
+      return line(p,
+        h('p', { class: 'muted', style: 'margin:0' }, `To ${p.email || '?'} (${p.emailSource || 'source unknown'})`),
+        first ? messageView({ ...first }, p.findings || [], false) : null,
+        h('div', { class: 'row' },
+          h('button', { class: 'good small', type: 'button', disabled: blocked || null, onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/approve`, { method: 'POST', body: {} }), (o) => `Approved all 3. First goes ${when(o.firstSendAt)}.`).then(loadToday) }, 'Approve all 3 touches'),
+          h('button', { class: 'small', type: 'button', onclick: () => openProspect(p.id) }, 'Read and edit all 3'),
+          blocked ? h('span', { class: 'chip block' }, 'Fix blocked items first') : null));
+    }
+
+    /* ---------- Prospect drawer ---------- */
+    const drawer = $('#drawer');
+    $('#dr-close').addEventListener('click', () => drawer.close());
+    drawer.addEventListener('close', () => { state.current = null; if (!$('#p-today').hidden) loadToday(); });
+
+    async function openProspect(id) {
+      const p = await act(null, () => api(`/api/outreach/prospects/${id}`));
+      if (!p) return;
+      state.current = p;
+      renderProspect(p);
+      if (!drawer.open) drawer.showModal();
+      $('#dr-close').focus();
+    }
+    const reload = () => state.current && openProspect(state.current.id);
+
+    function renderProspect(p) {
+      $('#dr-title').textContent = p.business;
+      $('#dr-stage').textContent = `${label(p.stage)} · ${label(p.vertical)}${p.city ? ` · ${p.city}` : ''}`;
+      const findings = p.findings || [];
+      const live = (p.messages || []);
+      const drafts = live.filter((m) => m.status === 'draft');
+      const body = $('#dr-body');
+
+      // Contact
+      const cf = h('form', { class: 'fields' },
+        h('label', {}, 'Email', h('input', { name: 'email', type: 'email', value: p.email || '' })),
+        h('label', {}, 'Where it was published', h('input', { name: 'emailSource', value: p.emailSource || '' })),
+        h('label', {}, 'First name', h('input', { name: 'firstName', value: p.firstName || '' })),
+        h('div', {}, h('button', { type: 'submit' }, 'Save contact')));
+      cf.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(cf)); act(cf.querySelector('button'), () => api(`/api/outreach/prospects/${p.id}`, { method: 'PATCH', body: d }), 'Saved.').then(reload); });
+      const found = h('div', { class: 'list' });
+      const contact = h('div', { class: 'panel' },
+        h('header', {}, h('h3', {}, 'Contact'), p.fitScore != null ? h('span', { class: 'chip' }, `Fit ${p.fitScore}`) : null),
+        h('div', { class: 'row muted', style: 'margin-bottom:8px' },
+          p.website ? h('a', { href: p.website, target: '_blank', rel: 'noopener noreferrer' }, p.website) : 'No website',
+          p.phone ? h('a', { href: `tel:${p.phone.replace(/[^\d+]/g, '')}` }, p.phone) : null,
+          p.rating != null ? `${p.rating} stars (${p.reviewCount || 0})` : null),
+        (p.fitReasons || []).length ? h('p', { class: 'ink2', style: 'margin:0 0 8px;font-size:.86rem' }, p.fitReasons.join(' · ')) : null,
+        cf,
+        p.website ? h('div', { style: 'margin-top:10px' }, h('button', { type: 'button', onclick: async (e) => {
+          const out = await act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/find-contact`, { method: 'POST', body: {} }));
+          if (!out) return;
+          fill(found, out.emails.length ? out.emails.map((x) => h('div', { class: 'row' }, h('b', {}, x.email), h('span', { class: 'muted' }, `on ${x.foundOn}`), x.sameDomain ? h('span', { class: 'chip ok' }, 'their domain') : h('span', { class: 'chip warn' }, 'other domain'),
+            h('button', { class: 'small', type: 'button', onclick: (ev) => act(ev.currentTarget, () => api(`/api/outreach/prospects/${p.id}`, { method: 'PATCH', body: { email: x.email, emailSource: x.foundOn } }), 'Email saved.').then(reload) }, 'Use this'))) : empty(out.note || `Nothing published on ${out.checked.length} page(s) checked.`));
+        } }, 'Find published email'), h('p', { class: 'muted', style: 'font-size:.8rem;margin:6px 0' }, 'Reads only their own public pages, respects robots.txt.'), found) : null);
+
+      // Checkup + review gate
+      const fileIn = h('input', { type: 'file', accept: 'application/json,.json', 'aria-label': 'Checkup report JSON' });
+      const opf = h('form', { class: 'fields' },
+        h('label', { class: 'wide' }, 'What you saw (one sentence, numbers only if you measured them)', h('input', { name: 'sentence', required: true })),
+        h('label', {}, 'How you checked', h('input', { name: 'method', required: true, placeholder: 'Called the main line at 6:40 PM' })),
+        h('label', {}, 'When', h('input', { name: 'observedAt', type: 'datetime-local', required: true })),
+        h('label', {}, 'How they can check', h('input', { name: 'checkYourself' })),
+        h('label', {}, 'The fix', h('input', { name: 'fix' })),
+        h('div', {}, h('button', { type: 'submit' }, 'Add finding')));
+      opf.addEventListener('submit', (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(opf)); d.observedAt = new Date(d.observedAt).toISOString(); act(opf.querySelector('button'), () => api(`/api/outreach/prospects/${p.id}/finding`, { method: 'POST', body: d }), 'Finding added.').then(reload); });
+      const checkup = h('div', { class: 'panel' },
+        h('header', {}, h('h3', {}, 'Checkup evidence'), p.reportId ? h('span', { class: 'mono' }, p.reportId) : null),
+        p.reportOrigin === 'demo' ? h('p', { class: 'chip demo' }, 'Demo Data report. It can never be sent.') : null,
+        h('div', { class: 'row' }, fileIn, h('button', { type: 'button', onclick: async (e) => {
+          const f = fileIn.files && fileIn.files[0];
+          if (!f) return toast('Choose the report.json from npm run collect.', true);
+          let json; try { json = JSON.parse(await f.text()); } catch { return toast('That file is not JSON.', true); }
+          act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/report`, { method: 'POST', body: json }), (o) => `Attached. ${o.findings.length} findings${o.uploaded ? ', stored privately for the link' : ''}.`).then(reload);
+        } }, p.reportId ? 'Replace report' : 'Attach report')),
+        h('div', { class: 'list', style: 'margin-top:10px' }, findings.length ? findings.map((f) => h('div', { class: 'item' },
+          h('div', { class: 'row' }, findingChip(f), h('span', { class: 'chip' }, label(f.pillar)), h('span', { class: 'chip' }, `Severity ${f.severity}`)),
+          h('p', { style: 'margin:0' }, f.sentence), provenance(f))) : empty('No findings yet. Attach the collector report or add what you saw yourself.')),
+        h('details', { style: 'margin-top:10px' }, h('summary', {}, 'Add something you observed yourself'), opf),
+        h('div', { class: 'gate', style: 'margin-top:12px' },
+          p.reviewedAt ? h('p', { style: 'margin:0' }, h('span', { class: 'chip ok' }, 'Fact-checked'), ` ${when(p.reviewedAt)}`)
+            : h('div', { class: 'row between' }, h('p', { style: 'margin:0;flex:1 1 260px' }, 'Open the private checkup, confirm every finding above is true today, then sign off. Nothing can be drafted before this.'),
+              h('button', { class: 'good', type: 'button', disabled: !findings.length || null, onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/review`, { method: 'POST', body: {} }), 'Fact-check recorded.').then(reload) }, 'I checked these. They are true.'))));
+
+      // Sequence
+      const sent = live.filter((m) => m.status !== 'draft');
+      const blocked = drafts.some((m) => (m.lintIssues || []).some((i) => i.severity === 'block'));
+      const seq = h('div', { class: 'panel' },
+        h('header', {}, h('h3', {}, 'Sequence'), h('span', { class: 'mono' }, 'one approval covers the exact words of all 3')),
+        h('div', { class: 'row', style: 'margin-bottom:10px' },
+          h('button', { type: 'button', disabled: !p.reviewedAt || null, onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/draft`, { method: 'POST', body: {} }), 'Drafted from the template.').then(reload) }, drafts.length ? 'Redraft' : 'Draft'),
+          h('button', { type: 'button', disabled: !p.reviewedAt || null, onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/draft`, { method: 'POST', body: { useAi: true } }), (o) => o.aiNote || `Drafted (${o.author}).`).then(reload) }, 'Draft with AI polish'),
+          drafts.length ? h('button', { class: 'good', type: 'button', disabled: blocked || null, onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/approve`, { method: 'POST', body: {} }), (o) => `Approved. First goes ${when(o.firstSendAt)}.`).then(reload) }, 'Approve all 3') : null,
+          live.some((m) => m.status === 'approved') ? h('button', { class: 'primary', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}/stop`, { method: 'POST', body: { reason: 'Stopped by owner' } }), 'Stopped. Nothing else will send.').then(reload) }, 'Stop sequence') : null),
+        !p.reviewedAt ? h('p', { class: 'muted' }, 'Locked until the checkup is fact-checked.') : null,
+        h('div', { class: 'list' }, drafts.map((m) => messageView(m, findings, true)), sent.map((m) => messageView(m, findings, false))),
+        p.linkExpiresAt ? h('p', { class: 'muted', style: 'font-size:.84rem' }, `Private checkup link valid until ${when(p.linkExpiresAt)}.`) : null);
+
+      // Replies, reading, stage, timeline
+      const stageSel = h('select', { 'aria-label': 'Set stage' }, ['', 'booked', 'proposal', 'won', 'lost', 'paused', 'ready', 'replied'].map((s) => h('option', { value: s }, s ? label(s) : 'Move to stage...')));
+      const notes = h('textarea', { rows: 3, 'aria-label': 'Notes' }); notes.value = p.notes || '';
+      const rd = p.reading;
+      const side = h('div', { class: 'panel' },
+        h('h3', {}, 'Signals and stage'),
+        rd ? h('p', {}, h('span', { class: 'chip ok' }, 'Opened their checkup'), ` ${rd.sessions} visit(s), ${Math.round(rd.totalMs / 1000)}s reading, last ${when(rd.lastAt)}.`, Object.keys(rd.sections || {}).length ? h('span', { class: 'muted' }, ` Read most: ${Object.entries(rd.sections).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => label(k)).join(', ')}.`) : null) : h('p', { class: 'muted' }, 'No checkup reading yet.'),
+        (p.replies || []).map((r) => h('div', { class: 'item', style: 'margin-bottom:6px' }, h('div', { class: 'row' }, h('span', { class: 'chip' }, label(r.intent)), h('span', { class: 'muted' }, when(r.received_at)), r.reply_sent_at ? h('span', { class: 'chip ok' }, 'answered') : null), h('p', { class: 'email', style: 'margin:0' }, r.snippet))),
+        h('div', { class: 'row', style: 'margin-top:8px' }, stageSel, h('button', { type: 'button', onclick: (e) => stageSel.value && act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}`, { method: 'PATCH', body: { stage: stageSel.value } }), 'Stage updated.').then(reload) }, 'Set stage')),
+        h('div', { class: 'field', style: 'margin-top:10px' }, 'Notes', notes, h('div', {}, h('button', { class: 'small', type: 'button', onclick: (e) => act(e.currentTarget, () => api(`/api/outreach/prospects/${p.id}`, { method: 'PATCH', body: { notes: notes.value } }), 'Notes saved.') }, 'Save notes'))),
+        h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'ghost small', type: 'button', onclick: (e) => {
+          const key = p.email || p.website && new URL(p.website).hostname.replace(/^www\./, '');
+          if (!key || !confirm(`Put ${key} on the permanent do-not-contact list?`)) return;
+          act(e.currentTarget, () => api('/api/outreach/suppressions', { method: 'POST', body: { key, reason: 'Owner decision' } }), 'On the do-not-contact list.').then(reload);
+        } }, 'Do not contact')),
+        h('details', { style: 'margin-top:10px' }, h('summary', {}, `Timeline (${(p.events || []).length})`), h('table', {}, h('tbody', {}, (p.events || []).map((ev) => h('tr', {}, h('td', { class: 'muted' }, when(ev.at)), h('td', {}, label(ev.type)), h('td', { class: 'ink2' }, ev.detail)))))));
+
+      fill(body, h('div', { class: 'grid' }, contact, side), checkup, seq);
+    }
+
+    /* ---------- Find ---------- */
+    $('#f-source').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const out = await act(f.querySelector('button'), () => api('/api/outreach/source', { method: 'POST', body: Object.fromEntries(new FormData(f)) }));
+      if (!out) return;
+      if (out.status !== 'ok') return fill($('#source-out'), h('p', { class: 'chip warn' }, `${label(out.status)}: ${out.reason}`));
+      fill($('#source-out'), h('p', { class: 'ink2', style: 'margin:0' }, `Added ${out.added.length}, skipped ${out.skipped.length}. Cost $${Number(out.costUsd).toFixed(3)}.`),
+        out.added.map((p) => h('div', { class: 'item' }, h('div', { class: 'row between' }, h('b', {}, p.business), openBtn(p)), h('span', { class: 'muted' }, `Fit ${p.fit_score ?? '-'} · ${p.website || 'no website'}`))),
+        out.skipped.length ? h('details', {}, h('summary', {}, 'Skipped'), out.skipped.map((s) => h('p', { class: 'muted', style: 'margin:2px 0' }, `${s.business}: ${s.why}`))) : null);
+    });
+    $('#f-add').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const d = Object.fromEntries([...new FormData(f)].filter(([, v]) => String(v).trim()));
+      const out = await act(f.querySelector('button'), () => api('/api/outreach/prospects', { method: 'POST', body: d }), (o) => o.created ? 'Added.' : 'Already in the desk.');
+      if (out) { f.reset(); openProspect(out.prospect.id); }
+    });
+    $('#f-import').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const file = f.file.files && f.file.files[0];
+      const csv = file ? await file.text() : f.csv.value;
+      const out = await act(f.querySelector('button'), () => api('/api/outreach/import', { method: 'POST', body: { csv } }));
+      if (out) $('#import-out').textContent = `Created ${out.created}, already there ${out.existing}.${out.errors.length ? ' ' + out.errors.join(' ') : ''}`;
+    });
+    $('#f-search').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const out = await act(null, () => api(`/api/outreach/search?q=${encodeURIComponent($('#q').value)}`));
+      if (out) fill($('#search-out'), out.results.length ? out.results.map((p) => line(p)) : empty('No match.'));
+    });
+
+    /* ---------- Deliverability ---------- */
+    async function loadDeliver() {
+      const [d, t] = await Promise.all([act(null, () => api('/api/outreach/deliverability')), act(null, () => api('/api/outreach/today'))]);
+      if (!d) return;
+      const mb = t && t.mailbox;
+      fill($('#mailbox'),
+        mb ? h('p', {}, h('span', { class: 'chip ok' }, 'Connected'), ` ${mb.email} since ${when(mb.connectedAt)}`) : h('p', { class: 'ink2' }, 'Not connected. Use the Google Workspace mailbox on the separate sending domain.'),
+        h('div', { class: 'row' },
+          h('button', { class: 'primary', type: 'button', onclick: async (e) => { const o = await act(e.currentTarget, () => api('/api/outreach/gmail/start', { method: 'POST', body: {} })); if (o && o.url) location.assign(o.url); } }, mb ? 'Reconnect Gmail' : 'Connect Gmail'),
+          mb ? h('button', { type: 'button', onclick: (e) => confirm('Disconnect the mailbox? Sending and reply checks stop.') && act(e.currentTarget, () => api('/api/outreach/gmail', { method: 'DELETE' }), 'Disconnected.').then(loadDeliver) } , 'Disconnect') : null),
+        h('p', { class: 'muted', style: 'font-size:.84rem' }, 'Scopes: send, and read-only to notice replies and bounces. The token is stored encrypted.'));
+      const hp = d.health;
+      fill($('#d-health'),
+        h('div', { class: 'stats' },
+          h('div', { class: 'stat' }, h('b', {}, `${hp.sentToday}/${hp.cap}`), h('span', { class: 'muted' }, 'sent today / cap')),
+          h('div', { class: 'stat' }, h('b', {}, `${(hp.bounceRate * 100).toFixed(1)}%`), h('span', { class: 'muted' }, 'bounce (hold above 3%)')),
+          h('div', { class: 'stat' }, h('b', {}, `${(hp.optOutRate * 100).toFixed(1)}%`), h('span', { class: 'muted' }, 'opt-out')),
+          h('div', { class: 'stat' }, h('b', {}, `${(hp.hostileRate * 100).toFixed(1)}%`), h('span', { class: 'muted' }, 'hostile'))),
+        (hp.reasons || []).map((r) => h('p', { class: 'chip block' }, r)));
+      fill($('#d-setup'), d.setup.map((s) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('span', { class: `chip ${s.ok ? 'ok' : 'block'}` }, s.ok ? 'Ready' : 'Missing'), h('b', {}, s.name)), h('span', { class: 'muted', style: 'overflow-wrap:anywhere' }, s.detail))));
+      $('#d-domain').textContent = d.domain || '';
+      fill($('#d-dns'), d.dns.length ? d.dns.map((c) => h('div', { class: 'item' }, h('div', { class: 'row' }, h('span', { class: `chip ${c.status === 'pass' ? 'ok' : c.status === 'fail' ? 'block' : 'warn'}` }, c.status), h('b', {}, c.name)), h('span', { class: 'muted', style: 'overflow-wrap:anywhere' }, c.detail))) : empty('Set OUTREACH_SENDING_DOMAIN or connect Gmail to check DNS.'));
+    }
+
+    /* ---------- Do not contact ---------- */
+    async function loadDnc() {
+      const out = await act(null, () => api('/api/outreach/suppressions'));
+      if (!out) return;
+      fill($('#dnc-rows'), out.suppressions.length ? out.suppressions.map((s) => h('tr', {}, h('td', {}, s.key), h('td', { class: 'ink2' }, s.reason), h('td', { class: 'muted' }, s.source), h('td', { class: 'muted' }, when(s.added_at)))) : h('tr', {}, h('td', { colspan: 4, class: 'muted' }, 'Empty.')));
+    }
+    $('#f-dnc').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const out = await act(f.querySelector('button'), () => api('/api/outreach/suppressions', { method: 'POST', body: Object.fromEntries(new FormData(f)) }), (o) => `Added. ${o.prospectsStopped} prospect(s) stopped.`);
+      if (out) { f.reset(); loadDnc(); }
+    });
+
+    /* ---------- Metrics ---------- */
+    function funnelTable(rows) {
+      const entries = Object.entries(rows).sort((a, b) => b[1].contacted - a[1].contacted);
+      if (!entries.length) return empty('Nothing sent in the last 30 days.');
+      return h('table', {}, h('thead', {}, h('tr', {}, ['', 'Sent', 'Opened checkup', 'Replied', 'Positive'].map((c) => h('th', { scope: 'col' }, c)))),
+        h('tbody', {}, entries.map(([k, b]) => h('tr', {}, h('th', { scope: 'row' }, label(k)), h('td', {}, b.contacted), h('td', {}, `${b.opened} (${pct(b.opened, b.contacted)})`), h('td', {}, `${b.replied} (${pct(b.replied, b.contacted)})`), h('td', {}, `${b.positive} (${pct(b.positive, b.contacted)})`)))));
+    }
+    async function loadMetrics() {
+      const m = await act(null, () => api('/api/outreach/metrics'));
+      if (!m) return;
+      const t = m.total;
+      fill($('#m-total'),
+        [['Sent', t.contacted], ['Opened checkup', `${t.opened} · ${pct(t.opened, t.contacted)}`], ['Replied', `${t.replied} · ${pct(t.replied, t.contacted)}`], ['Positive', `${t.positive} · ${pct(t.positive, t.contacted)}`]]
+          .map(([k, v]) => h('div', { class: 'stat' }, h('b', {}, v), h('span', { class: 'muted' }, k))));
+      fill($('#m-hook'), funnelTable(m.byHook));
+      fill($('#m-vertical'), funnelTable(m.byVertical));
+      fill($('#m-stages'), Object.entries(m.stages).map(([k, v]) => h('span', { class: 'chip' }, `${label(k)} ${v}`)));
+      fill($('#m-spend'), m.spend.length ? m.spend.map((s) => h('p', { style: 'margin:2px 0' }, `${s.kind === 'ai' ? 'AI drafting and reply reading' : 'Places search'}: $${Number(s.usd).toFixed(2)} over ${s.calls} call(s)`)) : empty('No paid calls in 30 days.'));
+    }
+    $('#export').addEventListener('click', async (e) => {
+      const res = await act(e.currentTarget, () => api('/api/outreach/export.csv', { raw: true }));
+      if (!res) return;
+      const url = URL.createObjectURL(await res.blob());
+      const a = h('a', { href: url, download: 'pimento-outreach.csv' }); document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+    });
+
+    /* ---------- boot ---------- */
+    const params = new URLSearchParams(location.search);
+    if (params.get('gmail') === 'connected') toast('Gmail connected.');
+    if (params.get('gmail') === 'error') toast('Gmail connection failed. Try again.', true);
+    if (state.key && state.api) { setKeyed(true); loadToday(); } else { setKeyed(false); (state.api ? $('#key') : $('#api')).focus(); }
+    setInterval(() => { if (state.key && !$('#p-today').hidden && !drawer.open && document.visibilityState === 'visible') loadToday(); }, 120_000);
+  })();
+  </script>
+</body>
+</html>
