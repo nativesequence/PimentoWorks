@@ -909,25 +909,76 @@
   const grDecisionCard = $('#grDecisionCard');
   const grDoneCard = $('#grDoneCard');
   if (grDecisionCard && grDoneCard) {
+    // Week-by-week time machine data (Demo Data)
+    const GR_WEEKS = [
+      { maps: '4/25', mapsSub: 'baseline scan', leads: '9', leadsSub: '6 calls, 3 forms', cpb: '$84', cpbSub: 'starting cost' },
+      { maps: '7/25', mapsSub: '+3 top-3 spots', leads: '14', leadsSub: '9 calls, 5 forms', cpb: '$61', cpbSub: 'down 27%' },
+      { maps: '10/25', mapsSub: '+6 top-3 spots', leads: '18', leadsSub: '11 calls, 7 forms', cpb: '$48', cpbSub: 'down 43%' },
+      { maps: '12/25', mapsSub: 'up from 4/25', leads: '21', leadsSub: '13 calls, 8 forms', cpb: '$41', cpbSub: 'down from $84' }
+    ];
+    const grWeekBtns = $$('[data-gr-wk]');
+    const selectGrWeek = (idx, focus = false) => {
+      const w = GR_WEEKS[idx] || GR_WEEKS[3];
+      grWeekBtns.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      if ($('#grMapsVal')) $('#grMapsVal').textContent = w.maps;
+      if ($('#grMapsSub')) $('#grMapsSub').textContent = w.mapsSub;
+      if ($('#grLeadsVal')) $('#grLeadsVal').textContent = w.leads;
+      if ($('#grLeadsSub')) $('#grLeadsSub').textContent = w.leadsSub;
+      if ($('#grCpbVal')) $('#grCpbVal').textContent = w.cpb;
+      if ($('#grCpbSub')) $('#grCpbSub').textContent = w.cpbSub;
+      if (focus) grWeekBtns[idx]?.focus();
+    };
+    grWeekBtns.forEach((b, i) => b.addEventListener('click', () => selectGrWeek(i)));
+    wireTablistKeys(grWeekBtns, selectGrWeek);
+
     const DECISIONS = [
       {
         title: 'Reply to a 2-star review from Dana',
+        short: 'Posted approved review reply to Dana',
         body: 'Draft offers a calm call with your service manager. Posts only if you approve.'
       },
       {
         title: 'Add "Heat pump repair" to your Google categories',
+        short: 'Added "Heat pump repair" GBP category',
         body: 'Nearby searches for heat pump repair are currently going to two local rivals.'
       },
       {
         title: 'Follow up on 3 open estimates idle 7+ days',
+        short: 'Queued 3 Jobber estimate follow-ups',
         body: 'Drafted inside your own Jobber account for 1-click sign-off. Zero unsupervised bots.'
       }
     ];
+    const BASE_LEDGER = [
+      { text: 'Synced 14 NAP listings & GBP hours', when: 'Mon' },
+      { text: 'Verified GA4 call & form conversion tags', when: 'Wed' }
+    ];
     let decIdx = 0;
     let approved = 0;
+    let ledger = BASE_LEDGER.slice();
 
     const renderGr = () => {
       $('#grApprovedCount').textContent = String(2 + approved);
+      const rem = Math.max(0, DECISIONS.length - decIdx);
+      const remEl = $('#grDeckRem');
+      if (remEl) remEl.textContent = rem > 0 ? `${rem} awaiting OK` : 'All caught up';
+
+      const g1 = $('#grGhost1');
+      const g2 = $('#grGhost2');
+      if (g1) g1.hidden = rem < 2;
+      if (g2) g2.hidden = rem < 3;
+
+      const listEl = $('#grLedgerList');
+      if (listEl) {
+        listEl.innerHTML = ledger.slice(0, 3).map((item) => `
+          <li><i>&#10003;</i><span>${item.text}</span><time>${item.when}</time></li>
+        `).join('');
+      }
+
       const done = decIdx >= DECISIONS.length;
       grDecisionCard.hidden = done;
       grDoneCard.hidden = !done;
@@ -938,9 +989,33 @@
       }
     };
 
-    $('#grApproveBtn')?.addEventListener('click', () => { approved += 1; decIdx += 1; renderGr(); });
-    $('#grSkipBtn')?.addEventListener('click', () => { decIdx += 1; renderGr(); });
-    $('#grResetBtn')?.addEventListener('click', () => { decIdx = 0; approved = 0; renderGr(); });
+    const advanceDecision = (didApprove) => {
+      const current = DECISIONS[decIdx];
+      if (didApprove && current) {
+        approved += 1;
+        ledger.unshift({ text: current.short, when: 'Just now' });
+      }
+      if (reduce) {
+        decIdx += 1;
+        renderGr();
+        return;
+      }
+      grDecisionCard.classList.add('is-out');
+      setTimeout(() => {
+        grDecisionCard.classList.remove('is-out');
+        decIdx += 1;
+        renderGr();
+      }, 220);
+    };
+
+    $('#grApproveBtn')?.addEventListener('click', () => advanceDecision(true));
+    $('#grSkipBtn')?.addEventListener('click', () => advanceDecision(false));
+    $('#grResetBtn')?.addEventListener('click', () => {
+      decIdx = 0;
+      approved = 0;
+      ledger = BASE_LEDGER.slice();
+      renderGr();
+    });
     renderGr();
   }
 

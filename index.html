@@ -713,34 +713,92 @@
           </article>
         </div>
 
-        <!-- Interactive Growth Room Preview -->
-        <div class="gr-preview">
-          <div class="gr-preview__stats">
-            <p class="eyebrow eyebrow--gold" style="margin-bottom:0.5rem">Growth Room preview &middot; Demo Data</p>
-            <h3>Here is what your money did.</h3>
-            <div class="gr-kpi-row">
-              <div class="gr-kpi"><span>Map top 3</span><strong class="is-good">12/25</strong><small>up from 4</small></div>
-              <div class="gr-kpi"><span>Tracked leads, last wk</span><strong>21</strong><small>13 calls, 8 forms</small></div>
-              <div class="gr-kpi"><span>Changes approved</span><strong id="grApprovedCount">2</strong><small>this week</small></div>
+        <!-- Rebuilt 2026 Frontier Growth Room Command Console -->
+        <div class="gr-console" id="grConsole">
+          <div class="gr-console__bar">
+            <div class="gr-console__id">
+              <span class="gr-live-dot" aria-hidden="true"></span>
+              <span>Growth Room Console &middot; Demo Data</span>
             </div>
-            <a class="link-u gr-preview__link" href="./growth-room/">Open live Growth Room demo &rarr;</a>
+            <a class="gr-console__open" href="./growth-room/">Open live Growth Room &rarr;</a>
           </div>
 
-          <div class="gr-preview__deck" aria-live="polite">
-            <p class="gr-preview__deck-lbl">Nothing goes live without you (L2 approval)</p>
-            <div class="gr-decision" id="grDecisionCard">
-              <span class="gr-decision__step" id="grDecStep">Decision 1 of 3</span>
-              <h4 id="grDecTitle">Reply to a 2-star review from Dana</h4>
-              <p id="grDecBody">Draft offers a calm call with your service manager. Posts only if you approve.</p>
-              <div class="gr-decision__btns">
-                <button type="button" class="gr-btn gr-btn--approve" id="grApproveBtn">Approve</button>
-                <button type="button" class="gr-btn gr-btn--skip" id="grSkipBtn">Not now</button>
+          <div class="gr-console__body">
+            <!-- Left: Time-Machine Telemetry -->
+            <div class="gr-console__left">
+              <div class="gr-console__head">
+                <h3>Here is what your money did.</h3>
+                <div class="gr-weeks" role="tablist" aria-label="Growth Room timeline weeks">
+                  <button type="button" role="tab" class="gr-wk" aria-selected="false" data-gr-wk="0">Wk 1</button>
+                  <button type="button" role="tab" class="gr-wk" aria-selected="false" data-gr-wk="1">Wk 4</button>
+                  <button type="button" role="tab" class="gr-wk" aria-selected="false" data-gr-wk="2">Wk 8</button>
+                  <button type="button" role="tab" class="gr-wk is-on" aria-selected="true" data-gr-wk="3">Wk 12</button>
+                </div>
+              </div>
+
+              <div class="gr-metrics">
+                <div class="gr-m">
+                  <span>Map top 3</span>
+                  <strong class="is-good" id="grMapsVal">12/25</strong>
+                  <small id="grMapsSub">up from 4/25</small>
+                </div>
+                <div class="gr-m">
+                  <span>Tracked leads / wk</span>
+                  <strong id="grLeadsVal">21</strong>
+                  <small id="grLeadsSub">13 calls, 8 forms</small>
+                </div>
+                <div class="gr-m">
+                  <span>Cost / booked job</span>
+                  <strong class="is-gold" id="grCpbVal">$41</strong>
+                  <small id="grCpbSub">down from $84</small>
+                </div>
+                <div class="gr-m">
+                  <span>Approved</span>
+                  <strong id="grApprovedCount">2</strong>
+                  <small>this week</small>
+                </div>
+              </div>
+
+              <!-- Live Shipped Ledger Receipts -->
+              <div class="gr-ledger" aria-live="polite">
+                <span class="gr-ledger__k">Shipped Ledger (rollback ready)</span>
+                <ul class="gr-ledger__list" id="grLedgerList">
+                  <li><i>&#10003;</i><span>Synced 14 NAP listings &amp; GBP hours</span><time>Mon</time></li>
+                  <li><i>&#10003;</i><span>Verified GA4 call &amp; form conversion tags</span><time>Wed</time></li>
+                </ul>
               </div>
             </div>
-            <div class="gr-done" id="grDoneCard" hidden>
-              <h4>All caught up.</h4>
-              <p>Each approved change is verified, logged in your Growth Ledger, and can be rolled back.</p>
-              <button type="button" class="gr-btn gr-btn--reset" id="grResetBtn">Replay the demo</button>
+
+            <!-- Right: Stacked 3D L2 Approval Deck -->
+            <div class="gr-console__right" aria-live="polite">
+              <div class="gr-deck-head">
+                <span>Nothing goes live without you</span>
+                <strong id="grDeckRem">3 awaiting OK</strong>
+              </div>
+
+              <div class="gr-stack" id="grStack">
+                <div class="gr-ghost gr-ghost--2" id="grGhost2" aria-hidden="true"></div>
+                <div class="gr-ghost gr-ghost--1" id="grGhost1" aria-hidden="true"></div>
+
+                <div class="gr-card" id="grDecisionCard">
+                  <div class="gr-card__meta">
+                    <span class="gr-decision__step" id="grDecStep">Decision 1 of 3</span>
+                    <span class="gr-l2-pill">L2 Draft</span>
+                  </div>
+                  <h4 id="grDecTitle">Reply to a 2-star review from Dana</h4>
+                  <p id="grDecBody">Draft offers a calm call with your service manager. Posts only if you approve.</p>
+                  <div class="gr-decision__btns">
+                    <button type="button" class="gr-btn gr-btn--approve" id="grApproveBtn">&#10003; Approve &amp; log</button>
+                    <button type="button" class="gr-btn gr-btn--skip" id="grSkipBtn">Not now</button>
+                  </div>
+                </div>
+
+                <div class="gr-done" id="grDoneCard" hidden>
+                  <h4>All caught up.</h4>
+                  <p>Every approved change is verified, logged in your Growth Ledger with a receipt, and can be rolled back in one click.</p>
+                  <button type="button" class="gr-btn gr-btn--reset" id="grResetBtn">Replay approval queue</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
