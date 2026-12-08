@@ -141,7 +141,7 @@ section { position: relative; }
   transition: transform 0.45s var(--ease), color 0.3s, box-shadow 0.35s var(--ease);
 }
 .btn svg {
-  width: 1.1em; height: 1.1em; fill: none; stroke: currentColor;
+  flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor;
   stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
   transition: transform 0.35s var(--ease);
 }
@@ -1490,6 +1490,11 @@ section { position: relative; }
 .calc-breakdown li span { color: var(--ink-2); }
 .calc-breakdown li strong { font-family: var(--f-display); font-weight: 800; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
+.calc-cap-alert {
+  padding: 0.72rem 0.92rem; border-radius: 12px;
+  background: rgba(207, 161, 75, 0.16); border: 1px solid rgba(207, 161, 75, 0.45);
+  font-size: var(--text-xs); font-weight: 600; color: #7a4e05; line-height: 1.45;
+}
 .calc-recovery {
   padding: 1.25rem; border-radius: 16px;
   background: var(--pine-soft); border: 1px solid rgba(61, 86, 53, 0.25);
@@ -1630,6 +1635,110 @@ section { position: relative; }
 .yes::after { content: ''; position: absolute; left: 6px; top: 3px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .no { border: 1.5px solid #b5ad9f; }
 .no::after { content: ''; position: absolute; left: 4px; right: 4px; top: 7px; height: 1.5px; background: #b5ad9f; }
+
+/* 14-Day Zero-Downtime Vendor Takeover / Switchover Plan */
+.switchover {
+  margin-top: 2rem;
+  padding: clamp(1.6rem, 3.5vw, 2.75rem);
+  border-radius: var(--radius);
+  background: var(--dusk);
+  color: var(--white);
+  border: 1px solid rgba(255, 253, 248, 0.12);
+  box-shadow: 0 32px 64px -28px rgba(28, 34, 25, 0.45);
+}
+.switchover__head {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1.25rem 2.5rem;
+  align-items: end;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line-light);
+}
+.switchover__head h3 {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.2rem);
+  letter-spacing: -0.03em;
+  line-height: 1.06;
+  color: var(--white);
+}
+.switchover__lede {
+  font-size: var(--text-sm);
+  color: rgba(255, 253, 248, 0.78);
+  line-height: 1.55;
+}
+.switchover__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.switchover__step {
+  padding: 1.15rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 253, 248, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+.switchover__day {
+  width: fit-content;
+  padding: 0.22rem 0.6rem;
+  border-radius: 99px;
+  background: rgba(207, 161, 75, 0.18);
+  border: 1px solid rgba(207, 161, 75, 0.4);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.switchover__step h4 {
+  font-family: var(--f-display);
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: var(--white);
+}
+.switchover__step p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255, 253, 248, 0.76);
+}
+.switchover__foot {
+  margin-top: 1.5rem;
+  padding-top: 1.35rem;
+  border-top: 1px solid var(--line-light);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.switchover__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.switchover__pills span {
+  padding: 0.34rem 0.75rem;
+  border-radius: 99px;
+  background: rgba(61, 86, 53, 0.42);
+  border: 1px solid rgba(139, 224, 164, 0.28);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #cfead4;
+}
+@media (max-width: 1040px) {
+  .switchover__head { grid-template-columns: 1fr; }
+  .switchover__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .switchover__grid { grid-template-columns: 1fr; }
+  .switchover__foot .btn { width: 100%; justify-content: center; padding: 0 1rem; font-size: 0.84rem; }
+}
 
 /* ---------- SECTION 4: DONE-FOR-YOU MANAGED SERVICES (Stacking Panels) ---------- */
 .services {

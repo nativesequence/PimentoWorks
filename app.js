@@ -1255,48 +1255,70 @@
      SECTION 2: REVENUE LEAKAGE & RECOVERY CALCULATOR
      ========================================================================= */
   const CALC_PRESETS = {
-    hvac: { job: 750, missed: 8, close: 40, maps: true },
-    dental: { job: 1200, missed: 6, close: 45, maps: true },
-    roofing: { job: 3800, missed: 4, close: 30, maps: true },
-    auto: { job: 420, missed: 12, close: 45, maps: true }
+    hvac: { job: 750, missed: 8, close: 40, capacity: 12, margin: 45, maps: true },
+    dental: { job: 1200, missed: 6, close: 45, capacity: 10, margin: 55, maps: true },
+    roofing: { job: 3800, missed: 4, close: 30, capacity: 6, margin: 38, maps: true },
+    auto: { job: 420, missed: 12, close: 45, capacity: 22, margin: 50, maps: true }
   };
 
   const jobIn = $('#calcJobVal');
   const missedIn = $('#calcMissed');
   const closeIn = $('#calcClose');
+  const capIn = $('#calcCapacity');
+  const marginIn = $('#calcMargin');
   const mapsIn = $('#calcMapsGap');
 
   const updateCalc = () => {
     const job = +jobIn.value;
     const missedWk = +missedIn.value;
     const closePct = +closeIn.value / 100;
+    const capacity = Math.max(1, +(capIn?.value || 12));
+    const marginPct = +(marginIn?.value || 45) / 100;
     const mapsGap = mapsIn.checked;
 
     $('#calcJobOut').textContent = money(job);
     $('#calcMissedOut').textContent = `${missedWk} / wk`;
     $('#calcCloseOut').textContent = `${Math.round(closePct * 100)}%`;
+    if ($('#calcCapacityOut')) $('#calcCapacityOut').textContent = `${capacity} jobs / mo`;
+    if ($('#calcMarginOut')) $('#calcMarginOut').textContent = `${Math.round(marginPct * 100)}%`;
 
     const callLeak = Math.round(missedWk * 4 * closePct * job);
     const mapsLeak = mapsGap ? Math.round(callLeak * 0.38) : Math.round(callLeak * 0.1);
     const webLeak = Math.round(callLeak * 0.14);
     const totalLeak = callLeak + mapsLeak + webLeak;
 
-    const recLow = Math.round((totalLeak * 0.4) / 50) * 50;
-    const recHigh = Math.round((totalLeak * 0.6) / 50) * 50;
+    const totalMonthlyOpps = missedWk * 4 * (1 + (mapsGap ? 0.38 : 0.1) + 0.14);
+    const potentialJobsLow = totalMonthlyOpps * closePct * 0.4;
+    const potentialJobsHigh = totalMonthlyOpps * closePct * 0.6;
+    const bookedJobsLow = Math.min(potentialJobsLow, capacity);
+    const bookedJobsHigh = Math.min(potentialJobsHigh, capacity);
+    const isCapped = potentialJobsHigh > capacity;
+
+    const recLow = Math.round((bookedJobsLow * job * marginPct) / 50) * 50;
+    const recHigh = Math.round((bookedJobsHigh * job * marginPct) / 50) * 50;
     const growthDefaultRetainer = 3000;
-    const assumedMargin = 0.45;
-    const jobsToCover = Math.max(1, Math.ceil(growthDefaultRetainer / Math.max(1, job * assumedMargin)));
+    const jobsToCover = Math.max(1, Math.ceil(growthDefaultRetainer / Math.max(1, job * marginPct)));
+
+    const capAlert = $('#calcCapAlert');
+    if (capAlert) {
+      capAlert.hidden = !isCapped;
+      if (isCapped) {
+        capAlert.textContent = `Capacity cap active: modeled demand reaches ${potentialJobsHigh.toFixed(1)} jobs/mo, strictly capped at your ${capacity} open monthly job slots.`;
+      }
+    }
 
     $('#calcTotalLeak').textContent = `${money(totalLeak)} / mo`;
     $('#calcYearLeak').textContent = `${money(totalLeak * 12)} per year in editable demo demand`;
     $('#calcLeakCalls').textContent = `${money(callLeak)} / mo`;
     $('#calcLeakMaps').textContent = `${money(mapsLeak)} / mo`;
     $('#calcLeakWeb').textContent = `${money(webLeak)} / mo`;
-    $('#calcRecoveryRange').textContent = `${money(recLow)} \u2013 ${money(recHigh)} / mo`;
-    $('#calcPayback').innerHTML = `At a $3,000/mo Growth retainer (45% contribution margin), <strong>${jobsToCover} booked ${jobsToCover === 1 ? 'job' : 'jobs'} a month</strong> covers the program. Media spend is billed direct with zero markup.`;
+    $('#calcRecoveryRange').textContent = recLow === recHigh
+      ? `${money(recHigh)} / mo (capped)`
+      : `${money(recLow)} - ${money(recHigh)} / mo`;
+    $('#calcPayback').innerHTML = `At a $3,000/mo Growth retainer (${Math.round(marginPct * 100)}% contribution margin), <strong>${jobsToCover} booked ${jobsToCover === 1 ? 'job' : 'jobs'} a month</strong> covers the program. Media spend is billed direct with zero markup.`;
   };
 
-  [jobIn, missedIn, closeIn, mapsIn].forEach((el) => el.addEventListener('input', updateCalc));
+  [jobIn, missedIn, closeIn, capIn, marginIn, mapsIn].filter(Boolean).forEach((el) => el.addEventListener('input', updateCalc));
   $$('.calc-preset').forEach((btn) => {
     btn.addEventListener('click', () => {
       const p = CALC_PRESETS[btn.dataset.calcPreset];
@@ -1304,6 +1326,8 @@
       jobIn.value = p.job;
       missedIn.value = p.missed;
       closeIn.value = p.close;
+      if (capIn) capIn.value = p.capacity;
+      if (marginIn) marginIn.value = p.margin;
       mapsIn.checked = p.maps;
       $$('.calc-preset').forEach((x) => x.classList.toggle('is-on', x === btn));
       updateCalc();

@@ -82,6 +82,15 @@
         limitations: 'Generative AI outputs are probabilistic and vary across runs, locations, and model updates.'
       },
       {
+        id: 'social',
+        name: 'Social & Active Ads Transparency',
+        status: 'demo',
+        source: 'Sample Ad Library & Social Cadence Fixture',
+        timestamp: 'Sample fixture (not crawled)',
+        method: 'Illustrative passive review of Google Ads Transparency Center, Meta Ad Library, public local social cadence, and landing-page conversion tag match.',
+        limitations: 'Ad spend volumes and internal ROAS metrics stay Unavailable until first-party Google Ads, Meta, and GA4 accounts connect post-close.'
+      },
+      {
         id: 'roi',
         name: 'Capacity-Aware ROI & Pricing Model',
         status: 'modeled',
@@ -140,7 +149,7 @@
         { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web', status: 'demo' },
         { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps', status: 'demo' },
         { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
-        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web', status: 'demo' }
+        { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web', status: 'demo' }
       ],
       fixes: [
         { id: 'maps', phase: '30', title: 'Optimize GBP categories & sync 14 NAP directories', sub: 'Days 1-30 Foundation Sprint: Aligns Google, Apple Maps, Yelp & Bing', captureAdd: 10 },
@@ -195,6 +204,22 @@
       lab: {
         gbp: '{{BIZ}} provides same-day AC repair, furnace service, heat pump diagnostics, and full system replacements for homeowners in Decatur, Oakhurst, Avondale Estates, Kirkwood, and Tucker. Every visit includes upfront written pricing before work begins, licensed Georgia technicians, and stocked service trucks for first-visit repairs. Call or request service online in under a minute.',
         reviews: '5-STAR REPLY:\n"Thank you for trusting {{BIZ}} with your home in Decatur! We are glad our tech got your cooling back up and running the same day. Reach out anytime you need seasonal maintenance."\n\n2-STAR RECOVERY REPLY:\n"Thank you for flagging this. Clear arrival windows and tidy work matter deeply to us at {{BIZ}}. Please call our manager directly so we can make this right for you today."'
+      },
+      social: {
+        status: 'demo',
+        summary: 'Running paid Google search ads to a slow homepage with zero call or form conversion events.',
+        cards: [
+          { title: 'Google Ads & LSA Transparency', badge: 'Demo Observed', kind: 'demo', metric: '3 active search ad sets', detail: 'Ads bid on Decatur AC repair terms, but zero LSA verified badge or localized landing URL detected.' },
+          { title: 'Meta Ad Library Check', badge: 'Demo Observed', kind: 'demo', metric: '0 active Meta ads', detail: 'Competitors run seasonal tune-up offers in DeKalb zip codes; no active remarketing or offer creatives found.' },
+          { title: 'Local Social Proof Cadence', badge: 'Demo Finding', kind: 'broken', metric: '2 posts in 90 days', detail: 'Instagram and Facebook pages link to a generic homepage instead of neighborhood dispatch offers.' },
+          { title: 'Landing-Page & Conversion Tag Match', badge: 'Conversion Leak', kind: 'broken', metric: '0 ad conversion tags', detail: 'Google Ads destination hits the slow homepage without dedicated tel: call-tracking or form-submit conversion tags.' }
+        ],
+        hygieneChecks: [
+          { label: 'Google Ads Conversion Tag on Landing Page', value: 'Missing', ok: false },
+          { label: 'Meta Pixel / Conversions API Match', value: 'Not detected', ok: false },
+          { label: 'Ad-to-Page Message & Zip Match', value: 'Generic homepage', ok: false },
+          { label: 'Direct Platform Billing Policy', value: '0% agency markup', ok: true }
+        ]
       }
     },
     dental: {
@@ -243,7 +268,7 @@
         { id: 'web', wb: 'xray', name: 'Website & GA4', score: 50, note: '3.9s LCP · 9-field form', fixId: 'web', status: 'demo' },
         { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 58, note: '9 directory conflicts', fixId: 'maps', status: 'demo' },
         { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 4 surfaces', fixId: 'geo', status: 'demo' },
-        { id: 'social', wb: 'xray', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web', status: 'demo' }
+        { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web', status: 'demo' }
       ],
       fixes: [
         { id: 'maps', phase: '30', title: 'Add GBP treatment menu & sync 9 healthcare directories', sub: 'Days 1-30 Foundation Sprint: Fixes Friday hours across Apple & Healthgrades', captureAdd: 10 },
@@ -298,6 +323,22 @@
       lab: {
         gbp: '{{BIZ}} welcomes families and new patients across Alpharetta, Milton, Roswell, and Johns Creek. From gentle children\'s cleanings and preventive care to Invisalign, implants, and same-day urgent visits, we accept most major PPO dental plans with transparent pricing before treatment. Request an appointment online in two taps.',
         reviews: '5-STAR REPLY:\n"Thank you for bringing your family to {{BIZ}}! Making kids and parents feel comfortable in Alpharetta is why we do this. We look forward to seeing you at your next visit."\n\n2-STAR RECOVERY REPLY:\n"We appreciate your honest feedback and take wait times seriously at {{BIZ}}. Please reach out to our office coordinator directly so we can review your visit and ensure a smooth experience."'
+      },
+      social: {
+        status: 'demo',
+        summary: 'Search and Instagram campaigns drive clicks into a 9-field mobile packet form without tracking new-patient bookings.',
+        cards: [
+          { title: 'Google Ads Transparency', badge: 'Demo Observed', kind: 'demo', metric: '2 active search campaigns', detail: 'Implant and Invisalign ads send traffic directly to a general homepage rather than treatment pages.' },
+          { title: 'Meta Ad Library Check', badge: 'Demo Observed', kind: 'demo', metric: '1 awareness campaign', detail: 'Family cleaning creative runs on Instagram/Facebook without dedicated appointment booking deep links.' },
+          { title: 'Local Social Cadence', badge: 'Demo Observed', kind: 'demo', metric: '6 team posts in 90 days', detail: 'Warm patient-friendly staff photos appear regularly, but bio links point to unindexed PDF packets.' },
+          { title: 'Conversion & HIPAA-Safe Tracking', badge: 'Conversion Leak', kind: 'broken', metric: 'Unmeasured bookings', detail: 'Form starts and phone bookings are unattributed in GA4; read-only non-PHI Dentrix attribution needed post-close.' }
+        ],
+        hygieneChecks: [
+          { label: 'Google Ads Conversion Tag on Booking Flow', value: 'Missing', ok: false },
+          { label: 'Non-PHI GA4 Event Hygiene', value: 'Requires setup', ok: false },
+          { label: 'Treatment-Specific Ad Landing Pages', value: 'Not linked', ok: false },
+          { label: 'Direct Platform Billing Policy', value: '0% agency markup', ok: true }
+        ]
       }
     },
     bakery: {
@@ -346,7 +387,7 @@
         { id: 'web', wb: 'xray', name: 'Website & GA4', score: 46, note: '5.4s LCP · 6MB PDF menu', fixId: 'web', status: 'demo' },
         { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 54, note: '11 hours conflicts', fixId: 'maps', status: 'demo' },
         { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 42, note: 'Missing catering prompts', fixId: 'geo', status: 'demo' },
-        { id: 'social', wb: 'xray', name: 'Social & Local Proof', score: 82, note: 'Strong IG, weak bio CTA', fixId: 'web', status: 'demo' }
+        { id: 'social', wb: 'social', name: 'Social & Local Proof', score: 82, note: 'Strong IG, weak bio CTA', fixId: 'web', status: 'demo' }
       ],
       fixes: [
         { id: 'web', phase: '30', title: 'Replace 6MB PDF with fast mobile menu & direct pre-order', sub: 'Days 1-30 Foundation Sprint: Cuts 18% app fees & tracks GA4 orders', captureAdd: 15 },
@@ -401,6 +442,22 @@
       lab: {
         gbp: '{{BIZ}} is a neighborhood scratch bakery off Marietta Square serving naturally leavened sourdough, morning pastries, seasonal custom cakes, and local office catering boxes across Marietta, East Cobb, and Smyrna. Open Tuesday through Sunday. Order ahead directly on our website for easy counter pickup.',
         reviews: '5-STAR REPLY:\n"So glad you stopped by {{BIZ}} on the Square! Nothing beats warm sourdough and pastries fresh out of the oven. See you next weekend!"\n\n2-STAR RECOVERY REPLY:\n"We are sorry you caught us on a Monday when we are closed! We have updated our hours across Apple Maps and Yelp, and we would love to treat you to a pastry next time you visit."'
+      },
+      social: {
+        status: 'demo',
+        summary: 'Strong organic Instagram Reels engagement around Marietta Square, but bio and boosted links leak margin to commission delivery apps.',
+        cards: [
+          { title: 'Google Ads Transparency', badge: 'Demo Observed', kind: 'demo', metric: '0 active search campaigns', detail: 'High-margin corporate pastry box and custom wedding cake terms go uncontested to Marietta rivals.' },
+          { title: 'Meta Ad Library Check', badge: 'Demo Observed', kind: 'demo', metric: '1 boosted Reel', detail: 'Weekend pastry reel is boosted broadly without direct pre-order UTM tracking or local catering segmentation.' },
+          { title: 'Local Social Proof Cadence', badge: 'Working Well', kind: 'observed', metric: '18 Reels in 90 days', detail: 'Consistent visual craft and strong Square loyalty; bio needs a direct zero-commission order link.' },
+          { title: 'Bio-to-Order Margin Match', badge: 'Margin Leak', kind: 'broken', metric: '18% app fee link', detail: 'Instagram bio and Meta posts send buyers to third-party app checkouts instead of direct catering & pickup checkout.' }
+        ],
+        hygieneChecks: [
+          { label: 'Instagram Bio Direct Order Link', value: 'Sends to commission app', ok: false },
+          { label: 'Meta Pixel Purchase Event', value: 'Missing on checkout', ok: false },
+          { label: 'Organic Visual Proof & Story Cadence', value: 'Strong (18 Reels/90d)', ok: true },
+          { label: 'Direct Platform Billing Policy', value: '0% agency markup', ok: true }
+        ]
       }
     },
     lawn: {
@@ -449,7 +506,7 @@
         { id: 'web', wb: 'xray', name: 'Website & GA4', score: 40, note: 'Broken Safari quote form', fixId: 'web', status: 'demo' },
         { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 36, note: '18 missing directories', fixId: 'maps', status: 'demo' },
         { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
-        { id: 'social', wb: 'xray', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews', status: 'demo' }
+        { id: 'social', wb: 'social', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews', status: 'demo' }
       ],
       fixes: [
         { id: 'maps', phase: '30', title: 'Claim 18 listings & expand GBP across Hall & Forsyth', sub: 'Days 1-30 Foundation Sprint: Claims Apple, Bing & Nextdoor around Lake Lanier', captureAdd: 10 },
@@ -504,6 +561,22 @@
       lab: {
         gbp: '{{BIZ}} designs and builds custom stone patios, retaining walls, yard drainage solutions, sod installations, and full lawn care across Gainesville, Flowery Branch, Oakwood, Buford, and Lake Lanier. Licensed, insured, and 4.9-star rated by Hall and Forsyth County homeowners. Request a free on-site estimate online.',
         reviews: '5-STAR REPLY:\n"Thank you for trusting {{BIZ}} with your backyard project near Lake Lanier! Enjoy that new patio this season, and let us know anytime we can help with the yard."\n\n2-STAR RECOVERY REPLY:\n"Thank you for reaching out. Weather shifts can impact outdoor schedules, and we always want communication to stay crystal clear. Please call our owner directly so we can take care of this."'
+      },
+      social: {
+        status: 'demo',
+        summary: 'Minimal visual project proof across Lake Lanier social channels and zero local paid ads targeting high-ticket patio builds.',
+        cards: [
+          { title: 'Google Ads & LSA Transparency', badge: 'Demo Observed', kind: 'demo', metric: '0 active search ads', detail: 'Competitors run seasonal patio and sod ads across Hall/Forsyth while your high-margin jobs rely solely on referrals.' },
+          { title: 'Meta Ad Library Check', badge: 'Demo Observed', kind: 'demo', metric: '0 active Meta ads', detail: 'No before/after backyard transformation ads running in Flowery Branch or Lake Lanier subdivisions.' },
+          { title: 'Local Social Proof Cadence', badge: 'Conversion Gap', kind: 'broken', metric: '2 posts this quarter', detail: 'Finished stone patios and outdoor kitchens are rarely posted with project locations or quote CTAs.' },
+          { title: 'Landing-Page & Safari Match', badge: 'Critical Leak', kind: 'broken', metric: 'Unmeasured + Safari bug', detail: 'Any social or referral visitor clicking for an estimate hits an iOS Safari submit bug and missing GA4 tracking.' }
+        ],
+        hygieneChecks: [
+          { label: 'Google Ads Conversion Tracking', value: 'Not installed', ok: false },
+          { label: 'Before/After Project Gallery Cadence', value: 'Stale (2/qtr)', ok: false },
+          { label: 'Nextdoor & Local Group Proof', value: 'Unclaimed page', ok: false },
+          { label: 'Direct Platform Billing Policy', value: '0% agency markup', ok: true }
+        ]
       }
     }
   };
@@ -595,7 +668,7 @@
 
     const pillars = (payload.pillars || []).map((p) => ({
       id: p.id,
-      wb: p.id === 'web' || p.id === 'social' ? 'xray' : p.id === 'geo' ? 'geo' : 'radar',
+      wb: p.id === 'web' ? 'xray' : p.id === 'social' ? 'social' : p.id === 'geo' ? 'geo' : 'radar',
       name: p.name,
       score: typeof p.score === 'number' ? p.score : null,
       note: p.status === 'unavailable' ? `Unavailable: ${p.unavailableReason || 'not collected'}` : (p.summary || 'Observed'),
@@ -612,8 +685,10 @@
     }));
 
     const webRec = (payload.evidenceRecords || []).find((e) => e.pillar === 'web');
+    const socialRec = (payload.evidenceRecords || []).find((e) => e.pillar === 'social');
     const mobileShot = payload.artifacts?.mobileScreenshotUrl || null;
     const webChecks = payload.websiteAudit || {};
+    const socialAudit = payload.socialAudit || null;
 
     return {
       dataOrigin: payload.dataOrigin === 'observed' ? 'observed' : 'demo',
@@ -670,6 +745,46 @@
       lab: {
         gbp: payload.quickWins?.gbpDescription || `${biz.name} serves ${biz.city} with reliable local service. Review and customize before publishing.`,
         reviews: payload.quickWins?.reviewTemplates || '5-STAR REPLY:\n"Thank you for choosing {{BIZ}} in ' + biz.city + '! We appreciate your trust."\n\nRECOVERY REPLY:\n"Thank you for the feedback. Please contact our team directly so we can make this right."'
+      },
+      social: socialAudit || {
+        status: socialRec?.status === 'observed' ? 'observed' : 'unavailable',
+        summary: socialRec?.status === 'observed'
+          ? (socialRec.summary || 'Observed passive ad and social tag presence captured.')
+          : (socialRec?.limitations || 'Social cadence and public ad library checks were not collected in this run (explicitly Unavailable, zero synthetic fallback).'),
+        cards: [
+          {
+            title: 'Google Ads Transparency',
+            badge: socialRec?.status === 'observed' ? 'Observed' : 'Unavailable',
+            kind: socialRec?.status === 'observed' ? 'observed' : 'unavailable',
+            metric: socialRec?.status === 'observed' ? 'Checked passively' : 'Unavailable',
+            detail: socialRec?.limitations || 'Configure Google Ads Transparency probe or connect read-only Google Ads post-close.'
+          },
+          {
+            title: 'Meta Ad Library Check',
+            badge: socialRec?.status === 'observed' ? 'Observed' : 'Unavailable',
+            kind: socialRec?.status === 'observed' ? 'observed' : 'unavailable',
+            metric: socialRec?.status === 'observed' ? 'Checked passively' : 'Unavailable',
+            detail: 'Connect Meta Ad Library adapter or Meta Business permissions to audit active creatives.'
+          },
+          {
+            title: 'Local Social Presence',
+            badge: socialRec?.status === 'observed' ? 'Observed' : 'Unavailable',
+            kind: socialRec?.status === 'observed' ? 'observed' : 'unavailable',
+            metric: webChecks.hasOpenGraph ? 'Open Graph Detected' : 'Unavailable',
+            detail: 'Social link presence is inspected passively from public HTML without scraping private feeds.'
+          },
+          {
+            title: 'Conversion & Attribution Tags',
+            badge: webChecks.hasGa4OrGtm ? 'Observed' : 'Finding',
+            kind: webChecks.hasGa4OrGtm ? 'observed' : 'broken',
+            metric: webChecks.hasGa4OrGtm ? 'GA4 / GTM Present' : 'No GA4 / GTM Tag Found',
+            detail: webChecks.hasGa4OrGtm ? 'GA4/GTM snippet detected passively in homepage HTML.' : 'No GA4 or GTM container detected during passive HTML inspection.'
+          }
+        ],
+        hygieneChecks: [
+          { label: 'GA4 / GTM Tag Present in HTML', value: webChecks.hasGa4OrGtm ? 'Detected' : 'Missing / Unavailable', ok: Boolean(webChecks.hasGa4OrGtm) },
+          { label: 'Direct Platform Billing Policy', value: '0% agency markup', ok: true }
+        ]
       },
       provenance: {
         collectedAt: payload.collectedAt,
@@ -1297,7 +1412,151 @@
     $('#dockScoreLabel').textContent = isObserved ? 'Observed Baseline' : 'Demo Baseline';
     $('#dockScore').textContent = baseScore === null ? 'N/A' : `${baseScore} / 100`;
     setOdometer($('#dockImpact'), f.contributionProfitMonthly, (v) => `${signedMoney(v)} / mo`);
+    renderExecutivePrintSheet();
   };
+
+  /* ---------- Printable 1-Page Executive Brief ---------- */
+  const renderExecutivePrintSheet = () => {
+    const sheet = $('#execPrintSheet');
+    if (!sheet) return;
+    const { r, isObserved, bizName, baseScore, provenance } = getDerived();
+    const avgJobValue = +$('#sJobVal').value;
+    const monthlyOpportunities = +$('#sOpp').value;
+    const closeRatePct = +$('#sClose').value;
+    const captureRatePct = +$('#sCapture').value;
+    const monthlyJobCapacity = +$('#sCapacity').value;
+    const contributionMarginPct = +$('#sMargin').value;
+    const currentVendorStackMonthly = VENDORS.reduce((sum, v) => sum + (activeVendors.has(v.id) ? v.cost : 0), 0);
+    const f = computeForecast({
+      avgJobValue,
+      monthlyOpportunities,
+      closeRatePct,
+      captureRatePct,
+      monthlyJobCapacity,
+      contributionMarginPct,
+      retainerMonthly: pwRetainerMonthly,
+      currentVendorStackMonthly
+    });
+
+    const selected = r.fixes.filter((fix) => activeFixes.has(fix.id));
+    const d30 = selected.filter((fix) => fix.phase === '30');
+    const d60 = selected.filter((fix) => fix.phase !== '30');
+    const cfg = OFFER_TIERS[activeOfferTier];
+    const originLabel = isObserved ? 'Observed Baseline (Locked)' : 'Demo Data (Sample Fixture, Locked Baseline)';
+    const tsLabel = provenance.collectedAt
+      ? new Date(provenance.collectedAt).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) + ' ET'
+      : 'Demo Fixture (Not Crawled Live)';
+
+    sheet.innerHTML = `
+      <header class="ep-head">
+        <div>
+          <span class="ep-brand">pimento works. &middot; Executive Brief</span>
+          <h1 class="ep-title">${bizName}</h1>
+          <p class="ep-meta">${r.city} &middot; ${r.domain} &middot; ${originLabel} &middot; ${tsLabel}</p>
+        </div>
+        <div class="ep-score-box">
+          <small>Locked Baseline Score</small>
+          <strong>${baseScore === null ? 'N/A' : `${baseScore} / 100`}</strong>
+        </div>
+      </header>
+
+      <div class="ep-triage">
+        <div class="ep-box">
+          <h3>What&rsquo;s Working</h3>
+          <p>${r.triage.working}</p>
+        </div>
+        <div class="ep-box ep-box--bad">
+          <h3>What&rsquo;s Broken</h3>
+          <p>${r.triage.broken}</p>
+        </div>
+        <div class="ep-box ep-box--win">
+          <h3>Fastest Quick Win</h3>
+          <p>${r.triage.win}</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec-h">Six-Pillar Local Growth Baseline (Locked)</div>
+        <div class="ep-pillars">
+          ${r.pillars.map((p) => {
+            const st = p.status === 'unavailable' ? 'Unavailable' : isObserved ? 'Observed' : 'Demo';
+            return `
+              <div class="ep-pillar">
+                <strong>${typeof p.score === 'number' ? p.score + '/100' : 'N/A'}</strong>
+                <span>${p.name}</span>
+                <small>${st} &middot; ${p.note}</small>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <div>
+        <div class="ep-sec-h">Modeled Scenario: Capacity-Capped ROI &amp; Vendor Consolidation (Media Spend Direct, 0% Markup)</div>
+        <table class="ep-roi">
+          <thead>
+            <tr>
+              <th>Avg Job</th>
+              <th>Crew Capacity Cap</th>
+              <th>Margin %</th>
+              <th>Booked Jobs/Mo</th>
+              <th>Contribution/Mo</th>
+              <th>Stack Savings/Yr</th>
+              <th>${cfg.name} Retainer</th>
+              <th>Net Monthly Impact</th>
+              <th>Jobs to Cover</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${money(avgJobValue)}</td>
+              <td>${monthlyJobCapacity} / mo${f.isCapacityCapped ? ' (Capped)' : ''}</td>
+              <td>${contributionMarginPct}%</td>
+              <td>${f.bookedJobs.toFixed(1)}</td>
+              <td>${signedMoney(f.contributionProfitMonthly)}</td>
+              <td>${money(f.vendorStackSavingsMonthly * 12)}/yr</td>
+              <td>${money(pwRetainerMonthly)}/mo</td>
+              <td>${signedMoney(f.netMonthlyImpact)}/mo</td>
+              <td>${f.jobsToCoverRetainer === null ? 'N/A' : f.jobsToCoverRetainer}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="ep-sec-h">Selected Action Plan &amp; 30/60/90-Day Roadmap (${selected.length} / ${r.fixes.length} Interventions Active)</div>
+        <div class="ep-roadmap">
+          <div class="ep-box">
+            <h3>Days 1-30 · Foundation Sprint ($2,500-$4,500 once)</h3>
+            <ul>${d30.length ? d30.map((fix) => `<li>${fix.title}</li>`).join('') : '<li>GBP categories, 14+ NAP directory sync &amp; GA4/CTA repairs</li>'}</ul>
+          </div>
+          <div class="ep-box">
+            <h3>Days 31-60 · Growth Execution (${money(pwRetainerMonthly)}/mo)</h3>
+            <ul>${d60.length ? d60.map((fix) => `<li>${fix.title}</li>`).join('') : '<li>GEO neighborhood service pages, schema &amp; review velocity playbook</li>'}</ul>
+          </div>
+          <div class="ep-box">
+            <h3>Days 61-90 · Verify &amp; Compound</h3>
+            <ul>
+              <li>Re-scan 5x5 Map Pack grid vs. locked baseline</li>
+              <li>Verify GA4 call/form cost-per-booked-job</li>
+              <li>Review Growth Ledger outcomes &amp; next-quarter priorities</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="ep-foot">
+        <span>100% Client Account Ownership (Domain, Website, GA4, GBP &amp; Ads). 90-day start, then month-to-month.</span>
+        <span>Reviewed by Christian Gregory &middot; hello@pimentoworks.com &middot; (678) 555-0142</span>
+      </footer>
+    `;
+  };
+
+  $('#printBriefBtn')?.addEventListener('click', () => {
+    renderExecutivePrintSheet();
+    if (typeof window.print === 'function') window.print();
+  });
+  addEventListener('beforeprint', renderExecutivePrintSheet);
 
   /* ---------- Native Web Share API + Clipboard Fallback ---------- */
   $('#shareStudioBtn')?.addEventListener('click', async (e) => {
@@ -1362,6 +1621,73 @@
     };
     $('#labSchema').textContent = JSON.stringify(schemaObj, null, 2);
     $('#labReviews').textContent = sub(r.lab.reviews, r, bizName);
+  };
+
+  /* ---------- Workbench 6: Social & Active Ads Inspector ---------- */
+  const renderSocial = () => {
+    const { r, isObserved } = getDerived();
+    const social = r.social || {
+      status: 'unavailable',
+      summary: 'Social and active ad transparency data is Unavailable for this run.',
+      cards: [],
+      hygieneChecks: []
+    };
+
+    const notice = $('#socialPlanNotice');
+    const adsQueued = activeFixes.has('web') || activeFixes.has('reviews');
+    if (adsQueued) {
+      notice.hidden = false;
+      notice.innerHTML = '<span><strong>Queued in Action Plan:</strong> Conversion tag repairs, localized ad landing pages, and visual proof cadence.</span><span>Baseline ad &amp; social evidence below stays locked until re-collected.</span>';
+    } else {
+      notice.hidden = true;
+    }
+
+    const tag = $('#socialStatusTag');
+    if (social.status === 'unavailable') {
+      tag.textContent = 'Unavailable · Public Ad/Social Probe Not Collected';
+      tag.className = 'tag-label tag-label--unavailable';
+    } else if (isObserved || social.status === 'observed') {
+      tag.textContent = 'Observed · Passive Ad & Tag Inspection';
+      tag.className = 'tag-label tag-label--measured';
+    } else {
+      tag.textContent = 'Demo Data · Public Ad & Social Transparency';
+      tag.className = 'tag-label tag-label--demo';
+    }
+
+    $('#socialCards').innerHTML = social.cards.map((card) => {
+      const cls = card.kind === 'observed' ? 'tag-label--measured'
+        : card.kind === 'unavailable' ? 'tag-label--unavailable'
+          : card.kind === 'demo' ? 'tag-label--demo'
+            : 'tag-label--broken';
+      return `
+        <article class="social-card">
+          <div class="social-card__top">
+            <h3>${card.title}</h3>
+            <span class="tag-label ${cls}">${card.badge}</span>
+          </div>
+          <div class="social-card__metric">${card.metric}</div>
+          <p>${card.detail}</p>
+        </article>
+      `;
+    }).join('');
+
+    $('#socialAside').innerHTML = `
+      <div>
+        <h3>Tracking &amp; Spend Hygiene</h3>
+        <p style="font-size:0.78rem;color:var(--ink-dim);margin-top:0.25rem">${social.summary}</p>
+      </div>
+      <div class="social-checklist">
+        ${social.hygieneChecks.map((chk) => `
+          <div class="social-check">
+            <span>${chk.label}</span>
+            <strong class="mono" style="color:${chk.ok ? 'var(--pine)' : '#ff9a8b'}">${chk.value}</strong>
+          </div>
+        `).join('')}
+      </div>
+      <div class="social-markup-note">
+        <strong>0% Agency Ad-Spend Markup:</strong> Paid media budgets go directly to Google and Meta from accounts owned 100% by your business.
+      </div>
+    `;
   };
 
   $$('[data-copy]').forEach((btn) => {
@@ -1443,7 +1769,7 @@
       t.tabIndex = on ? 0 : -1;
       if (on && focus) t.focus();
     });
-    ['radar', 'xray', 'geo', 'roi', 'lab'].forEach((id) => {
+    ['radar', 'xray', 'geo', 'roi', 'lab', 'social'].forEach((id) => {
       $('#wb-' + id).hidden = id !== wb;
     });
     renderInstruments();
@@ -1533,6 +1859,8 @@
     syncRetainerControls();
     renderRoiAndDock();
     renderLab();
+    renderSocial();
+    renderExecutivePrintSheet();
   };
 
   /* ---------- Optional Live Report Hydration (?report= or ?token=&api=) ---------- */
