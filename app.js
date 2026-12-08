@@ -172,27 +172,35 @@
     $('#nextRail')?.addEventListener('click', () => scrollRail(1));
   }
 
-  /* ---------- Hero Sample Score Ring (Aligned with studio/data.js: 51) ---------- */
-  const heroRingFg = $('#heroRingFg');
-  const heroRingScore = $('#heroRingScore');
-  if (heroRingFg && heroRingScore) {
-    const targetScore = 51;
-    const circ = 326.7;
-    if (reduce) {
-      heroRingScore.textContent = String(targetScore);
-      heroRingFg.style.strokeDashoffset = (circ * (1 - targetScore / 100)).toFixed(1);
-    } else {
-      let cur = 0;
-      heroRingScore.textContent = '0';
-      heroRingFg.style.strokeDashoffset = String(circ);
-      const tick = () => {
-        cur = Math.min(targetScore, cur + 2);
-        heroRingScore.textContent = String(cur);
-        heroRingFg.style.strokeDashoffset = (circ * (1 - cur / 100)).toFixed(1);
-        if (cur < targetScore) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }
+  /* ---------- Frontier Diagnostic Hero Card (6-Pillar Interactive Path) ---------- */
+  const fcScrub = $('#fcScrub');
+  const fcNum = $('#fcNum');
+  const fcPillarScore = $('#fcPillarScore');
+  const fcCaption = $('#fcCaption');
+  const fcNodes = $$('.fc-node');
+  if (fcScrub && fcNum && fcCaption) {
+    const FC_STEPS = [
+      { score: '54 / 100', name: 'Google Maps', text: 'Top 3 at only 4 of 25 nearby intersections. About 36 buyers a month reach a rival first.' },
+      { score: '66 / 100', name: 'Reviews & Velocity', text: '4.7 stars overall, but only 2 new reviews in 90 days while top-3 rivals average 12 a month.' },
+      { score: '48 / 100', name: 'Website & GA4', text: '4.8-second mobile load, buried tap-to-call button, and zero verified GA4 call tracking.' },
+      { score: '44 / 100', name: 'Listings & NAP', text: '14 directory mismatches across Apple Maps, Yelp, and Bing weakening local trust signals.' },
+      { score: '32 / 100', name: 'AI Search (GEO)', text: 'Cited in 0 of 4 AI surfaces (ChatGPT, Gemini, Perplexity, Google AI) for local buyer prompts.' },
+      { score: '62 / 100', name: 'Social & Active Ads', text: 'Active Google Ads running without conversion tags, leaving cost per booked job unmeasured.' }
+    ];
+
+    const setFcStep = (idx) => {
+      const i = Math.max(0, Math.min(FC_STEPS.length - 1, Number(idx) || 0));
+      const item = FC_STEPS[i];
+      fcScrub.value = String(i);
+      fcNum.textContent = `0${i + 1}`;
+      if (fcPillarScore) fcPillarScore.textContent = item.score;
+      fcCaption.innerHTML = `<strong>${i + 1} of 6 &middot; ${item.name}:</strong> ${item.text}`;
+      fcNodes.forEach((n, k) => n.classList.toggle('is-on', k === i));
+    };
+
+    fcScrub.addEventListener('input', () => setFcStep(fcScrub.value));
+    fcNodes.forEach((n) => n.addEventListener('click', () => setFcStep(n.dataset.fc)));
+    setFcStep(0);
   }
 
   /* ---------- 2. Hero 8-Second Passive Quick Scan (SSE + Inline Email Capture) ---------- */
@@ -359,7 +367,7 @@
     });
   }
 
-  /* ---------- 4. Unified 5-Step Walkthrough (#how) ---------- */
+  /* ---------- 4. Live-Typing 5-Step Walkthrough (#how) ---------- */
   const walkTabs = $$('[data-walk]');
   const walkPanels = $$('.phone-panel');
   const walkPauseBtn = $('#walkPauseBtn');
@@ -367,6 +375,75 @@
     let wIdx = 0;
     let wPaused = reduce;
     let wTimer = 0;
+    let animToken = 0;
+    let animTimers = [];
+    let callTimerId = 0;
+
+    const clearWalkAnim = () => {
+      animTimers.forEach((id) => clearTimeout(id));
+      animTimers = [];
+      if (callTimerId) { clearInterval(callTimerId); callTimerId = 0; }
+      $$('.is-typing', $('#how') || document).forEach((el) => el.classList.remove('is-typing'));
+    };
+
+    const playPanelAnim = (idx) => {
+      const panel = walkPanels[idx];
+      if (!panel) return;
+      clearWalkAnim();
+      const token = ++animToken;
+
+      if (reduce) {
+        $$('[data-type]', panel).forEach((el) => { el.textContent = el.dataset.type || ''; });
+        panel.classList.add('is-results');
+        const ct = $('#phCallTimer');
+        if (ct) ct.textContent = '0:08';
+        return;
+      }
+
+      panel.classList.remove('is-results');
+      const typedEl = $('[data-type]', panel);
+      if (typedEl) {
+        const text = typedEl.dataset.type || '';
+        const host = typedEl.closest('.ph-search, .ph-bubble--q, .ph-browser') || typedEl.parentElement;
+        host.classList.add('is-typing');
+        typedEl.textContent = '';
+        let pos = 0;
+        const speed = idx === 0 ? 34 : 22;
+        const step = () => {
+          if (token !== animToken) return;
+          pos += 1;
+          typedEl.textContent = text.slice(0, pos);
+          if (pos < text.length) {
+            animTimers.push(setTimeout(step, speed));
+          } else {
+            host.classList.remove('is-typing');
+            animTimers.push(setTimeout(() => {
+              if (token === animToken) panel.classList.add('is-results');
+            }, 160));
+          }
+        };
+        animTimers.push(setTimeout(step, 90));
+        return;
+      }
+
+      if (idx === 3) {
+        const ct = $('#phCallTimer');
+        if (ct) {
+          let sec = 0;
+          ct.textContent = '0:00';
+          callTimerId = setInterval(() => {
+            if (token !== animToken) return;
+            sec = Math.min(8, sec + 1);
+            ct.textContent = `0:0${sec}`;
+            if (sec >= 8) { clearInterval(callTimerId); callTimerId = 0; }
+          }, 220);
+        }
+      }
+
+      animTimers.push(setTimeout(() => {
+        if (token === animToken) panel.classList.add('is-results');
+      }, 90));
+    };
 
     const selectWalk = (idx, focus = false, userPaused = false) => {
       wIdx = (idx + walkTabs.length) % walkTabs.length;
@@ -381,6 +458,7 @@
         p.classList.toggle('is-on', on);
         p.hidden = !on;
       });
+      playPanelAnim(wIdx);
       if (userPaused) setWalkPaused(true);
       if (focus) walkTabs[wIdx]?.focus();
     };
@@ -393,14 +471,54 @@
         walkPauseBtn.textContent = paused ? 'Play walkthrough' : 'Pause walkthrough';
       }
       if (!paused) {
-        wTimer = setInterval(() => selectWalk(wIdx + 1), 4000);
+        wTimer = setInterval(() => selectWalk(wIdx + 1), 4600);
       }
     };
 
     walkTabs.forEach((t, i) => t.addEventListener('click', () => selectWalk(i, false, true)));
     wireTablistKeys(walkTabs, (i, focus) => selectWalk(i, focus, true));
     walkPauseBtn?.addEventListener('click', () => setWalkPaused(!wPaused));
+    playPanelAnim(0);
     setWalkPaused(reduce);
+  }
+
+  /* ---------- Scroll-Revealed Story Sentence (.story) ---------- */
+  const storySec = $('#story');
+  const storyText = $('#storyText');
+  if (storySec && storyText) {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((w) => {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+            const span = document.createElement('span');
+            span.className = 'w';
+            span.textContent = w;
+            frag.appendChild(span);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1 && !n.classList.contains('script') && !n.matches('s, .story__swap')) {
+          walk(n);
+        } else if (n.nodeType === 1) {
+          n.classList.add('w');
+        }
+      });
+    };
+    walk(storyText);
+    const storyWords = $$('.w', storyText);
+    const onStoryScrub = () => {
+      if (reduce) { storySec.classList.add('is-done'); return; }
+      const r = storySec.getBoundingClientRect();
+      const p = clamp((innerHeight * 0.82 - r.top) / (r.height * 0.72));
+      const litCount = Math.round(p * storyWords.length);
+      storyWords.forEach((w, i) => w.classList.toggle('is-lit', i < litCount));
+      storySec.classList.toggle('is-done', p > 0.56);
+    };
+    addEventListener('scroll', () => requestAnimationFrame(onStoryScrub), { passive: true });
+    addEventListener('resize', () => requestAnimationFrame(onStoryScrub));
+    onStoryScrub();
   }
 
   /* ---------- 5. Sample Checkup Preview (#checkup, Aligned with studio/data.js) ---------- */

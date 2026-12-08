@@ -203,12 +203,12 @@
   </div>
 
   <main id="main">
-    <!-- 2. HERO + LIVE SAMPLE REPORT CARD + QUICK SCAN -->
+    <!-- 2. HERO + FRONTIER DIAGNOSTIC CARD + QUICK SCAN -->
     <section class="home-hero paper" id="top">
       <div class="container">
         <div class="home-hero__grid">
           <div class="home-hero__copy">
-            <p class="eyebrow">Metro Atlanta &middot; Done-for-you local growth</p>
+            <p class="eyebrow">Done-for-you local growth &middot; New-school engine &middot; Old-school accountability</p>
             <h1 class="home-hero__h1">More booked jobs from people <em>already searching</em> for you.</h1>
             <p class="home-hero__lede">
               Most local businesses pay four vendors and still miss leads. We run your Google Maps, website, ads, reviews, and GA4 tracking as one system, and report one number: what each booked job cost.
@@ -257,13 +257,52 @@
             </div>
           </div>
 
-          <!-- Right: Live Sample Report Card (Aligned with studio/data.js: Overall 51) -->
-          <aside class="hero-report" aria-label="Sample local checkup report">
-            <div class="hero-report__top">
-              <span class="hero-report__kicker">Sample report</span>
-              <div class="hero-report__badges">
-                <span class="hero-report__demo">Demo data</span>
-                <button type="button" class="truth-anchor-btn" popovertarget="homeTruthPopover" aria-label="Explain Two-Layer Truth data labels">Why Demo Data?</button>
+          <!-- Right: Frontier Diagnostic Card (01 Outlined Numeral + 6-Pillar Interactive Path) -->
+          <aside class="frontier-card" aria-label="Sample 6-pillar diagnostic card">
+            <div class="frontier-card__stage">
+              <div class="frontier-card__glow" aria-hidden="true"></div>
+              <div class="frontier-card__top">
+                <span class="frontier-card__num" id="fcNum" aria-hidden="true">01</span>
+                <div class="frontier-card__pills">
+                  <span class="frontier-card__badge"><i></i>Demo Data</span>
+                </div>
+              </div>
+
+              <div class="frontier-card__viz">
+                <svg class="frontier-card__svg" viewBox="0 0 420 150" aria-hidden="true">
+                  <path class="fc-arc" d="M 38 112 Q 82 28, 126 58 T 214 68 T 302 98 T 382 42" />
+                  <g class="fc-node is-on" data-fc="0" transform="translate(38,112)"><circle r="16" class="fc-halo"/><circle r="7" class="fc-dot"/><text y="-16">1</text></g>
+                  <g class="fc-node" data-fc="1" transform="translate(106,46)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">2</text></g>
+                  <g class="fc-node" data-fc="2" transform="translate(174,64)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="-15">3</text></g>
+                  <g class="fc-node" data-fc="3" transform="translate(242,108)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">4</text></g>
+                  <g class="fc-node" data-fc="4" transform="translate(312,68)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="-15">5</text></g>
+                  <g class="fc-node" data-fc="5" transform="translate(382,42)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">6</text></g>
+                </svg>
+              </div>
+
+              <div class="frontier-card__title-wrap">
+                <h2 class="frontier-card__title">PEACHTREE COMFORT HVAC</h2>
+                <span class="frontier-card__score">51 / 100</span>
+              </div>
+            </div>
+
+            <div class="frontier-card__body">
+              <p class="frontier-card__sub">A thread through six local signals, from Google Maps to booked jobs</p>
+
+              <div class="frontier-card__track-box">
+                <div class="frontier-card__track-head">
+                  <span>FOLLOW ONE LOCAL CHECKUP</span>
+                  <span id="fcPillarScore">54 / 100</span>
+                </div>
+                <input id="fcScrub" class="frontier-card__scrub" type="range" min="0" max="5" step="1" value="0" aria-label="Inspect 6 diagnostic pillars" />
+                <p class="frontier-card__caption" id="fcCaption" aria-live="polite">
+                  <strong>1 of 6 &middot; Google Maps:</strong> Top 3 at only 4 of 25 nearby intersections. About 36 buyers a month reach a rival first.
+                </p>
+              </div>
+
+              <div class="frontier-card__foot">
+                <button type="button" class="frontier-card__ev" popovertarget="homeTruthPopover">THE EVIDENCE &middot; WHY DEMO DATA?</button>
+                <a class="frontier-card__go" href="./studio/?preset=hvac" aria-label="Open full Sample Studio">Open Studio &rarr;</a>
               </div>
             </div>
 
@@ -279,62 +318,24 @@
                 <li><strong>Modeled:</strong> Editable capacity-capped scenarios that never alter locked baselines.</li>
               </ul>
             </div>
-
-            <div class="hero-report__score-row">
-              <div class="hero-ring" aria-label="Sample overall score 51 out of 100">
-                <svg viewBox="0 0 124 124" aria-hidden="true">
-                  <circle class="hero-ring__bg" cx="62" cy="62" r="52" />
-                  <circle class="hero-ring__fg" id="heroRingFg" cx="62" cy="62" r="52" />
-                </svg>
-                <div class="hero-ring__val">
-                  <strong id="heroRingScore">51</strong>
-                  <span>/ 100</span>
-                </div>
-              </div>
-              <div>
-                <h2 class="hero-report__biz">Peachtree Comfort HVAC</h2>
-                <p class="hero-report__meta">Decatur, GA &middot; fictional sample</p>
-                <p class="hero-report__alert"><strong>About 36 people a month</strong> who need AC repair reach a rival first.</p>
-              </div>
-            </div>
-
-            <div class="hero-report__rows">
-              <div class="hero-report__row">
-                <strong class="is-good">Working</strong>
-                <span>4.7 stars and strong demand in Decatur zip codes</span>
-              </div>
-              <div class="hero-report__row">
-                <strong class="is-bad">Broken</strong>
-                <span>Top 3 on the map at only 4 of 25 nearby intersections</span>
-              </div>
-              <div class="hero-report__row">
-                <strong class="is-gold">First move</strong>
-                <span>Fix 14 wrong listings, add GBP categories, and wire GA4 call tracking</span>
-              </div>
-            </div>
-
-            <div class="hero-report__foot">
-              <a class="link-u" href="#checkup">See the whole sample report</a>
-              <a class="link-u" href="./studio/?preset=hvac">Open full Studio &rarr;</a>
-            </div>
           </aside>
         </div>
 
         <!-- 3. TRUST STRIP -->
         <ul class="trust-strip" aria-label="Core client guarantees">
           <li>You own every account, from day one</li>
-          <li>90-day start, then month-to-month</li>
+          <li>No long-term lock-ins</li>
           <li>Ad spend paid straight to Google and Meta, zero markup</li>
           <li>English &amp; Spanish</li>
         </ul>
       </div>
     </section>
 
-    <!-- 4. HOW A CUSTOMER FINDS YOU (SINGLE UNIFIED 5-STEP WALKTHROUGH) -->
+    <!-- 4. HOW A CUSTOMER FINDS YOU (LIVE-TYPING 5-STEP WALKTHROUGH) -->
     <section class="walk-sec" id="how" aria-labelledby="howTitle">
       <div class="container">
-        <p class="eyebrow">How a customer finds you</p>
-        <h2 class="home-h2" id="howTitle">Most businesses don&rsquo;t have a traffic problem. <em>They have a booking problem.</em></h2>
+        <p class="eyebrow">How we fill a calendar</p>
+        <h2 class="home-h2" id="howTitle">Five things that happen <em>before the phone rings.</em></h2>
 
         <div class="walk-grid">
           <div class="walk-left">
@@ -380,65 +381,82 @@
 
           <div class="walk-stage">
             <div class="phone-shell">
+              <div class="phone-notch" aria-hidden="true"></div>
               <div class="phone-screen">
-                <div class="phone-panel is-on" id="wp-0" role="tabpanel" aria-labelledby="wt-0">
-                  <div class="ph-search">ac repair near me</div>
-                  <div class="ph-map">
+                <div class="phone-panel is-on is-results" id="wp-0" role="tabpanel" aria-labelledby="wt-0">
+                  <div class="ph-search">
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+                    <span class="ph-typed" data-type="ac repair near me">ac repair near me</span><span class="ph-caret" aria-hidden="true"></span>
+                  </div>
+                  <div class="ph-map ph-pop">
                     <span class="ph-pin ph-pin--a"></span>
                     <span class="ph-pin ph-pin--b"></span>
                     <span class="ph-pin ph-pin--you"></span>
                   </div>
                   <div class="ph-list">
-                    <div class="ph-row is-you"><strong>1. Your business</strong><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &middot; Open now</span></div>
-                    <div class="ph-row"><strong>2. Nearby competitor</strong><span>4.3 stars &middot; Closes 5 p.m.</span></div>
-                    <div class="ph-row"><strong>3. Another shop</strong><span>3.8 stars</span></div>
+                    <div class="ph-row is-you ph-pop"><strong>1. Your business</strong><span>&#9733;&#9733;&#9733;&#9733;&#9733; 4.9 &middot; Open now</span><em>Top pick</em></div>
+                    <div class="ph-row ph-pop"><strong>2. Nearby competitor</strong><span>4.3 stars &middot; Closes 5 p.m.</span></div>
+                    <div class="ph-row ph-pop"><strong>3. Another shop</strong><span>3.8 stars</span></div>
                   </div>
                 </div>
 
                 <div class="phone-panel" id="wp-1" role="tabpanel" aria-labelledby="wt-1" hidden>
-                  <div class="ph-bubble ph-bubble--q">Who&rsquo;s a reliable AC repair company in Decatur?</div>
-                  <div class="ph-bubble ph-bubble--a">
-                    A well-reviewed option is <mark>Your business</mark>. They offer same-day repair across DeKalb County, upfront pricing, and a 4.9-star rating.
+                  <div class="ph-bubble ph-bubble--q"><span class="ph-typed" data-type="Who's a reliable AC repair company nearby?">Who&rsquo;s a reliable AC repair company nearby?</span><span class="ph-caret" aria-hidden="true"></span></div>
+                  <div class="ph-bubble ph-bubble--a ph-pop">
+                    A well-reviewed option is <mark>Your business</mark>. They offer same-day repair, upfront pricing, and a 4.9-star rating.
                   </div>
-                  <p class="ph-note">ChatGPT &middot; Gemini &middot; Perplexity &middot; Google AI</p>
+                  <div class="ph-chips ph-pop"><span>ChatGPT</span><span>Gemini</span><span>Perplexity</span><span>Google AI</span></div>
                 </div>
 
                 <div class="phone-panel" id="wp-2" role="tabpanel" aria-labelledby="wt-2" hidden>
-                  <p class="ph-url">yourbusiness.com/decatur</p>
-                  <h3 class="ph-site-h">Same-day AC repair in Decatur</h3>
-                  <p class="ph-site-sub">Upfront pricing &middot; Licensed GA techs &middot; 4.9 stars</p>
-                  <div class="ph-btns">
+                  <div class="ph-browser"><i></i><i></i><i></i><span class="ph-typed" data-type="yourbusiness.com/repair">yourbusiness.com/repair</span><span class="ph-caret" aria-hidden="true"></span></div>
+                  <h3 class="ph-site-h ph-pop">Same-day AC repair</h3>
+                  <p class="ph-site-sub ph-pop">Upfront pricing &middot; Licensed techs &middot; 4.9 stars</p>
+                  <div class="ph-btns ph-pop">
                     <span class="ph-btn ph-btn--primary">Book a visit</span>
                     <span class="ph-btn ph-btn--ghost">Call now</span>
                   </div>
-                  <p class="ph-ok">Loads in under 2 seconds on mobile</p>
+                  <p class="ph-ok ph-pop">Loads in under 2 seconds on mobile</p>
                 </div>
 
                 <div class="phone-panel" id="wp-3" role="tabpanel" aria-labelledby="wt-3" hidden>
-                  <div class="ph-call-card">
-                    <span class="ph-call-k">Tracked call &middot; Google Ads &middot; Decatur</span>
-                    <strong>Routed &amp; logged in 0:08</strong>
+                  <div class="ph-call-card ph-pop">
+                    <span class="ph-call-k">Tracked call &middot; Google Ads</span>
+                    <strong>Routed &amp; logged in <span id="phCallTimer">0:08</span></strong>
                   </div>
-                  <div class="ph-alert-card">
+                  <div class="ph-alert-card ph-pop">
                     <strong>Unanswered ad call?</strong>
                     <p>Instant Slack or email alert goes to your backup dispatcher with campaign source so a real person calls back fast.</p>
                   </div>
-                  <p class="ph-ok">GA4 &amp; Google Ads conversion verified</p>
+                  <p class="ph-ok ph-pop">GA4 &amp; Google Ads conversion verified</p>
                 </div>
 
                 <div class="phone-panel" id="wp-4" role="tabpanel" aria-labelledby="wt-4" hidden>
                   <p class="ph-url">Monthly scorecard &middot; Demo Data</p>
                   <div class="ph-score-list">
-                    <div class="ph-score-row"><span>Google Maps</span><strong>21 booked &middot; $14 ea</strong></div>
-                    <div class="ph-score-row"><span>Google Ads</span><strong>15 booked &middot; $41 ea</strong></div>
-                    <div class="ph-score-row"><span>Website forms</span><strong>8 booked &middot; $33 ea</strong></div>
+                    <div class="ph-score-row ph-pop"><span>Google Maps</span><strong>21 booked &middot; $14 ea</strong></div>
+                    <div class="ph-score-row ph-pop"><span>Google Ads</span><strong>15 booked &middot; $41 ea</strong></div>
+                    <div class="ph-score-row ph-pop"><span>Website forms</span><strong>8 booked &middot; $33 ea</strong></div>
                   </div>
-                  <p class="ph-note">One number that matters: what each booked job cost.</p>
+                  <div class="ph-bars ph-pop" aria-hidden="true">
+                    <i style="--h:78%"></i><i style="--h:56%"></i><i style="--h:48%"></i><i style="--h:68%"></i><i style="--h:94%"></i>
+                  </div>
+                  <p class="ph-note ph-pop">One number that matters: what each booked job cost.</p>
                 </div>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- EDITORIAL STORY BAND: FROM SEARCH TO FULL CALENDAR -->
+    <section class="story story--compact" id="story" aria-label="From search to booked">
+      <div class="container">
+        <p class="story__text" id="storyText">
+          It starts with a search <span class="script">&ldquo;near me&rdquo;</span> which leads to a call <span class="annot-inline">picked up on the second ring</span> so we can fix the <s class="story__strike">traffic</s> <span class="story__swap">booking</span> problem and ends with a full calendar. <span class="script script--sm">every week</span>
+        </p>
+        <p class="story__body">Most local businesses hire one company for the website, another for ads, a third for SEO, and someone&rsquo;s nephew for social. Customers slip through the gaps between them. We run every step, from the first search to the booked job, and answer for the number at the bottom.</p>
       </div>
     </section>
 
@@ -580,11 +598,18 @@
       </div>
     </section>
 
-    <!-- 7. WHAT YOU GET (4 OUTCOME CARDS + INTERACTIVE GROWTH ROOM APPROVAL PREVIEW) -->
+    <!-- 7. DONE-FOR-YOU MANAGED SERVICES (4 OUTCOME CARDS + INTERACTIVE GROWTH ROOM PREVIEW) -->
     <section class="outcomes-sec paper" id="services" aria-labelledby="outcomesTitle">
       <div class="container">
-        <p class="eyebrow">What you get</p>
-        <h2 class="home-h2" id="outcomesTitle">One partner for every step, <em>from search to booked job.</em></h2>
+        <div class="sec-split">
+          <div>
+            <p class="eyebrow">Done-For-You Managed Services</p>
+            <h2 class="home-h2" id="outcomesTitle">Everything you need, <em>built, automated, and managed.</em></h2>
+          </div>
+          <p class="sec-aside">
+            We handle the strategy, the build, the automation behind the scenes, and the weekly tuning. You stay focused on serving customers while one flat program keeps your visibility high and your pipeline moving.
+          </p>
+        </div>
 
         <div class="outcomes-grid">
           <article class="outcome-card">
@@ -697,7 +722,7 @@
             </article>
           </div>
           <p class="pricing-note">
-            6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint for Growth clients: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup. 90-day starting term, then month-to-month.
+            6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint for Growth clients: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
           </p>
         </div>
 
@@ -765,13 +790,12 @@
     <!-- 10. WHO YOU'RE HIRING -->
     <section class="founder-sec" id="book" aria-labelledby="founderTitle">
       <div class="container">
-        <div class="founder-box">
-          <div class="founder-avatar" aria-hidden="true"><span>CG</span></div>
+        <div class="founder-box founder-box--text">
           <div>
             <p class="eyebrow">Who you&rsquo;re hiring</p>
             <h2 class="home-h2" id="founderTitle">Christian Gregory, founder</h2>
             <p class="founder-bio">
-              Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost demand and cut agency waste. Based in metro Atlanta. If your checkup shows you are better off keeping what you have, I will tell you on the call.
+              Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost demand and cut agency waste. Based in Georgia, working with local and multi-location operators nationwide. If your checkup shows you are better off keeping what you have, I will tell you on the call.
             </p>
             <div class="founder-actions">
               <a class="btn btn--pimento" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
@@ -779,7 +803,7 @@
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
               </a>
               <span class="founder-tel">or call <a class="link-u" href="tel:+17707505607">(770) 750-5607</a></span>
-              <a class="link-u founder-about" href="./about/">Read our Georgia story &rarr;</a>
+              <a class="link-u founder-about" href="./about/">Read our story &rarr;</a>
             </div>
           </div>
         </div>
@@ -818,7 +842,7 @@
             </details>
             <details>
               <summary>Am I locked into a long-term contract?</summary>
-              <p>No 12-month lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500), followed by a 90-day initial Growth or Expansion term so SEO and Maps work has time to compound, then month-to-month.</p>
+              <p>No long-term lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation, then lay out clear, flexible ongoing terms in writing before you commit.</p>
             </details>
           </div>
         </div>
@@ -977,7 +1001,7 @@
 
       <div class="site-footer__base">
         <span>&copy; 2026 Pimento Works. Made in Georgia.</span>
-        <span>You own every account. 90-day start, then month-to-month.</span>
+        <span>You own every account. Zero ad-spend markup.</span>
         <a class="link-u" href="#top">Back to top</a>
       </div>
     </div>

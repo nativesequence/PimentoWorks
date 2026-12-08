@@ -3359,3 +3359,147 @@ p, li { text-wrap: pretty; }
   .checkup-name-try input { width: 100%; }
 }
 
+/* Frontier Tech Diagnostic Hero Card (Warm Dusk + Gold/Pimento Atmosphere) */
+.frontier-card {
+  position: relative; overflow: hidden;
+  border-radius: 26px; background: #191d17; color: #f5f1e6;
+  border: 1px solid rgba(207, 161, 75, 0.28);
+  box-shadow: 0 32px 64px -22px rgba(28, 34, 25, 0.48), 0 0 0 1px rgba(255, 250, 240, 0.06) inset;
+}
+.frontier-card__stage {
+  position: relative; padding: 1.5rem 1.55rem 1.1rem; overflow: hidden;
+  background: radial-gradient(circle at 52% 46%, rgba(163, 50, 38, 0.34), rgba(207, 161, 75, 0.14) 38%, rgba(25, 29, 23, 0.96) 76%);
+}
+.frontier-card__glow {
+  position: absolute; inset: -20%; pointer-events: none;
+  background: radial-gradient(circle at 68% 34%, rgba(207, 161, 75, 0.2), transparent 55%),
+              radial-gradient(circle at 30% 62%, rgba(90, 163, 109, 0.18), transparent 50%);
+}
+.frontier-card__top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.frontier-card__num {
+  font-family: var(--f-display); font-size: clamp(3.2rem, 4.4vw, 4.4rem); font-weight: 800; line-height: 0.88;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(207, 161, 75, 0.78);
+  letter-spacing: -0.04em;
+}
+.frontier-card__badge {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.3rem 0.75rem; border-radius: 99px;
+  background: rgba(20, 23, 19, 0.72); border: 1px solid rgba(207, 161, 75, 0.38);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.12em; text-transform: uppercase; color: #f5f1e6;
+}
+.frontier-card__badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+.frontier-card__viz { position: relative; z-index: 2; margin: 0.5rem -0.35rem 0.25rem; }
+.frontier-card__svg { width: 100%; height: auto; display: block; overflow: visible; }
+.fc-arc { fill: none; stroke: rgba(245, 241, 230, 0.34); stroke-width: 1.6; stroke-dasharray: 4 5; }
+.fc-node { cursor: pointer; }
+.fc-halo { fill: transparent; transition: fill 0.25s; }
+.fc-dot { fill: #f5f1e6; transition: fill 0.25s, r 0.25s; }
+.fc-node text {
+  fill: rgba(245, 241, 230, 0.76); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; font-weight: 700; text-anchor: middle;
+}
+.fc-node.is-on .fc-halo { fill: rgba(207, 161, 75, 0.26); }
+.fc-node.is-on .fc-dot { fill: var(--gold); }
+.fc-node.is-on text { fill: var(--gold); }
+.frontier-card__title-wrap {
+  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
+  padding-top: 0.4rem;
+}
+.frontier-card__title {
+  font-family: var(--f-display); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.55rem);
+  font-weight: 800; letter-spacing: 0.02em; color: #fffdf8;
+}
+.frontier-card__score {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; font-weight: 700;
+  color: var(--gold); white-space: nowrap;
+}
+.frontier-card__body {
+  background: linear-gradient(180deg, #211d1a 0%, #191715 100%);
+  border-top: 1px solid rgba(255, 250, 240, 0.08);
+  padding: 1.15rem 1.55rem 1.25rem;
+}
+.frontier-card__sub {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.45;
+  color: rgba(245, 241, 230, 0.74);
+}
+.frontier-card__track-box {
+  margin-top: 0.9rem; padding: 0.85rem 0.95rem; border-radius: 14px;
+  border: 1px solid rgba(245, 241, 230, 0.14); background: rgba(255, 250, 240, 0.03);
+}
+.frontier-card__track-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.1em; color: rgba(245, 241, 230, 0.65);
+}
+.frontier-card__track-head span:last-child { color: var(--gold); }
+.frontier-card__scrub { width: 100%; margin: 0.6rem 0 0.55rem; accent-color: var(--gold); cursor: pointer; }
+.frontier-card__caption { font-size: 0.84rem; line-height: 1.5; color: rgba(245, 241, 230, 0.9); min-height: 2.6em; }
+.frontier-card__caption strong { color: #fffdf8; }
+.frontier-card__foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+  margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid rgba(255, 250, 240, 0.08);
+}
+.frontier-card__ev {
+  background: none; border: 0; padding: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: 0.1em; color: rgba(245, 241, 230, 0.76); text-decoration: underline; text-underline-offset: 3px;
+}
+.frontier-card__ev:hover { color: var(--gold); }
+.frontier-card__go {
+  font-size: 0.84rem; font-weight: 700; color: var(--gold); text-decoration: none;
+}
+.frontier-card__go:hover { color: #fffdf8; }
+
+/* Live-Typing & Pop-In Phone Walkthrough */
+.phone-shell { position: relative; }
+.phone-notch {
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%); z-index: 3;
+  width: 78px; height: 14px; border-radius: 99px; background: var(--dusk);
+}
+.phone-screen { padding-top: 2.1rem; }
+.ph-search { display: flex; align-items: center; gap: 0.45rem; }
+.ph-search svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; }
+.ph-caret {
+  display: inline-block; width: 2px; height: 1em; margin-left: 1px; vertical-align: -0.12em;
+  background: var(--pimento); opacity: 0;
+}
+.is-typing .ph-caret { opacity: 1; animation: phBlink 0.7s steps(2, end) infinite; }
+@keyframes phBlink { 50% { opacity: 0; } }
+.ph-row.is-you { position: relative; padding-right: 4.5rem; }
+.ph-row.is-you em {
+  position: absolute; right: 0.65rem; top: 50%; transform: translateY(-50%);
+  font-style: normal; font-size: 0.64rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--pimento);
+}
+.ph-browser {
+  display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.65rem;
+  border-radius: 10px; background: var(--paper-soft); border: 1px solid var(--line);
+  font-size: 0.74rem; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.ph-browser i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+.ph-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.85rem; }
+.ph-chips span {
+  padding: 0.22rem 0.55rem; border-radius: 99px; background: var(--paper-soft);
+  border: 1px solid var(--line); font-size: 0.72rem; font-weight: 700; color: var(--ink-2);
+}
+.ph-bars { display: flex; align-items: flex-end; gap: 0.45rem; height: 64px; margin-top: 0.9rem; }
+.ph-bars i {
+  flex: 1; height: var(--h, 60%); border-radius: 6px 6px 2px 2px;
+  background: linear-gradient(180deg, var(--pimento), var(--gold));
+  transform-origin: bottom; transform: scaleY(0); transition: transform 0.55s var(--ease);
+}
+.phone-panel.is-results .ph-bars i { transform: scaleY(1); }
+.js .phone-panel .ph-pop { opacity: 0; transform: translateY(10px); transition: opacity 0.4s var(--ease), transform 0.45s var(--ease); }
+.js .phone-panel.is-results .ph-pop { opacity: 1; transform: none; }
+.js .phone-panel.is-results .ph-pop:nth-of-type(2) { transition-delay: 0.08s; }
+.js .phone-panel.is-results .ph-pop:nth-of-type(3) { transition-delay: 0.16s; }
+.js .phone-panel.is-results .ph-pop:nth-of-type(4) { transition-delay: 0.24s; }
+
+/* Compact Editorial Story Band */
+.story--compact { padding: clamp(3.5rem, 6vw, 5.5rem) 0; background: var(--white); border-bottom: 1px solid var(--line); }
+
+/* Text-only Founder Box (No Avatar Placeholder) */
+.founder-box--text { grid-template-columns: minmax(0, 1fr); max-width: 52rem; }
+
+
