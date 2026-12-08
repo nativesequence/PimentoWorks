@@ -60,9 +60,9 @@ export const DEMO_PROVENANCE = (bizName, city) => ({
       id: 'geo',
       name: 'AI Search Visibility (GEO)',
       status: 'demo',
-      source: 'Sample Buyer Prompt Fixture (4 Surfaces)',
+      source: 'Sample Buyer Prompt Fixture (5 Surfaces)',
       timestamp: 'Sample fixture (not crawled)',
-      method: 'Illustrative local buyer prompts across ChatGPT, Google AI Overviews, Perplexity, and Gemini. Live probes use search-grounded APIs and label each surface explicitly.',
+      method: 'Illustrative local buyer prompts across ChatGPT, Claude, Google AI Overviews, Perplexity, and Gemini. Live probes use search-grounded APIs and label each surface explicitly.',
       limitations: 'Generative AI outputs are probabilistic and vary across runs, locations, and model updates.'
     },
     {
@@ -132,7 +132,7 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web', status: 'demo' }
     ],
     fixes: [
@@ -251,13 +251,13 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 78, note: '4.9★ · 9 new in 90d', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 50, note: '3.9s LCP · 9-field form', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 58, note: '9 directory conflicts', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 4 surfaces', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web', status: 'demo' }
     ],
     fixes: [
       { id: 'maps', phase: '30', title: 'Add GBP treatment menu & sync 9 healthcare directories', sub: 'Days 1-30 Foundation Sprint: Fixes Friday hours across Apple & Healthgrades', captureAdd: 10 },
       { id: 'web', phase: '30', title: 'Replace 9-field form with 2-tap mobile booking UX & GA4 tags', sub: 'Days 1-30 Foundation Sprint: Removes evening form friction & tracks bookings', captureAdd: 15 },
-      { id: 'geo', phase: '60', title: 'Convert PDF insurance & treatment info into GEO pages + schema', sub: 'Days 31-60 Growth: Targets ChatGPT & Google AI answers for implants & kids', captureAdd: 10 },
+      { id: 'geo', phase: '60', title: 'Convert PDF insurance & treatment info into GEO pages + schema', sub: 'Days 31-60 Growth: Targets ChatGPT, Claude & Google AI answers for implants & kids', captureAdd: 10 },
       { id: 'reviews', phase: '60', title: 'Deploy front-desk QR review playbook & warm owner replies', sub: 'Days 31-60 Growth: Lifts 90-day patient review velocity cleanly', captureAdd: 10 }
     ],
     xray: {
@@ -280,7 +280,7 @@ export const REPORTS = {
       ],
       findings: [
         { title: 'High-Intent Evening Parents Abandon 9-Field Form', tag: 'Conversion Gap', kind: 'broken', text: 'Parents searching at 8-10 p.m. drop off when asked to fill nine fields without clear insurance acceptance or appointment windows.' },
-        { title: 'Insurance & Cosmetic Services Invisible to AI Search', tag: 'Demo Finding', kind: 'demo', text: 'Keeping accepted PPO plans inside a PDF prevents ChatGPT, Gemini, and Google AI Overviews from recommending your practice for family or Invisalign queries.' },
+        { title: 'Insurance & Cosmetic Services Invisible to AI Search', tag: 'Demo Finding', kind: 'demo', text: 'Keeping accepted PPO plans inside a PDF prevents ChatGPT, Claude, Gemini, Perplexity, and Google AI Overviews from recommending your practice for family or Invisalign queries.' },
         { title: 'Conflicting Friday Hours on Apple Maps & Healthgrades', tag: 'Demo Conflict', kind: 'demo', text: 'Apple Maps currently shows the office closed on Fridays, steering weekend-eve emergency patients to nearby competitors.' }
       ]
     },
@@ -489,7 +489,7 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 62, note: '4.9★ · 38 total reviews', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 40, note: 'Broken Safari quote form', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 36, note: '18 missing directories', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 4 surfaces', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews', status: 'demo' }
     ],
     fixes: [
