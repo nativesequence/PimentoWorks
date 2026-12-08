@@ -1544,7 +1544,7 @@
     });
   }
 
-  /* ---------- Option 2: 22-Workflow Safe Client Automation Catalog (/automations/) ---------- */
+  /* ---------- Option 2: Safe Client Automation Catalog (/automations/) ---------- */
   const CLIENT_AUTOMATIONS = [
     { id: 'auto-01', number: '01', actionType: 'internal_lead_triage_alert', title: 'Instant Internal Lead Triage Alert', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Alert (L1)', tierLabel: 'Growth', trigger: 'New form or tracked call.', action: 'Pings Slack, Teams, or staff email under 10s with zip fit and channel.', outcome: 'Cuts lead delay from hours to minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
     { id: 'auto-02', number: '02', actionType: 'crm_native_workflow_config', title: 'CRM-Native Lead Capture & Dedupe', category: 'Speed-to-Lead & Intake', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: 'Qualified web booking request.', action: 'Sends clean lead fields + GCLID directly into Jobber, ServiceTitan, Housecall Pro, or HubSpot.', outcome: 'Ends manual front-desk copy-pasting.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
@@ -1567,7 +1567,11 @@
     { id: 'auto-19', number: '19', actionType: 'negative_keyword_hygiene', title: 'Weekly Negative-Keyword Waste Sweep', category: '24/7 Revenue Guardrails', authority: 'L3_EXECUTE', authorityBadge: 'Policy-Capped ($0 Delta)', tierLabel: 'Growth', trigger: 'Weekly Google Ads search audit.', action: 'Filters DIY queries, job seekers, and out-of-territory clicks under $0 spend-delta rollback rules.', outcome: 'Stops wasted ad clicks every week.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-20', number: '20', actionType: 'crew_capacity_ad_pacing_draft', title: 'Crew-Capacity Ad Pacing Watchdog', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Dispatch/bay schedule nears full.', action: 'Proposes shifting spend from low-ticket tune-ups toward high-margin installs or throttling.', outcome: 'Matches ad spend to open truck/chair slots.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
     { id: 'auto-21', number: '21', actionType: 'closed_loop_crm_attribution_sync', title: 'Closed-Loop Read-Only CRM Sync', category: 'Attribution & Briefs', authority: 'L0_OBSERVE', authorityBadge: 'Read-Only Sync (L0)', tierLabel: 'Expansion', trigger: 'Scheduled read-only CRM export.', action: 'Ties ad clicks and Maps calls to collected revenue in Jobber/ServiceTitan/non-PHI Dentrix.', outcome: 'Proves true cost per booked job & profit.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
-    { id: 'auto-22', number: '22', actionType: 'monday_executive_brief', title: 'Monday Executive Brief & Ask Pimento', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Every Monday morning schedule.', action: 'Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links.', outcome: 'Replaces 40-page agency fluff PDFs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false }
+    { id: 'auto-22', number: '22', actionType: 'monday_executive_brief', title: 'Monday Executive Brief & Ask Pimento', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Every Monday morning schedule.', action: 'Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links.', outcome: 'Replaces 40-page agency fluff PDFs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-23', number: '23', actionType: 'recurring_maintenance_recall_digest', title: 'Recurring Maintenance & Recall Digest', category: 'Estimate & Pipeline Recovery', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Customer reaches 6- or 12-month service interval in CRM.', action: 'Surfaces due-for-service accounts in Growth Room with 1-click approval to fire your native CRM reminder rail (HIPAA non-PHI safe).', outcome: 'Turns one-time repairs into repeat bookings.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-24', number: '24', actionType: 'gbp_qa_watchdog_draft', title: 'Google Q&A & Maps Question Watchdog', category: 'Reputation & Reviews', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Growth', trigger: 'New public question posted on Google Business Profile.', action: 'Alerts manager immediately and drafts a verified, keyword-clean answer for 1-click publishing.', outcome: 'Captures high-intent Maps shoppers before rivals answer.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-25', number: '25', actionType: 'citation_nap_drift_guardrail', title: 'Citation & Directory NAP Drift Guardrail', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Weekly parity scan across Apple Maps, Bing, Yelp & GBP.', action: 'Flags mismatched phone numbers, addresses, or holiday hours and logs exact fix steps in the Ledger.', outcome: 'Protects Map Pack trust and stops misrouted calls.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-26', number: '26', actionType: 'missed_call_hour_audit_brief', title: 'Unanswered Call & Peak-Hour Leak Audit', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Weekly read-only call-tracking & answer-rate rollup.', action: 'Breaks down missed vs. answered calls by hour, day, and ad campaign so you can fix staffing gaps without spam bots.', outcome: 'Plugs front-desk leak hours with zero extra ad spend.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false }
   ];
 
   const autoGrid = $('#autoGrid');
@@ -1652,7 +1656,11 @@
         'auto-20': { kind: 'monitor', url: 'Capacity Ad Pacing', s1Label: '92% Full', s2Label: '1-Click OK', m1: ['Trucks', '92% Full'], m2: ['Open Slots', '2 Left'], m3: ['Action', 'Shift'], n1Ico: 'L2', n1Title: 'Ad Pacing Shift Proposed', n1Sub: 'Pause tune-ups -> push installs', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Spend Matches Crew Capacity', n2Sub: 'Never pay for jobs you cannot run', n2Tag: 'Aligned' },
 
         'auto-21': { kind: 'ledger', url: 'Read-Only CRM Sync', s1Label: 'Revenue Sync', s2Label: 'Matched', b1: ['Maps', '$14', 88], b2: ['Ads', '$41', 64], b3: ['Forms', '$33', 46], n1Ico: '$', n1Title: 'True Cost/Booked Job Updated', n1Sub: 'Maps $14/job · Ads $41/job', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Read-Only · Zero Write-Back', n2Sub: 'HIPAA non-PHI compliant export', n2Tag: 'Safe' },
-        'auto-22': { kind: 'ledger', url: 'Monday 8:00 AM Brief', s1Label: 'Weekly Brief', s2Label: 'Emailed', b1: ['Booked', '44', 92], b2: ['Receipts', '6', 68], b3: ['Markup', '0%', 22], n1Ico: '✉', n1Title: 'Monday Executive Brief Sent', n1Sub: 'Shipped work, booked jobs & spend split', n1Tag: '8:00 AM', n2Ico: '?', n2Title: 'Ask Pimento Citations Linked', n2Sub: 'Replaces 40-page agency fluff PDFs', n2Tag: '2 Min' }
+        'auto-22': { kind: 'ledger', url: 'Monday 8:00 AM Brief', s1Label: 'Weekly Brief', s2Label: 'Emailed', b1: ['Booked', '44', 92], b2: ['Receipts', '6', 68], b3: ['Markup', '0%', 22], n1Ico: '✉', n1Title: 'Monday Executive Brief Sent', n1Sub: 'Shipped work, booked jobs & spend split', n1Tag: '8:00 AM', n2Ico: '?', n2Title: 'Ask Pimento Citations Linked', n2Sub: 'Replaces 40-page agency fluff PDFs', n2Tag: '2 Min' },
+        'auto-23': { kind: 'pipeline', url: 'CRM Service Intervals', s1Label: '12 Due Soon', s2Label: '1-Click OK', deal: '12 Accts', dealTitle: '6-Month Tune-Up & Recall Batch', age: 'Due This Month · Native CRM', crm: 'Jobber / Dentrix', pct: 84, n1Ico: 'L2', n1Title: 'Growth Room · Recall List Ready', n1Sub: '12 past customers due for routine service', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Fires Inside Your Own CRM Rail', n2Sub: 'HIPAA non-PHI compliant · Zero spam bots', n2Tag: 'Protected' },
+        'auto-24': { kind: 'review', url: 'Google Maps Q&A', s1Label: 'New Question', s2Label: '1-Click OK', stars: 'Q&A', reviewer: 'Public Google Maps Shopper', quote: '"Do you service zip 30030 for same-day AC compressor repair?"', badge: 'High Intent', n1Ico: 'L2', n1Title: 'Verified Answer Drafted', n1Sub: 'Exact service area & same-day hours included', n1Tag: '1-Click OK', n2Ico: 'G', n2Title: 'Publishes Only On Your Approval', n2Sub: 'Stops random Local Guides answering for you', n2Tag: 'Ready' },
+        'auto-25': { kind: 'monitor', url: 'Directory Parity Scan', s1Label: 'NAP Audit', s2Label: 'Mismatch Caught', m1: ['GBP', 'Matched'], m2: ['Apple Maps', 'Old Suite'], m3: ['Yelp', 'Matched'], n1Ico: '!', n1Title: 'Apple Maps Address Drift Flagged', n1Sub: 'Old suite # detected before rankings slip', n1Tag: 'Alert', n2Ico: '✓', n2Title: 'Exact Fix Logged In Ledger', n2Sub: 'Keeps NAP citations 100% consistent', n2Tag: 'Guarded' },
+        'auto-26': { kind: 'ledger', url: 'Call-Tracking Rollup', s1Label: 'Answer Audit', s2Label: 'Brief Sent', b1: ['8-11 AM', '94%', 94], b2: ['12-1 PM', '61%', 61], b3: ['2-5 PM', '89%', 89], n1Ico: '☎', n1Title: 'Lunch-Hour Leak Highlighted', n1Sub: '12-1 PM accounted for 58% of missed ad calls', n1Tag: 'Insight', n2Ico: '✓', n2Title: 'Staffing Fix · Zero Spam Bots', n2Sub: 'Recovers paid leads without extra ad spend', n2Tag: 'Emailed' }
       };
 
       const renderScene1 = (s) => {
@@ -2084,7 +2092,7 @@
       }
       if (asTierHint) {
         asTierHint.textContent = items.length >= 6
-          ? 'Expansion (Custom scope · All 22 included)'
+          ? 'Expansion (Custom scope · Full catalog included)'
           : 'Workflow Automation Sprint (Starts from $2,500 · 3 weeks)';
       }
       if (asChips) {
@@ -2196,7 +2204,7 @@
           { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days)' },
           { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes the full Layer A+B automation catalog' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })
@@ -2252,7 +2260,7 @@
         cohortSuppressionRule: 'k >= 10 distinct opt-in tenants required for published benchmarks.',
         includedAutomationLayers: [
           'Layer A: Managed Growth & Weekly Pulse Guardrails',
-          'Layer B: CRM-Native & Human-Approved (L2) Client Operational Workflows (22 catalog workflows)'
+          'Layer B: CRM-Native & Human-Approved (L2) Client Operational Workflows (full catalog)'
         ],
         layerCExclusions: [
           '24/7 AI/voice call reception or overflow reception',
@@ -2265,7 +2273,7 @@
     },
     {
       name: 'pimento_list_client_automations',
-      description: 'Return the 22 safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries.',
+      description: 'Return the safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries.',
       inputSchema: {
         type: 'object',
         properties: {
