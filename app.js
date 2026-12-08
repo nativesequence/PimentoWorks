@@ -183,17 +183,38 @@
   /* ---------- Sticky Phone Mockups (.fill) ---------- */
   const fillSteps = $$('.fill__step');
   const fillMocks = $$('.mock');
-  const fillStage = $('.fill__stage');
-  let activeFillIdx = 0;
+  const fillPills = $$('[data-m-btn]');
+  const fillCapNum = $('#fillCapNum');
+  const fillCapTitle = $('#fillCapTitle');
+  const fillCapBody = $('#fillCapBody');
+  const fillGrid = $('.fill__grid');
+  let activeFillIdx = -1;
+  let manualHoldUntil = 0;
+
   const setMock = (i) => {
-    if (i === activeFillIdx && fillSteps[i]?.classList.contains('is-on')) return;
+    if (i === activeFillIdx) return;
     activeFillIdx = i;
     fillSteps.forEach((s) => s.classList.toggle('is-on', +s.dataset.m === i));
     fillMocks.forEach((m) => m.classList.toggle('is-on', +m.dataset.m === i));
+    fillPills.forEach((p) => {
+      const on = +p.dataset.mBtn === i;
+      p.classList.toggle('is-on', on);
+      p.setAttribute('aria-selected', on);
+    });
+    const activeStep = fillSteps[i];
+    if (activeStep && fillCapNum && fillCapTitle && fillCapBody) {
+      fillCapNum.textContent = $('span', activeStep)?.textContent || '';
+      fillCapTitle.textContent = $('h3', activeStep)?.textContent || '';
+      fillCapBody.textContent = $('p', activeStep)?.textContent || '';
+    }
   };
   if (fillSteps.length && fillMocks.length) {
+    setMock(0);
     fillSteps.forEach((s) => {
-      s.addEventListener('click', () => setMock(+s.dataset.m));
+      s.addEventListener('click', () => { manualHoldUntil = performance.now() + 900; setMock(+s.dataset.m); });
+    });
+    fillPills.forEach((p) => {
+      p.addEventListener('click', () => { manualHoldUntil = performance.now() + 1400; setMock(+p.dataset.mBtn); });
     });
 
     const routeTimer = $('.route__t');
@@ -208,17 +229,21 @@
     }
   }
   const onFillSync = () => {
-    if (!fillSteps.length) return;
-    const isMobile = innerWidth <= 920;
-    const focalY = isMobile && fillStage
-      ? Math.min(innerHeight * 0.72, fillStage.getBoundingClientRect().bottom + 90)
-      : innerHeight * 0.48;
+    if (!fillSteps.length || performance.now() < manualHoldUntil) return;
+    if (innerWidth <= 639 && fillGrid) {
+      const gr = fillGrid.getBoundingClientRect();
+      const scrollSpan = Math.max(1, gr.height - innerHeight);
+      const prog = clamp(-gr.top / scrollSpan);
+      const idx = Math.min(fillSteps.length - 1, Math.floor(prog * fillSteps.length));
+      setMock(idx);
+      return;
+    }
+    const focalY = innerHeight * 0.48;
     let bestIdx = 0;
     let bestDist = Infinity;
     fillSteps.forEach((s, i) => {
       const r = s.getBoundingClientRect();
-      const targetY = isMobile ? r.top + 48 : r.top + r.height * 0.45;
-      const dist = Math.abs(targetY - focalY);
+      const dist = Math.abs((r.top + r.height * 0.45) - focalY);
       if (dist < bestDist) { bestDist = dist; bestIdx = i; }
     });
     setMock(bestIdx);

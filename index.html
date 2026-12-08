@@ -260,8 +260,8 @@
             </li>
           </ol>
 
-          <div class="fill__stage" aria-hidden="true">
-            <div class="device">
+          <div class="fill__stage">
+            <div class="device" aria-hidden="true">
               <!-- 01 Maps -->
               <div class="mock mock--maps is-on" data-m="0">
                 <div class="mock__search">
@@ -366,6 +366,22 @@
                   <i style="--h:70%"></i>
                   <i style="--h:94%"></i>
                 </div>
+              </div>
+            </div>
+
+            <!-- Mobile portrait pinned switcher & readable caption (never sliced behind phone) -->
+            <div class="fill__mobile-meta">
+              <div class="fill__pills" role="tablist" aria-label="Five steps before the phone rings">
+                <button type="button" role="tab" class="is-on" aria-selected="true" data-m-btn="0">01 Maps</button>
+                <button type="button" role="tab" aria-selected="false" data-m-btn="1">02 AI</button>
+                <button type="button" role="tab" aria-selected="false" data-m-btn="2">03 Site</button>
+                <button type="button" role="tab" aria-selected="false" data-m-btn="3">04 Calls</button>
+                <button type="button" role="tab" aria-selected="false" data-m-btn="4">05 Report</button>
+              </div>
+              <div class="fill__caption" id="fillCaption" aria-live="polite">
+                <span id="fillCapNum">01</span>
+                <h3 id="fillCapTitle">Found in the Maps top three.</h3>
+                <p id="fillCapBody">A complete Google Business Profile, a real page for every location, and a steady stream of fresh reviews.</p>
               </div>
             </div>
           </div>
