@@ -2060,8 +2060,8 @@
       }
       if (asTierHint) {
         asTierHint.textContent = items.length >= 6
-          ? 'Expansion ($5,000-$8,500+/mo · All 22 included)'
-          : 'Workflow Automation Sprint ($2,500-$4,500 · 3 weeks)';
+          ? 'Expansion (Custom scope · All 22 included)'
+          : 'Workflow Automation Sprint (Starts from $2,500 · 3 weeks)';
       }
       if (asChips) {
         asChips.innerHTML = items.map((w) => `
