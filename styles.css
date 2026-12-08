@@ -6638,6 +6638,24 @@ p, li { text-wrap: pretty; }
   .site-header, .site-header__inner { transition: none; }
 }
 
+/* Card 02 Branded Pimento Works Label */
+.fx-pw-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  font-size: 0.74rem;
+  color: rgba(245, 241, 230, 0.88);
+}
+.fx-pw-lbl em { font-style: normal; font-weight: 600; color: rgba(245, 241, 230, 0.72); }
+.fx-pw-mark { width: 13px; height: 13px; flex: none; margin-right: 0.08rem; }
+.fx-pw-p { font-weight: 800; color: #ea6752; }
+.fx-pw-w { font-weight: 800; color: #8db87e; }
+.fx-pw-d { font-style: normal; font-weight: 900; color: #cfa14b; margin-left: -0.18rem; }
+.fx-pw-lbl.is-before .fx-pw-p,
+.fx-pw-lbl.is-before .fx-pw-w,
+.fx-pw-lbl.is-before .fx-pw-d { opacity: 0.78; }
+
+
 
 
 

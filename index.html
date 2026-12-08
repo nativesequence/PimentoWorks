@@ -14,7 +14,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261208-32" />
+  <link rel="stylesheet" href="./styles.css?v=20261208-33" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -687,7 +687,13 @@
               <span class="fx-pill"><i></i>&lt; 2s Mobile</span>
             </div>
             <button type="button" class="fx-viz fx-viz--speed" data-fx-act="speed" aria-label="Toggle before and after mobile load speed">
-              <div class="fx-speed-row"><span id="fxSpeedLbl">After Pimento</span><strong id="fxSpeedVal">1.2s</strong></div>
+              <div class="fx-speed-row">
+                <span class="fx-pw-lbl" id="fxSpeedLbl">
+                  <svg class="fx-pw-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ea6752" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/><path fill="none" stroke="#8db87e" stroke-width="10" stroke-linecap="round" d="M50 27C47 13 53 6 64 3"/></svg>
+                  <em id="fxSpeedPrefix">After</em> <b class="fx-pw-p">Pimento</b> <b class="fx-pw-w">Works</b><i class="fx-pw-d">.</i>
+                </span>
+                <strong id="fxSpeedVal">1.2s</strong>
+              </div>
               <div class="fx-speed-track">
                 <i class="fx-speed-fill" id="fxSpeedFill"></i>
                 <em class="fx-speed-old" title="Before: 4.8s"></em>
@@ -1452,6 +1458,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=20261208-32" defer></script>
+  <script src="./app.js?v=20261208-33" defer></script>
 </body>
 </html>

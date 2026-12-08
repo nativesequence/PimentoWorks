@@ -1060,7 +1060,9 @@
     let fxSlow = false;
     $('[data-fx-act="speed"]', fxServicesGrid)?.addEventListener('click', () => {
       fxSlow = !fxSlow;
-      $('#fxSpeedLbl').textContent = fxSlow ? 'Before Pimento' : 'After Pimento';
+      const pfx = $('#fxSpeedPrefix');
+      if (pfx) pfx.textContent = fxSlow ? 'Before' : 'After';
+      $('#fxSpeedLbl')?.classList.toggle('is-before', fxSlow);
       const val = $('#fxSpeedVal');
       val.textContent = fxSlow ? '4.8s' : '1.2s';
       val.style.color = fxSlow ? '#e27864' : '#8fc39a';
