@@ -168,6 +168,12 @@
         const k = clamp((innerHeight - r.top) / (innerHeight + r.height));
         bleed.style.setProperty('--by', (-10 + k * 10).toFixed(2) + '%');
       }
+      const jarWrap = $('.about__media--jar');
+      if (jarWrap) {
+        const r = jarWrap.getBoundingClientRect();
+        const k = clamp((innerHeight - r.top) / (innerHeight + r.height));
+        jarWrap.style.setProperty('--as', (1.06 - k * 0.06).toFixed(4));
+      }
     }
 
     onReach();
@@ -291,6 +297,68 @@
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', onScroll);
   onFrame();
+
+  /* ---------- Dark Browser Demo (.see [data-demo]) ---------- */
+  const demo = $('[data-demo]');
+  if (demo) {
+    const dTabs = $$('[data-tab]', demo);
+    const dSlides = $$('[data-slide]', demo);
+    const dScreens = $$('.scr', demo);
+    const pauseBtn = $('[data-pause]', demo);
+    const typeEl = $('[data-type]', demo);
+    const DUR = 5200;
+    let dIdx = 0, dTimer = 0, dPaused = reduce, dVis = false, typeTimer = 0;
+    demo.style.setProperty('--dur', DUR + 'ms');
+
+    const runType = () => {
+      if (!typeEl) return;
+      clearInterval(typeTimer);
+      const full = typeEl.dataset.type;
+      if (reduce) { typeEl.textContent = full; return; }
+      let i = 0;
+      typeEl.textContent = '';
+      typeTimer = setInterval(() => {
+        typeEl.textContent = full.slice(0, ++i);
+        if (i >= full.length) clearInterval(typeTimer);
+      }, 52);
+    };
+    const scheduleDemo = () => {
+      clearTimeout(dTimer);
+      if (!dPaused && dVis) dTimer = setTimeout(() => showDemo(dIdx + 1), DUR);
+    };
+    const showDemo = (n) => {
+      dIdx = (n + dTabs.length) % dTabs.length;
+      dTabs.forEach((t, i) => {
+        const on = i === dIdx;
+        t.classList.toggle('is-on', on);
+        t.setAttribute('aria-selected', on);
+      });
+      dSlides.forEach((s, i) => s.classList.toggle('is-on', i === dIdx));
+      dScreens.forEach((s, i) => s.classList.toggle('is-on', i === dIdx));
+      const bar = $('i', dTabs[dIdx]);
+      if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+      if (dIdx === 0) runType();
+      scheduleDemo();
+    };
+    dTabs.forEach((t, i) => t.addEventListener('click', () => showDemo(i)));
+    const setDemoPaused = (v) => {
+      dPaused = v;
+      demo.classList.toggle('is-paused', v);
+      pauseBtn.setAttribute('aria-pressed', v);
+      pauseBtn.setAttribute('aria-label', v ? 'Play demo' : 'Pause demo');
+    };
+    pauseBtn.addEventListener('click', () => {
+      setDemoPaused(!dPaused);
+      if (!dPaused) showDemo(dIdx + 1);
+      else clearTimeout(dTimer);
+    });
+    if (reduce) setDemoPaused(true);
+    new IntersectionObserver(([e]) => {
+      dVis = e.isIntersecting;
+      if (dVis) showDemo(dIdx);
+      else clearTimeout(dTimer);
+    }, { threshold: 0.25 }).observe(demo);
+  }
 
   /* =========================================================================
      SECTION 1: INTERACTIVE LOCAL BUSINESS CHECKUP STUDIO
