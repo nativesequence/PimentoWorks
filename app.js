@@ -1589,79 +1589,161 @@
       i.addEventListener('change', () => setTimeout(() => { if (cur === 1 && validateStep()) showStep(2); }, 220));
     });
 
-    const buildSlots = () => {
-      const box = $('#slots');
-      box.innerHTML = '';
-      const d = new Date();
-      let days = 0;
-      while (days < 2) {
-        d.setDate(d.getDate() + 1);
-        if (d.getDay() === 0 || d.getDay() === 6) continue;
-        const label = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-        ['10:00 a.m. ET', '2:30 p.m. ET'].forEach((t) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'slot';
-          b.innerHTML = `<b>${label}</b><span>${t}</span>`;
-          b.addEventListener('click', () => {
-            $$('.slot', box).forEach((x) => x.classList.toggle('is-on', x === b));
-            $('#slotMsg').textContent = `Reserved: ${label} at ${t}. A calendar invite with Christian is on the way.`;
-          });
-          box.appendChild(b);
-        });
-        days++;
-      }
+    const EDGE_API = (new URLSearchParams(location.search).get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
+    const TURNSTILE_KEY = (document.documentElement.dataset.turnstile || '').trim();
+    let tsLoad = null;
+    const tsWidgets = new WeakMap();
+    const mountTurnstile = async (targetForm, theme = 'light') => {
+      if (!TURNSTILE_KEY || !EDGE_API || !targetForm) return;
+      const slot = targetForm.querySelector('[data-turnstile-slot]');
+      if (!slot || tsWidgets.has(slot)) return;
+      tsLoad ||= new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        sc.async = true;
+        sc.onload = resolve;
+        sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+      try {
+        await tsLoad;
+        tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme, size: 'flexible' }));
+      } catch { /* edge enforces Turnstile server-side if unavailable */ }
+    };
+    const turnstileToken = (targetForm) => {
+      const slot = targetForm && targetForm.querySelector('[data-turnstile-slot]');
+      const id = slot && tsWidgets.get(slot);
+      try { return id !== undefined && self.turnstile ? self.turnstile.getResponse(id) || '' : ''; } catch { return ''; }
     };
 
-    nextBtn.addEventListener('click', () => {
+    const origShowStep = showStep;
+    const goStep = (n, dir = 1) => {
+      origShowStep(n, dir);
+      if (n === 4) mountTurnstile(form, 'light');
+    };
+
+    nextBtn.addEventListener('click', async () => {
       if (!validateStep()) return;
-      if (cur < 4) return showStep(cur + 1);
+      if (cur < 4) return goStep(cur + 1);
       if (form.company_fax.value) return;
       const fd = new FormData(form);
       const first = String(fd.get('name') || '').trim().split(/\s+/)[0];
       const biz = String(fd.get('business') || '').trim();
       const email = String(fd.get('email') || '').trim();
-      const apiBase = window.PIMENTO_API_BASE || '';
-      if (apiBase) {
-        fetch(`${apiBase.replace(/\/$/, '')}/api/public/intake`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            businessName: biz,
-            city: biz.includes(',') ? biz.split(',').slice(1).join(',').trim() : 'Metro Atlanta, GA',
-            websiteUrl: String(fd.get('website') || '').trim() || undefined,
-            primaryKeyword: `${String(fd.get('type') || 'local service').toLowerCase()} near me`,
-            vertical: String(fd.get('type') || 'Home services'),
-            locationsBracket: String(fd.get('locations') || '1 location'),
-            contactName: String(fd.get('name') || '').trim(),
-            contactEmail: email,
-            contactPhone: String(fd.get('phone') || '').trim() || undefined,
-            goals: fd.getAll('goals').map(String),
-            currentMonthlySpendUsd: Number(fd.get('budget') || 3000)
-          })
-        }).catch(() => {});
+      const notes = [
+        `Type: ${String(fd.get('type') || 'Local business')}`,
+        `Locations: ${String(fd.get('locations') || '1 location')}`,
+        `Goals: ${fd.getAll('goals').map(String).join(', ') || 'General growth'}`,
+        `Current monthly spend: $${Number(fd.get('budget') || 3000)}`
+      ].join(' | ');
+
+      if (EDGE_API) {
+        errEl.textContent = '';
+        nextBtn.disabled = true;
+        try {
+          const res = await fetch(`${EDGE_API}/api/lead`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              business: biz,
+              contactName: String(fd.get('name') || '').trim(),
+              email,
+              phone: String(fd.get('phone') || '').trim(),
+              website: String(fd.get('website') || '').trim(),
+              notes,
+              source: 'homepage-wizard',
+              turnstileToken: turnstileToken(form)
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            errEl.textContent = data.error || 'Could not submit right now. Complete the check above or email hello@pimentoworks.com.';
+            nextBtn.disabled = false;
+            return;
+          }
+        } catch {
+          errEl.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
+          nextBtn.disabled = false;
+          return;
+        }
+        nextBtn.disabled = false;
       }
-      $('#doneMsg').textContent = `Thanks, ${first}. We are running the six-channel checkup for ${biz} and will email your interactive studio report to ${email} within two business days.`;
-      buildSlots();
+
+      $('#doneMsg').textContent = `Thanks, ${first}. We received your request for ${biz} and will send your interactive checkup to ${email} within two business days.`;
       form.classList.add('is-done');
       $('#wizTitle').textContent = 'Checkup requested';
-      showStep(5);
+      origShowStep(5);
       $('.step--done', form).focus();
     });
 
-    backBtn.addEventListener('click', () => { if (cur > 1) showStep(cur - 1, -1); });
+    backBtn.addEventListener('click', () => { if (cur > 1) goStep(cur - 1, -1); });
     form.addEventListener('submit', (e) => { e.preventDefault(); nextBtn.click(); });
   }
 
   /* ---------- Newsletter ---------- */
-  $('#news')?.addEventListener('submit', (e) => {
+  const newsForm = $('#news');
+  const newsEmailInput = $('#newsEmail');
+  const newsEdgeApi = (new URLSearchParams(location.search).get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
+  const newsTsKey = (document.documentElement.dataset.turnstile || '').trim();
+  let newsTsId;
+  const mountNewsTurnstile = async () => {
+    if (!newsForm || !newsEdgeApi || !newsTsKey || newsTsId !== undefined) return;
+    const slot = newsForm.querySelector('[data-turnstile-slot]');
+    if (!slot) return;
+    if (!self.turnstile) {
+      await new Promise((resolve) => {
+        const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
+        if (existing) { existing.addEventListener('load', resolve, { once: true }); return; }
+        const sc = document.createElement('script');
+        sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        sc.async = true;
+        sc.onload = resolve;
+        sc.onerror = resolve;
+        document.head.appendChild(sc);
+      });
+    }
+    try {
+      if (self.turnstile && newsTsId === undefined) {
+        newsTsId = self.turnstile.render(slot, { sitekey: newsTsKey, theme: 'dark', size: 'flexible' });
+      }
+    } catch { /* edge enforces Turnstile server-side */ }
+  };
+  newsEmailInput?.addEventListener('focus', mountNewsTurnstile, { once: true });
+
+  newsForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const input = $('#newsEmail');
     const msg = $('#newsMsg');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) {
+    const email = input.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       msg.textContent = 'Please enter a valid email address.';
       input.focus();
       return;
+    }
+    if (newsEdgeApi) {
+      await mountNewsTurnstile();
+      const token = newsTsId !== undefined && self.turnstile ? (self.turnstile.getResponse(newsTsId) || '') : '';
+      msg.textContent = 'Saving...';
+      try {
+        const res = await fetch(`${newsEdgeApi}/api/lead`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            business: 'Newsletter subscriber',
+            email,
+            source: 'homepage-newsletter',
+            turnstileToken: token
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          msg.textContent = data.error || 'Complete the quick check below and click Subscribe again.';
+          return;
+        }
+      } catch {
+        msg.textContent = 'Could not save right now. Please try again.';
+        return;
+      }
     }
     msg.textContent = 'You are on the list. First recipe card lands next month.';
     input.value = '';
@@ -1702,7 +1784,7 @@
 
   if (quickScanForm && quickScanInput && quickScanOut) {
     const urlParams = new URLSearchParams(location.search);
-    const edgeApiBase = (urlParams.get('edge') || window.PIMENTO_EDGE_API || '').replace(/\/$/, '');
+    const edgeApiBase = (urlParams.get('edge') || window.PIMENTO_EDGE_API || document.documentElement.dataset.edge || '').replace(/\/$/, '');
     const modePill = $('#quickScanModePill');
     if (modePill && edgeApiBase) modePill.textContent = 'Live Edge SSE Ready';
 
