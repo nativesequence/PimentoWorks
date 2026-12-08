@@ -108,7 +108,7 @@
     const closeBookDialog = () => {
       if (bookDialog.open) bookDialog.close();
     };
-    $$('[data-book-open]').forEach((btn) => {
+    $$('[data-book-open], [data-open-book]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         openBookDialog();
