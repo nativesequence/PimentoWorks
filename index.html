@@ -258,53 +258,69 @@
             </div>
           </div>
 
-          <!-- Right: Frontier Diagnostic Card (01 Outlined Numeral + 6-Pillar Interactive Path) -->
-          <aside class="frontier-card" aria-label="Sample 6-pillar diagnostic card">
-            <div class="frontier-card__stage">
-              <div class="frontier-card__glow" aria-hidden="true"></div>
-              <div class="frontier-card__top">
-                <span class="frontier-card__num" id="fcNum" aria-hidden="true">01</span>
-                <div class="frontier-card__pills">
-                  <span class="frontier-card__badge"><i></i>Demo Data</span>
+          <!-- Right: Interactive Local Market Instrument (5x5 Map Radar · AI Search · Mobile X-Ray) -->
+          <aside class="radar-card" id="heroRadarCard" aria-label="Interactive Local Checkup preview">
+            <div class="radar-card__head">
+              <div class="radar-card__biz">
+                <span class="radar-card__eyebrow">Peachtree Comfort HVAC &middot; Decatur, GA</span>
+                <div class="radar-card__score-line">
+                  <strong>51<span>/100</span></strong>
+                  <em>36 local buyers/mo reaching rivals first</em>
                 </div>
               </div>
+              <button type="button" class="radar-card__demo" popovertarget="homeTruthPopover"><i></i>Demo Data</button>
+            </div>
 
-              <div class="frontier-card__viz">
-                <svg class="frontier-card__svg" viewBox="0 0 420 150" aria-hidden="true">
-                  <path class="fc-arc" d="M 38 112 Q 82 28, 126 58 T 214 68 T 302 98 T 382 42" />
-                  <g class="fc-node is-on" data-fc="0" transform="translate(38,112)"><circle r="16" class="fc-halo"/><circle r="7" class="fc-dot"/><text y="-16">1</text></g>
-                  <g class="fc-node" data-fc="1" transform="translate(106,46)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">2</text></g>
-                  <g class="fc-node" data-fc="2" transform="translate(174,64)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="-15">3</text></g>
-                  <g class="fc-node" data-fc="3" transform="translate(242,108)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">4</text></g>
-                  <g class="fc-node" data-fc="4" transform="translate(312,68)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="-15">5</text></g>
-                  <g class="fc-node" data-fc="5" transform="translate(382,42)"><circle r="16" class="fc-halo"/><circle r="6" class="fc-dot"/><text y="22">6</text></g>
-                </svg>
-              </div>
+            <div class="radar-card__lenses" role="tablist" aria-label="Diagnostic preview lenses">
+              <button type="button" role="tab" class="radar-lens is-on" aria-selected="true" data-lens="map">5&times;5 Map Radar</button>
+              <button type="button" role="tab" class="radar-lens" aria-selected="false" tabindex="-1" data-lens="ai">AI Search <b>0/5</b></button>
+              <button type="button" role="tab" class="radar-lens" aria-selected="false" tabindex="-1" data-lens="web">Mobile <b>4.8s</b></button>
+            </div>
 
-              <div class="frontier-card__title-wrap">
-                <h2 class="frontier-card__title">PEACHTREE COMFORT HVAC</h2>
-                <span class="frontier-card__score">51 / 100</span>
+            <!-- Lens 1: Interactive 5x5 Map Pack Radar (Exact 25 pins from studio/data.js) -->
+            <div class="radar-viewport" id="lensMap">
+              <div class="radar-sweep" aria-hidden="true"></div>
+              <div class="radar-roads" aria-hidden="true"></div>
+              <div class="radar-grid" id="heroRadarGrid" role="group" aria-label="25-point local map rank grid"></div>
+              <div class="radar-readout" id="heroRadarReadout" aria-live="polite">
+                <span class="radar-readout__pin is-mid" id="rrRank">#3</span>
+                <div>
+                  <strong id="rrPlace">Downtown Decatur HQ</strong>
+                  <small id="rrNote">Top 3 here, but outside Top 3 on 21 of 25 nearby intersections. Click any pin.</small>
+                </div>
               </div>
             </div>
 
-            <div class="frontier-card__body">
-              <p class="frontier-card__sub">A thread through six local signals, from Google Maps to booked jobs</p>
-
-              <div class="frontier-card__track-box">
-                <div class="frontier-card__track-head">
-                  <span>FOLLOW ONE LOCAL CHECKUP</span>
-                  <span id="fcPillarScore">54 / 100</span>
-                </div>
-                <input id="fcScrub" class="frontier-card__scrub" type="range" min="0" max="5" step="1" value="0" aria-label="Inspect 6 diagnostic pillars" />
-                <p class="frontier-card__caption" id="fcCaption" aria-live="polite">
-                  <strong>1 of 6 &middot; Google Maps:</strong> Top 3 at only 4 of 25 nearby intersections. About 36 buyers a month reach a rival first.
-                </p>
+            <!-- Lens 2: AI Search Visibility (5 Surfaces including Claude) -->
+            <div class="radar-viewport radar-viewport--list" id="lensAi" hidden>
+              <p class="rv-prompt">&ldquo;Best emergency AC repair near Decatur?&rdquo;</p>
+              <div class="rv-surfaces">
+                <div class="rv-surf"><span>ChatGPT</span><em class="is-miss">Not cited</em></div>
+                <div class="rv-surf"><span>Claude</span><em class="is-miss">Not cited</em></div>
+                <div class="rv-surf"><span>Gemini</span><em class="is-miss">Not cited</em></div>
+                <div class="rv-surf"><span>Perplexity</span><em class="is-miss">Not cited</em></div>
+                <div class="rv-surf"><span>Google AI</span><em class="is-miss">Not cited</em></div>
               </div>
+              <p class="rv-foot">Top rivals get named first because they publish neighborhood service pages and LocalBusiness schema.</p>
+            </div>
 
-              <div class="frontier-card__foot">
-                <button type="button" class="frontier-card__ev" popovertarget="homeTruthPopover">THE EVIDENCE &middot; WHY DEMO DATA?</button>
-                <a class="frontier-card__go" href="./studio/?preset=hvac" aria-label="Open full Sample Studio">Open Studio &rarr;</a>
+            <!-- Lens 3: Mobile Speed & Conversion X-Ray -->
+            <div class="radar-viewport radar-viewport--list" id="lensWeb" hidden>
+              <div class="rv-metrics">
+                <div class="rv-m"><small>Mobile LCP</small><strong class="is-bad">4.8s</strong><span>Target &lt; 2.0s</span></div>
+                <div class="rv-m"><small>Above-fold Call</small><strong class="is-bad">Buried</strong><span>Below 2.6MB hero</span></div>
+                <div class="rv-m"><small>GA4 Call Tags</small><strong class="is-bad">Missing</strong><span>Zero attribution</span></div>
               </div>
+              <p class="rv-foot">Mobile searchers bounce before the phone button even renders, while active Google Ads spend runs unmeasured.</p>
+            </div>
+
+            <div class="radar-card__foot">
+              <div class="radar-legend">
+                <span><i class="is-top"></i>#1-3</span>
+                <span><i class="is-mid"></i>#4-7</span>
+                <span><i class="is-low"></i>#8+</span>
+              </div>
+              <a class="radar-card__cta" href="./studio/?preset=hvac">Open Checkup Studio &rarr;</a>
             </div>
 
             <div id="homeTruthPopover" class="truth-popover" popover>

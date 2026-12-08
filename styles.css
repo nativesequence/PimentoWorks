@@ -3359,97 +3359,152 @@ p, li { text-wrap: pretty; }
   .checkup-name-try input { width: 100%; }
 }
 
-/* Frontier Tech Diagnostic Hero Card (Warm Dusk + Gold/Pimento Atmosphere) */
-.frontier-card {
+/* Ground-Up Pimento Local Radar Instrument (Warm Editorial Frame + Frontier @property Sweep) */
+@property --radar-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes radarSpin { to { --radar-angle: 360deg; } }
+
+.radar-card {
+  position: relative;
+  border-radius: 26px;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  padding: 1.15rem;
+  box-shadow: 0 26px 54px -22px rgba(34, 31, 26, 0.24), 0 2px 6px rgba(34, 31, 26, 0.05);
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.25s var(--ease), box-shadow 0.35s var(--ease);
+  will-change: transform;
+}
+.radar-card__head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
+  padding: 0.15rem 0.2rem 0.85rem;
+}
+.radar-card__eyebrow {
+  display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.radar-card__score-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.55rem; margin-top: 0.25rem; }
+.radar-card__score-line strong {
+  font-family: var(--f-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--ink);
+}
+.radar-card__score-line strong span { font-size: 0.92rem; font-weight: 600; color: var(--muted); }
+.radar-card__score-line em { font-style: normal; font-size: 0.82rem; font-weight: 600; color: var(--pimento); }
+.radar-card__demo {
+  display: inline-flex; align-items: center; gap: 0.38rem; flex: none;
+  padding: 0.28rem 0.65rem; border-radius: 99px;
+  background: var(--paper-soft); border: 1px solid var(--line-strong);
+  font-size: 0.72rem; font-weight: 700; color: var(--ink-2);
+}
+.radar-card__demo i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+.radar-card__demo:hover { border-color: var(--pimento); color: var(--pimento); }
+
+.radar-card__lenses {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.3rem;
+  padding: 0.25rem; border-radius: 12px; background: var(--paper); margin-bottom: 0.85rem;
+}
+.radar-lens {
+  min-height: 34px; padding: 0 0.5rem; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink-2); font-size: 0.78rem; font-weight: 700;
+  white-space: nowrap; transition: background 0.2s, color 0.2s;
+}
+.radar-lens b { color: var(--pimento); font-weight: 800; margin-left: 0.2rem; }
+.radar-lens.is-on { background: var(--white); color: var(--ink); box-shadow: 0 2px 6px rgba(34, 31, 26, 0.1); }
+
+/* Recessed Dark Dusk Instrument Viewport */
+.radar-viewport {
   position: relative; overflow: hidden;
-  border-radius: 26px; background: #191d17; color: #f5f1e6;
-  border: 1px solid rgba(207, 161, 75, 0.28);
-  box-shadow: 0 32px 64px -22px rgba(28, 34, 25, 0.48), 0 0 0 1px rgba(255, 250, 240, 0.06) inset;
+  border-radius: 18px; background: #161b14; color: #f5f1e6;
+  padding: 1.05rem; border: 1px solid rgba(34, 31, 26, 0.22);
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.38);
 }
-.frontier-card__stage {
-  position: relative; padding: 1.5rem 1.55rem 1.1rem; overflow: hidden;
-  background: radial-gradient(circle at 52% 46%, rgba(163, 50, 38, 0.34), rgba(207, 161, 75, 0.14) 38%, rgba(25, 29, 23, 0.96) 76%);
+.radar-sweep {
+  position: absolute; inset: -35%; pointer-events: none;
+  background: conic-gradient(from var(--radar-angle), transparent 0deg, transparent 295deg, rgba(90, 163, 109, 0.18) 348deg, rgba(207, 161, 75, 0.24) 360deg);
+  animation: radarSpin 7s linear infinite;
 }
-.frontier-card__glow {
-  position: absolute; inset: -20%; pointer-events: none;
-  background: radial-gradient(circle at 68% 34%, rgba(207, 161, 75, 0.2), transparent 55%),
-              radial-gradient(circle at 30% 62%, rgba(90, 163, 109, 0.18), transparent 50%);
+.radar-roads {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.22;
+  background-image:
+    linear-gradient(to right, rgba(245, 241, 230, 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 241, 230, 0.2) 1px, transparent 1px);
+  background-size: 20% 20%;
 }
-.frontier-card__top { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
-.frontier-card__num {
-  font-family: var(--f-display); font-size: clamp(3.2rem, 4.4vw, 4.4rem); font-weight: 800; line-height: 0.88;
-  color: transparent; -webkit-text-stroke: 1.5px rgba(207, 161, 75, 0.78);
-  letter-spacing: -0.04em;
+.radar-grid {
+  position: relative; z-index: 2;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem;
+  max-width: 19.5rem; margin: 0.15rem auto 0.9rem;
 }
-.frontier-card__badge {
-  display: inline-flex; align-items: center; gap: 0.45rem;
-  padding: 0.3rem 0.75rem; border-radius: 99px;
-  background: rgba(20, 23, 19, 0.72); border: 1px solid rgba(207, 161, 75, 0.38);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.12em; text-transform: uppercase; color: #f5f1e6;
+.r-pin {
+  aspect-ratio: 1; border-radius: 99px; border: 1.5px solid transparent;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s, border-color 0.2s;
 }
-.frontier-card__badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
-.frontier-card__viz { position: relative; z-index: 2; margin: 0.5rem -0.35rem 0.25rem; }
-.frontier-card__svg { width: 100%; height: auto; display: block; overflow: visible; }
-.fc-arc { fill: none; stroke: rgba(245, 241, 230, 0.34); stroke-width: 1.6; stroke-dasharray: 4 5; }
-.fc-node { cursor: pointer; }
-.fc-halo { fill: transparent; transition: fill 0.25s; }
-.fc-dot { fill: #f5f1e6; transition: fill 0.25s, r 0.25s; }
-.fc-node text {
-  fill: rgba(245, 241, 230, 0.76); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px; font-weight: 700; text-anchor: middle;
+.r-pin:hover, .r-pin.is-on { transform: scale(1.14); border-color: #fffdf8; box-shadow: 0 0 0 4px rgba(255, 253, 248, 0.18); }
+.r-pin--top { background: #4a8d5b; color: #0f1b12; }
+.r-pin--mid { background: #d9ac52; color: #221a09; }
+.r-pin--low { background: #c44234; color: #fff8f0; }
+
+.radar-readout {
+  position: relative; z-index: 2;
+  display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.7rem 0.85rem; border-radius: 12px;
+  background: rgba(255, 250, 240, 0.08); border: 1px solid rgba(255, 250, 240, 0.1);
 }
-.fc-node.is-on .fc-halo { fill: rgba(207, 161, 75, 0.26); }
-.fc-node.is-on .fc-dot { fill: var(--gold); }
-.fc-node.is-on text { fill: var(--gold); }
-.frontier-card__title-wrap {
-  position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
-  padding-top: 0.4rem;
+.radar-readout__pin {
+  width: 34px; height: 34px; border-radius: 10px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; font-weight: 800;
 }
-.frontier-card__title {
-  font-family: var(--f-display); font-size: clamp(1.2rem, 1rem + 0.8vw, 1.55rem);
-  font-weight: 800; letter-spacing: 0.02em; color: #fffdf8;
+.radar-readout__pin.is-top { background: #4a8d5b; color: #0f1b12; }
+.radar-readout__pin.is-mid { background: #d9ac52; color: #221a09; }
+.radar-readout__pin.is-low { background: #c44234; color: #fff8f0; }
+.radar-readout strong { display: block; font-size: 0.84rem; color: #fffdf8; }
+.radar-readout small { display: block; font-size: 0.74rem; color: rgba(245, 241, 230, 0.76); line-height: 1.35; }
+
+/* AI & Mobile Lens Panels */
+.radar-viewport--list { min-height: 296px; display: flex; flex-direction: column; justify-content: space-between; gap: 0.85rem; }
+.rv-prompt {
+  font-family: var(--f-serif); font-style: italic; font-size: 1.05rem; color: var(--gold-soft);
+  padding: 0.65rem 0.85rem; border-radius: 12px; background: rgba(255, 250, 240, 0.06);
 }
-.frontier-card__score {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; font-weight: 700;
-  color: var(--gold); white-space: nowrap;
+.rv-surfaces { display: grid; gap: 0.42rem; }
+.rv-surf {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.5rem 0.75rem; border-radius: 10px; background: rgba(255, 250, 240, 0.05);
+  font-size: 0.84rem; font-weight: 600;
 }
-.frontier-card__body {
-  background: linear-gradient(180deg, #211d1a 0%, #191715 100%);
-  border-top: 1px solid rgba(255, 250, 240, 0.08);
-  padding: 1.15rem 1.55rem 1.25rem;
+.rv-surf em.is-miss {
+  font-style: normal; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+  color: #f08a6c; padding: 0.16rem 0.5rem; border-radius: 99px; background: rgba(196, 66, 52, 0.22);
 }
-.frontier-card__sub {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; line-height: 1.45;
-  color: rgba(245, 241, 230, 0.74);
+.rv-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.4rem; }
+.rv-m { background: rgba(255, 250, 240, 0.06); border-radius: 14px; padding: 0.85rem 0.7rem; text-align: center; }
+.rv-m small { display: block; font-size: 0.72rem; color: rgba(245, 241, 230, 0.72); }
+.rv-m strong { display: block; margin: 0.35rem 0 0.2rem; font-family: var(--f-display); font-size: 1.45rem; color: #f08a6c; }
+.rv-m span { font-size: 0.7rem; color: rgba(245, 241, 230, 0.65); }
+.rv-foot { font-size: 0.8rem; line-height: 1.48; color: rgba(245, 241, 230, 0.76); }
+
+.radar-card__foot {
+  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem;
+  padding: 0.85rem 0.2rem 0.1rem;
 }
-.frontier-card__track-box {
-  margin-top: 0.9rem; padding: 0.85rem 0.95rem; border-radius: 14px;
-  border: 1px solid rgba(245, 241, 230, 0.14); background: rgba(255, 250, 240, 0.03);
+.radar-legend { display: flex; gap: 0.75rem; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+.radar-legend span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.radar-legend i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.radar-legend i.is-top { background: #4a8d5b; }
+.radar-legend i.is-mid { background: #d9ac52; }
+.radar-legend i.is-low { background: #c44234; }
+.radar-card__cta { font-size: 0.86rem; font-weight: 800; color: var(--pimento); text-decoration: none; }
+.radar-card__cta:hover { color: var(--ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep { animation: none; opacity: 0.25; }
+  .radar-card { transform: none !important; }
 }
-.frontier-card__track-head {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; font-weight: 700;
-  letter-spacing: 0.1em; color: rgba(245, 241, 230, 0.65);
-}
-.frontier-card__track-head span:last-child { color: var(--gold); }
-.frontier-card__scrub { width: 100%; margin: 0.6rem 0 0.55rem; accent-color: var(--gold); cursor: pointer; }
-.frontier-card__caption { font-size: 0.84rem; line-height: 1.5; color: rgba(245, 241, 230, 0.9); min-height: 2.6em; }
-.frontier-card__caption strong { color: #fffdf8; }
-.frontier-card__foot {
-  display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;
-  margin-top: 1rem; padding-top: 0.85rem; border-top: 1px solid rgba(255, 250, 240, 0.08);
-}
-.frontier-card__ev {
-  background: none; border: 0; padding: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.72rem; font-weight: 700;
-  letter-spacing: 0.1em; color: rgba(245, 241, 230, 0.76); text-decoration: underline; text-underline-offset: 3px;
-}
-.frontier-card__ev:hover { color: var(--gold); }
-.frontier-card__go {
-  font-size: 0.84rem; font-weight: 700; color: var(--gold); text-decoration: none;
-}
-.frontier-card__go:hover { color: #fffdf8; }
 
 /* Live-Typing & Pop-In Phone Walkthrough */
 .phone-shell { position: relative; }

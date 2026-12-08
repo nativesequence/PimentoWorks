@@ -205,35 +205,91 @@
     $('#nextRail')?.addEventListener('click', () => scrollRail(1));
   }
 
-  /* ---------- Frontier Diagnostic Hero Card (6-Pillar Interactive Path) ---------- */
-  const fcScrub = $('#fcScrub');
-  const fcNum = $('#fcNum');
-  const fcPillarScore = $('#fcPillarScore');
-  const fcCaption = $('#fcCaption');
-  const fcNodes = $$('.fc-node');
-  if (fcScrub && fcNum && fcCaption) {
-    const FC_STEPS = [
-      { score: '54 / 100', name: 'Google Maps', text: 'Top 3 at only 4 of 25 nearby intersections. About 36 buyers a month reach a rival first.' },
-      { score: '66 / 100', name: 'Reviews & Velocity', text: '4.7 stars overall, but only 2 new reviews in 90 days while top-3 rivals average 12 a month.' },
-      { score: '48 / 100', name: 'Website & GA4', text: '4.8-second mobile load, buried tap-to-call button, and zero verified GA4 call tracking.' },
-      { score: '44 / 100', name: 'Listings & NAP', text: '14 directory mismatches across Apple Maps, Yelp, and Bing weakening local trust signals.' },
-      { score: '32 / 100', name: 'AI Search (GEO)', text: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local buyer prompts.' },
-      { score: '62 / 100', name: 'Social & Active Ads', text: 'Active Google Ads running without conversion tags, leaving cost per booked job unmeasured.' }
+  /* ---------- Interactive Hero 5x5 Local Radar Instrument ---------- */
+  const heroRadarCard = $('#heroRadarCard');
+  const heroRadarGrid = $('#heroRadarGrid');
+  if (heroRadarCard && heroRadarGrid) {
+    // Exact 25-point Decatur HVAC baseline from studio/data.js
+    const GRID_RANKS = [
+      9, 7, 6, 7, 10,
+      7, 5, 3, 5, 8,
+      8, 2, 3, 3, 9,
+      9, 6, 6, 8, 11,
+      11, 8, 9, 10, 12
     ];
+    const GRID_PLACES = [
+      'N Druid Hills & Clairmont', 'Toco Hills Pkwy', 'Lawrenceville Hwy', 'Scott Blvd & N Decatur', 'N Decatur & DeKalb Ind',
+      'Emory Village', 'Church St & Sycamore', 'Downtown Decatur HQ', 'Avondale Estates', 'Covington Hwy North',
+      'Candler Park', 'W Ponce & Commerce', 'Agnes Scott / S Candler', 'Columbia Dr & College', 'Memorial Dr Corridor',
+      'Kirkwood Village', 'Oakhurst Square', 'McDonough & W Trinity', 'Midway Woods', 'Belvedere Park',
+      'East Lake Golf', '2nd Ave & Glenwood', 'Candler Rd & Glenwood', 'Snapfinger West', 'I-20 East Exit'
+    ];
+    const pinTier = (r) => (r <= 3 ? 'top' : r <= 7 ? 'mid' : 'low');
 
-    const setFcStep = (idx) => {
-      const i = Math.max(0, Math.min(FC_STEPS.length - 1, Number(idx) || 0));
-      const item = FC_STEPS[i];
-      fcScrub.value = String(i);
-      fcNum.textContent = `0${i + 1}`;
-      if (fcPillarScore) fcPillarScore.textContent = item.score;
-      fcCaption.innerHTML = `<strong>${i + 1} of 6 &middot; ${item.name}:</strong> ${item.text}`;
-      fcNodes.forEach((n, k) => n.classList.toggle('is-on', k === i));
+    let activePin = 7; // Downtown Decatur HQ (#3)
+    const renderRadar = () => {
+      heroRadarGrid.innerHTML = GRID_RANKS.map((r, i) => `
+        <button type="button" class="r-pin r-pin--${pinTier(r)} ${i === activePin ? 'is-on' : ''}" data-pin="${i}" aria-label="${GRID_PLACES[i]}: ranked number ${r}">
+          ${r}
+        </button>
+      `).join('');
+
+      const rank = GRID_RANKS[activePin];
+      const tier = pinTier(rank);
+      const rrRank = $('#rrRank');
+      const rrPlace = $('#rrPlace');
+      const rrNote = $('#rrNote');
+      if (rrRank) {
+        rrRank.textContent = `#${rank}`;
+        rrRank.className = `radar-readout__pin is-${tier}`;
+      }
+      if (rrPlace) rrPlace.textContent = GRID_PLACES[activePin];
+      if (rrNote) {
+        rrNote.textContent = rank <= 3
+          ? 'Inside the Google Maps Top 3 here. Only 4 of 25 nearby intersections hold Top 3.'
+          : `Outside Top 3 here (#${rank}). Nearby searchers click DeKalb Air Pros or Southside first.`;
+      }
+
+      $$('[data-pin]', heroRadarGrid).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activePin = +btn.dataset.pin;
+          renderRadar();
+        });
+      });
     };
+    renderRadar();
 
-    fcScrub.addEventListener('input', () => setFcStep(fcScrub.value));
-    fcNodes.forEach((n) => n.addEventListener('click', () => setFcStep(n.dataset.fc)));
-    setFcStep(0);
+    // 3-lens switcher (Map Radar / AI Search / Mobile Speed)
+    const lenses = $$('[data-lens]', heroRadarCard);
+    const lensPanels = { map: $('#lensMap'), ai: $('#lensAi'), web: $('#lensWeb') };
+    const selectLens = (idx, focus = false) => {
+      lenses.forEach((b, i) => {
+        const on = i === idx;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+        const panel = lensPanels[b.dataset.lens];
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) lenses[idx]?.focus();
+    };
+    lenses.forEach((b, i) => b.addEventListener('click', () => selectLens(i)));
+    wireTablistKeys(lenses, selectLens);
+
+    // Subtle CSS 3D pointer tilt on fine pointers
+    if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      heroRadarCard.addEventListener('pointermove', (e) => {
+        const r = heroRadarCard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5;
+        const py = (e.clientY - r.top) / r.height - 0.5;
+        heroRadarCard.style.setProperty('--ry', `${(px * 4.5).toFixed(2)}deg`);
+        heroRadarCard.style.setProperty('--rx', `${(-py * 4.5).toFixed(2)}deg`);
+      });
+      heroRadarCard.addEventListener('pointerleave', () => {
+        heroRadarCard.style.setProperty('--rx', '0deg');
+        heroRadarCard.style.setProperty('--ry', '0deg');
+      });
+    }
   }
 
   /* ---------- 2. Hero 8-Second Passive Quick Scan (SSE + Inline Email Capture) ---------- */
