@@ -3386,11 +3386,20 @@ p, li { text-wrap: pretty; }
   display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem;
   padding: 0.15rem 0.2rem 0.85rem;
 }
-.radar-card__eyebrow {
-  display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--muted);
+.radar-card__identity {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;
 }
-.radar-card__score-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.55rem; margin-top: 0.25rem; }
+.radar-card__name {
+  font-family: var(--f-display); font-size: 1.12rem; font-weight: 800;
+  color: var(--ink); letter-spacing: -0.02em;
+}
+.radar-card__loc-pill {
+  display: inline-flex; align-items: center;
+  padding: 0.16rem 0.55rem; border-radius: 99px;
+  background: var(--pine-soft); color: #24401d;
+  font-size: 0.72rem; font-weight: 700; white-space: nowrap;
+}
+.radar-card__score-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.55rem; margin-top: 0.35rem; }
 .radar-card__score-line strong {
   font-family: var(--f-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--ink);
 }

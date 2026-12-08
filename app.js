@@ -217,6 +217,7 @@
       9, 6, 6, 8, 11,
       11, 8, 9, 10, 12
     ];
+    let activeBizName = 'Peachtree Comfort HVAC';
     let activeCity = 'Decatur';
     let gridPlaces = [
       'N Druid Hills & Clairmont', 'Toco Hills Pkwy', 'Lawrenceville Hwy', 'Scott Blvd & N Decatur', 'N Decatur & DeKalb Ind',
@@ -237,7 +238,7 @@
     let activePin = 12; // Center of town (#3)
     const renderRadar = () => {
       heroRadarGrid.innerHTML = GRID_RANKS.map((r, i) => `
-        <button type="button" class="r-pin r-pin--${pinTier(r)} ${i === activePin ? 'is-on' : ''}" data-pin="${i}" aria-label="${gridPlaces[i]}: ranked number ${r} on Google Maps">
+        <button type="button" class="r-pin r-pin--${pinTier(r)} ${i === activePin ? 'is-on' : ''}" data-pin="${i}" aria-label="${activeBizName} at ${gridPlaces[i]}: ranked number ${r} on Google Maps">
           ${r}
         </button>
       `).join('');
@@ -254,10 +255,10 @@
       if (rrPlace) rrPlace.textContent = gridPlaces[activePin];
       if (rrNote) {
         rrNote.textContent = rank <= 3
-          ? `In the Google Maps Top 3 here (where most calls go). Only 4 of 25 spots around ${activeCity} make Top 3.`
+          ? `${activeBizName} is in the Top 3 here (where most calls go). Only 4 of 25 spots around ${activeCity} make Top 3.`
           : rank <= 7
-            ? `Ranked #${rank} here (buried below the Top 3). Most searchers tap a competitor before scrolling this far.`
-            : `Ranked #${rank} here (virtually invisible on phones). Nearby buyers call top-3 rivals instead.`;
+            ? `${activeBizName} ranks #${rank} here (buried below Top 3). Most searchers tap a competitor before scrolling this far.`
+            : `${activeBizName} ranks #${rank} here (virtually invisible on phones). Nearby buyers call top-3 rivals instead.`;
       }
 
       $$('[data-pin]', heroRadarGrid).forEach((btn) => {
@@ -272,12 +273,17 @@
     // Privacy-safe edge city localization (zero browser popup, keeps Demo Data label)
     const applyGeo = (geo) => {
       if (!geo || !geo.city || String(geo.city).toLowerCase() === 'decatur') return false;
+      activeBizName = 'Sample HVAC Shop';
       activeCity = String(geo.city);
       const region = geo.region ? String(geo.region) : '';
       const locLabel = region ? `${activeCity}, ${region}` : activeCity;
-      const bizLocEl = $('#radarBizLoc');
+      const bizNameEl = $('#radarBizName');
+      const bizCityEl = $('#radarBizCity');
+      const explainBizEl = $('#radarExplainBiz');
       const aiPromptEl = $('#radarAiPrompt');
-      if (bizLocEl) bizLocEl.textContent = `Sample HVAC Shop \u00B7 ${locLabel}`;
+      if (bizNameEl) bizNameEl.textContent = activeBizName;
+      if (bizCityEl) bizCityEl.textContent = locLabel;
+      if (explainBizEl) explainBizEl.textContent = activeBizName;
       if (aiPromptEl) aiPromptEl.textContent = `\u201CBest emergency AC repair near ${activeCity}?\u201D`;
       gridPlaces = buildLocalPlaces(activeCity);
       renderRadar();
