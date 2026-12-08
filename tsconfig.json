@@ -3,18 +3,22 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
+    "jsx": "react-jsx",
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "esModuleInterop": true,
-    "lib": ["ES2022", "DOM"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
   "include": [
     "packages/**/*.ts",
+    "packages/**/*.tsx",
     "tools/**/*.ts",
-    "services/**/*.ts"
+    "services/**/*.ts",
+    "apps/**/*.ts",
+    "apps/**/*.tsx"
   ],
-  "exclude": ["node_modules", ".local-runs"]
+  "exclude": ["node_modules", ".local-runs", "dist", "apps/*/dist"]
 }

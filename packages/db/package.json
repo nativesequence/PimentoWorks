@@ -1,0 +1,6 @@
+{
+  "name": "@pimentoworks/db",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/store.ts"
+}

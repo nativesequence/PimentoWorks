@@ -1,0 +1,6 @@
+{
+  "name": "@pimentoworks/service-collector",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "./src/tiered-collector.ts"
+}

@@ -1,25 +1,14 @@
 import { z } from 'zod';
+import {
+  EpistemicStatusSchema,
+  PillarIdSchema,
+  type EpistemicStatus,
+  type PillarId
+} from './primitives.ts';
+
+export { EpistemicStatusSchema, PillarIdSchema, type EpistemicStatus, type PillarId };
 
 export const SCHEMA_VERSION = '1.0.0' as const;
-
-export const EpistemicStatusSchema = z.enum([
-  'demo',
-  'observed',
-  'modeled',
-  'verified',
-  'unavailable'
-]);
-export type EpistemicStatus = z.infer<typeof EpistemicStatusSchema>;
-
-export const PillarIdSchema = z.enum([
-  'maps',
-  'reviews',
-  'web',
-  'nap',
-  'geo',
-  'social'
-]);
-export type PillarId = z.infer<typeof PillarIdSchema>;
 
 export const EvidenceRecordSchema = z.object({
   id: z.string().min(1),
@@ -242,3 +231,4 @@ export const CheckupReportSchema = z.object({
 export type CheckupReport = z.infer<typeof CheckupReportSchema>;
 
 export { calculateForecast } from './forecast.ts';
+export * from './platform.ts';
