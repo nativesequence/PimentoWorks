@@ -3813,6 +3813,24 @@ p, li { text-wrap: pretty; }
   .fx-wire b { animation: none; left: 30%; }
 }
 
+/* Interactive Frontier Hover Highlight (:has() sibling focus + tactile viz buttons) */
+.fx-grid:has(.fx-card:hover) .fx-card:not(:hover) { opacity: 0.72; }
+.fx-card:hover, .fx-card:focus-within {
+  transform: translateY(-6px);
+  border-color: var(--accent, var(--pimento));
+  box-shadow: 0 26px 52px -22px rgba(34, 31, 26, 0.34), 0 0 0 2px var(--accent, var(--pimento));
+}
+.fx-viz {
+  width: 100%; text-align: left; cursor: pointer;
+  transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
+}
+.fx-viz:hover { border-color: rgba(207, 161, 75, 0.55); box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5); }
+.fx-viz:active { transform: scale(0.985); }
+.fx-speed-fill { transition: width 0.35s var(--ease), background 0.35s; }
+.fx-speed-fill.is-slow { width: 84%; background: linear-gradient(90deg, #c44234, #e27864); }
+.fx-nodes span.is-ok { background: #4a8d5b; border-color: #8fc39a; color: #0b190e; }
+
+
 
 
 

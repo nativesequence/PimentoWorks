@@ -633,80 +633,80 @@
 
         <div class="fx-grid" id="fxServicesGrid">
           <!-- 01: Get found -->
-          <article class="fx-card" style="--accent: var(--pine);">
+          <article class="fx-card" style="--accent: var(--pine);" data-fx-card="maps" tabindex="0">
             <div class="fx-card__top">
               <span class="fx-card__k">01 &middot; Get found</span>
               <span class="fx-pill"><i></i>5 AI Surfaces</span>
             </div>
-            <div class="fx-viz fx-viz--maps" aria-hidden="true">
-              <div class="fx-mini-grid">
+            <button type="button" class="fx-viz fx-viz--maps" data-fx-act="maps" aria-label="Toggle Maps vs AI Search view">
+              <div class="fx-mini-grid" id="fxMapsGrid">
                 <span class="is-on">1</span><span class="is-on">2</span><span>4</span>
                 <span class="is-on">1</span><span class="is-on">1</span><span class="is-on">3</span>
               </div>
               <div class="fx-mini-meta">
-                <b>Top 3 Pack</b>
-                <small>Maps + GEO</small>
+                <b id="fxMapsTitle">Top 3 Pack</b>
+                <small id="fxMapsSub">Tap to preview AI</small>
               </div>
-            </div>
+            </button>
             <h3>Maps, local SEO &amp; AI search</h3>
             <p>Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite.</p>
             <p class="fx-card__m">Measured by: map top-3 coverage &amp; AI citations</p>
           </article>
 
           <!-- 02: Convert -->
-          <article class="fx-card" style="--accent: var(--pimento);">
+          <article class="fx-card" style="--accent: var(--pimento);" data-fx-card="speed" tabindex="0">
             <div class="fx-card__top">
               <span class="fx-card__k">02 &middot; Convert</span>
               <span class="fx-pill"><i></i>&lt; 2s Mobile</span>
             </div>
-            <div class="fx-viz fx-viz--speed" aria-hidden="true">
-              <div class="fx-speed-row"><span>Load time</span><strong>1.2s</strong></div>
+            <button type="button" class="fx-viz fx-viz--speed" data-fx-act="speed" aria-label="Toggle before and after mobile load speed">
+              <div class="fx-speed-row"><span id="fxSpeedLbl">After Pimento</span><strong id="fxSpeedVal">1.2s</strong></div>
               <div class="fx-speed-track">
-                <i class="fx-speed-fill"></i>
+                <i class="fx-speed-fill" id="fxSpeedFill"></i>
                 <em class="fx-speed-old" title="Before: 4.8s"></em>
               </div>
-              <div class="fx-speed-tags"><span>Tap-to-call</span><span>GA4 verified</span></div>
-            </div>
+              <div class="fx-speed-tags"><span id="fxSpeedTag1">Tap-to-call</span><span id="fxSpeedTag2">Tap to compare</span></div>
+            </button>
             <h3>A fast site &amp; local ads</h3>
             <p>Sub-2-second mobile speed, above-the-fold tap-to-call, two-tap booking, and Google/Meta ads pointing to the right page.</p>
             <p class="fx-card__m">Measured by: calls &amp; forms per visit</p>
           </article>
 
           <!-- 03: Safe workflows -->
-          <article class="fx-card" style="--accent: var(--gold);">
+          <article class="fx-card" style="--accent: var(--gold);" data-fx-card="flow" tabindex="0">
             <div class="fx-card__top">
               <span class="fx-card__k">03 &middot; Safe workflows</span>
               <span class="fx-pill"><i></i>L2 Approved</span>
             </div>
-            <div class="fx-viz fx-viz--flow" aria-hidden="true">
+            <button type="button" class="fx-viz fx-viz--flow" data-fx-act="flow" aria-label="Test 1-click L2 approval gate">
               <div class="fx-nodes">
                 <span>Lead</span>
                 <i class="fx-wire"><b></b></i>
-                <span class="is-gate">1-Click OK</span>
+                <span class="is-gate" id="fxGateBtn">1-Click OK</span>
                 <i class="fx-wire"><b></b></i>
-                <span>CRM</span>
+                <span id="fxCrmNode">CRM</span>
               </div>
-              <small class="fx-flow-cap">Zero unsupervised spam bots</small>
-            </div>
+              <small class="fx-flow-cap" id="fxFlowCap">Tap to test 1-click approval</small>
+            </button>
             <h3>No lead or review left sitting</h3>
             <p>Instant internal lead alerts, unclosed estimate watchdogs, and review-reply drafts inside your own CRM, sent only with your 1-click OK. <a class="link-u" href="./automations/">See all 22 safe workflows</a>.</p>
             <p class="fx-card__m">Measured by: speed-to-lead &amp; quotes closed</p>
           </article>
 
           <!-- 04: Prove it -->
-          <article class="fx-card" style="--accent: var(--pine);">
+          <article class="fx-card" style="--accent: var(--pine);" data-fx-card="proof" tabindex="0">
             <div class="fx-card__top">
               <span class="fx-card__k">04 &middot; Prove it</span>
               <span class="fx-pill"><i></i>Live Ledger</span>
             </div>
-            <div class="fx-viz fx-viz--proof" aria-hidden="true">
+            <button type="button" class="fx-viz fx-viz--proof" data-fx-act="proof" aria-label="Cycle Growth Room verified metrics">
               <svg class="fx-spark" viewBox="0 0 180 42" preserveAspectRatio="none">
                 <path class="fx-spark__area" d="M2 34 L34 30 L68 24 L104 18 L142 12 L178 6 L178 40 L2 40 Z" />
                 <path class="fx-spark__line" d="M2 34 L34 30 L68 24 L104 18 L142 12 L178 6" />
                 <circle class="fx-spark__dot" cx="178" cy="6" r="3.5" />
               </svg>
-              <div class="fx-proof-row"><span>Cost / booked job</span><strong>Tracked</strong></div>
-            </div>
+              <div class="fx-proof-row"><span id="fxProofLbl">Cost / booked job</span><strong id="fxProofVal">$41 (demo)</strong></div>
+            </button>
             <h3>Your Growth Room</h3>
             <p>Every call tracked to its source, every shipped change logged with receipts, and one honest monthly cost per booked job.</p>
             <p class="fx-card__m">Measured by: cost per booked job</p>

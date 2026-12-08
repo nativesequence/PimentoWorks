@@ -841,15 +841,68 @@
     updateRoi();
   }
 
-  /* ---------- 7. Frontier Managed Services Pointer Spotlight + Growth Room Preview ---------- */
+  /* ---------- 7. Frontier Managed Services Pointer Spotlight + Interactive Micro-Demos ---------- */
   const fxServicesGrid = $('#fxServicesGrid');
-  if (fxServicesGrid && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    $$('.fx-card', fxServicesGrid).forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
-        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+  if (fxServicesGrid) {
+    if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      $$('.fx-card', fxServicesGrid).forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        });
       });
+    }
+
+    // 01: Toggle Top-3 Maps vs 5 AI Surfaces
+    let fxMapsMode = 0;
+    $('[data-fx-act="maps"]', fxServicesGrid)?.addEventListener('click', () => {
+      fxMapsMode = (fxMapsMode + 1) % 2;
+      const g = $('#fxMapsGrid');
+      if (g) {
+        g.innerHTML = fxMapsMode === 0
+          ? '<span class="is-on">1</span><span class="is-on">2</span><span>4</span><span class="is-on">1</span><span class="is-on">1</span><span class="is-on">3</span>'
+          : '<span class="is-on">G</span><span class="is-on">C</span><span class="is-on">P</span><span class="is-on">AI</span><span class="is-on">★</span><span>5/5</span>';
+      }
+      $('#fxMapsTitle').textContent = fxMapsMode === 0 ? 'Top 3 Pack' : '5 AI Surfaces';
+      $('#fxMapsSub').textContent = fxMapsMode === 0 ? 'Tap to preview AI' : 'ChatGPT · Claude · +3';
+    });
+
+    // 02: Toggle Before (4.8s) vs After (1.2s) mobile speed
+    let fxSlow = false;
+    $('[data-fx-act="speed"]', fxServicesGrid)?.addEventListener('click', () => {
+      fxSlow = !fxSlow;
+      $('#fxSpeedLbl').textContent = fxSlow ? 'Before Pimento' : 'After Pimento';
+      const val = $('#fxSpeedVal');
+      val.textContent = fxSlow ? '4.8s' : '1.2s';
+      val.style.color = fxSlow ? '#e27864' : '#8fc39a';
+      $('#fxSpeedFill').classList.toggle('is-slow', fxSlow);
+      $('#fxSpeedTag1').textContent = fxSlow ? 'Buried CTA' : 'Tap-to-call';
+      $('#fxSpeedTag2').textContent = fxSlow ? 'No GA4 tags' : 'GA4 verified';
+    });
+
+    // 03: Test 1-Click L2 Approval Gate
+    let fxApproved = false;
+    $('[data-fx-act="flow"]', fxServicesGrid)?.addEventListener('click', () => {
+      fxApproved = !fxApproved;
+      const gate = $('#fxGateBtn');
+      gate.textContent = fxApproved ? '✓ Approved' : '1-Click OK';
+      gate.classList.toggle('is-ok', fxApproved);
+      $('#fxCrmNode').textContent = fxApproved ? 'Sent ✓' : 'CRM';
+      $('#fxFlowCap').textContent = fxApproved ? 'Logged in CRM · zero spam bots' : 'Tap to test 1-click approval';
+    });
+
+    // 04: Cycle Growth Room verified metrics
+    const PROOF_STATES = [
+      ['Cost / booked job', '$41 (demo)'],
+      ['Tracked calls / mo', '48 calls (demo)'],
+      ['Approved changes', '14 logged (demo)']
+    ];
+    let fxProofIdx = 0;
+    $('[data-fx-act="proof"]', fxServicesGrid)?.addEventListener('click', () => {
+      fxProofIdx = (fxProofIdx + 1) % PROOF_STATES.length;
+      $('#fxProofLbl').textContent = PROOF_STATES[fxProofIdx][0];
+      $('#fxProofVal').textContent = PROOF_STATES[fxProofIdx][1];
     });
   }
 
