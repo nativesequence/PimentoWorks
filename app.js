@@ -1658,72 +1658,84 @@
       const renderScene1 = (s) => {
         if (s.kind === 'form') {
           return `
-            <div class="axs-mf">
-              <div class="axs-mf-h"><strong>${s.brand}</strong><span>${s.pill}</span></div>
-              <div class="axs-mf-chips"><span class="axs-chip">${s.chip}</span><span class="axs-chip axs-chip--alt">Hover to run</span></div>
-              <div class="axs-in"><span>${s.fieldLbl} <b class="axs-val"></b></span><em class="axs-ok">&#10003; ${s.fieldOk}</em></div>
-              <div class="axs-btn">${s.btn}</div>
-              <svg class="axs-cur" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3l7.2 17.2 2.4-6.4 6.4-2.4L4 3z" fill="#141713" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <div class="wfc-ui wfc-ui--paper wfc-form">
+              <div class="wfc-form__top">
+                <strong>${s.brand}</strong>
+                <span class="wfc-tag wfc-tag--sage">${s.pill}</span>
+              </div>
+              <div class="wfc-form__chips">
+                <span class="wfc-chip">${s.chip}</span>
+                <span class="wfc-chip wfc-chip--muted">Other issue</span>
+              </div>
+              <div class="wfc-form__row">
+                <div class="wfc-input"><span>${s.fieldLbl} <b class="wfc-val"></b></span><em class="wfc-ok">&#10003; ${s.fieldOk}</em></div>
+                <div class="wfc-cta">${s.btn}</div>
+              </div>
+              <svg class="wfc-cur" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3l7.2 17.2 2.4-6.4 6.4-2.4L4 3z" fill="#181b16" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
             </div>`;
         }
         if (s.kind === 'pipeline') {
           return `
-            <div class="axs-pipe-ui">
-              <div class="axs-pipe-top">
-                <span class="axs-crm-pill">${s.crm}</span>
-                <strong class="axs-deal-amt">${s.deal}</strong>
+            <div class="wfc-ui wfc-ui--paper wfc-pipe">
+              <div class="wfc-pipe__top">
+                <span class="wfc-tag wfc-tag--ink">${s.crm}</span>
+                <strong class="wfc-pipe__amt">${s.deal}</strong>
               </div>
-              <div class="axs-deal-title">${s.dealTitle}</div>
-              <div class="axs-age-row"><span>${s.age}</span><em>Hover to run</em></div>
-              <div class="axs-age-track"><i style="--p:${s.pct}%"></i></div>
+              <div class="wfc-pipe__title">${s.dealTitle}</div>
+              <div class="wfc-pipe__meta"><span>${s.age}</span><em>Watching SLA</em></div>
+              <div class="wfc-pipe__track"><i style="--p:${s.pct}%"></i></div>
             </div>`;
         }
         if (s.kind === 'review') {
           return `
-            <div class="axs-rev-ui">
-              <div class="axs-rev-top">
-                <span class="axs-stars">${s.stars}</span>
-                <span class="axs-rev-bdg">${s.badge}</span>
+            <div class="wfc-ui wfc-ui--paper wfc-rev">
+              <div class="wfc-rev__top">
+                <span class="wfc-rev__stars">${s.stars}</span>
+                <span class="wfc-tag wfc-tag--gold">${s.badge}</span>
               </div>
-              <strong class="axs-rev-who">${s.reviewer}</strong>
-              <p class="axs-rev-q">${s.quote}</p>
+              <strong class="wfc-rev__who">${s.reviewer}</strong>
+              <p class="wfc-rev__quote">${s.quote}</p>
             </div>`;
         }
         if (s.kind === 'media') {
           return `
-            <div class="axs-media-ui">
-              <div class="axs-media-frame">
-                <span class="axs-media-tag">${s.mediaTag}</span>
-                <span class="axs-laser"></span>
-                <div class="axs-media-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="wfc-ui wfc-ui--dark wfc-media">
+              <div class="wfc-media__vp">
+                <span class="wfc-media__tag">${s.mediaTag}</span>
+                <span class="wfc-media__laser"></span>
+                <div class="wfc-media__grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
               </div>
-              <div class="axs-media-foot">
+              <div class="wfc-media__meta">
                 <strong>${s.mediaSub}</strong>
-                <small>${s.scanLbl}</small>
+                <span>${s.scanLbl}</span>
               </div>
             </div>`;
         }
         if (s.kind === 'monitor') {
           return `
-            <div class="axs-mon-ui">
-              <div class="axs-mon-grid">
+            <div class="wfc-ui wfc-ui--dark wfc-mon">
+              <div class="wfc-mon__kpis">
                 <div><span>${s.m1[0]}</span><strong>${s.m1[1]}</strong></div>
                 <div><span>${s.m2[0]}</span><strong>${s.m2[1]}</strong></div>
                 <div><span>${s.m3[0]}</span><strong>${s.m3[1]}</strong></div>
               </div>
-              <div class="axs-mon-wave">
-                <svg viewBox="0 0 220 34" preserveAspectRatio="none" aria-hidden="true">
-                  <path class="axs-ecg" d="M0 20 H44 L54 20 L62 6 L72 30 L80 14 L88 20 H140 L148 10 L156 26 L164 20 H220" />
+              <div class="wfc-mon__wave">
+                <svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="wfc-ecg" d="M0 20 H48 L58 20 L66 6 L76 31 L84 13 L92 20 H152 L160 10 L168 27 L176 20 H240" />
                 </svg>
               </div>
             </div>`;
         }
         return `
-          <div class="axs-led-ui">
-            <div class="axs-led-bars">
-              <div class="axs-lb"><span>${s.b1[0]}</span><div><i style="--w:${s.b1[2]}%"></i></div><strong>${s.b1[1]}</strong></div>
-              <div class="axs-lb"><span>${s.b2[0]}</span><div><i style="--w:${s.b2[2]}%"></i></div><strong>${s.b2[1]}</strong></div>
-              <div class="axs-lb"><span>${s.b3[0]}</span><div><i style="--w:${s.b3[2]}%"></i></div><strong>${s.b3[1]}</strong></div>
+          <div class="wfc-ui wfc-ui--paper wfc-led">
+            <div class="wfc-led__head">
+              <strong>Weekly Rollup</strong>
+              <span class="wfc-tag wfc-tag--sage">Verified</span>
+            </div>
+            <div class="wfc-led__bars">
+              <div class="wfc-lb"><span>${s.b1[0]}</span><div><i style="--w:${s.b1[2]}%"></i></div><strong>${s.b1[1]}</strong></div>
+              <div class="wfc-lb"><span>${s.b2[0]}</span><div><i style="--w:${s.b2[2]}%"></i></div><strong>${s.b2[1]}</strong></div>
+              <div class="wfc-lb"><span>${s.b3[0]}</span><div><i style="--w:${s.b3[2]}%"></i></div><strong>${s.b3[1]}</strong></div>
             </div>
           </div>`;
       };
@@ -1738,21 +1750,21 @@
         clearCardTimers(card);
         const s = WORKFLOW_SCENES[card.dataset.workflowId];
         if (!s) return;
-        card.classList.remove('is-playing');
-        $('.axs-s1', card)?.classList.remove('is-out');
-        $('.axs-s2', card)?.classList.remove('is-in');
-        $('.axs-chip', card)?.classList.remove('is-on');
-        $('.axs-in', card)?.classList.remove('is-focus');
-        const val = $('.axs-val', card);
+        card.classList.remove('is-playing', 'is-done');
+        $('.wfc__s1', card)?.classList.remove('is-out');
+        $('.wfc__s2', card)?.classList.remove('is-in');
+        $('.wfc-chip', card)?.classList.remove('is-on');
+        $('.wfc-input', card)?.classList.remove('is-focus');
+        const val = $('.wfc-val', card);
         if (val) val.textContent = '';
-        $('.axs-ok', card)?.classList.remove('is-on');
-        const btn = $('.axs-btn', card);
-        if (btn) { btn.classList.remove('is-press', 'is-sent'); btn.textContent = s.btn; }
-        const cur = $('.axs-cur', card);
-        if (cur) { cur.style.opacity = '0'; cur.style.transform = 'translate(185px, 84px)'; }
-        const bdg = $('.axs-bdg', card);
+        $('.wfc-ok', card)?.classList.remove('is-on');
+        const cta = $('.wfc-cta', card);
+        if (cta) { cta.classList.remove('is-press', 'is-sent'); cta.textContent = s.btn; }
+        const cur = $('.wfc-cur', card);
+        if (cur) { cur.style.opacity = '0'; cur.style.transform = 'translate(220px, 92px)'; }
+        const bdg = $('.wfc__bdg', card);
         if (bdg) bdg.textContent = s.s1Label;
-        const pf = $('.axs-pf', card);
+        const pf = $('.wfc__pf', card);
         if (pf) pf.style.width = '0%';
       };
 
@@ -1764,14 +1776,15 @@
         const at = (ms, fn) => arr.push(setTimeout(fn, ms));
         cardTimers.set(card, arr);
 
-        const s1 = $('.axs-s1', card);
-        const s2 = $('.axs-s2', card);
-        const bdg = $('.axs-bdg', card);
-        const pf = $('.axs-pf', card);
+        const s1 = $('.wfc__s1', card);
+        const s2 = $('.wfc__s2', card);
+        const bdg = $('.wfc__bdg', card);
+        const pf = $('.wfc__pf', card);
 
         if (reduce) {
           s1?.classList.add('is-out');
           s2?.classList.add('is-in');
+          card.classList.add('is-playing', 'is-done');
           if (bdg) bdg.textContent = s.s2Label;
           if (pf) pf.style.width = '100%';
           return;
@@ -1780,50 +1793,51 @@
         card.classList.add('is-playing');
 
         if (s.kind === 'form') {
-          const cur = $('.axs-cur', card);
-          const chip = $('.axs-chip', card);
-          const inp = $('.axs-in', card);
-          const val = $('.axs-val', card);
-          const ok = $('.axs-ok', card);
-          const btn = $('.axs-btn', card);
+          const cur = $('.wfc-cur', card);
+          const chip = $('.wfc-chip', card);
+          const inp = $('.wfc-input', card);
+          const val = $('.wfc-val', card);
+          const ok = $('.wfc-ok', card);
+          const cta = $('.wfc-cta', card);
 
-          if (cur) cur.style.opacity = '1';
-          if (pf) pf.style.width = '15%';
-          at(180, () => { if (cur) cur.style.transform = 'translate(54px, 34px)'; });
-          at(520, () => { chip?.classList.add('is-on'); if (pf) pf.style.width = '34%'; });
-          at(760, () => {
-            if (cur) cur.style.transform = 'translate(88px, 68px)';
+          if (cur) { cur.style.opacity = '1'; cur.style.transform = 'translate(220px, 92px)'; }
+          if (pf) pf.style.width = '16%';
+          at(160, () => { if (cur) cur.style.transform = 'translate(62px, 44px)'; });
+          at(480, () => { chip?.classList.add('is-on'); if (pf) pf.style.width = '34%'; });
+          at(720, () => {
+            if (cur) cur.style.transform = 'translate(94px, 82px)';
             inp?.classList.add('is-focus');
           });
           const chars = s.fieldVal.split('');
           chars.forEach((ch, idx) => {
-            at(980 + idx * 75, () => {
+            at(920 + idx * 70, () => {
               if (val) val.textContent += ch;
               if (pf) pf.style.width = `${42 + Math.round(((idx + 1) / chars.length) * 20)}%`;
             });
           });
-          const afterType = 1080 + chars.length * 75;
-          at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(120px, 98px)'; });
-          at(afterType + 320, () => { btn?.classList.add('is-press'); if (pf) pf.style.width = '78%'; });
-          at(afterType + 460, () => {
-            btn?.classList.remove('is-press');
-            btn?.classList.add('is-sent');
-            if (btn) btn.textContent = `✓ ${s.s2Label}`;
+          const afterType = 1020 + chars.length * 70;
+          at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(228px, 84px)'; });
+          at(afterType + 300, () => { cta?.classList.add('is-press'); if (pf) pf.style.width = '78%'; });
+          at(afterType + 440, () => {
+            cta?.classList.remove('is-press');
+            cta?.classList.add('is-sent');
+            if (cta) cta.textContent = '✓ Sent';
             if (cur) cur.style.opacity = '0';
           });
-          at(afterType + 840, () => {
+          at(afterType + 780, () => {
             s1?.classList.add('is-out');
             s2?.classList.add('is-in');
+            card.classList.add('is-done');
             if (bdg) bdg.textContent = s.s2Label;
             if (pf) pf.style.width = '100%';
           });
         } else {
-          // Non-form visual archetypes animate Scene 1 (sweep/bars/ECG) then transition to Scene 2
-          if (pf) pf.style.width = '35%';
-          at(480, () => { if (pf) pf.style.width = '70%'; });
-          at(1150, () => {
+          if (pf) pf.style.width = '38%';
+          at(460, () => { if (pf) pf.style.width = '72%'; });
+          at(1080, () => {
             s1?.classList.add('is-out');
             s2?.classList.add('is-in');
+            card.classList.add('is-done');
             if (bdg) bdg.textContent = s.s2Label;
             if (pf) pf.style.width = '100%';
           });
@@ -1832,54 +1846,56 @@
 
       const renderCard = (w) => {
         const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
-        const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
+        const authCls = w.authority === 'L2_PREPARE' ? 'wfc-pill wfc-pill--l2' : w.authority === 'L3_EXECUTE' ? 'wfc-pill wfc-pill--l3' : 'wfc-pill';
         const hipaaBadge = w.hipaaSafeMode && activeVert === 'dental'
-          ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
+          ? '<span class="wfc-pill wfc-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
         const picked = shortlist.has(w.id);
         const s = WORKFLOW_SCENES[w.id];
         return `
-          <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
-            <div class="auto-card__top ax-card__top">
-              <span class="auto-num ax-num">#${w.number}</span>
-              <div class="auto-badges">
+          <article class="wfc ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
+            <div class="wfc__canvas wfc__canvas--${s.kind}" data-axs-play title="Hover or click to preview workflow">
+              <div class="wfc__ctop">
+                <span class="wfc__url">${s.url}</span>
+                <span class="wfc__status"><i></i><em class="wfc__bdg">${s.s1Label}</em></span>
+              </div>
+              <div class="wfc__stage">
+                <div class="wfc__scene wfc__s1">${renderScene1(s)}</div>
+                <div class="wfc__scene wfc__s2">
+                  <div class="wfc-notif wfc-notif--1">
+                    <span class="wfc-notif__ico">${s.n1Ico}</span>
+                    <div class="wfc-notif__txt"><strong>${s.n1Title}</strong><small>${s.n1Sub}</small></div>
+                    <em class="wfc-notif__tag">${s.n1Tag}</em>
+                  </div>
+                  <div class="wfc-notif wfc-notif--2">
+                    <span class="wfc-notif__ico is-g">${s.n2Ico}</span>
+                    <div class="wfc-notif__txt"><strong>${s.n2Title}</strong><small>${s.n2Sub}</small></div>
+                    <em class="wfc-notif__tag is-g">${s.n2Tag}</em>
+                  </div>
+                </div>
+              </div>
+              <span class="wfc__cue">Hover or click to run</span>
+              <div class="wfc__prog"><i class="wfc__pf"></i></div>
+            </div>
+            <div class="wfc__body">
+              <div class="wfc__meta">
+                <span class="wfc__num">#${w.number}</span>
                 <span class="${authCls}">${w.authorityBadge}</span>
                 ${hipaaBadge}
+                <span class="wfc__tier">${w.tierLabel}</span>
               </div>
-            </div>
-            <h4>${w.title}</h4>
-            <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <div class="axs-stage axs-stage--${s.kind}" data-axs-play title="Hover or click to watch workflow run">
-              <div class="axs-bar">
-                <span class="axs-dots"><i></i><i></i><i></i></span>
-                <span class="axs-cap">${s.url}</span>
-                <span class="axs-st"><i></i><em class="axs-bdg">${s.s1Label}</em></span>
+              <h4 class="wfc__title">${w.title}</h4>
+              <p class="wfc__outcome">${w.outcome}</p>
+              <div class="wfc__details" hidden>
+                <p><strong>Trigger:</strong> ${w.trigger}</p>
+                <p><strong>Action:</strong> ${w.action}</p>
               </div>
-              <div class="axs-scene axs-s1">${renderScene1(s)}</div>
-              <div class="axs-scene axs-s2">
-                <div class="axs-notif axs-notif--1">
-                  <span class="axs-nico">${s.n1Ico}</span>
-                  <div><strong>${s.n1Title}</strong><small>${s.n1Sub}</small></div>
-                  <em>${s.n1Tag}</em>
-                </div>
-                <div class="axs-notif axs-notif--2">
-                  <span class="axs-nico axs-nico--g">${s.n2Ico}</span>
-                  <div><strong>${s.n2Title}</strong><small>${s.n2Sub}</small></div>
-                  <em class="is-g">${s.n2Tag}</em>
-                </div>
+              <div class="wfc__foot">
+                <button type="button" class="wfc__detbtn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
+                <button type="button" class="wfc__pickbtn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
+                  ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
+                </button>
               </div>
-              <div class="axs-pt"><i class="axs-pf"></i></div>
-            </div>
-            <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
-            <div class="ax-plain-details" hidden>
-              <p><strong>Trigger:</strong> ${w.trigger}</p>
-              <p><strong>Action:</strong> ${w.action}</p>
-            </div>
-            <div class="ax-card__foot">
-              <button type="button" class="ax-details-btn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
-              <button type="button" class="ax-pick-btn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
-                ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
-              </button>
             </div>
           </article>
         `;
@@ -1957,7 +1973,7 @@
         autoGrid.innerHTML = list.map(renderCard).join('');
       }
 
-      $$('.ax-card', autoGrid).forEach((card) => {
+      $$('.wfc', autoGrid).forEach((card) => {
         card.addEventListener('mouseenter', () => playCardScene(card));
         card.addEventListener('mouseleave', () => resetCardScene(card));
         $('[data-axs-play]', card)?.addEventListener('click', () => playCardScene(card));
@@ -1965,8 +1981,8 @@
 
       $$('[data-toggle-pipe]', autoGrid).forEach((btn) => {
         btn.addEventListener('click', () => {
-          const card = btn.closest('.ax-card');
-          const box = $('.ax-plain-details', card);
+          const card = btn.closest('.wfc');
+          const box = $('.wfc__details', card);
           if (!box) return;
           const open = box.hidden;
           box.hidden = !open;
@@ -1986,7 +2002,7 @@
       });
 
       if (!reduce) {
-        $$('.ax-card', autoGrid).forEach((card) => {
+        $$('.wfc', autoGrid).forEach((card) => {
           card.addEventListener('pointermove', (e) => {
             const r = card.getBoundingClientRect();
             card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
