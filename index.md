@@ -181,9 +181,9 @@ Capacity-capped model
 
 $2,252/mo
 
-Annualized net profit (after fee) +$27,024/yr
+Annual net after retainer, before Sprint +$27,024/yr
 
-12-month cumulative net (after $3,500 Sprint) +$23,524 yr 1
+Year-one net after the $2,500 Sprint +$24,524 yr 1
 
 Contribution profit from jobs won back$4,752
 
@@ -193,11 +193,11 @@ Jobs won back9.6/mo
 
 Jobs to cover fee5.1/mo
 
-Sprint pays back1.6 mo
+Sprint pays back1.1 mo
 
 Get my free checkup
 
-Modeled scenario using a $3,500 midpoint Foundation Sprint ($2,500-$4,500 range). Paid media spend is always separate with zero markup.
+This estimate uses the $2,500 starting price for the one-time Foundation Sprint. Paid media spend is always separate with zero markup.
 
 Pricing
 

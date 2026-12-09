@@ -948,7 +948,7 @@
   if (roiSlidersEl) {
     const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
-    const SPRINT_MIDPOINT = 3500;
+    const SPRINT_FEE = 2500;
     const ROI_PRESETS = {
       hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
       roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
@@ -994,7 +994,7 @@
       currentJobProfit = contrib;
       const net = contrib - fee;
       const breakEven = fee / perJobProfit;
-      const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
+      const paybackMo = net > 0 ? SPRINT_FEE / net : 0;
       const maxBar = Math.max(contrib, fee, 1);
 
       $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
@@ -1007,7 +1007,7 @@
       if (annBox) annBox.classList.toggle('is-neg', net < 0);
       if (annVal) annVal.textContent = `${net >= 0 ? '+' : ''}${money(net * 12)}/yr`;
 
-      const yr1 = net * 12 - SPRINT_MIDPOINT;
+      const yr1 = net * 12 - SPRINT_FEE;
       const yr1El = $('#roiYear1Val');
       if (yr1El) {
         yr1El.textContent = `${yr1 >= 0 ? '+' : ''}${money(yr1)} yr 1`;
@@ -1016,7 +1016,7 @@
 
       const curveEl = $('#roiCurve');
       if (curveEl) {
-        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_MIDPOINT);
+        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_FEE);
         const maxAbs = Math.max(...pts.map((v) => Math.abs(v)), 1);
         const beIdx = pts.findIndex((v) => v >= 0);
         curveEl.innerHTML = pts.map((v, i) => {
@@ -1043,7 +1043,7 @@
       $('#roiPaybackVal').textContent = net > 0 ? (paybackMo < 1 ? 'Under 1 mo' : `${paybackMo.toFixed(1)} mo`) : 'Not yet';
 
       $('#roiVerdict').textContent = net > 0
-        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. A $3,500 midpoint Foundation Sprint pays back in about ${paybackMo < 1 ? 'a month' : `${paybackMo.toFixed(1)} months`}.`
+        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. The one-time ${money(SPRINT_FEE)} Foundation Sprint pays back in ${paybackMo < 1 ? 'under a month' : `about ${paybackMo.toFixed(1)} months`}.`
         : 'At these numbers we would likely cost more than we win back. We would tell you that plainly on the call and show which lever would need to change.';
 
       const capNote = $('#roiCapNote');
