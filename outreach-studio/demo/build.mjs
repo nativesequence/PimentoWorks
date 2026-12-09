@@ -32,6 +32,8 @@ writeFileSync(new URL('app.css', out), css);
 cpSync(new URL('public/fonts/', root), new URL('fonts/', out), { recursive: true });
 cpSync(new URL('public/icon.svg', root), new URL('icon.svg', out));
 cpSync(new URL('./rooms/', import.meta.url), new URL('rooms/', out), { recursive: true });
+// Rooms load their fonts from _f/ next to them, as the worker serves them under the room base.
+cpSync(new URL('public/fonts/', root), new URL('rooms/_f/', out), { recursive: true });
 
 writeFileSync(
   new URL('index.html', out),
@@ -42,7 +44,7 @@ writeFileSync(
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="dark" />
     <title>Outreach Studio demo</title>
-    <meta name="claude:search" content="A clickable preview of Outreach Studio, an outbound sales workspace that researches companies, builds private evidence rooms and queues human-approved follow-up emails. Tap through the daily queue, prospects, composer with live email previews, rooms with reading timelines, insights and settings. Dark instrument-panel look with a bottom tab bar on phones. All companies and readings are sample Demo Data." />
+    <meta name="claude:search" content="A clickable preview of Outreach Studio, the Pimento Works outbound workspace that researches local businesses, builds private evidence rooms and queues human-approved follow-up emails. Tap through the daily queue, prospects, composer with live email previews, rooms with reading timelines, insights and settings. Dark instrument-panel look with a bottom tab bar on phones; the prospect rooms use the warm paper Pimento Works site style. All companies and readings are sample Demo Data." />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="preload" href="fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="app.css" />

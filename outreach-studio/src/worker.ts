@@ -1,4 +1,5 @@
 // Worker entry: host routing, auth gate, security headers, static Studio assets, cron safety net.
+import { ROOM_FONTS } from './core/room.ts';
 import type { AuthEnv } from './auth.ts';
 import { authenticate, loginPage, makeSession } from './auth.ts';
 import type { Workspace } from './workspace.ts';
@@ -57,6 +58,12 @@ export default {
     if (roomRest !== null) {
       if (roomRest === '/' || roomRest === '') return new Response('Nothing here.', { status: 404, headers: { 'x-robots-tag': 'noindex', 'content-type': 'text/plain' } });
       if (roomRest === '/favicon.ico') return new Response(null, { status: 204 });
+      if (roomRest.startsWith('/_f/')) {
+        const name = roomRest.slice(4);
+        if (!ROOM_FONTS.has(name)) return new Response('Not found', { status: 404 });
+        const font = await env.ASSETS.fetch(new Request(new URL(`/fonts/${name}`, url)));
+        return new Response(font.body, { status: font.status, headers: { 'content-type': 'font/woff2', 'cache-control': 'public, max-age=31536000, immutable', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff' } });
+      }
       return stub(env).fetch(internal(req, `/_room${roomRest}`, { 'x-os-visit': visitHeader(req) }));
     }
     if (onRoomHost) return new Response('Not found', { status: 404 });

@@ -77,9 +77,13 @@ small, .small { font-size: 0.84rem; }
   background: linear-gradient(180deg, #171a16, var(--bg));
 }
 .brandmark { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; color: var(--ink); padding: 0.2rem 0.4rem 0.8rem; }
-.mark { width: 26px; height: 26px; border-radius: 6px; border: 3px solid var(--gold); display: grid; place-items: center; flex: none; }
-.mark::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
-.wordmark { font: 800 0.98rem/1.05 var(--display); letter-spacing: 0.01em; }
+.mark { width: 24px; height: 25px; flex: none; overflow: visible; }
+.mark .heart { fill: var(--red); }
+.mark .stem { fill: none; stroke: var(--green-t); stroke-width: 7.5; stroke-linecap: round; }
+.wordmark { font: 800 1.2rem/1 var(--display); letter-spacing: -0.045em; color: var(--red-t); }
+.wordmark .w2 { color: var(--green-t); }
+.wordmark i { font-style: normal; color: var(--gold); }
+.wordmark small { display: block; margin-top: 0.3rem; font: 700 0.62rem/1 var(--font); letter-spacing: 0.16em; text-transform: uppercase; color: var(--mute); }
 .rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rail li a {
   display: flex; align-items: center; gap: 0.7rem;

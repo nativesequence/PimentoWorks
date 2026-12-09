@@ -231,7 +231,7 @@ function nav(st: StudioState | null) {
     return nothing;
   };
   return html`<nav class="rail" aria-label="Sections">
-    <a class="brandmark" href="#today" aria-label="Outreach Studio home"><span class="mark" aria-hidden="true"></span><span class="wordmark">Outreach<br />Studio</span></a>
+    <a class="brandmark" href="#today" aria-label="Pimento Works Outreach Studio home"><svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class="heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z" /><path class="stem" d="M50 27C47 13 53 6 64 3" /></svg><span class="wordmark"><span class="w1">pimento</span> <span class="w2">works</span><i>.</i><small>Outreach Studio</small></span></a>
     <ul>
       ${NAV.map(
         (n) => html`<li><a href=${`#${n.id}`} aria-current=${S.view === n.id ? 'page' : 'false'} class=${S.view === n.id ? 'on' : ''} @click=${() => n.id === 'compose' && S.view === 'compose' && S.param && (location.hash = '#compose')}>${icon(n.icon)}<span class="nav-l">${n.label}</span>${badge(n.id)}</a></li>`,

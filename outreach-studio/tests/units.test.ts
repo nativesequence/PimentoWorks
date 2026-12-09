@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { addBusinessDays, isBusinessDay, nextSendWindow, usHolidays, zonedParts } from '../src/core/time.ts';
 import { csvCell, deepCountDashes, fixDashes, seal, unseal, findDashes } from '../src/core/util.ts';
@@ -144,8 +145,8 @@ test('defaults are Pimento Works only, and saved settings drop the retired brand
   const { loadSettings } = await import('../src/core/config.ts');
   const brands = defaultBrands({} as never);
   assert.deepEqual(brands.map((b) => b.id), ['pimento-works']);
-  assert.ok(DEFAULT_OFFERS.every((o) => o.brand === 'pimento-works' && /Free Checkup Studio/.test(o.boundaries)));
-  assert.ok(DEFAULT_OFFERS.every((o) => !/text-back|receptionist|reactivation/i.test(`${o.promise} ${o.deliverables.join(' ')}`)));
+  assert.ok(DEFAULT_OFFERS.every((o) => o.brand === 'pimento-works' && /free checkup/.test(o.boundaries)));
+  assert.ok(DEFAULT_OFFERS.every((o) => !/text-back|reactivation|answering service/i.test(`${o.promise} ${o.deliverables.join(' ')}`)));
   const db = nodeDb(new DatabaseSync(':memory:'));
   db.script('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);');
   const old = { ...brands[0], id: 'native-sequence', name: 'Old brand' };
@@ -153,4 +154,10 @@ test('defaults are Pimento Works only, and saved settings drop the retired brand
   const s = loadSettings(db, {} as never);
   assert.deepEqual(s.brands.map((b) => b.id), ['pimento-works']);
   assert.deepEqual(s.offers.map((o) => o.id), [DEFAULT_OFFERS[1].id]);
+});
+
+test('rooms match the site look and only load same-origin fonts', async () => {
+  const { ROOM_FONTS } = await import('../src/core/room.ts');
+  assert.ok(ROOM_FONTS.has('satoshi-400.woff2') && !ROOM_FONTS.has('../secret'));
+  for (const f of ROOM_FONTS) assert.ok(existsSync(new URL(`../public/fonts/${f}`, import.meta.url)), f);
 });

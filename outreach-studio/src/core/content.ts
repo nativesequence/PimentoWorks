@@ -156,9 +156,10 @@ export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: B
   const company = p.company;
   const subjects: Record<string, string[]> = {
     checkup: [`What nearby customers see for ${company}`, `A private checkup for ${company}`, `${company}, from a customer's phone`],
-    'ai-answers': [`What AI assistants say about ${company}`, `${company} in four AI answers`, `Who ChatGPT recommends instead of ${company}`],
-    'lead-leaks': [`Where ${company}'s site loses calls`, `${company}'s site on a phone`, `A lead leak check for ${company}`],
-    'one-partner': [`One read on ${company}'s site, search and listings`, `${company}: where the vendors leave gaps`, `A first 30 days for ${company}`],
+    'ai-answers': [`Who AI recommends instead of ${company}`, `${company} in four AI answers`, `What ChatGPT says about ${company}`],
+    'lead-leaks': [`Where ${company}'s site loses calls`, `${company}'s site on a phone`, `A quick website check for ${company}`],
+    'one-partner': [`One read on ${company}'s site, search and listings`, `${company}: where the gaps are`, `A first 30 days for ${company}`],
+    'safe-workflows': [`Where ${company} leads can slip`, `A lead follow-up check for ${company}`, `${company}: calls that go elsewhere`],
   };
   const list = subjects[offer.id] ?? [`A private brief for ${company}`, `${company}: ${offer.name}`, `Made for ${company}`];
   const senderFirst = firstName(brand.senderName);
@@ -168,8 +169,8 @@ export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: B
     t1Greeting: `Hi ${firstName(p.firstName)},`,
     t1Opening: `I put ${company} through a few checks this week. ${headline}`,
     t1CardTitle: `${offer.roomTitle} for ${company}`,
-    t1CardBody: `A private room with the readout, sources and ${offer.deliverables[offer.deliverables.length - 1].toLowerCase()}. No login, no form, nothing to install. It archives itself in ${ttlHours} hours.`,
-    t1Context: `I'm ${senderFirst} at ${brand.name}. I build a handful of these each week for teams I think will get real use from them.`,
+    t1CardBody: `A private room with what we found, the sources and a ${offer.deliverables[offer.deliverables.length - 1].toLowerCase()}. No login, no form, nothing to install. It archives itself in ${ttlHours} hours.`,
+    t1Context: `I'm ${senderFirst}, founder of ${brand.name} in Atlanta. I build a handful of these each week for local businesses I think will get real use from them.`,
     t1ReplyLead: 'If it is useful, reply with a number:',
     t2Subject: `Re: ${list[0]}`,
     t2Headline: `Archiving the ${company} room in 24 hours`,

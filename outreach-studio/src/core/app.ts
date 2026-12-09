@@ -989,7 +989,7 @@ export class OutreachApp {
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
       'permissions-policy': 'interest-cohort=(), browsing-topics=(), camera=(), microphone=(), geolocation=()',
-      'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src data:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
+      'content-security-policy': `default-src 'none'; style-src 'nonce-${nonce}'; script-src 'nonce-${nonce}'; img-src data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`,
     });
     const html = (body: string, status = 200) => new Response(body, { status, headers: roomHeaders('text/html; charset=utf-8') });
     const parts = rest.split('/').filter(Boolean);

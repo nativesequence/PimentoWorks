@@ -45,65 +45,90 @@ function mailto(to: string, subject: string, body: string): string {
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+const FONT = "'Satoshi',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif";
+const DISPLAY = "'Cabinet Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif";
 const MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+const CARD = '#fffdf8';
 
-function stripes(b: Brand): string {
-  return `<tr><td style="padding:0;font-size:0;line-height:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td height="4" style="background:${b.palette.accent};height:4px;width:34%"></td><td height="4" style="background:${b.palette.accent2};height:4px;width:33%"></td><td height="4" style="background:${b.palette.accent3};height:4px;width:33%"></td>
+/** Lowercase two-color wordmark with the gold dot, as on the site (text only: mail clients drop SVG). */
+function wordmark(b: Brand, size = 20): string {
+  const words = b.name.toLowerCase().split(/\s+/);
+  const p = b.palette;
+  return `<span style="font:800 ${size}px/1 ${DISPLAY};letter-spacing:-0.04em;color:${p.accent}">${escapeHtml(words[0] ?? '')}${words.length > 1 ? ` <span style="color:${p.accent2}">${escapeHtml(words.slice(1).join(' '))}</span>` : ''}<span style="color:${p.accent3}">.</span></span>`;
+}
+
+function header(r: RenderInput): string {
+  const p = r.brand.palette;
+  return `<tr><td style="padding:24px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td>${wordmark(r.brand)}</td>
+<td align="right"><span style="display:inline-block;background:${p.paper};border-radius:999px;padding:6px 11px;font:700 11px/1 ${MONO};letter-spacing:.06em;color:${p.ink}">SPECIMEN ${escapeHtml(r.specimenId)}</span></td>
 </tr></table></td></tr>`;
 }
 
-function footer(r: RenderInput, ink: string, muted: string): string {
-  return `<tr><td style="padding:18px 32px 28px;font:12px/1.6 ${FONT};color:${muted}">
+function footer(r: RenderInput): string {
+  const p = r.brand.palette;
+  return `<tr><td style="padding:18px 32px 4px;font:12.5px/1.6 ${FONT};color:${p.ink};opacity:.62">
 ${escapeHtml(r.brand.address)}<br>
-Not useful? Reply 03 or <a href="${escapeHtml(r.unsubscribeUrl)}" style="color:${ink}">unsubscribe in one click</a>. No tracking pixels in this email.
+Not useful? Reply 03 or <a href="${escapeHtml(r.unsubscribeUrl)}" style="color:${p.ink}">unsubscribe in one click</a>. No tracking pixels in this email.
 </td></tr>`;
 }
 
-function shell(r: RenderInput, bg: string, card: string, inner: string): string {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${escapeHtml(r.subject)}</title></head>
-<body style="margin:0;padding:0;background:${bg}">
+function shell(r: RenderInput, inner: string): string {
+  const p = r.brand.palette;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${escapeHtml(r.subject)}</title></head>
+<body style="margin:0;padding:0;background:${p.paper}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(r.step === 1 ? r.copy.t1Opening : r.step === 2 ? r.copy.t2Opening : r.copy.t3Body).slice(0, 140)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg}"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${card};border-radius:14px;overflow:hidden">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${p.paper}"><tr><td align="center" style="padding:24px 12px 32px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:${CARD};border-radius:22px;border:1px solid ${p.ink}1f">
 ${inner}
-</table></td></tr></table></body></html>`;
+<tr><td style="height:18px;font-size:0;line-height:0">&nbsp;</td></tr>
+</table>
+${footerOutside(r)}
+</td></tr></table></body></html>`;
+}
+
+function footerOutside(r: RenderInput): string {
+  const p = r.brand.palette;
+  return `<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px"><tr><td style="padding:14px 32px 0;font:700 12px/1.5 ${FONT};color:${p.accent2}">You own every account. Zero ad-spend markup.</td></tr></table>`;
+}
+
+function button(href: string, label: string, bg: string, fg: string): string {
+  return `<a href="${escapeHtml(href)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;border-radius:999px;padding:14px 24px;font:700 15px/1 ${FONT}">${escapeHtml(label)}</a>`;
+}
+
+function signature(b: Brand, color: string): string {
+  return `<p style="margin:18px 0 0;font:16px/1.6 ${FONT};color:${color}">${escapeHtml(firstName(b.senderName))}</p>
+<p style="margin:0;font:13.5px/1.6 ${FONT};color:${color};opacity:.68">${escapeHtml(b.signature).replace(/\n/g, '<br>')}</p>`;
 }
 
 function renderT1(r: RenderInput): Rendered {
   const b = r.brand;
   const p = b.palette;
   const c = r.copy;
-  const body = `margin:0 0 14px;font:16px/1.6 ${FONT};color:${p.ink}`;
+  const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
   const menu = MENU.map(
     ([n, label]) =>
-      `<tr><td style="padding:6px 0"><a href="${escapeHtml(mailto(r.senderEmail, `Re: ${r.subject}`, n))}" style="text-decoration:none;color:${p.ink};font:15px/1.4 ${FONT}"><span style="display:inline-block;min-width:34px;font:600 13px/1 ${MONO};color:${p.accent}">${n}</span>${escapeHtml(label)}</a></td></tr>`,
+      `<tr><td style="padding:7px 0"><a href="${escapeHtml(mailto(r.senderEmail, `Re: ${r.subject}`, n))}" style="text-decoration:none;color:${p.ink};font:500 15.5px/1.4 ${FONT}"><span style="display:inline-block;min-width:38px;font:800 17px/1 ${DISPLAY};color:${p.accent}">${n}</span>${escapeHtml(label)}</a></td></tr>`,
   ).join('');
-  const inner = `${stripes(b)}
-<tr><td style="padding:22px 32px 0"><table role="presentation" width="100%"><tr>
-<td style="font:600 12px/1 ${MONO};letter-spacing:.08em;text-transform:uppercase;color:${p.ink};opacity:.7">${escapeHtml(b.name)}</td>
-<td align="right"><span style="display:inline-block;border:1px solid ${p.ink}33;border-radius:999px;padding:5px 10px;font:600 11px/1 ${MONO};color:${p.ink}">SPECIMEN ${escapeHtml(r.specimenId)}</span></td>
-</tr></table></td></tr>
-<tr><td style="padding:22px 32px 4px">
+  const inner = `${header(r)}
+<tr><td style="padding:24px 32px 4px">
 <p style="${body}">${escapeHtml(c.t1Greeting)}</p>
 ${paras(c.t1Opening, body)}
 </td></tr>
-<tr><td style="padding:4px 32px 8px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${p.night};border-radius:12px"><tr><td style="padding:22px 22px 20px">
-<p style="margin:0 0 6px;font:600 11px/1 ${MONO};letter-spacing:.1em;text-transform:uppercase;color:${p.accent3}">Ungated room, live until ${escapeHtml(fmtDate(r.expiresAt, r.timezone))}</p>
-<p style="margin:0 0 8px;font:600 20px/1.3 ${FONT};color:${p.nightInk}">${escapeHtml(c.t1CardTitle)}</p>
-<p style="margin:0 0 18px;font:15px/1.55 ${FONT};color:${p.nightInk};opacity:.85">${escapeHtml(c.t1CardBody)}</p>
-<a href="${escapeHtml(r.roomUrl)}" style="display:inline-block;background:${p.nightInk};color:${p.night};text-decoration:none;border-radius:999px;padding:12px 20px;font:600 14px/1 ${FONT}">Open the room</a>
+<tr><td style="padding:6px 24px 8px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${p.night};border-radius:18px"><tr><td style="padding:24px 24px 24px">
+<p style="margin:0 0 10px;font:700 11px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${p.accent3}">Private room, live until ${escapeHtml(fmtDate(r.expiresAt, r.timezone))}</p>
+<p style="margin:0 0 10px;font:800 23px/1.15 ${DISPLAY};letter-spacing:-0.03em;color:${p.nightInk}">${escapeHtml(c.t1CardTitle)}</p>
+<p style="margin:0 0 20px;font:15px/1.58 ${FONT};color:${p.nightInk};opacity:.86">${escapeHtml(c.t1CardBody)}</p>
+${button(r.roomUrl, 'Open the room', p.accent, CARD)}
 </td></tr></table>
 </td></tr>
-<tr><td style="padding:18px 32px 0">${paras(c.t1Context, body)}
+<tr><td style="padding:20px 32px 0">${paras(c.t1Context, body)}
 <p style="margin:0 0 6px;font:16px/1.6 ${FONT};color:${p.ink}">${escapeHtml(c.t1ReplyLead)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0">${menu}</table>
-<p style="margin:18px 0 0;font:16px/1.6 ${FONT};color:${p.ink}">${escapeHtml(firstName(b.senderName))}</p>
-<p style="margin:0;font:13px/1.6 ${FONT};color:${p.ink};opacity:.65">${escapeHtml(b.signature).replace(/\n/g, '<br>')}</p>
+${signature(b, p.ink)}
 </td></tr>
-${footer(r, p.ink, `${p.ink}99`)}`;
+${footer(r)}`;
   const text = [
     c.t1Greeting,
     '',
@@ -126,26 +151,26 @@ ${footer(r, p.ink, `${p.ink}99`)}`;
     b.address,
     `Not useful? Reply 03 or unsubscribe: ${r.unsubscribeUrl}`,
   ].join('\n');
-  return { subject: r.subject, html: shell(r, p.paper, p.paper, inner), text };
+  return { subject: r.subject, html: shell(r, inner), text };
 }
 
 function renderT2(r: RenderInput): Rendered {
   const b = r.brand;
   const p = b.palette;
   const c = r.copy;
-  const body = `margin:0 0 14px;font:15px/1.6 ${FONT};color:${p.nightInk}`;
+  const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
   const status = r.roomLive ? `Room status: live until ${fmtDate(r.expiresAt, r.timezone)}` : 'Room status: archived. Reply 01 and the files still go out.';
-  const inner = `${stripes(b)}
-<tr><td style="padding:24px 30px 6px">
-<p style="margin:0 0 10px;font:600 11px/1 ${MONO};letter-spacing:.1em;text-transform:uppercase;color:${p.accent3}">Archival notice | Specimen ${escapeHtml(r.specimenId)}</p>
-<p style="margin:0 0 16px;font:600 21px/1.3 ${FONT};color:${p.nightInk}">${escapeHtml(c.t2Headline)}</p>
+  const inner = `${header(r)}
+<tr><td style="padding:24px 32px 4px">
+<p style="margin:0 0 10px;font:700 11px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${p.accent2}">Archival notice</p>
+<p style="margin:0 0 16px;font:800 24px/1.15 ${DISPLAY};letter-spacing:-0.03em;color:${p.ink}">${escapeHtml(c.t2Headline)}</p>
 ${paras(c.t2Opening, body)}
-<p style="margin:0 0 16px;font:13px/1.5 ${MONO};color:${p.nightInk};opacity:.8">${escapeHtml(status)}</p>
-${r.roomLive ? `<a href="${escapeHtml(r.roomUrl)}" style="display:inline-block;border:1px solid ${p.nightInk}55;color:${p.nightInk};text-decoration:none;border-radius:999px;padding:11px 18px;font:600 13px/1 ${FONT}">Open the room</a>` : ''}
-${paras(c.t2Closing, `margin:18px 0 0;font:15px/1.6 ${FONT};color:${p.nightInk}`)}
-<p style="margin:16px 0 0;font:15px/1.6 ${FONT};color:${p.nightInk}">${escapeHtml(firstName(b.senderName))}</p>
+<p style="margin:0 0 18px;display:inline-block;background:${p.paper};border-radius:999px;padding:8px 14px;font:600 13px/1.4 ${FONT};color:${p.ink}">${escapeHtml(status)}</p><br>
+${r.roomLive ? button(r.roomUrl, 'Open the room', p.accent, CARD) : ''}
+${paras(c.t2Closing, `margin:20px 0 0;font:16px/1.62 ${FONT};color:${p.ink}`)}
+${signature(b, p.ink)}
 </td></tr>
-${footer(r, p.nightInk, `${p.nightInk}99`)}`;
+${footer(r)}`;
   const text = [
     c.t2Headline,
     '',
@@ -166,16 +191,16 @@ ${footer(r, p.nightInk, `${p.nightInk}99`)}`;
   ]
     .filter((l, i, a) => !(l === '' && a[i - 1] === ''))
     .join('\n');
-  return { subject: r.subject, html: shell(r, p.night, p.night, inner), text };
+  return { subject: r.subject, html: shell(r, inner), text };
 }
 
 function renderT3(r: RenderInput): Rendered {
   const b = r.brand;
   const p = b.palette;
-  const body = `margin:0 0 14px;font:16px/1.6 ${FONT};color:${p.ink}`;
-  const inner = `<tr><td style="padding:26px 32px 4px">${paras(r.copy.t3Body, body)}<p style="${body}">${escapeHtml(firstName(b.senderName))}</p></td></tr>${footer(r, p.ink, `${p.ink}99`)}`;
+  const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
+  const inner = `<tr><td style="padding:24px 32px 0">${wordmark(b, 18)}</td></tr><tr><td style="padding:20px 32px 4px">${paras(r.copy.t3Body, body)}${signature(b, p.ink)}</td></tr>${footer(r)}`;
   const text = [r.copy.t3Body, '', firstName(b.senderName), '', '--', b.address, `Unsubscribe: ${r.unsubscribeUrl}`].join('\n');
-  return { subject: r.subject, html: shell(r, p.paper, p.paper, inner), text };
+  return { subject: r.subject, html: shell(r, inner), text };
 }
 
 export function renderEmail(r: RenderInput): Rendered {

@@ -4,12 +4,15 @@ A one-operator outbound studio. It researches a company, builds them a private, 
 
 Built for Pimento Works out of the box: every offer is a door into the Free Checkup Studio. More brands and offers can be added in Settings.
 
-| Offer | Angle | Room |
+| Offer | Angle (from pimentoworks.com) | Room |
 | --- | --- | --- |
-| Free Checkup Studio (default) | 6-pillar local growth checkup | AI answers, site basics, LocalBusiness patch, fix list |
-| AI Answer Check | Pillar 5: AI search visibility | 4-assistant readout, crawler access, schema patch |
-| Website Lead Leak Check | Pillar 2: conversion UX, speed, tracking | Mobile response, tap-to-call, crawl and schema basics |
-| One Partner, Not Five Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
+| Free Checkup (default) | Six places customers judge you | AI search answers, website basics, LocalBusiness patch, fix list |
+| Named When People Ask AI | AI search (GEO) | 4-assistant readout, crawler access, schema patch |
+| A Site That Answers First | Speed, tap-to-call, conversion | Mobile response, tap-to-call, crawl and schema basics |
+| One Bill Instead of Four Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
+| No Lead Left Sitting | Safe workflows, zero spam bots | Where leads can slip, website basics, AI answers |
+
+Rooms and emails use the site's look: warm paper, the pepper mark and lowercase wordmark, Cabinet Grotesk headlines with a Gambetta italic accent, pimento red pill buttons, and the "Book 30 minutes with Christian" link. Room fonts are served same-origin from `<room base>/_f/` (an allowlist in `ROOM_FONTS`), so rooms still load nothing from other sites.
 
 Every room says plainly what it could and could not observe, and points to the full Free Checkup Studio (reviewed live with the founder, no obligation) as the next step. No offer mentions Layer C bots, and none promises rankings.
 

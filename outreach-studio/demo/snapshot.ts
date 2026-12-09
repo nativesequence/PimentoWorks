@@ -182,7 +182,7 @@ const COS: Co[] = [
     category: 'garage door repair',
     city: 'Smyrna, GA',
     brand: 'pimento-works',
-    offer: 'lead-leaks',
+    offer: 'safe-workflows',
     desc: 'Meridian repairs and installs residential garage doors and openers in Smyrna and Vinings.',
     services: ['Spring replacement', 'Opener repair', 'New garage doors'],
     audience: 'Homeowners in Smyrna, Vinings and Mableton',

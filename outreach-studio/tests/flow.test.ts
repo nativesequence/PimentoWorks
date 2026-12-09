@@ -57,6 +57,11 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(preview.headers.get('x-robots-tag'), 'noindex, nofollow, noarchive');
   assert.ok(!preview.headers.get('set-cookie'));
   assert.match(preview.headers.get('content-security-policy')!, /default-src 'none'/);
+  assert.match(preview.headers.get('content-security-policy')!, /font-src 'self'/);
+  assert.match(html, /url\('_f\/satoshi-400\.woff2'\)/);
+  assert.match(html, /Get my free checkup/);
+  assert.match(html, /Book 30 minutes with/);
+  assert.doesNotMatch(html, /fonts\.googleapis|https:\/\/[^"']*\.woff2/);
   await h.room(`/${s.slug}`, { ua: 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' });
   await h.room(`/${s.slug}`);
   await h.room(`/${s.slug}/event`, { method: 'POST', body: JSON.stringify({ type: 'engaged', sid: 'abc', scroll: 62 }) });
@@ -66,7 +71,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(dl.headers.get('content-type'), 'application/ld+json; charset=utf-8');
   JSON.parse(await dl.text());
   const md = await (await h.room(`/${s.slug}/brief.md`)).text();
-  assert.match(md, /# Private AI Answer Check: Acme Robotics/);
+  assert.match(md, /# Your AI search check: Acme Robotics/);
   assert.match(md, /Not probed: no ChatGPT API key configured/);
   let detail = await body<{ specimen: { views: number; humanReads: number; copies: number; downloadsJson: number; downloadsMd: number } }>(await h.req(`/api/specimens/${s.id}`));
   assert.deepEqual([detail.specimen.views, detail.specimen.humanReads, detail.specimen.copies, detail.specimen.downloadsJson, detail.specimen.downloadsMd], [1, 1, 1, 1, 1]);
