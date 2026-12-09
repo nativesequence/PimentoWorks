@@ -17,7 +17,7 @@ export function defaultBrands(env: AppEnv): Brand[] {
       senderName: env.SENDER_NAME || 'Christian Gregory',
       senderEmail: '',
       signature: 'Founder, Pimento Works\n(770) 750-5607 | pimentoworks.com',
-      address: 'Pimento Works, Atlanta, Georgia',
+      address: '8735 Dunwoody Place, Ste R Atlanta, GA 30350 USA',
       website: 'https://pimentoworks.com',
       bookingUrl: 'https://calendar.app.google/8i3FsRTyvRMFNKi76',
       palette: {
