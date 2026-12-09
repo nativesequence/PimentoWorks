@@ -13,6 +13,7 @@ import { DEFAULT_OFFERS } from '../src/core/config.ts';
 import { SITE_HTML, ROBOTS } from './helpers.ts';
 import { matchPlace } from '../src/core/places.ts';
 import { socialPlatforms } from '../src/core/checkup.ts';
+import { costOf, worstCaseUsd } from '../src/core/ledger.ts';
 
 const TZ = 'America/New_York';
 
@@ -201,4 +202,17 @@ test('first email shows the checkup snapshot in both parts, with status in words
   const plain = renderEmail({ step: 1, copy: { ...copy, snapshot: undefined }, subject: 'S', brand, specimenId: 'PW-001', company: 'Acme & Co', roomUrl: 'https://for.example/x', roomLive: true, expiresAt: Date.UTC(2026, 11, 11), unsubscribeUrl: 'https://for.example/u/x', senderEmail: 'me@x.example', timezone: TZ });
   assert.doesNotMatch(plain.html, /Checkup snapshot/);
   assert.match(plain.html, /Open the room/);
+});
+
+test('Anthropic model pricing and worst-case caps match Haiku, Sonnet, Opus and Fable tiers', () => {
+  assert.ok(Math.abs(costOf('anthropic', 10_000, 2_000, 1, 'claude-haiku-5-5') - 0.012) < 1e-9);
+  assert.ok(Math.abs(costOf('anthropic', 120_000, 2_000, 0, 'claude-haiku-5-5') - 0.065) < 1e-9);
+  assert.equal(costOf('anthropic', 1_000_000, 1_000_000, 0, 'claude-haiku-4-5-20251001'), 6);
+  assert.equal(costOf('anthropic', 1_000_000, 1_000_000, 0, 'claude-sonnet-5-5'), 12);
+  assert.equal(costOf('anthropic', 1_000_000, 1_000_000, 0, 'claude-opus-5-5'), 24);
+  assert.equal(costOf('anthropic', 1_000_000, 1_000_000, 0, 'claude-fable-5-2'), 48);
+  assert.equal(worstCaseUsd('claude_probe', 'claude-haiku-5-5'), 0.04);
+  assert.equal(worstCaseUsd('synthesis', 'claude-haiku-5-5'), 0.01);
+  assert.equal(worstCaseUsd('claude_probe', 'claude-opus-5-5'), 0.19);
+  assert.equal(worstCaseUsd('synthesis', 'claude-opus-5-5'), 0.26);
 });

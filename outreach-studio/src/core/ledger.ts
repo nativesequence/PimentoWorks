@@ -81,15 +81,53 @@ export function budgetBlock(db: Db, env: AppEnv, now: number, worstCase: number,
   return null;
 }
 
+export interface ModelRate {
+  inPerM: number;
+  outPerM: number;
+  perSearch: number;
+}
+
 // Published list prices used to cost a call from its reported usage. Provider-reported cost wins when present.
-export const PRICES: Record<string, { inPerM: number; outPerM: number; perSearch: number }> = {
+export const PRICES: Record<string, ModelRate> = {
   anthropic: { inPerM: 4, outPerM: 20, perSearch: 0.01 },
   openai: { inPerM: 1.25, outPerM: 10, perSearch: 0.01 },
   perplexity: { inPerM: 3, outPerM: 15, perSearch: 0.006 },
   gemini: { inPerM: 0.3, outPerM: 2.5, perSearch: 0.035 },
 };
 
-export function costOf(provider: string, inTok: number, outTok: number, searches: number): number {
-  const p = PRICES[provider] ?? { inPerM: 5, outPerM: 25, perSearch: 0.01 };
+export function priceFor(provider: string, model?: string, inTok = 0): ModelRate {
+  if (provider === 'anthropic' && model) {
+    const m = model.toLowerCase();
+    if (m.includes('haiku-5-5') || m.includes('haiku-5.5')) {
+      return inTok > 100_000 ? { inPerM: 0.5, outPerM: 2.5, perSearch: 0.01 } : { inPerM: 0.1, outPerM: 0.5, perSearch: 0.01 };
+    }
+    if (m.includes('haiku')) return { inPerM: 1, outPerM: 5, perSearch: 0.01 };
+    if (m.includes('sonnet-5')) return { inPerM: 2, outPerM: 10, perSearch: 0.01 };
+    if (m.includes('sonnet')) return { inPerM: 3, outPerM: 15, perSearch: 0.01 };
+    if (m.includes('opus-5-5') || m.includes('opus-5.5')) return { inPerM: 4, outPerM: 20, perSearch: 0.01 };
+    if (m.includes('opus')) return { inPerM: 5, outPerM: 25, perSearch: 0.01 };
+    if (m.includes('fable-5-2') || m.includes('fable-5.2')) return { inPerM: 8, outPerM: 40, perSearch: 0.01 };
+    if (m.includes('fable')) return { inPerM: 10, outPerM: 50, perSearch: 0.01 };
+  }
+  return PRICES[provider] ?? { inPerM: 5, outPerM: 25, perSearch: 0.01 };
+}
+
+export function worstCaseUsd(kind: keyof typeof WORST_CASE_USD, model?: string): number {
+  if (!model) return WORST_CASE_USD[kind];
+  const r = priceFor('anthropic', model);
+  if (kind === 'claude_probe') {
+    return Math.max(0.04, Math.ceil((3 * r.perSearch + (20_000 / 1e6) * r.inPerM + (4_000 / 1e6) * r.outPerM) * 100 - 1e-9) / 100);
+  }
+  if (kind === 'synthesis') {
+    return Math.max(0.01, Math.ceil(((25_000 / 1e6) * r.inPerM + (8_000 / 1e6) * r.outPerM) * 100 - 1e-9) / 100);
+  }
+  if (kind === 'reply_intent' || kind === 'rewrite') {
+    return Math.max(0.01, Math.ceil(((5_000 / 1e6) * r.inPerM + (2_000 / 1e6) * r.outPerM) * 100 - 1e-9) / 100);
+  }
+  return WORST_CASE_USD[kind];
+}
+
+export function costOf(provider: string, inTok: number, outTok: number, searches: number, model?: string): number {
+  const p = priceFor(provider, model, inTok);
   return (inTok / 1e6) * p.inPerM + (outTok / 1e6) * p.outPerM + searches * p.perSearch;
 }

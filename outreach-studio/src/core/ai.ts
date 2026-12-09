@@ -6,7 +6,7 @@ import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import type { Db } from './db.ts';
 import type { AppEnv, EngineId, EngineReading, Offer, Brand, PlacesReading, Prospect, SiteScan, Settings, Fix, ReplyIntent } from './types.ts';
-import { budgetBlock, costOf, record, WORST_CASE_USD } from './ledger.ts';
+import { budgetBlock, costOf, record, WORST_CASE_USD, worstCaseUsd } from './ledger.ts';
 import { clip, domainOf, fixDashes, deepFixDashes } from './util.ts';
 import type { FetchLike } from './scan.ts';
 
@@ -71,7 +71,8 @@ async function askClaude(ctx: AiCtx, q: string): Promise<RawAnswer> {
   const cites: Array<{ url: string; title?: string }> = [];
   let inTok = 0;
   let outTok = 0;
-  let searches = 0;
+  let costUsd = 0;
+  let actualModel = model;
   for (let turn = 0; turn < 3; turn++) {
     const msg = await client.beta.messages.create({
       model,
@@ -82,9 +83,14 @@ async function askClaude(ctx: AiCtx, q: string): Promise<RawAnswer> {
       tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 3 }],
       messages,
     });
-    inTok += msg.usage.input_tokens;
-    outTok += msg.usage.output_tokens;
-    searches += msg.usage.server_tool_use?.web_search_requests ?? 0;
+    const turnModel = msg.model || model;
+    actualModel = turnModel;
+    const turnIn = msg.usage.input_tokens;
+    const turnOut = msg.usage.output_tokens;
+    const turnSearches = msg.usage.server_tool_use?.web_search_requests ?? 0;
+    inTok += turnIn;
+    outTok += turnOut;
+    costUsd += costOf('anthropic', turnIn, turnOut, turnSearches, turnModel);
     if (msg.stop_reason === 'refusal') throw new Error('Claude declined to answer this probe');
     for (const block of msg.content) {
       if (block.type === 'text') {
@@ -95,7 +101,7 @@ async function askClaude(ctx: AiCtx, q: string): Promise<RawAnswer> {
     if (msg.stop_reason !== 'pause_turn') break;
     messages.push({ role: 'assistant', content: msg.content as Anthropic.Beta.BetaContentBlockParam[] });
   }
-  return { text, citations: dedupeCitations(cites), model, inputTokens: inTok, outputTokens: outTok, costUsd: costOf('anthropic', inTok, outTok, searches) };
+  return { text, citations: dedupeCitations(cites), model: actualModel, inputTokens: inTok, outputTokens: outTok, costUsd };
 }
 
 async function askOpenAI(ctx: AiCtx, q: string): Promise<RawAnswer> {
@@ -218,7 +224,7 @@ export async function probeEngine(ctx: AiCtx, engine: EngineId, p: Prospect, run
   const base: EngineReading = { engine, label: ENGINE_LABELS[engine], status: 'unavailable', citations: [] };
   if (!ctx.settings.enginesEnabled[engine]) return { ...base, status: 'skipped', reason: 'turned off in Settings' };
   if (!keyFor(engine, ctx.env)) return { ...base, reason: `no ${ENGINE_LABELS[engine]} API key configured` };
-  const worst = WORST_CASE_USD[`${engine}_probe` as keyof typeof WORST_CASE_USD];
+  const worst = engine === 'claude' ? worstCaseUsd('claude_probe', ctx.settings.models.anthropic) : WORST_CASE_USD[`${engine}_probe` as keyof typeof WORST_CASE_USD];
   const q = brandedQuery(p);
   const cq = categoryQuery(p);
   const provider = providerOf(engine);
@@ -310,7 +316,7 @@ export async function synthesize(
 ): Promise<{ ok: true; data: Synthesis; costUsd: number } | { ok: false; reason: string }> {
   const client = claudeClient(ctx);
   if (!client) return { ok: false, reason: 'no Anthropic API key configured' };
-  const blocked = budgetBlock(ctx.db, ctx.env, ctx.now(), WORST_CASE_USD.synthesis, runSpent.usd);
+  const blocked = budgetBlock(ctx.db, ctx.env, ctx.now(), worstCaseUsd('synthesis', ctx.settings.models.anthropic), runSpent.usd);
   if (blocked) {
     record(ctx.db, ctx.now(), { provider: 'anthropic', model: '-', purpose: 'synthesis', ref: input.prospect.id, status: 'capped', costUsd: 0, note: blocked });
     return { ok: false, reason: blocked };
@@ -351,13 +357,14 @@ export async function synthesize(
         },
       ],
     });
-    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0);
+    const usedModel = res.model || model;
+    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0, usedModel);
     runSpent.usd += cost;
     if (res.stop_reason === 'refusal' || !res.parsed_output) {
-      record(ctx.db, ctx.now(), { provider: 'anthropic', model, purpose: 'synthesis', ref: input.prospect.id, status: 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
+      record(ctx.db, ctx.now(), { provider: 'anthropic', model: usedModel, purpose: 'synthesis', ref: input.prospect.id, status: 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
       return { ok: false, reason: res.stop_reason === 'refusal' ? 'Claude declined this synthesis' : 'synthesis returned no structured output' };
     }
-    record(ctx.db, ctx.now(), { provider: 'anthropic', model, purpose: 'synthesis', ref: input.prospect.id, status: 'ok', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
+    record(ctx.db, ctx.now(), { provider: 'anthropic', model: usedModel, purpose: 'synthesis', ref: input.prospect.id, status: 'ok', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
     const data = deepFixDashes(res.parsed_output);
     data.fit.score = Math.max(0, Math.min(100, Math.round(data.fit.score)));
     return { ok: true, data, costUsd: cost };
@@ -382,7 +389,7 @@ export async function triageReply(
 ): Promise<{ intent: ReplyIntent; summary: string; suggestedReply: string } | null> {
   const client = claudeClient(ctx);
   if (!client) return null;
-  if (budgetBlock(ctx.db, ctx.env, ctx.now(), WORST_CASE_USD.reply_intent)) return null;
+  if (budgetBlock(ctx.db, ctx.env, ctx.now(), worstCaseUsd('reply_intent', ctx.settings.models.anthropic))) return null;
   const model = ctx.settings.models.anthropic;
   try {
     const res = await client.beta.messages.parse({
@@ -399,8 +406,9 @@ export async function triageReply(
         },
       ],
     });
-    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0);
-    record(ctx.db, ctx.now(), { provider: 'anthropic', model, purpose: 'reply_triage', ref: input.specimenId, status: res.parsed_output ? 'ok' : 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
+    const usedModel = res.model || model;
+    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0, usedModel);
+    record(ctx.db, ctx.now(), { provider: 'anthropic', model: usedModel, purpose: 'reply_triage', ref: input.specimenId, status: res.parsed_output ? 'ok' : 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
     if (!res.parsed_output) return null;
     return { intent: res.parsed_output.intent, summary: fixDashes(res.parsed_output.summary), suggestedReply: fixDashes(res.parsed_output.suggestedReply) };
   } catch (err) {
@@ -417,7 +425,7 @@ export async function rewriteCopy(
 ): Promise<{ ok: true; text: string } | { ok: false; reason: string }> {
   const client = claudeClient(ctx);
   if (!client) return { ok: false, reason: 'no Anthropic API key configured' };
-  const blocked = budgetBlock(ctx.db, ctx.env, ctx.now(), WORST_CASE_USD.rewrite);
+  const blocked = budgetBlock(ctx.db, ctx.env, ctx.now(), worstCaseUsd('rewrite', ctx.settings.models.anthropic));
   if (blocked) return { ok: false, reason: blocked };
   const model = ctx.settings.models.anthropic;
   try {
@@ -430,8 +438,9 @@ export async function rewriteCopy(
       output_config: { effort: 'low', format: betaZodOutputFormat(z.object({ text: z.string() })) },
       messages: [{ role: 'user', content: `Field: ${input.field}\nInstruction: ${input.instruction}\n<original>\n${input.text}\n</original>` }],
     });
-    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0);
-    record(ctx.db, ctx.now(), { provider: 'anthropic', model, purpose: 'rewrite', ref: input.ref, status: res.parsed_output ? 'ok' : 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
+    const usedModel = res.model || model;
+    const cost = costOf('anthropic', res.usage.input_tokens, res.usage.output_tokens, 0, usedModel);
+    record(ctx.db, ctx.now(), { provider: 'anthropic', model: usedModel, purpose: 'rewrite', ref: input.ref, status: res.parsed_output ? 'ok' : 'refused', inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens, costUsd: cost });
     if (!res.parsed_output) return { ok: false, reason: 'no rewrite returned' };
     return { ok: true, text: fixDashes(res.parsed_output.text) };
   } catch (err) {
