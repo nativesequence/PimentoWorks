@@ -2,6 +2,7 @@
 node_modules/
 dist/
 *.tsbuildinfo
+.wrangler/
 
 # Private prospect artifacts & local collector runs (NEVER commit prospect PII)
 .local-runs/

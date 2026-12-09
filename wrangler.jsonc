@@ -1,0 +1,20 @@
+// Cloudflare Worker with Static Assets for https://pimentoworks.com.
+// Reuses tools/edge/site-edge.mjs for www -> apex 301s, Markdown negotiation,
+// and private-path noindex headers, alongside _headers and 404.html.
+{
+  "name": "pimento-works-site",
+  "main": "tools/edge/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  "routes": [
+    { "pattern": "pimentoworks.com", "custom_domain": true },
+    { "pattern": "www.pimentoworks.com", "custom_domain": true }
+  ]
+}
