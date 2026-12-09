@@ -13,7 +13,7 @@ Before editing code or copy, read and obey all six canonical documents at the re
 4. `DECISIONS.md` (locked brand tokens, pricing, Option 2 scope & Layer C exclusions, architecture decisions)
 5. `STATE.md` (current repo inventory, completed milestones, active blockers, next tasks)
 6. `POLICIES.md` (evidence taxonomy, Two-Layer Truth UI, tenant isolation, agent authority levels, client ownership)
-7. `AUTOMATIONS_BRIEF.md` (canonical 22-workflow Layer A + Layer B automation catalog and Layer C firewall)
+7. `AUTOMATIONS_BRIEF.md` (canonical Layer A + Layer B automation catalog, the one doc that states the workflow count, and Layer C firewall)
 
 Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 
