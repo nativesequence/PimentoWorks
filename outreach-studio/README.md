@@ -93,7 +93,7 @@ Open http://localhost:8787. `DEV_AUTH=1` skips sign-in on localhost only. Rooms 
 npm run check
 ```
 
-That runs both typechecks, the 22 tests and the dash check.
+That runs both typechecks, the 30 tests and the dash check.
 
 ## Deploy
 
