@@ -136,6 +136,7 @@ const REWRITE_CHIPS = ['Shorter', 'Warmer', 'More specific to them', 'Plainer wo
 
 async function rewrite(field: string, text: string, instruction: string, apply: (v: string) => void): Promise<void> {
   const c = S.composer!;
+  const nameAtStart = c.firstName;
   const r = await act(
     `rewrite:${field}`,
     () => api<{ text: string }>('/api/rewrite', { body: { field, text, instruction, brand: c.draft?.prospect.brand, ref: c.prospectId } }),
@@ -143,6 +144,10 @@ async function rewrite(field: string, text: string, instruction: string, apply: 
     false,
   );
   if (r?.text && S.composer === c) {
+    if (c.firstName !== nameAtStart) {
+      toast("The first name changed. Run Rewrite again to use the updated name.", "info");
+      return;
+    }
     apply(r.text);
     c.rewriting = null;
     update();
@@ -368,7 +373,8 @@ function roomEditor(c: ComposerState) {
 
 function emailEditor(c: ComposerState) {
   const cp = c.copy!;
-  const variants = cp.t1SubjectVariants.length ? cp.t1SubjectVariants : [cp.t1Subject];
+  const currentVariants = () => c.copy!.t1SubjectVariants.length ? c.copy!.t1SubjectVariants : [c.copy!.t1Subject];
+  const variants = currentVariants();
   return html`
     <div class="row gap wrap">
       <div class="field grow"><label for="f-to">To</label><input id="f-to" type="email" autocomplete="off" .value=${live(c.email)} @input=${(e: Event) => ((c.email = (e.target as HTMLInputElement).value), update())} /></div>
@@ -385,15 +391,15 @@ function emailEditor(c: ComposerState) {
           (v, i) => html`<div class="variant">
             <input type="radio" name="sv" aria-label="Use variant ${i + 1}" .checked=${live(c.subjectVariant === i)} @change=${() => ((c.subjectVariant = i), schedulePreview(), update())} />
             <input type="text" aria-label="Subject variant ${i + 1}" .value=${live(v)} @input=${(e: Event) => {
-              const nv = [...variants];
+              const nv = [...currentVariants()];
               nv[i] = (e.target as HTMLInputElement).value;
-              c.copy = { ...cp, t1SubjectVariants: nv, ...(i === 0 ? { t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` } : {}) };
+              c.copy = { ...c.copy!, t1SubjectVariants: nv, ...(i === 0 ? { t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` } : {}) };
               schedulePreview();
               update();
             }} />
             ${variants.length > 1 ? html`<button class="btn ghost sm" aria-label="Remove variant ${i + 1}" @click=${() => {
-              const nv = variants.filter((_, j) => j !== i);
-              c.copy = { ...cp, t1SubjectVariants: nv, t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` };
+              const nv = currentVariants().filter((_, j) => j !== i);
+              c.copy = { ...c.copy!, t1SubjectVariants: nv, t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` };
               c.subjectVariant = -1;
               schedulePreview();
               update();
