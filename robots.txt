@@ -15,6 +15,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -25,6 +26,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -35,6 +37,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -45,6 +48,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -56,6 +60,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -66,6 +71,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -76,6 +82,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -86,6 +93,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -96,6 +104,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -106,6 +115,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -117,6 +127,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -127,6 +138,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -137,6 +149,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -147,6 +160,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 
@@ -158,6 +172,7 @@ Disallow: /growth-room/
 Disallow: /growth-room-preview/
 Disallow: /studio-preview/
 Disallow: /apps/
+Disallow: /outreach-studio/
 Disallow: /api/
 Allow: /
 

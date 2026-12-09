@@ -174,7 +174,8 @@ export const PRIVATE_PATHS = [
   '/growth-room-preview/',
   '/ops/',
   '/pipeline/',
-  '/apps/'
+  '/apps/',
+  '/outreach-studio/' // source of the Outreach Studio Worker (served at studio.pimentoworks.com), never a page here
 ];
 
 // Crawled paths that must still never be indexed. /studio/ stays crawlable so
@@ -186,6 +187,7 @@ export const ROBOTS_DISALLOW = [
   '/growth-room-preview/',
   '/studio-preview/',
   '/apps/',
+  '/outreach-studio/',
   '/api/'
 ];
 

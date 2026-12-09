@@ -153,7 +153,7 @@ for (const p of PRIVATE_PATHS) {
   }
   check(new RegExp(`^${dir}/\\*\\n  X-Robots-Tag: noindex, nofollow`, 'm').test(headers), `_headers marks ${p} noindex`);
 }
-for (const pageFile of ['apps/web/index.html', 'apps/ops/index.html', 'growth-room-preview/index.html', 'studio-preview/index.html']) {
+for (const pageFile of ['outreach-studio/public/index.html', 'apps/web/index.html', 'apps/ops/index.html', 'growth-room-preview/index.html', 'studio-preview/index.html']) {
   if (exists(pageFile)) check(/noindex, nofollow/.test(read(pageFile)), `${pageFile} is noindex, nofollow`);
 }
 const csp = (headers.match(/Content-Security-Policy(?:-Report-Only)?: (.+)/) || [])[1] || '';

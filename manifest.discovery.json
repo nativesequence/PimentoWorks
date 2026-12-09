@@ -57,7 +57,8 @@
       "/growth-room-preview/",
       "/ops/",
       "/pipeline/",
-      "/apps/"
+      "/apps/",
+      "/outreach-studio/"
     ],
     "policy": "Never indexed: noindex, nofollow on every page, X-Robots-Tag at the edge, excluded from the sitemap. Private Studio links are signed, expiring and served with Cache-Control: private, no-store."
   },
