@@ -274,7 +274,7 @@ ${scan?.jsonLdErrors ? `<p>${scan.jsonLdErrors} block(s) failed to parse.</p>` :
 ${css(b, v.nonce)}
 </head><body>
 <header class="top"><div class="wrap">
-${brandMark(b)}<span class="pill mono hide-sm">Specimen ${e(s.id)}</span>
+${brandMark(b)}<span class="pill mono hide-sm">Spread ${e(s.id)}</span>
 <span class="spacer"></span>
 ${v.preview ? '<span class="pill preview">Owner preview, not tracked</span>' : ''}
 <span class="pill mono" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="countdown" data-expires="${s.expiresAt}">Live until ${e(fmt(s.expiresAt, tz))}</span></span>
@@ -326,7 +326,7 @@ export function renderGone(input: { brand: Brand; nonce: string; id: string; com
     input.brand,
     input.nonce,
     'Room archived',
-    `<div class="eyebrow">Specimen ${e(input.id)}</div>
+    `<div class="eyebrow">Spread ${e(input.id)}</div>
 <h1>This room was archived.</h1>
 <p class="lede">The ${e(input.company)} room closed on ${e(fmt(input.archivedAt, input.tz))}. Rooms are temporary by design, so nothing lingers on the open web.</p>
 <div class="btns"><a class="btn primary" href="mailto:${e(input.senderEmail)}?subject=${encodeURIComponent(`Regenerate ${input.id}`)}&amp;body=${encodeURIComponent('Please send a fresh room.')}">Ask for a fresh room</a></div>

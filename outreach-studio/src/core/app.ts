@@ -549,7 +549,7 @@ export class OutreachApp {
 
   extend(id: string, hours: number, actor: string): Specimen {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     const now = this.now();
     const h = Math.max(1, Math.min(24 * 14, Number(hours) || this.settings().roomTtlHours));
     if (s.state === 'live') {
@@ -567,7 +567,7 @@ export class OutreachApp {
 
   archive(id: string, actor: string, reason = 'archived by operator'): void {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     if (s.state === 'archived') return;
     patchSpecimen(this.db, s.id, { state: 'archived', archivedAt: this.now() }, this.now());
     this.event(s.id, 'archived', `Room archived: ${reason}`, { actor }, s.company);
@@ -634,7 +634,7 @@ export class OutreachApp {
   }
 
   preflight(s: Specimen, step: 1 | 2 | 3): void {
-    if (!s.email) throw new HttpError(422, 'This specimen has no recipient email');
+    if (!s.email) throw new HttpError(422, 'This room has no recipient email');
     if (s.unsubscribedAt || s.outcome === 'dnc') throw new HttpError(409, 'This contact opted out', { code: 'dnc' });
     const sup = this.isSuppressed(s.email, s.domain);
     if (sup.email || sup.domain) throw new HttpError(409, `Blocked: ${s.email} is on the Do Not Contact list (${sup.reason ?? 'suppressed'})`, { code: 'dnc' });
@@ -648,7 +648,7 @@ export class OutreachApp {
 
   async sendTouch(id: string, step: 1 | 2 | 3, opts: { mode: 'now' | 'schedule' | 'draft'; at?: number | null; actor: string; force?: boolean }): Promise<Touch> {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     this.preflight(s, step);
     const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
     if (!gmail.state()) throw new HttpError(412, 'Connect Gmail in Settings first (or send manually and use Mark sent)');
@@ -753,7 +753,7 @@ export class OutreachApp {
 
   markSent(id: string, step: 1 | 2 | 3, actor: string, at?: number): void {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     const now = at ?? this.now();
     const key = `touch${step}SentAt` as 'touch1SentAt';
     this.cancelScheduled(s.id, 'marked sent manually');
@@ -779,7 +779,7 @@ export class OutreachApp {
    */
   startCheckup(id: string, actor: string): { prospectId: string; offer: string; queued: number } {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     if (!s.prospectId || !getProspect(this.db, s.prospectId)) throw new HttpError(409, 'This room has no prospect record to research');
     const settings = this.settings();
     const target = settings.offers.find((o) => o.brand === s.brand && !o.evergreen && o.id === 'checkup') ?? settings.offers.find((o) => o.brand === s.brand && !o.evergreen);
@@ -793,7 +793,7 @@ export class OutreachApp {
 
   async fulfill(id: string, kind: 'brief' | 'reply', actor: string, body?: string): Promise<{ draftId: string }> {
     const s = getSpecimen(this.db, id);
-    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s) throw new HttpError(404, 'room not found');
     if (!s.email) throw new HttpError(422, 'No recipient email');
     const sup = this.isSuppressed(s.email, s.domain);
     if (sup.email || sup.domain || s.unsubscribedAt) throw new HttpError(409, 'This contact is on the Do Not Contact list', { code: 'dnc' });
@@ -1198,7 +1198,7 @@ export class OutreachApp {
       const touch = toTouch(t);
       const s = getSpecimen(this.db, touch.specimenId);
       try {
-        if (!s) throw new HttpError(404, 'specimen gone');
+        if (!s) throw new HttpError(404, 'room gone');
         const sup = this.isSuppressed(s.email, s.domain);
         if (sup.email || sup.domain || s.unsubscribedAt) throw new HttpError(409, 'contact is suppressed');
         if (touch.step > 1 && s.repliedAt) throw new HttpError(409, 'prospect replied');
@@ -1249,7 +1249,7 @@ export class OutreachApp {
 
   exportCsv(): string {
     const cols = [
-      'specimen_id', 'company', 'first_name', 'email', 'domain', 'brand', 'offer', 'state', 'outcome', 'published_at', 'expires_at', 'archived_at',
+      'spread_id', 'company', 'first_name', 'email', 'domain', 'brand', 'offer', 'state', 'outcome', 'published_at', 'expires_at', 'archived_at',
       'touch1_sent_at', 'touch2_sent_at', 'touch3_sent_at', 'subject', 'subject_variant', 'views', 'confirmed_reads', 'suspect_hits', 'downloads_md',
       'downloads_json', 'jsonld_copies', 'max_scroll_pct', 'dwell_seconds', 'late_hits', 'replied_at', 'reply_command', 'reply_intent', 'bounced_at',
       'unsubscribed_at', 'notes', 'room_url',
@@ -1512,7 +1512,7 @@ export class OutreachApp {
     if (seg[1] === 'specimens' && seg[2]) {
       const id = seg[2];
       const s = getSpecimen(this.db, id);
-      if (!s) throw new HttpError(404, 'specimen not found');
+      if (!s) throw new HttpError(404, 'room not found');
       const action = seg[3];
       if (!action && m === 'GET') {
         const touches = this.db.all('SELECT * FROM touches WHERE specimen_id = ? ORDER BY created_at', s.id).map(toTouch);

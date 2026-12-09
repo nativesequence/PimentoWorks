@@ -258,7 +258,7 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
   const lines: string[] = [
     `# ${offer.roomTitle}: ${s.company}`,
     '',
-    `Specimen ${s.id} | Prepared by ${brand.name} | ${date}`,
+    `Spread ${s.id} | Prepared by ${brand.name} | ${date}`,
     s.url ? `Site: ${s.url}` : '',
     '',
     '## Observed signal',
@@ -439,7 +439,7 @@ function evergreenMarkdown(s: { id: string; company: string; content: SpecimenCo
   return [
     `# ${offer.roomTitle}: ${s.company}`,
     '',
-    `Specimen ${s.id} | Prepared by ${brand.name} | ${date}`,
+    `Spread ${s.id} | Prepared by ${brand.name} | ${date}`,
     '',
     c.headline,
     '',

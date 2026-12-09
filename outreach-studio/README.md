@@ -1,6 +1,6 @@
 # Outreach Studio
 
-A one-operator outbound studio. It researches a company, builds them a private, time-limited **Specimen Room** (a dark, evidence-first readout of how AI answer engines and their own site describe them, with a ready-to-paste JSON-LD patch), writes the emails around it, sends them from your Gmail only when you click, and tells you who actually read the room.
+A one-operator outbound studio. It researches a company, builds them a private, time-limited **Spread**: a web page (the room) with an evidence-first checkup of how they show up on Google Maps, their site, reviews, listings, AI answers and social, plus the quick wins. It writes the emails around it, sends them from your Gmail only when you click, and tells you who actually read the room.
 
 Built for Pimento Works out of the box: every offer is a door into the Free Checkup Studio. More brands and offers can be added in Settings.
 

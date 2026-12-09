@@ -149,7 +149,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
 
   // CSV export
   const csv = await (await h.req('/api/export.csv')).text();
-  assert.match(csv.split('\r\n')[0], /^specimen_id,company/);
+  assert.match(csv.split('\r\n')[0], /^spread_id,company/);
   assert.match(csv, /PW-001,Acme Robotics/);
 });
 

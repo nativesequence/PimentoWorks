@@ -29,7 +29,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'list_specimens',
-    description: 'List Specimen rooms from the last 30 days with engagement counts.',
+    description: 'List spreads (private rooms) from the last 30 days with engagement counts.',
     inputSchema: obj({ state: { type: 'string', enum: ['live', 'archived', 'all'] } }),
     annotations: { readOnlyHint: true },
     run: async (app, a) => {
@@ -39,12 +39,12 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'get_specimen',
-    description: 'Full detail for one Specimen (by id like PW-042 or slug): readout, copy, timeline.',
+    description: 'Full detail for one spread (by id like PW-042 or slug): readout, copy, timeline.',
     inputSchema: obj({ id: { type: 'string' } }, ['id']),
     annotations: { readOnlyHint: true },
     run: async (app, a) => {
       const s = getSpecimen(app.db, String(a.id));
-      if (!s) throw new Error('specimen not found');
+      if (!s) throw new Error('spread not found');
       return { specimen: s, events: listEvents(app.db, s.id, 40) };
     },
   },
@@ -87,7 +87,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'publish_room',
-    description: 'Publish the 72-hour Specimen room for a researched prospect (public, unguessable, noindex). Does not send any email.',
+    description: 'Publish the 72-hour spread for a researched prospect (public, unguessable, noindex). Does not send any email.',
     inputSchema: obj({ prospectId: { type: 'string' }, ttlHours: { type: 'number' } }, ['prospectId']),
     annotations: { openWorldHint: true },
     run: async (app, a, actor) => {
@@ -128,7 +128,7 @@ export async function handleMcp(app: OutreachApp, req: Request, actor: string): 
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: 'outreach-studio', title: 'Outreach Studio', version: '1.0.0' },
           instructions:
-            'Outreach Studio: prospect research, 72-hour Specimen rooms and the follow-up queue. You can read the queue, add and research prospects and publish rooms. You cannot send email: every send is approved by the operator in the Studio.',
+            'Outreach Studio: prospect research, 72-hour spreads (private rooms) and the follow-up queue. You can read the queue, add and research prospects and publish rooms. You cannot send email: every send is approved by the operator in the Studio.',
         });
       case 'ping':
         return ok({});

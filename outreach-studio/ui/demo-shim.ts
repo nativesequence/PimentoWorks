@@ -116,7 +116,7 @@ function openRoom(href: string): void {
     dlg = document.createElement('dialog');
     dlg.id = 'demo-room';
     dlg.className = 'demo-room';
-    dlg.setAttribute('aria-label', 'Specimen room preview');
+    dlg.setAttribute('aria-label', 'Spread preview');
     const bar = document.createElement('div');
     bar.className = 'demo-room-bar';
     const label = document.createElement('span');
@@ -127,7 +127,7 @@ function openRoom(href: string): void {
     close.addEventListener('click', () => dlg!.close());
     bar.append(label, close);
     const frame = document.createElement('iframe');
-    frame.title = 'Specimen room';
+    frame.title = 'Spread';
     dlg.append(bar, frame);
     document.documentElement.append(dlg);
   }

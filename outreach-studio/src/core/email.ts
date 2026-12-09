@@ -63,7 +63,7 @@ function header(r: RenderInput): string {
   const p = r.brand.palette;
   return `<tr><td style="padding:24px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
 <td>${wordmark(r.brand)}</td>
-<td align="right"><span style="display:inline-block;background:${p.paper};border-radius:999px;padding:6px 11px;font:700 11px/1 ${MONO};letter-spacing:.06em;color:${p.ink}">SPECIMEN ${escapeHtml(r.specimenId)}</span></td>
+<td align="right"><span style="display:inline-block;background:${p.paper};border-radius:999px;padding:6px 11px;font:700 11px/1 ${MONO};letter-spacing:.06em;color:${p.ink}">SPREAD ${escapeHtml(r.specimenId)}</span></td>
 </tr></table></td></tr>`;
 }
 
@@ -166,7 +166,7 @@ ${footer(r)}`;
     ...(snap.length ? [''] : []),
     c.t1CardBody,
     `${snap.length ? 'See the full report' : 'Open the room'}: ${r.roomUrl}`,
-    `Specimen ${r.specimenId}, live until ${fmtDate(r.expiresAt, r.timezone)}.`,
+    `Spread ${r.specimenId}, live until ${fmtDate(r.expiresAt, r.timezone)}.`,
     '',
     c.t1Context,
     '',
