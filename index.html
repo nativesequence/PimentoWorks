@@ -1132,7 +1132,7 @@
           <div>
             <p class="eyebrow eyebrow--gold">What it&rsquo;s costing you</p>
             <h2 class="home-h2 home-h2--light" id="costTitle">What would you keep each month, <em>after our fee?</em></h2>
-            <p class="roi-lede">Sample numbers to start. Pick your trade or drag any slider. If the math doesn&rsquo;t work for your shop, we will tell you on the call.</p>
+            <p class="roi-lede">Estimate the profit from extra jobs and the bills you could save by switching vendors. Pick your trade or adjust the sliders.</p>
           </div>
           <div class="roi-presets" role="group" aria-label="Load sample numbers by trade">
             <button type="button" class="roi-preset is-on" data-roi-preset="hvac">HVAC &amp; Plumbing</button>
@@ -1191,19 +1191,19 @@
 
           <aside class="roi-card roi-cockpit" aria-live="polite">
             <div class="roi-cockpit__head">
-              <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
+              <p class="roi-card__lbl" id="roiNetLabel">Estimated monthly bottom-line impact</p>
               <span class="roi-cap-badge" id="roiCapBadge">Capacity-capped model</span>
             </div>
-            <p class="roi-card__big" id="roiNetVal">$2,252<span>/mo</span></p>
+            <p class="roi-card__big" id="roiNetVal">$5,751<span>/mo</span></p>
             <div class="roi-annual-box" id="roiAnnualBox">
-              <span>Annualized net profit (after fee)</span>
-              <strong id="roiAnnualVal">+$27,024/yr</strong>
+              <span>Annual net after retainer, before Sprint</span>
+              <strong id="roiAnnualVal">+$69,012/yr</strong>
             </div>
 
             <div class="roi-curve-wrap">
               <div class="roi-curve__top">
-                <span>12-month cumulative net (after $3,500 Sprint)</span>
-                <strong id="roiYear1Val">+$23,524 yr 1</strong>
+                <span>Year-one net after the $2,500 Sprint</span>
+                <strong id="roiYear1Val">+$66,512 yr 1</strong>
               </div>
               <div class="roi-curve" id="roiCurve" aria-hidden="true"></div>
             </div>
@@ -1217,22 +1217,27 @@
                 <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$2,500</strong></div>
                 <div class="roi-bar-track"><i class="roi-bar-fill is-fee" id="roiFeeBar"></i></div>
               </div>
+              <div class="roi-bar-row">
+                <div class="roi-bar-row__top"><span id="roiVendorLabel">Monthly vendor bill savings (example)</span><strong id="roiVendorVal">+$999</strong></div>
+                <div class="roi-bar-track"><i class="roi-bar-fill is-good" id="roiVendorBar"></i></div>
+              </div>
             </div>
 
             <div class="roi-kpis">
               <div class="roi-kpi"><span>Jobs won back</span><strong id="roiJobsVal">9.6/mo</strong></div>
-              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">5.1/mo</strong></div>
-              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">1.6 mo</strong></div>
+              <div class="roi-kpi"><span>Jobs to cover retainer alone</span><strong id="roiBreakEvenVal">5.1/mo</strong></div>
+              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">Under 1 mo</strong></div>
             </div>
 
-            <p class="roi-verdict" id="roiVerdict"></p>
+            <p class="roi-verdict" id="roiVerdict">This estimate assumes the $2,500 retainer replaces $3,499 in monthly vendor bills. The monthly impact includes the change in bills and $4,752 in profit from extra jobs.</p>
+            <a href="#pt-compare" id="roiCompareLink">Compare your vendor bills</a>
             <p class="roi-cap-note" id="roiCapNote" hidden>Strictly capped at the open jobs your team can take each month.</p>
 
             <a class="btn btn--pimento" href="#start" style="margin-top: 1.15rem;">
               <span>Get my free checkup</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
             </a>
-            <p class="roi-footnote">Modeled scenario using a $3,500 midpoint Foundation Sprint ($2,500-$4,500 range). Paid media spend is always separate with zero markup.</p>
+            <p class="roi-footnote">This estimate uses the $2,500 starting price for the one-time Foundation Sprint. Paid media spend is always separate with zero markup.</p>
           </aside>
         </div>
       </div>
@@ -1316,12 +1321,12 @@
               <div class="pr-bills-head">
                 <div>
                   <p class="bills-box__title">What do you pay each month?</p>
-                  <p class="pr-bills-sub">Pick a typical stack or type your real monthly bills.</p>
+                  <p class="pr-bills-sub">Choose an example or enter only the monthly bills you would stop paying.</p>
                 </div>
                 <span class="pr-vendor-badge" id="billsVendorCount">6 bills &rarr; 1 bill</span>
               </div>
               <div class="pr-stack-presets" role="group" aria-label="Load sample vendor stack">
-                <button type="button" class="pr-sp is-on" data-bill-preset="typical">Typical 4-vendor stack</button>
+                <button type="button" class="pr-sp is-on" data-bill-preset="typical">Example vendor stack</button>
                 <button type="button" class="pr-sp" data-bill-preset="lean">Ads + tools only</button>
                 <button type="button" class="pr-sp" data-bill-preset="multi">Heavy agency stack</button>
                 <button type="button" class="pr-sp" data-bill-preset="zero">Clear all</button>
@@ -1825,6 +1830,6 @@
     <svg class="btt-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-5 5 5-5 5 5" /></svg>
   </button>
 
-  <script src="./app.js?v=20261209-4" defer></script>
+  <script src="./app.js?v=20261209-6" defer></script>
 </body>
 </html>
