@@ -8,11 +8,9 @@ No playbook can promise #1 rankings or AI citations. What follows engineers ever
 
 ---
 
-## 0. Read this first: the domain is not live yet
+## 0. Status: live on pimentoworks.com (2026-12-09)
 
-On 2026-12-09, `pimentoworks.com` had **no A record and no `www` record** (DNS is on Cloudflare, nameservers `kolton` and `melinda`). The only live site is `https://nativesequence.github.io/PimentoWorks/`, deployed from `main`.
-
-Every canonical tag, sitemap URL, feed and social image on this branch points at `https://pimentoworks.com`. **Do not merge this branch into `main` until the domain serves the site**, or the live GitHub Pages copy will tell search engines that its canonical home is a domain that does not answer.
+`https://pimentoworks.com` went live on 2026-12-09. It is served by the Cloudflare Worker `pimento-works-site` with Static Assets (`wrangler.jsonc`, `tools/edge/worker.mjs`, `.assetsignore`), bound to `pimentoworks.com` and `www.pimentoworks.com` as Workers Custom Domains, which created the DNS records and certificates. Workers Builds deploys every push to `main` after `npm run test:site-edge` and `npm run verify:discovery` pass. The Worker reuses `tools/edge/site-edge.mjs`, `_headers` and `404.html`; `functions/_middleware.js` is kept only in case the site ever moves to Cloudflare Pages. MX stays `smtp.google.com`. GitHub Pages at `https://nativesequence.github.io/PimentoWorks/` stays on during the indexing transition (section 3, step 8).
 
 ---
 
@@ -21,7 +19,7 @@ Every canonical tag, sitemap URL, feed and social image on this branch points at
 | Input | Default chosen | Why |
 | --- | --- | --- |
 | Canonical host | `https://pimentoworks.com` (apex) | Matches existing JSON-LD and the edge worker's `STUDIO_PUBLIC_URL`. `www` 301s to apex. |
-| Hosting | Cloudflare Pages (static, no build step) | DNS and the edge worker are already on Cloudflare; Pages supports `_headers`, `functions/_middleware.js` and a real 404. GitHub Pages cannot send headers or do host redirects. |
+| Hosting | Cloudflare Worker `pimento-works-site` with Static Assets, auto-deployed from `main` by Workers Builds (Cloudflare Pages was the first plan) | DNS and the edge worker are already on Cloudflare; the Worker applies `_headers`, the shared `tools/edge/site-edge.mjs` logic and a real 404. GitHub Pages cannot send headers or do host redirects. |
 | Business address | Service-area business: Atlanta, GA, US plus `areaServed` | No public street address is published anywhere on the site. |
 | `sameAs` | Empty | Only live, verified profile URLs belong there. None were confirmed. Fill in after section 5. |
 | AI training bots (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) | Allowed | Maximum AI visibility. Flip `allow: false` per bot and rebuild to opt out; search and citation bots are listed separately. |
@@ -63,6 +61,8 @@ Every canonical tag, sitemap URL, feed and social image on this branch points at
 - **CSP enforcement.** Shipped as Report-Only. Switch to enforcing after a week of clean reports.
 
 ## 3. Domain cutover checklist (in this order)
+
+Done on 2026-12-09: steps 1 to 5 (with a Worker in place of a Pages project; see section 0) and the IndexNow ping in step 7 (HTTP 202 for the 4 public URLs). Still open: Search Console and Bing Webmaster Tools (steps 6 and 7, owner login), and retiring GitHub Pages (step 8).
 
 1. **Create the Cloudflare Pages project** from `nativesequence/PimentoWorks`: production branch `main`, no build command, output directory `/`. Pages builds a preview for this branch on `*.pages.dev`; the middleware serves it with `noindex` and `Disallow: /`, so it is safe to review there first.
 2. **Attach custom domains** `pimentoworks.com` and `www.pimentoworks.com` in the Pages project. Do **not** enable Cloudflare Email Routing: MX stays `smtp.google.com` (Google Workspace). After attaching, confirm MX records are unchanged.
