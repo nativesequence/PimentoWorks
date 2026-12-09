@@ -4,6 +4,7 @@ import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
 import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
 import { brandOf, loadSettings, offerOf, saveSettings, senderFor } from './config.ts';
+import { isClaudeFable } from './claude-models.ts';
 import {
   clip,
   csvCell,
@@ -1620,6 +1621,10 @@ export class OutreachApp {
       if (m === 'GET') return json({ settings: this.settings(), integrations: this.integrations() });
       if (m === 'PUT') {
         const b = await this.body<Partial<Settings>>(req);
+        const model = b.models?.anthropic;
+        if (model !== undefined && (typeof model !== 'string' || isClaudeFable(model))) {
+          throw new HttpError(400, 'Choose an available Claude model.');
+        }
         const cur = this.settings();
         const next: Settings = deepFixDashes({
           ...cur,

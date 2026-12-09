@@ -22,6 +22,11 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   const h = makeHarness();
   const defaults = await body<{ settings: Settings }>(await h.req('/api/settings'));
   assert.equal(defaults.settings.models.anthropic, 'claude-haiku-5-5');
+  const rejected = await h.req('/api/settings', {
+    method: 'PUT',
+    body: JSON.stringify({ models: { anthropic: 'claude-fable-5-2' } }),
+  });
+  assert.equal(rejected.status, 400);
   const selected = await h.req('/api/settings', {
     method: 'PUT',
     body: JSON.stringify({ models: { anthropic: 'claude-sonnet-5-5' } }),

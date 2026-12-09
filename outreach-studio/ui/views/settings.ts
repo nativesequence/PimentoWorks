@@ -154,7 +154,7 @@ function enginesTab(d: Settings, st: StudioState) {
       <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
       ${st.integrations.places ? nothing : html`<p class="hint">Set <code>GOOGLE_PLACES_API_KEY</code> as a Worker secret. Without it, Maps, Reviews and Listings show as "Not checked".</p>`}
     </fieldset>
-    <p class="mute small">The primary Claude model handles the Claude probe, room and email drafts, rewrites, and reply triage. Anthropic may use a fallback model when the primary is unavailable.</p>`;
+    <p class="mute small">The selected Claude model handles the Claude probe, room and email drafts, rewrites, and reply triage.</p>`;
 }
 
 function gmailTab(st: StudioState) {
