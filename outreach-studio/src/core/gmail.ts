@@ -153,6 +153,18 @@ export class Gmail {
     return this.call('/drafts', { method: 'POST', body: JSON.stringify({ message: { raw: b64urlEncode(raw), ...(threadId ? { threadId } : {}) } }) });
   }
 
+  async currentDraftMessage(draftId: string): Promise<string | null> {
+    const d = await this.call<{ message?: { id?: string } }>(
+      '/drafts/' + encodeURIComponent(draftId) + '?format=minimal',
+    );
+    return d.message?.id ?? null;
+  }
+
+  async isDraftMessage(messageId: string): Promise<boolean> {
+    const m = await this.call<GmailMessage>('/messages/' + encodeURIComponent(messageId) + '?format=minimal');
+    return !!m.labelIds?.includes('DRAFT');
+  }
+
   async messageHeader(id: string, name: string): Promise<string | null> {
     const m = await this.call<GmailMessage>(`/messages/${id}?format=metadata&metadataHeaders=${encodeURIComponent(name)}`);
     return header(m, name);

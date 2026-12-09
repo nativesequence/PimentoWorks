@@ -28,6 +28,7 @@ export interface ComposerState {
   jsonLdError: string | null;
   rewriting: string | null;
   published: SpecimenSummary | null;
+  gmailDrafts: { roomId: string; status: "loading" | "ready" | "error"; steps: Array<1 | 2 | 3>; summary?: SpecimenSummary } | null;
   tab: 'room' | 'email';
 }
 

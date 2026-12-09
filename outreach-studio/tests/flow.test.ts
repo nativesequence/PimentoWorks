@@ -475,3 +475,30 @@ test('checkup without a Places key, over budget, or on an API error: Maps, revie
   assert.equal(a3.reviews.status, 'not_checked');
   assert.match(a3.maps.line, /HTTP 429: quota/);
 });
+
+test('the Preview shortcut opens the selected saved Gmail draft without sending or creating one', async () => {
+  const h = makeHarness();
+  await connectGmail(h);
+  const pid = await researchedProspect(h);
+  const p = await body<{ specimen: { id: string } }>(await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid }) }));
+  const spec = '/api/specimens/' + p.specimen.id;
+  const path = spec + '/gmail-draft?step=1';
+  const before = await h.req(path);
+  assert.equal(before.status, 303);
+  assert.equal(before.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts');
+  assert.equal(h.drafts.length, 0);
+  const post = await h.req(spec + '/send', { method: 'POST', body: JSON.stringify({ step: 1, mode: 'draft' }) });
+  assert.equal(post.status, 200);
+  const { touch } = await post.json() as { touch: { id: string } };
+  const open = await h.req(path);
+  assert.equal(open.status, 303);
+  assert.equal(open.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts/edited-dm1');
+  assert.equal(open.headers.get('cache-control'), 'no-store');
+  h.app.db.run('DELETE FROM meta WHERE key = ?', 'gmail_draft:' + touch.id);
+  const legacy = await h.req(path);
+  assert.equal(legacy.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts/dm1');
+  assert.equal((await h.req(path, { actor: null })).status, 401);
+  assert.equal((await h.req(spec + '/gmail-draft?step=7')).status, 400);
+  assert.equal(h.drafts.length, 1);
+  assert.equal(h.sent.length, 0);
+});
