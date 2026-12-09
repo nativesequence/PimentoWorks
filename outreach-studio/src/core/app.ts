@@ -1,5 +1,6 @@
 // The Outreach Studio application. One instance lives inside the Workspace Durable Object and owns
 // all state (SQLite). The Worker in front of it handles auth and host routing.
+import { withoutOpeningAddresses } from './email-copy.ts';
 import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
 import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
@@ -326,7 +327,7 @@ export class OutreachApp {
       if (em.followUpOpening && !report) copy.t2Opening = em.followUpOpening;
       if (em.lastNote && !report) copy.t3Body = em.lastNote;
     }
-    return { prospect: p, content, copy: deepFixDashes(copy), nextId: this.nextSpecimenId(brand.idPrefix, false).id, research, flags: this.prospectAnnotations(p) };
+    return { prospect: p, content, copy: deepFixDashes(withoutOpeningAddresses(copy, p.firstName)), nextId: this.nextSpecimenId(brand.idPrefix, false).id, research, flags: this.prospectAnnotations(p) };
   }
 
   async runResearch(prospectId: string, withEngines: boolean): Promise<void> {
@@ -447,7 +448,7 @@ export class OutreachApp {
     copy = { ...copy, snapshot: checkupSnapshot(content.checkup) };
     const dashes = deepCountDashes(content) + deepCountDashes(copy);
     content = deepFixDashes(content);
-    copy = deepFixDashes(copy);
+    copy = deepFixDashes(withoutOpeningAddresses(withoutOpeningAddresses(copy, prospect.firstName), merged.firstName));
     try {
       JSON.parse(content.jsonLd);
     } catch {
@@ -603,6 +604,7 @@ export class OutreachApp {
     return renderEmail({
       step,
       copy: s.copy,
+      recipientFirstName: s.firstName,
       subject,
       brand,
       specimenId: s.id,
@@ -1475,6 +1477,7 @@ export class OutreachApp {
       const r = renderEmail({
         step,
         copy,
+        recipientFirstName: b.firstName,
         subject,
         brand,
         specimenId: b.id || this.nextSpecimenId(brand.idPrefix, false).id,
