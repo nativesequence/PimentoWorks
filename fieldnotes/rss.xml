@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Pimento Works Fieldnotes</title>
+    <link>https://pimentoworks.com/fieldnotes/</link>
+    <atom:link href="https://pimentoworks.com/fieldnotes/rss.xml" rel="self" type="application/rss+xml" />
+    <description>Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.</description>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Why 5x5 Geo-Grids Beat City-Center Rank Checks</title>
+      <link>https://pimentoworks.com/fieldnotes/#methodology-01</link>
+      <guid isPermaLink="true">https://pimentoworks.com/fieldnotes/#methodology-01</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.</description>
+    </item>
+    <item>
+      <title>Capacity-Capped ROI vs. Agency Vanity Projections</title>
+      <link>https://pimentoworks.com/fieldnotes/#methodology-02</link>
+      <guid isPermaLink="true">https://pimentoworks.com/fieldnotes/#methodology-02</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Why multiplying search volume by ticket size misleads trades owners, and how enforcing min(potential_jobs, crew_capacity) plus contribution margin % produces honest payback math.</description>
+    </item>
+    <item>
+      <title>Passive Inspection &amp; Two-Layer Truth UI</title>
+      <link>https://pimentoworks.com/fieldnotes/#methodology-03</link>
+      <guid isPermaLink="true">https://pimentoworks.com/fieldnotes/#methodology-03</guid>
+      <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Our public audit ethics standard: read-only HTML &amp; PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated &quot;simulated #1&quot; map pins.</description>
+    </item>
+  </channel>
+</rss>

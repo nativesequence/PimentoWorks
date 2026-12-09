@@ -1,0 +1,43 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Pimento Works Fieldnotes",
+  "home_page_url": "https://pimentoworks.com/fieldnotes/",
+  "feed_url": "https://pimentoworks.com/fieldnotes/feed.json",
+  "description": "Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.",
+  "language": "en-US",
+  "authors": [
+    {
+      "name": "Christian Gregory",
+      "url": "https://pimentoworks.com/about/"
+    }
+  ],
+  "items": [
+    {
+      "id": "https://pimentoworks.com/fieldnotes/#methodology-01",
+      "url": "https://pimentoworks.com/fieldnotes/#methodology-01",
+      "title": "Why 5x5 Geo-Grids Beat City-Center Rank Checks",
+      "summary": "A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.",
+      "content_text": "A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.",
+      "date_published": "2026-12-09T00:00:00Z",
+      "date_modified": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "https://pimentoworks.com/fieldnotes/#methodology-02",
+      "url": "https://pimentoworks.com/fieldnotes/#methodology-02",
+      "title": "Capacity-Capped ROI vs. Agency Vanity Projections",
+      "summary": "Why multiplying search volume by ticket size misleads trades owners, and how enforcing min(potential_jobs, crew_capacity) plus contribution margin % produces honest payback math.",
+      "content_text": "Why multiplying search volume by ticket size misleads trades owners, and how enforcing min(potential_jobs, crew_capacity) plus contribution margin % produces honest payback math.",
+      "date_published": "2026-12-09T00:00:00Z",
+      "date_modified": "2026-12-09T00:00:00Z"
+    },
+    {
+      "id": "https://pimentoworks.com/fieldnotes/#methodology-03",
+      "url": "https://pimentoworks.com/fieldnotes/#methodology-03",
+      "title": "Passive Inspection & Two-Layer Truth UI",
+      "summary": "Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated \"simulated #1\" map pins.",
+      "content_text": "Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated \"simulated #1\" map pins.",
+      "date_published": "2026-12-09T00:00:00Z",
+      "date_modified": "2026-12-09T00:00:00Z"
+    }
+  ]
+}

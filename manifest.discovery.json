@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Read-only discovery manifest. Lists public, canonical facts only: no private routes, endpoints that change data, or personal data.",
+  "name": "Pimento Works",
+  "origin": "https://pimentoworks.com",
+  "entity": "Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.",
+  "contact": {
+    "email": "hello@pimentoworks.com",
+    "telephone": "+1-770-750-5607",
+    "booking": "https://calendar.app.google/8i3FsRTyvRMFNKi76"
+  },
+  "areaServed": [
+    "Metro Atlanta",
+    "Georgia",
+    "Southeastern United States"
+  ],
+  "languages": [
+    "en",
+    "es"
+  ],
+  "sameAs": [],
+  "publicRoutes": [
+    {
+      "url": "https://pimentoworks.com/",
+      "markdown": "https://pimentoworks.com/index.md",
+      "title": "Pimento Works | More Booked Jobs for Atlanta Businesses",
+      "description": "Pimento Works is a done-for-you local growth partner in Metro Atlanta: Google Maps, local SEO, AI search, websites, reviews, ads and GA4 run as one system.",
+      "dateModified": "2026-12-09"
+    },
+    {
+      "url": "https://pimentoworks.com/automations/",
+      "markdown": "https://pimentoworks.com/automations/index.md",
+      "title": "Safe CRM Automations for Local Businesses | Pimento Works",
+      "description": "Safe CRM-native and human-approved automations for local businesses: lead alerts, estimate watchdogs and review co-pilots. No AI voice bots or SMS blasts.",
+      "dateModified": "2026-12-09"
+    },
+    {
+      "url": "https://pimentoworks.com/about/",
+      "markdown": "https://pimentoworks.com/about/index.md",
+      "title": "About Pimento Works | Metro Atlanta Local Growth Partner",
+      "description": "Pimento Works is rooted in Metro Atlanta and serves local and multi-location businesses across Georgia and the Southeast. Meet founder Christian Gregory.",
+      "dateModified": "2026-12-09"
+    },
+    {
+      "url": "https://pimentoworks.com/fieldnotes/",
+      "markdown": "https://pimentoworks.com/fieldnotes/index.md",
+      "title": "Fieldnotes: Georgia Local Growth Index | Pimento Works",
+      "description": "Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.",
+      "dateModified": "2026-12-09"
+    }
+  ],
+  "privateSurfaces": {
+    "paths": [
+      "/studio/",
+      "/studio-preview/",
+      "/growth-room/",
+      "/growth-room-preview/",
+      "/ops/",
+      "/pipeline/",
+      "/apps/"
+    ],
+    "policy": "Never indexed: noindex, nofollow on every page, X-Robots-Tag at the edge, excluded from the sitemap. Private Studio links are signed, expiring and served with Cache-Control: private, no-store."
+  },
+  "offers": [
+    {
+      "name": "Free Checkup Studio",
+      "price": "$0",
+      "term": "One-time private diagnostic",
+      "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link."
+    },
+    {
+      "name": "Foundation Sprint",
+      "price": "$2,500-$4,500 one-time",
+      "term": "30 days",
+      "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover."
+    },
+    {
+      "name": "Growth Retainer",
+      "price": "$2,500-$4,500/mo (default $3,000/mo)",
+      "term": "1 location, 90-day initial commitment, then month-to-month",
+      "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo."
+    },
+    {
+      "name": "Workflow Automation Sprint",
+      "price": "$2,500-$4,500 one-time",
+      "term": "3 weeks, optional Growth add-on",
+      "description": "Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients."
+    },
+    {
+      "name": "Expansion Retainer",
+      "price": "$5,000-$8,500+/mo",
+      "term": "2-5 locations",
+      "description": "Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows."
+    },
+    {
+      "name": "Enterprise",
+      "price": "Custom",
+      "term": "6+ locations",
+      "description": "Custom programs for regional brands with 6 or more locations."
+    }
+  ],
+  "offerPolicy": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.",
+  "evidenceLabels": {
+    "Observed": "Seen directly in public data during a passive, read-only check, with source and timestamp.",
+    "Verified": "Confirmed from a client-connected account (for example GA4, Google Business Profile or a read-only CRM sync).",
+    "Modeled": "A labeled projection from stated inputs, such as the capacity-capped ROI scenario.",
+    "Demo Data": "Illustrative sample data for a fictional business. Never presented as Measured or Verified.",
+    "Unavailable": "A source could not be reached or was not authorized; shown as missing, never filled with mock numbers."
+  },
+  "roiMethod": [
+    "potential_jobs = monthly_opportunities x close_rate x capture_rate",
+    "booked_jobs = min(potential_jobs, monthly_job_capacity)",
+    "contribution_profit = booked_jobs x average_job_value x contribution_margin",
+    "net_monthly_impact = contribution_profit - retainer_fee (media spend is separate, 0% markup)"
+  ],
+  "automationScope": {
+    "included": [
+      "Layer A: monitoring guardrails and weekly Pulse",
+      "Layer B: CRM-native and human-approved (L2) workflows"
+    ],
+    "workflowCount": 26,
+    "catalog": "https://pimentoworks.com/automations/",
+    "excludedFromV1": [
+      "24/7 AI or voice call reception, including overflow reception",
+      "Automated missed-call SMS text-back bots",
+      "Unsupervised automated outbound quote or estimate follow-up SMS bots",
+      "Automated outbound past-customer reactivation bots or SMS promo blasts",
+      "Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows"
+    ]
+  },
+  "discovery": {
+    "llmsTxt": "https://pimentoworks.com/llms.txt",
+    "llmsFullTxt": "https://pimentoworks.com/llms-full.txt",
+    "sitemap": "https://pimentoworks.com/sitemap.xml",
+    "robots": "https://pimentoworks.com/robots.txt",
+    "rss": "https://pimentoworks.com/fieldnotes/rss.xml",
+    "jsonFeed": "https://pimentoworks.com/fieldnotes/feed.json",
+    "markdownNegotiation": "Send Accept: text/markdown to any public route to receive its Markdown twin."
+  },
+  "webmcp": {
+    "manifest": "https://pimentoworks.com/#pimento-webmcp-manifest",
+    "tools": [
+      {
+        "name": "pimento_get_offer_pricing",
+        "description": "Return Pimento Works locked offer ladder, Foundation Sprint pricing, retainer ranges, and zero-markup media spend policy."
+      },
+      {
+        "name": "pimento_compute_capacity_roi",
+        "description": "Compute deterministic capacity-capped, contribution-margin-adjusted monthly ROI for a local business."
+      },
+      {
+        "name": "pimento_inspect_methodology",
+        "description": "Return Pimento Works Two-Layer Truth epistemic taxonomy, passive-only audit rules, Option 2 Layer A+B automations, and Layer C exclusions."
+      },
+      {
+        "name": "pimento_list_client_automations",
+        "description": "Return the safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries."
+      }
+    ]
+  }
+}

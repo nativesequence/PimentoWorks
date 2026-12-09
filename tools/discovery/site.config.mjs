@@ -1,0 +1,208 @@
+// Single source of truth for search, social and AI discovery facts.
+// `npm run build:discovery` reads this file and regenerates every discovery
+// artifact (head tags, JSON-LD, sitemap, feeds, Markdown twins, llms-full.txt,
+// robots.txt, manifest.discovery.json). `npm run verify:discovery` checks them.
+//
+// House rules: no em dashes, Demo Data stays labeled Demo Data, locked pricing
+// only (MASTER_BRIEF.md / ADR-003), and only live, verified profile URLs in sameAs.
+
+export const SITE = {
+  origin: 'https://pimentoworks.com',
+  // Hosts that may index. Every other host gets noindex + Disallow: / at the edge.
+  productionHosts: ['pimentoworks.com'],
+  // Hosts that 301 to the production origin.
+  redirectHosts: ['www.pimentoworks.com'],
+  name: 'Pimento Works',
+  locale: 'en_US',
+  language: 'en',
+  themeColor: '#f2e8d2',
+  slogan: 'New-school engine. Old-school accountability.',
+  // One consistent entity sentence, reused in HTML, JSON-LD, llms.txt, feeds and Markdown.
+  entitySentence:
+    'Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.',
+  email: 'hello@pimentoworks.com',
+  telephone: '+1-770-750-5607',
+  bookingUrl: 'https://calendar.app.google/8i3FsRTyvRMFNKi76',
+  // Service-area business: no street address is published.
+  address: { addressLocality: 'Atlanta', addressRegion: 'GA', addressCountry: 'US' },
+  areaServed: [
+    { '@type': 'City', name: 'Atlanta', containedInPlace: { '@type': 'State', name: 'Georgia' } },
+    { '@type': 'State', name: 'Georgia' },
+    { '@type': 'Place', name: 'Southeastern United States' }
+  ],
+  knowsLanguage: ['en', 'es'],
+  knowsAbout: [
+    'Google Maps and Google Business Profile optimization',
+    'Local SEO',
+    'AI search visibility (GEO)',
+    'Website conversion UX',
+    'Reputation and review velocity',
+    'Paid local ads and GA4 call attribution',
+    'CRM-native and human-approved client automations',
+    'Two-Layer Truth evidence labeling'
+  ],
+  logo: '/brand/pimento-works-logo.png',
+  // Add only live, verified profile URLs (Google Business Profile, LinkedIn, etc.).
+  // Left empty on purpose until each profile is confirmed by the owner.
+  sameAs: [],
+  founder: {
+    name: 'Christian Gregory',
+    jobTitle: 'Founder',
+    sameAs: []
+  },
+  // IndexNow key (public by design: it is also served at /<key>.txt).
+  indexNowKey: 'b7d3e9a14c6f42e8a0d5c1f97e2b6a38'
+};
+
+// Locked offer ladder: MASTER_BRIEF.md Section 02, DECISIONS.md ADR-003.
+export const OFFERS = [
+  {
+    sku: 'free-checkup',
+    name: 'Free Checkup Studio',
+    price: { kind: 'fixed', amount: 0 },
+    label: '$0',
+    term: 'One-time private diagnostic',
+    description:
+      'Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link.'
+  },
+  {
+    sku: 'foundation-sprint',
+    name: 'Foundation Sprint',
+    price: { kind: 'range', min: 2500, max: 4500 },
+    label: '$2,500-$4,500 one-time',
+    term: '30 days',
+    description:
+      'One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover.'
+  },
+  {
+    sku: 'growth',
+    name: 'Growth Retainer',
+    price: { kind: 'range', min: 2500, max: 4500, unit: 'MON' },
+    label: '$2,500-$4,500/mo (default $3,000/mo)',
+    term: '1 location, 90-day initial commitment, then month-to-month',
+    description:
+      'Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo.'
+  },
+  {
+    sku: 'workflow-automation-sprint',
+    name: 'Workflow Automation Sprint',
+    price: { kind: 'range', min: 2500, max: 4500 },
+    label: '$2,500-$4,500 one-time',
+    term: '3 weeks, optional Growth add-on',
+    description:
+      'Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.'
+  },
+  {
+    sku: 'expansion',
+    name: 'Expansion Retainer',
+    price: { kind: 'range', min: 5000, max: 8500, unit: 'MON' },
+    label: '$5,000-$8,500+/mo',
+    term: '2-5 locations',
+    description:
+      'Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows.'
+  },
+  {
+    sku: 'enterprise',
+    name: 'Enterprise',
+    price: { kind: 'custom' },
+    label: 'Custom',
+    term: '6+ locations',
+    description: 'Custom programs for regional brands with 6 or more locations.'
+  }
+];
+
+export const OFFER_POLICY =
+  'Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.';
+
+// Public, indexable routes. `file` is the HTML source; `md` is its Markdown twin.
+export const PUBLIC_ROUTES = [
+  {
+    path: '/',
+    file: 'index.html',
+    md: 'index.md',
+    kind: 'home',
+    breadcrumb: 'Home',
+    title: 'Pimento Works | More Booked Jobs for Atlanta Businesses',
+    description:
+      'Pimento Works is a done-for-you local growth partner in Metro Atlanta: Google Maps, local SEO, AI search, websites, reviews, ads and GA4 run as one system.',
+    ogImage: '/images/og/home.png',
+    ogAlt: 'Pimento Works: more booked jobs from people already searching for you. Local growth partner in Metro Atlanta.'
+  },
+  {
+    path: '/automations/',
+    file: 'automations/index.html',
+    md: 'automations/index.md',
+    kind: 'automations',
+    breadcrumb: 'Safe Automations',
+    title: 'Safe CRM Automations for Local Businesses | Pimento Works',
+    description:
+      'Safe CRM-native and human-approved automations for local businesses: lead alerts, estimate watchdogs and review co-pilots. No AI voice bots or SMS blasts.',
+    ogImage: '/images/og/automations.png',
+    ogAlt: 'Pimento Works safe client automations: CRM-native and human-approved workflows, with no unsupervised bots.'
+  },
+  {
+    path: '/about/',
+    file: 'about/index.html',
+    md: 'about/index.md',
+    kind: 'about',
+    breadcrumb: 'About',
+    title: 'About Pimento Works | Metro Atlanta Local Growth Partner',
+    description:
+      'Pimento Works is rooted in Metro Atlanta and serves local and multi-location businesses across Georgia and the Southeast. Meet founder Christian Gregory.',
+    ogImage: '/images/og/about.png',
+    ogAlt: 'About Pimento Works: rooted in Metro Atlanta, serving Georgia and the Southeast. Founder Christian Gregory.'
+  },
+  {
+    path: '/fieldnotes/',
+    file: 'fieldnotes/index.html',
+    md: 'fieldnotes/index.md',
+    kind: 'fieldnotes',
+    breadcrumb: 'Fieldnotes',
+    title: 'Fieldnotes: Georgia Local Growth Index | Pimento Works',
+    description:
+      'Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.',
+    ogImage: '/images/og/fieldnotes.png',
+    ogAlt: 'Pimento Works Fieldnotes: open-method local market studies and the Local Growth Index.'
+  }
+];
+
+// Never indexed, never in the sitemap. Enforced by meta robots, _headers and the edge middleware.
+export const PRIVATE_PATHS = [
+  '/studio/',
+  '/studio-preview/',
+  '/growth-room/',
+  '/growth-room-preview/',
+  '/ops/',
+  '/pipeline/',
+  '/apps/'
+];
+
+// Crawled paths that must still never be indexed. /studio/ stays crawlable so
+// crawlers can see its noindex (a robots.txt block would hide the noindex).
+export const ROBOTS_DISALLOW = [
+  '/ops/',
+  '/pipeline/',
+  '/growth-room/',
+  '/growth-room-preview/',
+  '/studio-preview/',
+  '/apps/',
+  '/api/'
+];
+
+// Crawler policy. Flip `allow` to false to opt a bot out; robots.txt is regenerated.
+export const CRAWLERS = [
+  { agent: 'Googlebot', purpose: 'search', allow: true },
+  { agent: 'Bingbot', purpose: 'search (also feeds ChatGPT Search and Copilot)', allow: true },
+  { agent: 'Applebot', purpose: 'search (Siri, Spotlight, Apple Intelligence answers)', allow: true },
+  { agent: 'DuckDuckBot', purpose: 'search', allow: true },
+  { agent: 'OAI-SearchBot', purpose: 'AI search citations (ChatGPT Search)', allow: true },
+  { agent: 'ChatGPT-User', purpose: 'AI user-triggered fetch', allow: true },
+  { agent: 'PerplexityBot', purpose: 'AI search citations', allow: true },
+  { agent: 'Perplexity-User', purpose: 'AI user-triggered fetch', allow: true },
+  { agent: 'Claude-SearchBot', purpose: 'AI search citations', allow: true },
+  { agent: 'Claude-User', purpose: 'AI user-triggered fetch', allow: true },
+  { agent: 'ClaudeBot', purpose: 'AI model training', allow: true },
+  { agent: 'GPTBot', purpose: 'AI model training', allow: true },
+  { agent: 'Google-Extended', purpose: 'AI model training and grounding (Gemini); not Google Search', allow: true },
+  { agent: 'Applebot-Extended', purpose: 'AI model training (Apple); not Apple search', allow: true }
+];
