@@ -901,7 +901,7 @@
 
   /* ---------- 6. Net-After-Fee ROI Calculator (#cost) + Pricing Compare Sync ---------- */
   const roiSlidersEl = $('#roiSliders');
-  let currentRetainerFee = 2500;
+  let currentRetainerFee = 3000;
   let currentJobProfit = 4752;
   let updateBillsComparison = () => {};
 
@@ -910,10 +910,10 @@
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
     const SPRINT_MIDPOINT = 3500;
     const ROI_PRESETS = {
-      hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
-      roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
-      dental: { leads: 210, lost: 25, rec: 50, close: 45, ticket: 850, margin: 55, cap: 18, fee: 2500 },
-      lawn: { leads: 240, lost: 30, rec: 50, close: 45, ticket: 480, margin: 50, cap: 28, fee: 2500 }
+      hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 3000 },
+      roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 3000 },
+      dental: { leads: 210, lost: 25, rec: 50, close: 45, ticket: 850, margin: 55, cap: 18, fee: 3000 },
+      lawn: { leads: 240, lost: 30, rec: 50, close: 45, ticket: 480, margin: 50, cap: 28, fee: 3000 }
     };
     const presetBtns = $$('[data-roi-preset]');
 
@@ -1179,7 +1179,11 @@
       }
     };
 
+    // One decision per card: taps during the 220ms card-out animation are ignored, so a double tap
+    // cannot log the same decision twice or skip the next one.
+    let grAnimating = false;
     const advanceDecision = (didApprove) => {
+      if (grAnimating) return;
       const current = DECISIONS[decIdx];
       if (didApprove && current) {
         approved += 1;
@@ -1190,10 +1194,12 @@
         renderGr();
         return;
       }
+      grAnimating = true;
       grDecisionCard.classList.add('is-out');
       setTimeout(() => {
         grDecisionCard.classList.remove('is-out');
         decIdx += 1;
+        grAnimating = false;
         renderGr();
       }, 220);
     };
@@ -1262,7 +1268,7 @@
       const maxBill = Math.max(sum, currentRetainerFee, 1);
 
       const vcEl = $('#billsVendorCount');
-      if (vcEl) vcEl.textContent = activeBills === 0 ? '0 bills -> 1 bill' : `${activeBills} ${activeBills === 1 ? 'bill' : 'bills'} -> 1 bill`;
+      if (vcEl) vcEl.textContent = activeBills === 0 ? '0 bills \u2192 1 bill' : `${activeBills} ${activeBills === 1 ? 'bill' : 'bills'} \u2192 1 bill`;
 
       $('#billsCurrentTotal').textContent = `${money(sum)}/mo`;
       $('#billsPwFee').textContent = `${money(currentRetainerFee)}/mo`;

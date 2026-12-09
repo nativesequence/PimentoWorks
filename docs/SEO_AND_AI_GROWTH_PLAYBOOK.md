@@ -59,8 +59,6 @@ Every canonical tag, sitemap URL, feed and social image on this branch points at
 
 - **CSS and JS weight.** `styles.css` is about 307 KB and `app.js` about 130 KB, both render-path. Splitting or minifying them needs visual regression checks at 390px and 1440px that could not be run here. Recommended next step: run `npx lighthouse` on the Pages preview, then split `styles.css` by page (home, subpages, automations) before minifying.
 - **Fieldnotes inline CSS** was left inline on purpose: for a one-page stylesheet, inline CSS avoids a render-blocking request and is better for LCP.
-- **Unused media.** `images/barber.jpg`, `hero-storefront.jpg`, `landscaper.jpg`, `pimento-field.jpg`, `taqueria.jpg` and `media/dream-forest.*` are not referenced anywhere (about 1.4 MB). They cost nothing at runtime; remove them when convenient.
-- **Pre-existing UI test failures.** `npm run test:ui` fails the same 9 tests on untouched `main` and on this branch. Two matter for this work: the home page overflows horizontally at 390px (`/ mobile overflow`), and the desktop test expects ROI output (`$1,752`) and 22 automation cards that the page no longer produces. Desktop (1440px) shows zero overflow on `/`, `/automations/` and `/about/`.
 - **Contract wording.** The home FAQ says "No long-term lock-ins" while `MASTER_BRIEF.md` and `llms.txt` describe a 90-day initial Growth commitment. Not changed: pick one wording and both the FAQ markup and `llms.txt` follow on the next build.
 - **CSP enforcement.** Shipped as Report-Only. Switch to enforcing after a week of clean reports.
 

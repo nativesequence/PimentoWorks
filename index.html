@@ -396,7 +396,7 @@
   <link rel="alternate" type="text/plain" title="Pimento Works LLMs Context" href="./llms.txt" />
   <link rel="preload" href="./fonts/cabinet-grotesk-800.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="./styles.css?v=20261209-1" />
+  <link rel="stylesheet" href="./styles.css?v=20261209-2" />
   <script type="speculationrules">
   {
     "prerender": [
@@ -1182,8 +1182,8 @@
                   <input id="sl-cap" type="range" min="2" max="60" step="1" value="12" />
                 </div>
                 <div class="r-field">
-                  <div class="r-field__top"><label for="sl-fee">Pimento Works retainer</label><output id="out-fee" for="sl-fee">$2,500</output></div>
-                  <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="2500" />
+                  <div class="r-field__top"><label for="sl-fee">Pimento Works retainer</label><output id="out-fee" for="sl-fee">$3,000</output></div>
+                  <input id="sl-fee" type="range" min="2500" max="8500" step="250" value="3000" />
                 </div>
               </div>
             </div>
@@ -1194,16 +1194,16 @@
               <p class="roi-card__lbl" id="roiNetLabel">You keep, after our fee</p>
               <span class="roi-cap-badge" id="roiCapBadge">Capacity-capped model</span>
             </div>
-            <p class="roi-card__big" id="roiNetVal">$2,252<span>/mo</span></p>
+            <p class="roi-card__big" id="roiNetVal">$1,752<span>/mo</span></p>
             <div class="roi-annual-box" id="roiAnnualBox">
               <span>Annualized net profit (after fee)</span>
-              <strong id="roiAnnualVal">+$27,024/yr</strong>
+              <strong id="roiAnnualVal">+$21,024/yr</strong>
             </div>
 
             <div class="roi-curve-wrap">
               <div class="roi-curve__top">
                 <span>12-month cumulative net (after $3,500 Sprint)</span>
-                <strong id="roiYear1Val">+$23,524 yr 1</strong>
+                <strong id="roiYear1Val">+$17,524 yr 1</strong>
               </div>
               <div class="roi-curve" id="roiCurve" aria-hidden="true"></div>
             </div>
@@ -1214,15 +1214,15 @@
                 <div class="roi-bar-track"><i class="roi-bar-fill is-good" id="roiContribBar"></i></div>
               </div>
               <div class="roi-bar-row">
-                <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$2,500</strong></div>
+                <div class="roi-bar-row__top"><span>Pimento Works monthly retainer</span><strong id="roiFeeVal">$3,000</strong></div>
                 <div class="roi-bar-track"><i class="roi-bar-fill is-fee" id="roiFeeBar"></i></div>
               </div>
             </div>
 
             <div class="roi-kpis">
               <div class="roi-kpi"><span>Jobs won back</span><strong id="roiJobsVal">9.6/mo</strong></div>
-              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">5.1/mo</strong></div>
-              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">1.6 mo</strong></div>
+              <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">6.1/mo</strong></div>
+              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">2.0 mo</strong></div>
             </div>
 
             <p class="roi-verdict" id="roiVerdict"></p>
@@ -1343,25 +1343,25 @@
                   <div class="pr-lbar__track"><i id="billsNowBar" style="width:100%"></i></div>
                 </div>
                 <div class="pr-lbar">
-                  <div class="pr-lbar__top"><span>Pimento Works retainer (from)</span><strong id="billsPwFee">$2,500/mo</strong></div>
-                  <div class="pr-lbar__track"><i class="is-pw" id="billsPwBar" style="width:71%"></i></div>
+                  <div class="pr-lbar__top"><span>Pimento Works retainer</span><strong id="billsPwFee">$3,000/mo</strong></div>
+                  <div class="pr-lbar__track"><i class="is-pw" id="billsPwBar" style="width:86%"></i></div>
                 </div>
               </div>
 
-              <div class="bills-result__row bills-result__row--split"><span>Direct monthly bill savings</span><strong id="billsDirectDelta">+$999/mo</strong></div>
+              <div class="bills-result__row bills-result__row--split"><span>Direct monthly bill savings</span><strong id="billsDirectDelta">+$499/mo</strong></div>
               <div class="bills-result__row"><span>Modeled profit from new booked jobs</span><strong id="billsJobProfit">+$4,752/mo</strong></div>
               <p class="bills-result__lbl" id="billsImpactLbl">Combined monthly bottom-line impact (modeled)</p>
-              <p class="bills-result__head" id="billsHeadline">+$5,751/mo</p>
+              <p class="bills-result__head" id="billsHeadline">+$5,251/mo</p>
               <div class="bills-result__yr-box" id="billsAnnualBox">
                 <span>Annualized bottom-line impact</span>
-                <strong id="billsAnnual">+$69,012/yr</strong>
+                <strong id="billsAnnual">+$63,012/yr</strong>
               </div>
-              <p class="bills-result__body" id="billsBody">+$999/mo in direct bill savings ($3,499/mo minus $2,500/mo) + $4,752/mo in modeled profit from new booked jobs.</p>
+              <p class="bills-result__body" id="billsBody">+$499/mo in direct bill savings ($3,499/mo minus $3,000/mo) + $4,752/mo in modeled profit from new booked jobs.</p>
               <a class="btn btn--pimento" href="#start" style="margin-top: 1.05rem;">
                 <span>Run my real numbers</span>
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
               </a>
-              <p class="bills-result__note">Uses the retainer ($2,500/mo Growth default) and capacity-capped job profit from the calculator above. One-time Foundation Sprint ($2,500-$4,500) is separate.</p>
+              <p class="bills-result__note">Uses the retainer ($3,000/mo Growth default) and capacity-capped job profit from the calculator above. One-time Foundation Sprint ($2,500-$4,500) is separate.</p>
             </aside>
           </div>
         </div>
@@ -1825,6 +1825,6 @@
     <svg class="btt-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-5 5 5-5 5 5" /></svg>
   </button>
 
-  <script src="./app.js?v=20261209-1" defer></script>
+  <script src="./app.js?v=20261209-2" defer></script>
 </body>
 </html>

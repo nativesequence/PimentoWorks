@@ -48,9 +48,6 @@
 /images/*
   Cache-Control: public, max-age=2592000
 
-/media/*
-  Cache-Control: public, max-age=2592000
-
 /index.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://pimentoworks.com/>; rel="canonical"
