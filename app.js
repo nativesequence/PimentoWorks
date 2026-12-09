@@ -941,26 +941,14 @@
 
   /* ---------- 6. Net-After-Fee ROI Calculator (#cost) + Pricing Compare Sync ---------- */
   const roiSlidersEl = $('#roiSliders');
-  const billInputs = $$('#billsList input[type="number"]');
-  const billPresetBtns = $$('[data-bill-preset]');
-  let readJobEstimate = () => ({ fee: 2500, contrib: 4752 });
-  let renderRoi;
-  let renderBills;
-
-  const updateCalculators = () => {
-    const bills = billInputs.map((input) => Math.max(0, Number(input.value) || 0));
-    const sum = bills.reduce((total, bill) => total + bill, 0);
-    const jobs = readJobEstimate();
-    const billDiff = sum - jobs.fee;
-    const net = jobs.contrib + billDiff;
-    renderRoi?.(jobs, sum, billDiff, net);
-    renderBills?.(bills, jobs, sum, billDiff, net);
-  };
+  let currentRetainerFee = 2500;
+  let currentJobProfit = 4752;
+  let updateBillsComparison = () => {};
 
   if (roiSlidersEl) {
     const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
-    const SPRINT_FEE = 2500;
+    const SPRINT_MIDPOINT = 3500;
     const ROI_PRESETS = {
       hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
       roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
@@ -977,7 +965,8 @@
       el.style.setProperty('--pct', `${pct.toFixed(1)}%`);
     };
 
-    readJobEstimate = () => {
+    const updateRoi = () => {
+      Object.values(inputs).forEach(paintSlider);
       const leads = +inputs.leads.value;
       const lost = +inputs.lost.value;
       const rec = +inputs.rec.value;
@@ -986,17 +975,8 @@
       const margin = +inputs.margin.value;
       const cap = +inputs.cap.value;
       const fee = +inputs.fee.value;
-      const lostLeads = leads * (lost / 100);
-      const jobsRaw = lostLeads * (rec / 100) * (close / 100);
-      const jobs = Math.min(jobsRaw, cap);
-      const perJobProfit = Math.max(1, ticket * (margin / 100));
-      const contrib = jobs * perJobProfit;
-      return { leads, lost, rec, close, ticket, margin, cap, fee, jobsRaw, jobs, perJobProfit, contrib };
-    };
+      currentRetainerFee = fee;
 
-    renderRoi = (estimate, vendorSpend, billDiff, net) => {
-      const { leads, lost, rec, close, ticket, margin, cap, fee, jobsRaw, jobs, perJobProfit, contrib } = estimate;
-      Object.values(inputs).forEach(paintSlider);
       $('#out-leads').textContent = String(leads);
       $('#out-lost').textContent = `${lost}%`;
       $('#out-rec').textContent = `${rec}%`;
@@ -1006,10 +986,18 @@
       $('#out-cap').textContent = String(cap);
       $('#out-fee').textContent = money(fee);
 
+      const lostLeads = leads * (lost / 100);
+      const jobsRaw = lostLeads * (rec / 100) * (close / 100);
+      const jobs = Math.min(jobsRaw, cap);
+      const perJobProfit = Math.max(1, ticket * (margin / 100));
+      const contrib = jobs * perJobProfit;
+      currentJobProfit = contrib;
+      const net = contrib - fee;
       const breakEven = fee / perJobProfit;
-      const paybackMo = net > 0 ? SPRINT_FEE / net : 0;
-      const maxBar = Math.max(contrib, fee, Math.abs(billDiff), 1);
+      const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
+      const maxBar = Math.max(contrib, fee, 1);
 
+      $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
       const netValEl = $('#roiNetVal');
       netValEl.classList.toggle('is-neg', net < 0);
       netValEl.innerHTML = `${money(net)}<span>/mo</span>`;
@@ -1019,7 +1007,7 @@
       if (annBox) annBox.classList.toggle('is-neg', net < 0);
       if (annVal) annVal.textContent = `${net >= 0 ? '+' : ''}${money(net * 12)}/yr`;
 
-      const yr1 = net * 12 - SPRINT_FEE;
+      const yr1 = net * 12 - SPRINT_MIDPOINT;
       const yr1El = $('#roiYear1Val');
       if (yr1El) {
         yr1El.textContent = `${yr1 >= 0 ? '+' : ''}${money(yr1)} yr 1`;
@@ -1028,7 +1016,7 @@
 
       const curveEl = $('#roiCurve');
       if (curveEl) {
-        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_FEE);
+        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_MIDPOINT);
         const maxAbs = Math.max(...pts.map((v) => Math.abs(v)), 1);
         const beIdx = pts.findIndex((v) => v >= 0);
         curveEl.innerHTML = pts.map((v, i) => {
@@ -1050,24 +1038,18 @@
       $('#roiContribBar').style.width = `${Math.round((contrib / maxBar) * 100)}%`;
       $('#roiFeeBar').style.width = `${Math.round((fee / maxBar) * 100)}%`;
 
-      const example = billPresetBtns.some((button) => button.classList.contains('is-on'));
-      const billLabel = billDiff < 0 ? 'Extra monthly vendor cost' : 'Monthly vendor bill savings';
-      $('#roiVendorLabel').textContent = example ? `${billLabel} (example)` : billLabel;
-      $('#roiVendorVal').textContent = `${billDiff > 0 ? '+' : ''}${money(billDiff)}`;
-      const vendorBar = $('#roiVendorBar');
-      vendorBar.style.width = `${Math.round(Math.abs(billDiff) / maxBar * 100)}%`;
-      vendorBar.classList.toggle('is-good', billDiff >= 0);
-      vendorBar.classList.toggle('is-fee', billDiff < 0);
-
       $('#roiJobsVal').textContent = `${jobs.toFixed(1)}/mo`;
       $('#roiBreakEvenVal').textContent = `${breakEven.toFixed(1)}/mo`;
       $('#roiPaybackVal').textContent = net > 0 ? (paybackMo < 1 ? 'Under 1 mo' : `${paybackMo.toFixed(1)} mo`) : 'Not yet';
 
-      $('#roiVerdict').textContent = `This estimate assumes the ${money(fee)} retainer replaces ${money(vendorSpend)} in monthly vendor bills. The monthly impact includes the change in bills and ${money(contrib)} in profit from extra jobs.`;
+      $('#roiVerdict').textContent = net > 0
+        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. A $3,500 midpoint Foundation Sprint pays back in about ${paybackMo < 1 ? 'a month' : `${paybackMo.toFixed(1)} months`}.`
+        : 'At these numbers we would likely cost more than we win back. We would tell you that plainly on the call and show which lever would need to change.';
 
       const capNote = $('#roiCapNote');
       if (capNote) capNote.hidden = !(jobsRaw > cap);
 
+      updateBillsComparison();
     };
 
     presetBtns.forEach((btn) => {
@@ -1076,14 +1058,15 @@
         if (!p) return;
         presetBtns.forEach((b) => b.classList.toggle('is-on', b === btn));
         Object.entries(p).forEach(([k, v]) => { if (inputs[k]) inputs[k].value = String(v); });
-        updateCalculators();
+        updateRoi();
       });
     });
 
     Object.values(inputs).forEach((el) => el?.addEventListener('input', () => {
       presetBtns.forEach((b) => b.classList.remove('is-on'));
-      updateCalculators();
+      updateRoi();
     }));
+    updateRoi();
   }
 
   /* ---------- 7. Frontier Managed Services Pointer Spotlight + Interactive Micro-Demos ---------- */
@@ -1288,11 +1271,6 @@
     };
     pTabs.forEach((t, i) => t.addEventListener('click', () => selectPTab(i)));
     wireTablistKeys(pTabs, selectPTab);
-    $('#roiCompareLink')?.addEventListener('click', () => {
-      const compare = $('#pt-compare');
-      compare.click();
-      compare.focus({ preventScroll: true });
-    });
   }
 
   const prPlansGrid = $('#prPlansGrid');
@@ -1308,6 +1286,8 @@
 
   const billsList = $('#billsList');
   if (billsList) {
+    const billInputs = $$('input[type="number"]', billsList);
+    const billPresetBtns = $$('[data-bill-preset]');
     const BILL_PRESETS = {
       typical: [1200, 950, 450, 350, 299, 250],
       lean: [0, 850, 250, 200, 199, 0],
@@ -1315,9 +1295,16 @@
       zero: [0, 0, 0, 0, 0, 0]
     };
 
-    renderBills = (bills, { fee: currentRetainerFee, contrib: currentJobProfit }, sum, billDiff, combined) => {
-      const activeBills = bills.filter((amount) => amount > 0).length;
-      billInputs.forEach((el, i) => el.closest('.pr-bill-row')?.classList.toggle('is-active', bills[i] > 0));
+    updateBillsComparison = () => {
+      let activeBills = 0;
+      const sum = billInputs.reduce((acc, el) => {
+        const v = Math.max(0, Number(el.value) || 0);
+        if (v > 0) activeBills += 1;
+        el.closest('.pr-bill-row')?.classList.toggle('is-active', v > 0);
+        return acc + v;
+      }, 0);
+      const billDiff = sum - currentRetainerFee;
+      const combined = billDiff + currentJobProfit;
       const maxBill = Math.max(sum, currentRetainerFee, 1);
 
       const vcEl = $('#billsVendorCount');
@@ -1375,16 +1362,16 @@
         if (!vals) return;
         billPresetBtns.forEach((b) => b.classList.toggle('is-on', b === btn));
         billInputs.forEach((el, i) => { el.value = String(vals[i] ?? 0); });
-        updateCalculators();
+        updateBillsComparison();
       });
     });
 
     billInputs.forEach((el) => el.addEventListener('input', () => {
       billPresetBtns.forEach((b) => b.classList.remove('is-on'));
-      updateCalculators();
+      updateBillsComparison();
     }));
+    updateBillsComparison();
   }
-  updateCalculators();
 
   /* ---------- 10b. Interactive 14-Day Switchover Cutover Rail (#swRail) ---------- */
   const swRail = $('#swRail');
