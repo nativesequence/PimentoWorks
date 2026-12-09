@@ -24,6 +24,7 @@ export interface ComposerState {
   mode: 'html' | 'text';
   preview: { frameUrl?: string; srcdoc?: string; text: string; subject: string; dashes: number } | null;
   previewTimer: number;
+  previewRevision: number;
   jsonLdError: string | null;
   rewriting: string | null;
   published: SpecimenSummary | null;

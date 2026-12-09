@@ -5,6 +5,7 @@ import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
 import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
 import { api, ApiError, ago, copyText, countDashes, countdown, usd } from '../lib.ts';
+import { renameRecipient } from '../recipient-name.ts';
 import type { ComposerState } from '../store.ts';
 import { act, brandName, busy, navigate, offerName, S, toast, update } from '../store.ts';
 
@@ -28,6 +29,7 @@ export async function ensureComposer(prospectId: string): Promise<void> {
     mode: 'html',
     preview: null,
     previewTimer: 0,
+    previewRevision: 0,
     jsonLdError: null,
     rewriting: null,
     published: null,
@@ -73,12 +75,12 @@ function schedulePreview(delay = 450): void {
   const c = S.composer;
   if (!c) return;
   clearTimeout(c.previewTimer);
-  c.previewTimer = window.setTimeout(() => void loadPreview(), delay);
+  const revision = ++c.previewRevision;
+  c.previewTimer = window.setTimeout(() => void loadPreview(c, revision), delay);
 }
 
-async function loadPreview(): Promise<void> {
-  const c = S.composer;
-  if (!c?.copy || !c.draft) return;
+async function loadPreview(c: ComposerState, revision: number): Promise<void> {
+  if (S.composer !== c || !c.copy || !c.draft) return;
   try {
     const r = await api<NonNullable<ComposerState['preview']>>('/api/preview', {
       body: {
@@ -92,10 +94,11 @@ async function loadPreview(): Promise<void> {
         subjectVariant: c.subjectVariant,
       },
     });
+    if (S.composer !== c || c.previewRevision !== revision) return;
     c.preview = r;
     update();
   } catch (err) {
-    if (!(err instanceof ApiError && err.status === 401)) c.preview = null;
+    if (S.composer === c && c.previewRevision === revision && !(err instanceof ApiError && err.status === 401)) c.preview = null;
   }
 }
 
@@ -109,6 +112,17 @@ function setCopy<K extends keyof EmailCopy>(k: K, v: EmailCopy[K]): void {
     c.copy.t3Subject = `Re: ${v}`;
   }
   schedulePreview();
+  update();
+}
+
+function setRecipientName(input: HTMLInputElement): void {
+  const c = S.composer!;
+  const nextName = input.value.trim();
+  input.value = nextName;
+  if (!c.copy || c.firstName === nextName) return;
+  c.copy = renameRecipient(c.copy, c.firstName, nextName, c.draft?.prospect.company);
+  c.firstName = nextName;
+  schedulePreview(0);
   update();
 }
 
@@ -128,7 +142,7 @@ async function rewrite(field: string, text: string, instruction: string, apply: 
     'Rewritten. Undo with Ctrl+Z in the field if you prefer the old one.',
     false,
   );
-  if (r?.text) {
+  if (r?.text && S.composer === c) {
     apply(r.text);
     c.rewriting = null;
     update();
@@ -358,7 +372,9 @@ function emailEditor(c: ComposerState) {
   return html`
     <div class="row gap wrap">
       <div class="field grow"><label for="f-to">To</label><input id="f-to" type="email" autocomplete="off" .value=${live(c.email)} @input=${(e: Event) => ((c.email = (e.target as HTMLInputElement).value), update())} /></div>
-      <div class="field"><label for="f-fn">First name</label><input id="f-fn" type="text" .value=${live(c.firstName)} @input=${(e: Event) => ((c.firstName = (e.target as HTMLInputElement).value), schedulePreview(), update())} /></div>
+      <div class="field"><label for="f-fn">First name</label><input id="f-fn" type="text" .value=${c.firstName} @change=${(e: Event) => setRecipientName(e.target as HTMLInputElement)} @keydown=${(e: KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (e.target as HTMLInputElement).blur(); }
+      }} title="Tab out or press Enter to update the name in the email draft." /></div>
     </div>
     <fieldset class="group">
       <legend>Subject (A/B)</legend>
