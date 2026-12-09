@@ -57,6 +57,46 @@
     return { ok: res.ok, error: data.error || '' };
   };
 
+  /* ---------- Paid-landing attribution (gclid / UTM) + conversion events ---------- */
+  // Landing pages set data-landing (e.g. "google-ads") so leads arrive tagged by page.
+  // Click IDs and UTM params are kept for the session and sent with the lead as plan text.
+  const LANDING = (doc.dataset.landing || '').trim();
+  const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  const attribution = (() => {
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem('pw_attr') || '{}') || {}; } catch { saved = {}; }
+    const qs = new URLSearchParams(location.search);
+    const fresh = {};
+    ATTR_KEYS.forEach((k) => { const v = (qs.get(k) || '').trim().slice(0, 200); if (v) fresh[k] = v; });
+    const merged = Object.keys(fresh).length ? { ...fresh, landing: location.pathname } : saved;
+    try { if (Object.keys(fresh).length) sessionStorage.setItem('pw_attr', JSON.stringify(merged)); } catch { /* private mode */ }
+    return merged;
+  })();
+  const attributionText = () => {
+    const parts = Object.entries(attribution).map(([k, v]) => `${k}: ${v}`);
+    return parts.length ? `Attribution\n${parts.join('\n')}` : '';
+  };
+  const leadSource = (fallback) => (LANDING ? `${LANDING}-${fallback.replace(/^homepage-/, '')}` : fallback);
+  const trackLeadEvent = (step) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'checkup_lead', checkup_step: step, landing: LANDING || 'homepage' });
+    const sendTo = (doc.dataset.gadsSendTo || '').trim();
+    if (step === 'step1' && sendTo && typeof window.gtag === 'function') {
+      window.gtag('event', 'conversion', { send_to: sendTo });
+    }
+  };
+
+  /* Landing CTAs jump to the form and put the cursor in the first field. */
+  $$('[data-lp-jump]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = $('#start');
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => $('#fsite')?.focus({ preventScroll: true }), reduce ? 0 : 450);
+    });
+  });
+
   /* ---------- Keyboard Arrow Navigation Helper for Tablists ---------- */
   const wireTablistKeys = (tabs, onSelect) => {
     tabs.forEach((tab, idx) => {
@@ -1453,7 +1493,8 @@
             business: site,
             website: site.includes('.') ? site : '',
             email,
-            source: 'homepage-wizard-step1'
+            planText: attributionText(),
+            source: leadSource('homepage-wizard-step1')
           }, startForm);
           if (!res.ok) {
             fErr.textContent = res.error || 'Complete the quick check above or email hello@pimentoworks.com.';
@@ -1461,6 +1502,7 @@
             return;
           }
           step1Sent = true;
+          trackLeadEvent('step1');
         } catch {
           fErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
           btn.disabled = false;
@@ -1493,13 +1535,16 @@
             business: site,
             website: site.includes('.') ? site : '',
             contactName: name,
+            name,
             email,
             phone,
             notes,
-            source: 'homepage-wizard-complete'
+            planText: [notes, attributionText()].filter(Boolean).join('\n\n'),
+            source: leadSource('homepage-wizard-complete')
           }, startForm);
         } catch { /* Step 1 already captured the lead */ }
       }
+      trackLeadEvent('complete');
 
       const greeting = name ? `Thanks, ${name.split(/\s+/)[0]}. ` : '';
       fDoneMsg.textContent = `${greeting}We will email your interactive checkup for ${site} to ${email} within 2 business days. Want to walk through it together? Pick a time now.`;
