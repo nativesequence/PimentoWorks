@@ -25,6 +25,8 @@ function fmt(ts: number, tz: string, withTime = true): string {
   }).format(ts);
 }
 
+const ROOM_MENU = ['Send me the raw brief', '15-minute working review', 'Archive now, no more emails'];
+
 const FONT_FILES = ['satoshi-400', 'satoshi-500', 'satoshi-700', 'cabinet-grotesk-800', 'gambetta-400i'];
 /** Fonts a room may load, same origin only (served by the worker under <room base>/_f/). */
 export const ROOM_FONTS = new Set(FONT_FILES.map((f) => `${f}.woff2`));
@@ -106,6 +108,8 @@ pre{margin:0;background:var(--dusk);color:var(--dusk-ink);border-radius:20px;pad
 .fix h3{margin:10px 0 6px;font:800 22px/1.15 var(--display);letter-spacing:-.03em}
 .fix p{margin:0;color:var(--ink-2)}
 .fix ol{margin:12px 0 0;padding-left:22px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:none}
+.checks .why{margin-top:12px;font-size:15px}.checks .why b{color:var(--ink)}
 .fixes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:12px}
 .menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .menu a{display:block;text-decoration:none;background:var(--card);border-radius:20px;padding:18px 20px;min-height:44px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s,transform .2s}
@@ -157,29 +161,26 @@ export function renderRoom(v: RoomView): string {
   const b = v.brand;
   const tz = v.timezone;
   const scan = c.scan;
+  const menu = s.copy.menu?.length === 3 ? s.copy.menu : ROOM_MENU;
   const mail = (n: string, label: string) =>
     `<a href="mailto:${e(v.senderEmail)}?subject=${encodeURIComponent(`Re: ${s.copy.t1Subject}`)}&amp;body=${encodeURIComponent(`${n}\n\n(${s.id})`)}"><span class="n">${n}</span>${e(label)}</a>`;
   const fixBlock = (f: Specimen['content']['primaryFix'], primary: boolean) => `<div class="fix${primary ? ' lead' : ''}">
 <span class="chip${primary ? ' bad' : ''}">${primary ? 'Fix this first' : 'Next'} | effort ${e(f.effort)}</span>
 <h3>${e(f.title)}</h3><p>${e(f.why)}</p><ol>${f.steps.map((st) => `<li>${e(st)}</li>`).join('')}</ol></div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow,noarchive">
-<meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="${e(b.palette.paper)}">
-<title>${e(v.offer.roomTitle)} | ${e(s.company)}</title>
-<meta property="og:title" content="${e(`${v.offer.roomTitle} for ${s.company}`)}">
-<meta property="og:description" content="${e(`Private ${v.offer.roomTitle.toLowerCase()} prepared by ${b.name}. Ungated, archives automatically.`)}">
-${css(b, v.nonce)}
-</head><body>
-<header class="top"><div class="wrap">
-${brandMark(b)}<span class="pill mono hide-sm">Specimen ${e(s.id)}</span>
-<span class="spacer"></span>
-${v.preview ? '<span class="pill preview">Owner preview, not tracked</span>' : ''}
-<span class="pill mono" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="countdown" data-expires="${s.expiresAt}">Live until ${e(fmt(s.expiresAt, tz))}</span></span>
-</div></header>
-<main class="wrap">
-<div class="hero">
+  const eyebrow = `<div class="eyebrow">Prepared for ${e(s.firstName ? `${s.firstName} at ` : '')}${e(s.company)} | ${e(fmt(s.publishedAt, tz, false))}</div>`;
+  const checks = [c.primaryFix, ...c.nextFixes];
+  const evergreenBody = `<div class="hero">
+${eyebrow}
+<h1>${e(v.offer.roomTitle)} <em>for ${e(s.company)}.</em></h1>
+<div class="signal"><span class="chip">Same checklist for everyone</span><br>${e(c.headline)}</div>
+<p class="lede">${e(c.summary)}</p>
+<div class="btns"><a class="btn primary" href="#h-checks">Start the checks</a><a class="btn" href="${e(v.roomUrl)}/brief.md" download>Download checklist (.md)</a></div>
+</div>
+<section aria-labelledby="h-checks-t" id="h-checks"><h2 id="h-checks-t">Six places customers judge you</h2><p class="h">Six checks, <em>one phone</em>, about six minutes.</p>
+<ol class="checks">${checks.map((f, i) => `<li class="fix"><span class="chip">Check ${i + 1} of ${checks.length}</span><h3>${e(f.title)}</h3><ol>${f.steps.map((st) => `<li>${e(st)}</li>`).join('')}</ol><p class="why"><b>Why it matters:</b> ${e(f.why)}</p></li>`).join('')}</ol>
+<p class="lede small">Stuck on one, or did not like an answer? That is normal, and it is exactly what the free checkup digs into.</p></section>
+`;
+  const researchBody = `<div class="hero">
 <div class="eyebrow">Prepared for ${e(s.firstName ? `${s.firstName} at ` : '')}${e(s.company)} | ${e(fmt(s.publishedAt, tz, false))}</div>
 <h1>${e(v.offer.roomTitle)} <em>for ${e(s.company)}.</em></h1>
 <div class="signal"><span class="chip ${c.signalLabel === 'observed' ? 'ok' : ''}">${c.signalLabel === 'observed' ? 'Observed signal' : 'Starting point'}</span><br>${e(c.headline)}</div>
@@ -209,10 +210,29 @@ ${scan?.jsonLdErrors ? `<p>${scan.jsonLdErrors} block(s) failed to parse.</p>` :
 <div class="btns"><button class="btn primary" type="button" data-copy>Copy JSON-LD</button><a class="btn" href="${e(v.roomUrl)}/patch.jsonld" download>Download .jsonld</a></div>
 </div>
 <pre class="mono" id="jsonld" tabindex="0" aria-label="JSON-LD patch">${e(c.jsonLd)}</pre></div></section>
+`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="${e(b.palette.paper)}">
+<title>${e(v.offer.roomTitle)} | ${e(s.company)}</title>
+<meta property="og:title" content="${e(`${v.offer.roomTitle} for ${s.company}`)}">
+<meta property="og:description" content="${e(`Private ${v.offer.roomTitle.toLowerCase()} prepared by ${b.name}. Ungated, archives automatically.`)}">
+${css(b, v.nonce)}
+</head><body>
+<header class="top"><div class="wrap">
+${brandMark(b)}<span class="pill mono hide-sm">Specimen ${e(s.id)}</span>
+<span class="spacer"></span>
+${v.preview ? '<span class="pill preview">Owner preview, not tracked</span>' : ''}
+<span class="pill mono" role="timer" aria-live="off"><span class="dot" aria-hidden="true"></span><span id="countdown" data-expires="${s.expiresAt}">Live until ${e(fmt(s.expiresAt, tz))}</span></span>
+</div></header>
+<main class="wrap">
+${c.mode === 'evergreen' ? evergreenBody : researchBody}
 <section aria-labelledby="h-next"><h2 id="h-next">Next step</h2><p class="h">If this is useful, <em>reply with a number</em>.</p>
-<div class="menu">${mail('01', 'Send me the raw brief')}${mail('02', '15-minute working review')}${mail('03', 'Archive now, no more emails')}</div>
+<div class="menu">${menu.map((label, i) => mail(`0${i + 1}`, label)).join('')}</div>
 <div class="cta"><div class="eyebrow">The free checkup</div><h3>Six places customers judge you. <em>One clear report.</em></h3>
-<p>This room covers what we could check from outside. The full checkup also covers Google Maps and your Business Profile, reviews, listings across the web, and social and ad presence. Free, delivered within 2 business days, no call required.</p>
+<p>${c.mode === 'evergreen' ? 'Rather not do it yourself? We run all six for you with real readings on your business: Google Maps, your website, reviews, listings across the web, AI search answers, and social and ad presence.' : 'This room covers what we could check from outside. The full checkup also covers Google Maps and your Business Profile, reviews, listings across the web, and social and ad presence.'} Free, delivered within 2 business days, no call required.</p>
 <div class="btns"><a class="btn primary" href="mailto:${e(v.senderEmail)}?subject=${encodeURIComponent(`Free checkup for ${s.company}`)}&amp;body=${encodeURIComponent(`Yes, please run the full free checkup for ${s.company}.\n\n(${s.id})`)}">Get my free checkup</a>${b.bookingUrl ? `<a class="btn" href="${e(b.bookingUrl)}" rel="noopener" target="_blank">Book 30 minutes with ${e(firstName(b.senderName))}</a>` : ''}</div></div>
 </section>
 ${
@@ -222,8 +242,8 @@ ${
         .join('')}</ul></details></section>`
     : ''
 }
-<section aria-labelledby="h-b"><h2 id="h-b">How we checked this</h2><p>${e(c.boundaries)}</p>
-<p class="lede">Method: public pages were read with plain HTTP GET requests only. Answer engines were asked the exact questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries were written with Claude from those observations and checked against them.' : 'Summaries were generated from templates over those observations.'}</p></section>
+<section aria-labelledby="h-b"><h2 id="h-b">${c.mode === 'evergreen' ? 'About this checklist' : 'How we checked this'}</h2><p>${e(c.boundaries)}</p>
+${c.mode === 'evergreen' ? '' : `<p class="lede">Method: public pages were read with plain HTTP GET requests only. Answer engines were asked the exact questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries were written with Claude from those observations and checked against them.' : 'Summaries were generated from templates over those observations.'}</p>`}</section>
 </main>
 <footer><div class="wrap">${brandMark(b)}<br><b>You own every account. Zero ad-spend markup.</b><br>${e(b.address)}${b.website ? ` | <a href="${e(b.website)}" rel="noopener" target="_blank">${e(b.website.replace(/^https?:\/\//, ''))}</a>` : ''}<br>This page sets no cookies and loads nothing from other sites. Opening it is counted once, without your IP address or browser details. It is not indexed by search engines and archives itself on ${e(fmt(s.expiresAt, tz))}.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

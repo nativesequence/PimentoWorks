@@ -1,7 +1,7 @@
 // Operator actions shared by the queue, the room drawer and the command palette.
 // Every send is an explicit human click: nothing here sends on its own.
 import { api, copyText } from './lib.ts';
-import { act, loadDrawer, S, toast, update } from './store.ts';
+import { act, loadDrawer, navigate, S, toast, update } from './store.ts';
 
 const enc = encodeURIComponent;
 
@@ -37,6 +37,11 @@ export function cancelSchedule(id: string): Promise<unknown> {
 
 export function extend(id: string, hours = 72): Promise<unknown> {
   return act(`extend:${id}`, () => api(`/api/specimens/${enc(id)}/extend`, { body: { hours } }), `Room live for another ${hours}h`);
+}
+
+export async function startCheckup(id: string, company: string): Promise<void> {
+  const r = await act(`checkup:${id}`, () => api<{ prospectId: string; queued: number }>(`/api/specimens/${enc(id)}/checkup`, { body: {} }), `Researching ${company} for their free checkup`);
+  if (r?.prospectId) navigate(`#compose/${r.prospectId}`);
 }
 
 export function archive(id: string): Promise<unknown> {
@@ -94,6 +99,7 @@ export function runQueueAction(action: string, item: { specimenId: string; compa
   else if (action === 'extend') void extend(id);
   else if (action === 'regenerate') void extend(id);
   else if (action === 'draft_brief') void fulfill(id, 'brief');
+  else if (action === 'start_checkup') void startCheckup(id, company);
   else if (action === 'copy_brief') void copyBrief(id);
   else if (action === 'draft_reply') void openDrawer(id);
   else if (action === 'edit') void openDrawer(id);
@@ -113,6 +119,7 @@ export const ACTION_LABELS: Record<string, string> = {
   snooze: 'Snooze',
   extend: 'Extend 72h',
   regenerate: 'Regenerate room',
+  start_checkup: 'Start checkup',
   draft_brief: 'Draft brief reply',
   copy_brief: 'Copy brief',
   draft_reply: 'Open reply',

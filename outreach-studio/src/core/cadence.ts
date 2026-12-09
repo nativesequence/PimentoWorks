@@ -22,6 +22,10 @@ export function computeQueue(specimens: Specimen[], scheduled: Touch[], settings
       push(1, 'bounced', 'Fix address', `${s.email ?? 'address'} bounced. Find a working address or close it out.`, s.bouncedAt, ['edit', 'mark_done']);
       continue;
     }
+    if (s.repliedAt && s.replyCommand === '01' && s.content.mode === 'evergreen') {
+      if (!snoozed) push(2, 'fulfill_01', 'Run their free checkup (01)', 'They asked for the free checkup. Start research on the checkup offer, then review and publish their private room.', s.repliedAt, ['start_checkup', 'draft_reply', 'mark_done', 'snooze']);
+      continue;
+    }
     if (s.repliedAt && s.replyCommand === '01') {
       if (!snoozed) push(2, 'fulfill_01', 'Send the brief (01)', 'They asked for the raw brief. Draft a threaded reply with both files attached.', s.repliedAt, ['draft_brief', 'copy_brief', 'mark_done', 'snooze']);
       continue;

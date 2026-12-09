@@ -128,6 +128,8 @@ export interface SpecimenContent {
   sources: Array<{ url: string; title?: string }>;
   generatedBy: 'claude' | 'template';
   generatedAt: number;
+  /** Evergreen rooms carry the same self-checkup for everyone; nothing in them was observed about the prospect. */
+  mode?: 'evergreen';
 }
 
 export interface EmailCopy {
@@ -139,6 +141,8 @@ export interface EmailCopy {
   t1CardBody: string;
   t1Context: string;
   t1ReplyLead: string;
+  /** Labels for the 01 / 02 / 03 reply menu. Unset means the research-offer defaults. */
+  menu?: [string, string, string];
   t2Subject: string;
   t2Headline: string;
   t2Opening: string;
@@ -261,6 +265,8 @@ export interface Offer {
   deliverables: string[];
   boundaries: string;
   probeFocus: string;
+  /** Same message for everyone: no research, no paid calls, nothing claimed about the prospect. */
+  evergreen?: boolean;
 }
 
 export interface Settings {

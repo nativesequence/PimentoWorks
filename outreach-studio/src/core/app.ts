@@ -216,7 +216,7 @@ export class OutreachApp {
           offer,
           clip(pick('hook', 'signal', 'reason', 'observation'), 500) || null,
           clip(pick('notes', 'note'), 2000) || null,
-          sup.email || sup.domain ? 'dnc' : 'new',
+          sup.email || sup.domain ? 'dnc' : offerOf(settings, offer, brand).evergreen ? 'ready' : 'new',
         );
         out.created++;
         out.ids.push(id);
@@ -304,7 +304,7 @@ export class OutreachApp {
     const research = this.latestResearch(p.id);
     const content = buildContent(p, brand, offer, research.scan, research.engines, research.synthesis, this.now());
     const copy = defaultCopy(p, brand, offer, content.headline, settings.roomTtlHours);
-    if (research.synthesis) {
+    if (research.synthesis && !offer.evergreen) {
       const em = research.synthesis.email;
       const subjects = em.subjects.filter(Boolean).slice(0, 3);
       if (subjects.length) {
@@ -325,6 +325,11 @@ export class OutreachApp {
   async runResearch(prospectId: string, withEngines: boolean): Promise<void> {
     const p = getProspect(this.db, prospectId);
     if (!p) return;
+    if (offerOf(this.settings(), p.offer, p.brand).evergreen) {
+      // Evergreen offers never research: nothing paid, nothing claimed about the prospect.
+      this.db.run("UPDATE prospects SET status = CASE WHEN status = 'researching' THEN 'ready' ELSE status END, updated_at = ? WHERE id = ?", this.now(), p.id);
+      return;
+    }
     const ctx = this.aiCtx();
     const now = this.now();
     this.db.run("UPDATE prospects SET status = 'researching', updated_at = ? WHERE id = ?", now, p.id);
@@ -749,6 +754,25 @@ export class OutreachApp {
     this.event(s.id, 'marked_sent', `Touch 0${step} marked sent`, { step, actor }, s.company);
   }
 
+  /**
+   * Reply 01 on an evergreen room means "run my free checkup": move the prospect onto the brand's research
+   * offer (the default one, never another evergreen) and queue research. The operator then reviews and
+   * publishes their private room from the composer as usual.
+   */
+  startCheckup(id: string, actor: string): { prospectId: string; offer: string; queued: number } {
+    const s = getSpecimen(this.db, id);
+    if (!s) throw new HttpError(404, 'specimen not found');
+    if (!s.prospectId || !getProspect(this.db, s.prospectId)) throw new HttpError(409, 'This room has no prospect record to research');
+    const settings = this.settings();
+    const target = settings.offers.find((o) => o.brand === s.brand && !o.evergreen && o.id === 'checkup') ?? settings.offers.find((o) => o.brand === s.brand && !o.evergreen);
+    if (!target) throw new HttpError(409, 'Add a research offer for this brand in Settings first');
+    this.db.run("UPDATE prospects SET offer = ?, status = CASE WHEN status = 'dnc' THEN status ELSE 'ready' END, updated_at = ? WHERE id = ?", target.id, this.now(), s.prospectId);
+    const queued = this.enqueueResearch([s.prospectId], true);
+    patchSpecimen(this.db, s.id, { done: true }, this.now());
+    this.event(s.id, 'checkup_started', `Free checkup started for ${s.company} (${target.name})`, { actor, offer: target.id }, s.company);
+    return { prospectId: s.prospectId, offer: target.id, queued };
+  }
+
   async fulfill(id: string, kind: 'brief' | 'reply', actor: string, body?: string): Promise<{ draftId: string }> {
     const s = getSpecimen(this.db, id);
     if (!s) throw new HttpError(404, 'specimen not found');
@@ -770,9 +794,10 @@ export class OutreachApp {
     if (kind === 'brief') {
       text =
         body ??
+        (s.content.mode === 'evergreen' ? `Hi ${first},\n\nHere is the six-minute checklist as a file you can keep. If you would rather I run the checks for you, reply 01 and you get a private checkup within 2 business days, free.\n\n${signoff}` : undefined) ??
         `Hi ${first},\n\nHere are both files from the ${s.company} room: the brief as Markdown and the JSON-LD patch, ready to paste into the site head.\n\nIf a 15-minute walkthrough would help the team ship it, reply 02 and I will send a couple of times.\n\n${signoff}`;
       attachments.push({ filename: `${s.slug}-brief.md`, mime: 'text/markdown', content: buildMarkdown(s, brand, offer) });
-      attachments.push({ filename: `${s.slug}-patch.jsonld`, mime: 'application/ld+json', content: s.content.jsonLd });
+      if (s.content.mode !== 'evergreen') attachments.push({ filename: `${s.slug}-patch.jsonld`, mime: 'application/ld+json', content: s.content.jsonLd });
     } else {
       text =
         body ??
@@ -1188,8 +1213,10 @@ export class OutreachApp {
   enqueueResearch(prospectIds: string[], engines: boolean): number {
     const now = this.now();
     let n = 0;
+    const settings = this.settings();
     for (const id of prospectIds) {
-      if (!getProspect(this.db, id)) continue;
+      const pr = getProspect(this.db, id);
+      if (!pr || offerOf(settings, pr.offer, pr.brand).evergreen) continue;
       const pending = this.db.one("SELECT 1 AS x FROM jobs WHERE kind = 'research' AND ref = ? AND status IN ('pending','running')", id);
       if (pending) continue;
       this.db.run("INSERT INTO jobs (id, kind, ref, status, run_after, payload, created_at, updated_at) VALUES (?, 'research', ?, 'pending', ?, ?, ?, ?)", `j_${randomId(8)}`, id, now + n * 1500, JSON.stringify({ engines }), now, now);
@@ -1530,6 +1557,7 @@ export class OutreachApp {
         this.event(s.id, 'schedule_canceled', `Canceled ${n} scheduled touch${n === 1 ? '' : 'es'}`, { actor }, s.company);
         return json({ canceled: n });
       }
+      if (action === 'checkup' && m === 'POST') return json(this.startCheckup(s.id, actor));
       if (action === 'fulfill' && m === 'POST') {
         const b = await this.body<{ kind?: 'brief' | 'reply'; body?: string }>(req);
         return json(await this.fulfill(s.id, b.kind === 'reply' ? 'reply' : 'brief', actor, b.body));

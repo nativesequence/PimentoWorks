@@ -216,6 +216,20 @@ function scanCard(s: SiteScan | null) {
     </dl>`;
 }
 
+function evergreenPanel(d: Draft) {
+  const p = d.prospect;
+  return html`<section class="panel research" aria-labelledby="r-h">
+    <header class="panel-h"><h2 id="r-h">Evergreen</h2></header>
+    <p class="small">One message for every business. No research runs and nothing is spent, so you can send it to a whole list.</p>
+    <ul class="facts small">
+      <li>The room is a six-check self-checkup the owner runs from a phone.</li>
+      <li>It claims nothing about ${p.company}: no rankings, no readings, no AI answers.</li>
+      <li>A reply of 01 asks for the real free checkup. It lands in Today as <b>Start checkup</b>, which researches them on the checkup offer.</li>
+    </ul>
+    <p class="mute small">Research spend for this prospect: <span class="mono">${usd(0)}</span></p>
+  </section>`;
+}
+
 function researchPanel(d: Draft) {
   const r = d.research;
   const p = d.prospect;
@@ -240,8 +254,33 @@ function researchPanel(d: Draft) {
 
 // ---------- room editor ----------
 
+function evergreenEditor(c: ComposerState) {
+  const ct = c.content!;
+  const checks = [ct.primaryFix, ...ct.nextFixes];
+  const setCheck = (i: number, patch: Partial<(typeof checks)[number]>) => {
+    const next = checks.map((x, j) => (j === i ? { ...x, ...patch } : x));
+    setContent('primaryFix', next[0]);
+    setContent('nextFixes', next.slice(1));
+  };
+  return html`
+    <div class="evidence-note small"><span class="label l-skipped">Evergreen</span> Same checklist for everyone. Nothing here is observed about this business, so keep it that way: no claims about their site, rankings or reviews.</div>
+    ${field('Headline', 'headline', ct.headline, (v) => setContent('headline', v), { rows: 2 })}
+    ${field('Summary', 'summary', ct.summary, (v) => setContent('summary', v), { rows: 3 })}
+    ${checks.map(
+      (f, i) => html`<fieldset class="group">
+        <legend>Check ${i + 1}</legend>
+        ${field('Title', `ck${i}-title`, f.title, (v) => setCheck(i, { title: v }))}
+        ${field('Steps (one per line)', `ck${i}-steps`, f.steps.join('\n'), (v) => setCheck(i, { steps: v.split('\n').filter((x) => x.trim()) }), { rows: 3, ai: false })}
+        ${field('Why it matters', `ck${i}-why`, f.why, (v) => setCheck(i, { why: v }), { rows: 2 })}
+      </fieldset>`,
+    )}
+    ${field('Boundaries (what this room does not claim)', 'boundaries', ct.boundaries, (v) => setContent('boundaries', v), { rows: 3 })}
+  `;
+}
+
 function roomEditor(c: ComposerState) {
   const ct = c.content!;
+  if (ct.mode === 'evergreen') return evergreenEditor(c);
   const pf = ct.primaryFix;
   return html`
     <div class="evidence-note small"><span class="label l-${ct.generatedBy === 'claude' ? 'ok' : 'skipped'}">${ct.generatedBy === 'claude' ? 'Drafted by Claude from observed evidence' : 'Template draft'}</span> Readings stay as observed; your edits to framing are yours.</div>
@@ -332,6 +371,11 @@ function emailEditor(c: ComposerState) {
       ${field('Card body', 't1CardBody', cp.t1CardBody, (v) => setCopy('t1CardBody', v), { rows: 3 })}
       ${field('Context', 't1Context', cp.t1Context, (v) => setCopy('t1Context', v), { rows: 3 })}
       ${field('Reply lead', 't1ReplyLead', cp.t1ReplyLead, (v) => setCopy('t1ReplyLead', v), { hint: 'Introduces the 01 / 02 / 03 reply menu.' })}
+      ${cp.menu
+        ? cp.menu.map((label, i) =>
+            field(`Reply 0${i + 1}`, `menu${i}`, label, (v) => setCopy('menu', cp.menu!.map((x, j) => (j === i ? v : x)) as [string, string, string]), { ai: false, hint: i === 0 ? 'On an evergreen room, a reply of 01 queues Start checkup.' : undefined }),
+          )
+        : nothing}
     </fieldset>
     <fieldset class="group">
       <legend>Touch 02: archival notice (threaded)</legend>
@@ -438,12 +482,18 @@ function publishedCard(c: ComposerState) {
 
 // ---------- new prospect form ----------
 
+function offerFor(st: StudioState, n: typeof S.newProspect) {
+  const brand = n.brand || st.settings.brands[0]?.id;
+  const offers = st.settings.offers.filter((o) => o.brand === brand);
+  return offers.find((o) => o.id === n.offer) ?? offers[0];
+}
+
 async function createAndResearch(st: StudioState): Promise<void> {
   const n = S.newProspect;
   if (!n.company.trim()) return toast('Company is required', 'error');
   const r = await act(
     'create',
-    () => api<{ ids: string[]; skipped: Array<{ reason: string }> }>('/api/prospects', { body: { rows: [{ company: n.company, url: n.url, email: n.email, firstName: n.firstName, brand: n.brand || st.settings.brands[0]?.id, offer: n.offer }], research: true } }),
+    () => api<{ ids: string[]; skipped: Array<{ reason: string }> }>('/api/prospects', { body: { rows: [{ company: n.company, url: n.url, email: n.email, firstName: n.firstName, brand: n.brand || st.settings.brands[0]?.id, offer: n.offer || offerFor(st, n)?.id }], research: !offerFor(st, n)?.evergreen } }),
   );
   if (r?.ids[0]) {
     S.newProspect = { company: '', url: '', email: '', firstName: '', brand: '', offer: '' };
@@ -470,7 +520,7 @@ function newForm(st: StudioState) {
         <div class="field grow"><label for="n-br">Brand</label><select id="n-br" .value=${live(brand)} @change=${(e: Event) => ((n.brand = (e.target as HTMLSelectElement).value), (n.offer = ''), update())}>${st.settings.brands.map((b) => html`<option value=${b.id}>${b.name}</option>`)}</select></div>
         <div class="field grow"><label for="n-of">Offer</label><select id="n-of" .value=${live(n.offer || offers[0]?.id || '')} @change=${set('offer')}>${offers.map((o) => html`<option value=${o.id}>${o.name}</option>`)}</select></div>
       </div>
-      <div class="row gap"><span class="grow"></span><button class="btn primary" ?disabled=${busy('create')}>${busy('create') ? 'Starting' : 'Research and draft'}</button></div>
+      <div class="row gap"><span class="grow"></span>${offerFor(st, n)?.evergreen ? html`<span class="mute small">Evergreen: no research, nothing spent.</span>` : nothing}<button class="btn primary" ?disabled=${busy('create')}>${busy('create') ? 'Starting' : offerFor(st, n)?.evergreen ? 'Draft' : 'Research and draft'}</button></div>
     </form>
   </section>`;
 }
@@ -498,7 +548,7 @@ export function composerView(st: StudioState) {
     </header>
     ${dnc ? html`<div class="banner bad">This contact is on the Do Not Contact list. Publishing and sending are blocked.</div>` : nothing}
     <div class="compose-grid">
-      ${researchPanel(d)}
+      ${c.content.mode === 'evergreen' ? evergreenPanel(d) : researchPanel(d)}
       <section class="panel editor" aria-label="Editor">
         <div class="seg wide" role="tablist" aria-label="Edit">
           <button role="tab" aria-selected=${c.tab === 'room'} class=${c.tab === 'room' ? 'on' : ''} @click=${() => ((c.tab = 'room'), update())}>Room</button>

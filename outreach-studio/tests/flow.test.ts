@@ -302,3 +302,60 @@ test('room page is accessible-minded and free of dashes; bots never count', asyn
   assert.equal(d.specimen.views, 1);
   assert.equal(d.specimen.suspectHits, 1);
 });
+
+test('evergreen offer: no research or spend, honest room, reply 01 starts the real checkup', async () => {
+  const h = makeHarness();
+  await connectGmail(h);
+  const csv = `company,website,email,first name,offer\nBirch Street Plumbing,birch.example,sam@birch.example,Sam,six-minute\n`;
+  const imp = await body<{ created: number; ids: string[]; queued: number }>(await h.req('/api/prospects', { method: 'POST', body: JSON.stringify({ csv, research: true }) }));
+  assert.equal(imp.created, 1);
+  assert.equal(imp.queued, 0, 'evergreen prospects are never researched');
+  const pid = imp.ids[0];
+  await h.app.runDue();
+  assert.ok(h.calls.every((c) => !c.includes('birch.example') && !c.includes('anthropic')), 'no site read, no paid call');
+
+  const draft = await body<{ prospect: { status: string }; content: { mode: string; engines: unknown[]; scan: unknown; primaryFix: { title: string }; nextFixes: unknown[]; summary: string }; copy: { menu: string[]; t1Opening: string; t1Subject: string } }>(
+    await h.req(`/api/prospects/${pid}/draft`),
+  );
+  assert.equal(draft.prospect.status, 'ready');
+  assert.equal(draft.content.mode, 'evergreen');
+  assert.deepEqual(draft.content.engines, []);
+  assert.equal(draft.content.scan, null);
+  assert.equal(1 + draft.content.nextFixes.length, 6, 'six checks');
+  assert.match(draft.content.summary, /Nothing here is about Birch Street Plumbing/);
+  assert.equal(draft.copy.menu[0], 'Run my free checkup');
+  assert.doesNotMatch(draft.copy.t1Opening, /I put \S+ through|we found|blocks|not named/i, 'claims nothing about them');
+
+  const pub = await body<{ specimen: { id: string; slug: string } }>(await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid }) }));
+  const s = pub.specimen;
+  const room = await (await h.room(`/${s.slug}`, { ua: HUMAN_UA })).text();
+  assert.match(room, /Same checklist for everyone/);
+  assert.match(room, /Ask AI who to call/);
+  assert.match(room, /Run my free checkup/);
+  assert.doesNotMatch(room, />AI search answers<|>Website basics<|Observed signal|h-engines|h-crawl/, 'no research sections');
+  const md = await (await h.room(`/${s.slug}/brief.md`)).text();
+  assert.match(md, /## 6\. Ask what a booked job cost/);
+
+  const t1 = await h.req(`/api/specimens/${s.id}/send`, { method: 'POST', body: JSON.stringify({ step: 1, mode: 'now' }) });
+  assert.equal(t1.status, 200, await t1.clone().text());
+  const parts = [...h.sent[0].raw.matchAll(/base64\r\n\r\n([A-Za-z0-9+/=\r\n]+?)\r\n--/g)].map((m) => Buffer.from(m[1].replace(/\r\n/g, ''), 'base64').toString('utf8'));
+  assert.ok(parts.length >= 2 && parts.every((x) => x.includes('Run my free checkup')), 'menu in text and html parts');
+
+  addInbound(h, { id: 'e1', threadId: 'th1', from: 'Sam <sam@birch.example>', subject: 'Re: x', text: '01 please' });
+  await h.app.syncGmail('manual');
+  await h.app.runDue();
+  const state = await body<{ queue: Array<{ step: string; label: string; actions: string[]; specimenId: string }> }>(await h.req('/api/state'));
+  const item = state.queue.find((q) => q.specimenId === s.id)!;
+  assert.equal(item.step, 'fulfill_01');
+  assert.match(item.label, /free checkup/);
+  assert.ok(item.actions.includes('start_checkup'));
+
+  const start = await body<{ prospectId: string; offer: string; queued: number }>(await h.req(`/api/specimens/${s.id}/checkup`, { method: 'POST', body: '{}' }));
+  assert.equal(start.prospectId, pid);
+  assert.equal(start.offer, 'checkup');
+  assert.equal(start.queued, 1);
+  await h.app.runDue();
+  const after = await body<{ content: { mode?: string; generatedBy: string } }>(await h.req(`/api/prospects/${pid}/draft`));
+  assert.equal(after.content.mode, undefined, 'now a researched checkup');
+  assert.equal(after.content.generatedBy, 'claude');
+});

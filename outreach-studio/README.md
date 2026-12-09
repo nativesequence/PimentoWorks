@@ -11,6 +11,9 @@ Built for Pimento Works out of the box: every offer is a door into the Free Chec
 | A Site That Answers First | Speed, tap-to-call, conversion | Mobile response, tap-to-call, crawl and schema basics |
 | One Bill Instead of Four Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
 | No Lead Left Sitting | Safe workflows, zero spam bots | Where leads can slip, website basics, AI answers |
+| The 6-Minute Self-Checkup | Evergreen, no research | Six checks any owner can run from a phone, checklist download |
+
+**The evergreen offer.** The 6-Minute Self-Checkup is a reusable cold email for lists where research is not worth the spend yet. Every business gets the same message (what did a booked job cost you last month, and four vendors still missing leads) and the same six-check room, personalised only by name and company. It runs no probes, spends nothing, and the room says plainly that nothing in it was observed about them. A reply of `01` ("Run my free checkup") lands in Today as **Start checkup**, which moves that prospect to the Free Checkup offer and queues real research, so you only pay for research on people who asked. Any offer can be marked evergreen in Settings.
 
 Rooms and emails use the site's look: warm paper, the pepper mark and lowercase wordmark, Cabinet Grotesk headlines with a Gambetta italic accent, pimento red pill buttons, and the "Book 30 minutes with Christian" link. Room fonts are served same-origin from `<room base>/_f/` (an allowlist in `ROOM_FONTS`), so rooms still load nothing from other sites.
 

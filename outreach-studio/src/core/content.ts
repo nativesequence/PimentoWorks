@@ -154,6 +154,7 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
 
 export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, headline: string, ttlHours: number): EmailCopy {
   const company = p.company;
+  if (offer.evergreen) return evergreenCopy(p, brand, offer, ttlHours);
   const subjects: Record<string, string[]> = {
     checkup: [`What nearby customers see for ${company}`, `A private checkup for ${company}`, `${company}, from a customer's phone`],
     'ai-answers': [`Who AI recommends instead of ${company}`, `${company} in four AI answers`, `What ChatGPT says about ${company}`],
@@ -190,6 +191,7 @@ export function buildContent(
   synthesis: Synthesis | null,
   now: number,
 ): SpecimenContent {
+  if (offer.evergreen) return evergreenContent(p, brand, offer, now);
   const ordered = ENGINE_ORDER.map(
     (id) => engines.find((e) => e.engine === id) ?? { engine: id, label: ENGINE_LABELS[id], status: 'unavailable' as const, reason: 'not probed', citations: [] },
   );
@@ -236,6 +238,7 @@ export function buildContent(
 export function buildMarkdown(s: { id: string; company: string; url: string | null; content: SpecimenContent; publishedAt: number }, brand: Brand, offer: Offer): string {
   const c = s.content;
   const date = new Date(s.publishedAt).toISOString().slice(0, 10);
+  if (c.mode === 'evergreen') return evergreenMarkdown(s, brand, offer, date);
   const lines: string[] = [
     `# ${offer.roomTitle}: ${s.company}`,
     '',
@@ -281,4 +284,111 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
   }
   lines.push('## Boundaries', '', c.boundaries, '', `Method: public pages read with HTTP GET only; answer engines asked the questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries written with Claude from those observations.' : 'Summaries generated from templates over those observations.'}`, '');
   return lines.filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+// ---------- Evergreen: one message for everyone ----------
+// No research, no paid calls, and nothing claimed about the prospect. The room is a self-checkup the owner
+// can run from a phone (the same six places the free checkup covers), and reply 01 asks for the real one.
+
+/** The six checks, one per place customers judge a local business. Stored as Fix items so the composer can edit them. */
+export function evergreenChecks(): Fix[] {
+  return [
+    {
+      title: 'Search like a customer',
+      why: 'Most calls go to the top three map results, so this is where booked jobs start.',
+      steps: ['On your phone, search your main service plus "near me", once from the shop and once from a neighborhood you serve', 'Note where you land in the map results: top 3, 4 to 7, or further down', 'Tap your own listing: are hours, phone, photos and categories right?'],
+      effort: 'S',
+    },
+    {
+      title: 'Ask AI who to call',
+      why: 'More customers ask an assistant before they search. It names the businesses whose facts it can read and trust.',
+      steps: ['Open ChatGPT, Claude, Gemini or Perplexity', 'Ask: "Who is the best [your service] near [your town]?"', 'Note whether you are named, and whether your phone, hours and services are right'],
+      effort: 'S',
+    },
+    {
+      title: 'Time your site on a phone',
+      why: 'Phone visitors leave fast. If calling is not one tap near the top, some of them call the next name instead.',
+      steps: ['Open your site on cellular, not Wi-Fi', 'Count the seconds until you can read the headline and see the phone number', 'Tap the number: does it dial in one tap?'],
+      effort: 'S',
+    },
+    {
+      title: 'Read your newest reviews',
+      why: 'Recent reviews and real owner replies are what new customers read right before they call.',
+      steps: ['Open your Google reviews, newest first', 'Count how many came in during the last 90 days', 'Check that every 1 to 3 star review has a calm, signed reply'],
+      effort: 'S',
+    },
+    {
+      title: 'Check your listings match',
+      why: 'When your name, address, phone or hours differ across sites, maps and AI assistants are less sure which one is right.',
+      steps: ['Search your business name on Google, Apple Maps, Yelp, Bing and Nextdoor', 'Compare name, address, phone and hours with your website', 'Write down every mismatch'],
+      effort: 'S',
+    },
+    {
+      title: 'Ask what a booked job cost',
+      why: 'It is the one number that says whether your marketing works. If no vendor can give it to you, that is the finding.',
+      steps: ['Add up last month for website, ads, SEO, review tools and reporting', 'Count the booked jobs that came from those channels', 'Divide the first number by the second'],
+      effort: 'S',
+    },
+  ];
+}
+
+function evergreenContent(p: Pick<Prospect, 'company' | 'url' | 'domain' | 'category' | 'city'>, brand: Brand, offer: Offer, now: number): SpecimenContent {
+  const [first, ...rest] = evergreenChecks();
+  return deepFixDashes({
+    mode: 'evergreen' as const,
+    headline: 'Most local businesses pay four vendors and still miss leads. Here is how to check yours in six minutes, from your phone.',
+    signalLabel: 'template' as const,
+    summary: `Nothing here is about ${p.company} specifically: we have not looked at your site, listings or reviews. These are the same six checks every free checkup starts with, so you can run them yourself first.`,
+    engines: [],
+    scan: null,
+    primaryFix: first,
+    nextFixes: rest,
+    jsonLd: buildJsonLd(p, brand, offer, null),
+    boundaries: offer.boundaries,
+    sources: [],
+    generatedBy: 'template' as const,
+    generatedAt: now,
+  });
+}
+
+function evergreenCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, ttlHours: number): EmailCopy {
+  const company = p.company;
+  const list = [`A 6-minute check for ${company}`, `What does a booked job cost ${company}?`, `Quick question for ${company}`];
+  return deepFixDashes({
+    t1Subject: list[0],
+    t1SubjectVariants: list,
+    t1Greeting: `Hi ${firstName(p.firstName)},`,
+    t1Opening: 'Quick question: do you know what each booked job cost you last month?\n\nMost local businesses pay three or four vendors for the website, ads, SEO and reviews, and still cannot get that number. So I put together the six checks we run first, the ones that show where calls leak, in a form you can do yourself.',
+    t1CardTitle: `${offer.roomTitle} for ${company}`,
+    t1CardBody: `Six checks you can run from your phone in about six minutes. No login, no form, nothing to install. It archives itself in ${ttlHours} hours.`,
+    t1Context: `I'm ${firstName(brand.senderName)}, founder of ${brand.name} in Atlanta. I have not looked at ${company} yet. If you would rather I run the checks for you, reply 01 and you get a private checkup within 2 business days, free.`,
+    t1ReplyLead: 'Or just reply with a number:',
+    menu: ['Run my free checkup', '15-minute call', 'Not now, no more emails'] as [string, string, string],
+    t2Subject: `Re: ${list[0]}`,
+    t2Headline: `The ${company} checklist archives in 24 hours`,
+    t2Opening: 'A short note: the six-minute checklist I sent archives tomorrow. If you would rather I run the checks for you, reply 01 and you get a private checkup within 2 business days, free.',
+    t2Closing: 'Either way, this is the last note about it unless you write back.',
+    t3Subject: `Re: ${list[0]}`,
+    t3Body: `Closing the file on ${company}. If the timing is better later, reply any time and I will run a free checkup with fresh readings.`,
+  });
+}
+
+function evergreenMarkdown(s: { id: string; company: string; content: SpecimenContent }, brand: Brand, offer: Offer, date: string): string {
+  const c = s.content;
+  const checks = [c.primaryFix, ...c.nextFixes];
+  return [
+    `# ${offer.roomTitle}: ${s.company}`,
+    '',
+    `Specimen ${s.id} | Prepared by ${brand.name} | ${date}`,
+    '',
+    c.headline,
+    '',
+    c.summary,
+    '',
+    ...checks.flatMap((f, i) => [`## ${i + 1}. ${f.title}`, '', f.why, '', ...f.steps.map((st) => `- ${st}`), '']),
+    '## Boundaries',
+    '',
+    c.boundaries,
+    '',
+  ].join('\n');
 }

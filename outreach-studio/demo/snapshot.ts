@@ -259,6 +259,50 @@ const COS: Co[] = [
     fix: { title: '', why: '', steps: [] },
     fit: [0, []],
   },
+  {
+    company: 'Oakhurst Lock & Key',
+    domain: 'oakhurstlock.example',
+    email: 'ray@oakhurstlock.example',
+    first: 'Ray',
+    category: 'locksmith',
+    city: 'Decatur, GA',
+    brand: 'pimento-works',
+    offer: 'six-minute',
+    desc: '',
+    services: [],
+    audience: '',
+    jsonLd: false,
+    blocked: [],
+    llms: false,
+    alts: '',
+    cites: {},
+    named: false,
+    headline: '',
+    fix: { title: '', why: '', steps: [] },
+    fit: [0, []],
+  },
+  {
+    company: 'Ponce Pet Grooming',
+    domain: 'poncepets.example',
+    email: 'ana@poncepets.example',
+    first: 'Ana',
+    category: 'pet grooming',
+    city: 'Atlanta, GA',
+    brand: 'pimento-works',
+    offer: 'six-minute',
+    desc: '',
+    services: [],
+    audience: '',
+    jsonLd: false,
+    blocked: [],
+    llms: false,
+    alts: '',
+    cites: {},
+    named: false,
+    headline: '',
+    fix: { title: '', why: '', steps: [] },
+    fit: [0, []],
+  },
 ];
 
 const byText = (s: string) => COS.find((c) => s.includes(c.company) || s.includes(c.domain)) ?? COS.find((c) => s.includes(c.category));
@@ -321,6 +365,7 @@ const TRIAGE: Array<[RegExp, Record<string, string>]> = [
   [/^01/, { intent: 'interested', summary: 'Asked for the raw brief and the JSON-LD files.', suggestedReply: 'Here are both files, attached. The patch goes in the site head; happy to check it once it is live.' }],
   [/^02/, { intent: 'interested', summary: 'Wants the 15-minute review.', suggestedReply: 'Glad it landed. Here is my calendar; pick any 15 minutes that suits you and I will walk through the room.' }],
   [/^03/, { intent: 'unsubscribe', summary: 'Asked not to be contacted again.', suggestedReply: 'Understood, you will not hear from me again.' }],
+  [/^01/, { intent: 'interested', summary: 'Ran four of the six checks and wants the free checkup run for them.', suggestedReply: 'Will do. You will have your private checkup within 2 business days, and I will flag the listings first since that one bugged you.' }],
 ];
 
 // ---------- mock network ----------
@@ -362,7 +407,7 @@ const fetchMock = async (input: string | URL | Request, init?: RequestInit): Pro
       return json({ ...base, stop_reason: 'end_turn', content: [{ type: 'text', text, citations: cites(c, 'claude').map((x) => ({ type: 'web_search_result_location', url: x.url, title: x.title, cited_text: 'x', encrypted_index: 'e' })) }] });
     }
     if (String(b.system ?? '').startsWith('Classify')) {
-      const cmd: Record<string, number> = { 'Larkspur Lawn & Hardscape': 0, 'Fernbank Roofing Co': 1, 'Meridian Garage Door Co': 2 };
+      const cmd: Record<string, number> = { 'Larkspur Lawn & Hardscape': 0, 'Fernbank Roofing Co': 1, 'Meridian Garage Door Co': 2, 'Oakhurst Lock & Key': 3 };
       const t = TRIAGE[cmd[c.company] ?? 0];
       return json({ ...base, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(t[1]) }] });
     }
@@ -525,6 +570,11 @@ reply(sid.Fernbank.thread!, 'Luis Ortega <luis@fernbankroofing.example>', '02\n\
 await sync(D(3, 18, 5));
 reply(sid.Meridian.thread!, 'Grant Hale <grant@meridiangaragedoor.example>', '03\n\nThanks, not for us right now.');
 await sync(D(4, 16));
+// Evergreen: no research, same self-checkup for everyone
+await importAndResearch('Oakhurst', D(4, 16, 10), false);
+await publish('Oakhurst', D(4, 16, 15));
+await send('Oakhurst', 1, D(4, 16, 20));
+await visit(sid.Oakhurst.slug, 'Decatur', { engaged: 70, download: true, dwell: 300_000 });
 await importAndResearch('Cobalt', D(7, 13));
 await publish('Cobalt', D(7, 13, 25));
 await send('Cobalt', 1, D(7, 14, 10));
@@ -538,7 +588,11 @@ clock.t = D(7, 22, 15);
 await visit(sid.Northside.slug, 'Decatur', { engaged: 81, copy: true, dwell: 260_000 });
 clock.t = D(7, 23);
 reply(sid.Larkspur.thread!, 'Maya Chen <maya@larkspurlawn.example>', '01\n\nSend it over, our web person can ship the robots change this week.\n\nOn Thu, Dec 3 wrote:\n> 03  Archive now');
+reply(sid.Oakhurst.thread!, 'Ray Dunn <ray@oakhurstlock.example>', '01\n\nDid four of the six. The listings one was a mess. Go ahead and run it.\n\nOn Fri, Dec 4 wrote:\n> 01  Run my free checkup');
 await sync(D(7, 23, 5));
+await importAndResearch('Ponce', D(8, 13, 40), false);
+await publish('Ponce', D(8, 13, 45));
+await send('Ponce', 1, D(8, 14, 20));
 await importAndResearch('Summit', D(8, 13, 10));
 await importAndResearch('Tidewater', D(8, 13, 30), false);
 await importAndResearch('Quarry', D(8, 13, 32), false);

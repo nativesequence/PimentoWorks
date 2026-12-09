@@ -105,8 +105,9 @@ function offerCard(o: Offer, d: Settings) {
       ${text('Promise', `o-${o.id}-pr`, o.promise, set('promise'), { rows: 2 })}
       ${text('Deliverables (one per line)', `o-${o.id}-del`, o.deliverables.join('\n'), (v) => (o.deliverables = v.split('\n').filter((x) => x.trim())), { rows: 3 })}
       ${text('Boundaries', `o-${o.id}-bd`, o.boundaries, set('boundaries'), { rows: 2, hint: 'What the room does not claim. Shown on every room.' })}
-      ${text('Research focus (for the AI)', `o-${o.id}-pf`, o.probeFocus, set('probeFocus'), { rows: 2 })}
+      ${o.evergreen ? nothing : text('Research focus (for the AI)', `o-${o.id}-pf`, o.probeFocus, set('probeFocus'), { rows: 2 })}
     </div>
+    <label class="check"><input type="checkbox" .checked=${live(!!o.evergreen)} @change=${(e: Event) => ((o.evergreen = (e.target as HTMLInputElement).checked || undefined), update())} /> Evergreen: same message for everyone, no research. Rooms become the six-check self-checkup.</label>
     ${d.offers.length > 1 ? html`<button class="btn ghost sm danger" @click=${() => ((d.offers = d.offers.filter((x) => x !== o)), update())}>Remove offer</button>` : nothing}
   </fieldset>`;
 }

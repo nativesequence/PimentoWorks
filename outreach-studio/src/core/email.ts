@@ -24,11 +24,13 @@ export interface Rendered {
   text: string;
 }
 
-const MENU = [
-  ['01', 'Send the raw brief'],
-  ['02', '15-minute working review'],
-  ['03', 'Archive now, no more emails'],
-] as const;
+export const DEFAULT_MENU: [string, string, string] = ['Send the raw brief', '15-minute working review', 'Archive now, no more emails'];
+export const EVERGREEN_MENU: [string, string, string] = ['Run my free checkup', '15-minute call', 'Not now, no more emails'];
+
+function menuOf(c: EmailCopy): Array<[string, string]> {
+  const m = c.menu?.length === 3 && c.menu.every((x) => typeof x === 'string' && x.trim()) ? c.menu : DEFAULT_MENU;
+  return m.map((label, i) => [`0${i + 1}`, label]);
+}
 
 function fmtDate(ts: number, tz: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(ts);
@@ -106,7 +108,7 @@ function renderT1(r: RenderInput): Rendered {
   const p = b.palette;
   const c = r.copy;
   const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
-  const menu = MENU.map(
+  const menu = menuOf(c).map(
     ([n, label]) =>
       `<tr><td style="padding:7px 0"><a href="${escapeHtml(mailto(r.senderEmail, `Re: ${r.subject}`, n))}" style="text-decoration:none;color:${p.ink};font:500 15.5px/1.4 ${FONT}"><span style="display:inline-block;min-width:38px;font:800 17px/1 ${DISPLAY};color:${p.accent}">${n}</span>${escapeHtml(label)}</a></td></tr>`,
   ).join('');
@@ -142,7 +144,7 @@ ${footer(r)}`;
     c.t1Context,
     '',
     c.t1ReplyLead,
-    ...MENU.map(([n, l]) => `${n}  ${l}`),
+    ...menuOf(c).map(([n, l]) => `${n}  ${l}`),
     '',
     firstName(b.senderName),
     b.signature,
@@ -159,7 +161,7 @@ function renderT2(r: RenderInput): Rendered {
   const p = b.palette;
   const c = r.copy;
   const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
-  const status = r.roomLive ? `Room status: live until ${fmtDate(r.expiresAt, r.timezone)}` : 'Room status: archived. Reply 01 and the files still go out.';
+  const status = r.roomLive ? `Room status: live until ${fmtDate(r.expiresAt, r.timezone)}` : `Room status: archived. Reply 01 (${menuOf(c)[0][1].toLowerCase()}) and it still happens.`;
   const inner = `${header(r)}
 <tr><td style="padding:24px 32px 4px">
 <p style="margin:0 0 10px;font:700 11px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${p.accent2}">Archival notice</p>
@@ -179,7 +181,7 @@ ${footer(r)}`;
     status,
     r.roomLive ? `Room: ${r.roomUrl}` : '',
     '',
-    'Reply 01 for the files, 02 for a 15-minute review, 03 to archive now.',
+    `Reply ${menuOf(c).map(([n, l]) => `${n} (${l.toLowerCase()})`).join(', ')}.`,
     '',
     c.t2Closing,
     '',

@@ -106,6 +106,19 @@ export const DEFAULT_OFFERS: Offer[] = [
     boundaries: `This is a passive read of public pages; nothing in any CRM, phone line or inbox was touched. Pimento Works workflows are monitoring guardrails or run inside the client's own CRM with 1-click human approval. No AI receptionists, no missed-call text bots, no automated texts or blasts to customers. ${CHECKUP_NEXT}`,
     probeFocus: 'whether AI assistants give the right phone number, hours and booking path for the business, and whether customers are sent anywhere else',
   },
+  {
+    id: 'six-minute',
+    brand: 'pimento-works',
+    name: 'The 6-Minute Self-Checkup',
+    short: 'Evergreen, no research',
+    promise:
+      'One message for every local business: the six checks we run first, in a form an owner can do from a phone in six minutes, and an easy reply to have us run the real checkup for free.',
+    roomTitle: 'Your 6-minute self-checkup',
+    deliverables: ['Six checks you can run from a phone', 'What good looks like for each', 'Checklist to keep (.md)'],
+    boundaries: `This checklist is the same for every business. Nothing in it was observed about you: we have not looked at your site, listings, reviews or AI answers. No one can guarantee map or AI rankings. ${CHECKUP_NEXT}`,
+    probeFocus: 'none: evergreen offer, no research',
+    evergreen: true,
+  },
 ];
 
 export function defaultSettings(env: AppEnv): Settings {
