@@ -88,7 +88,7 @@ All ROI and revenue recovery modeling in `studio/` and `packages/schemas` MUST i
 - `captureRatePct` (%): Expected share of missed opportunities captured by the selected Action Plan (0 to 100)
 - `monthlyJobCapacity` (jobs/mo): Available monthly crew, truck, or chair capacity for incremental jobs
 - `contributionMarginPct` (%): Contribution margin after variable labor, parts, and direct job costs (0 to 100)
-- `retainerMonthly` ($/mo): Selected Pimento Works monthly retainer (Growth default `$3,000/mo`, editable `$2,500-$4,500/mo`; Expansion `$5,000-$8,500/mo`)
+- `retainerMonthly` ($/mo): Selected Pimento Works monthly retainer (Growth default `$3,000/mo` in Checkup Studio; the home-page calculator deliberately opens at `$2,500/mo`; editable `$2,500-$4,500/mo`; Expansion `$5,000-$8,500/mo`)
 - `currentVendorStackMonthly` ($/mo): Sum of currently paid agencies and overlapping SaaS tools being replaced
 
 ### Deterministic Calculations

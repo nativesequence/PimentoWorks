@@ -179,21 +179,21 @@ You keep, after our fee
 
 Capacity-capped model
 
-$1,752/mo
+$2,252/mo
 
-Annualized net profit (after fee) +$21,024/yr
+Annualized net profit (after fee) +$27,024/yr
 
-12-month cumulative net (after $3,500 Sprint) +$17,524 yr 1
+12-month cumulative net (after $3,500 Sprint) +$23,524 yr 1
 
 Contribution profit from jobs won back$4,752
 
-Pimento Works monthly retainer$3,000
+Pimento Works monthly retainer$2,500
 
 Jobs won back9.6/mo
 
-Jobs to cover fee6.1/mo
+Jobs to cover fee5.1/mo
 
-Sprint pays back2.0 mo
+Sprint pays back1.6 mo
 
 Get my free checkup
 

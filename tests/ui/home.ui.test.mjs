@@ -34,9 +34,9 @@ test('Home page v2, /automations/, and /about/ UI & math verification', { skip: 
     const studioHref = await page.getAttribute('#previewStudioLink', 'href');
     assert.ok(studioHref.includes('Decatur%20Air%20Co'));
 
-    // 3. ROI calculator net-after-fee (Growth default $3,000/mo per DECISIONS.md) & sync to Pricing Compare tab
-    assert.equal(await page.inputValue('#sl-fee'), '3000');
-    assert.ok((await page.textContent('#roiNetVal')).includes('$1,752'));
+    // 3. ROI calculator net-after-fee (opens at the $2,500/mo Growth starting retainer, DECISIONS.md) & sync to Pricing Compare tab
+    assert.equal(await page.inputValue('#sl-fee'), '2500');
+    assert.ok((await page.textContent('#roiNetVal')).includes('$2,252'));
     await page.locator('#sl-fee').evaluate((el) => {
       el.value = '5500';
       el.dispatchEvent(new Event('input', { bubbles: true }));
