@@ -1,8 +1,9 @@
 import type { AppEnv, Brand, Offer, Settings } from './types.ts';
 import { getMeta, setMeta, type Db } from './db.ts';
+import { DEFAULT_CLAUDE_MODEL } from './claude-models.ts';
 
 export const DEFAULT_MODELS = {
-  anthropic: 'claude-opus-5-5',
+  anthropic: DEFAULT_CLAUDE_MODEL,
   openai: 'gpt-5.1',
   perplexity: 'sonar-pro',
   gemini: 'gemini-2.5-flash',

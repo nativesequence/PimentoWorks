@@ -1,5 +1,6 @@
 import { html, nothing, type TemplateResult } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
+import { CLAUDE_MODELS } from '../../src/core/claude-models.ts';
 import type { Brand, Offer, Settings, StudioState } from '../lib.ts';
 import { api, ago, stamp } from '../lib.ts';
 import { act, busy, S, update } from '../store.ts';
@@ -113,6 +114,20 @@ function offerCard(o: Offer, d: Settings) {
   </fieldset>`;
 }
 
+function claudeModelField(d: Settings, savedModel: string): TemplateResult {
+  const hasSavedOption = CLAUDE_MODELS.some(({ id }) => id === savedModel);
+  return html`<div class="field">
+    <label for="m-claude">Primary Claude model</label>
+    <select id="m-claude" @change=${(event: Event) => {
+      d.models.anthropic = (event.currentTarget as HTMLSelectElement).value;
+      update();
+    }}>
+      ${CLAUDE_MODELS.map(({ id, name }) => html`<option value=${id} .selected=${live(d.models.anthropic === id)}>${name}</option>`)}
+      ${hasSavedOption ? nothing : html`<option value=${savedModel} .selected=${live(d.models.anthropic === savedModel)}>Current model (${savedModel})</option>`}
+    </select>
+  </div>`;
+}
+
 function enginesTab(d: Settings, st: StudioState) {
   const keys: Record<string, [string, string]> = {
     chatgpt: ['openai', 'OPENAI_API_KEY'],
@@ -128,7 +143,9 @@ function enginesTab(d: Settings, st: StudioState) {
       return html`<fieldset class="group card">
         <legend>${names[id]} ${has ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
         <label class="check"><input type="checkbox" .checked=${live(d.enginesEnabled[id])} @change=${(e: Event) => ((d.enginesEnabled = { ...d.enginesEnabled, [id]: (e.target as HTMLInputElement).checked }), update())} /> Probe this engine</label>
-        ${text('Model', `m-${id}`, d.models[model as keyof Settings['models']], (v) => (d.models = { ...d.models, [model]: v }))}
+        ${id === 'claude'
+          ? claudeModelField(d, st.settings.models.anthropic)
+          : text('Model', `m-${id}`, d.models[model as keyof Settings['models']], (v) => (d.models = { ...d.models, [model]: v }))}
         ${has ? nothing : html`<p class="hint">Set <code>${env}</code> as a Worker secret.</p>`}
       </fieldset>`;
     })}</div>
@@ -137,7 +154,7 @@ function enginesTab(d: Settings, st: StudioState) {
       <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
       ${st.integrations.places ? nothing : html`<p class="hint">Set <code>GOOGLE_PLACES_API_KEY</code> as a Worker secret. Without it, Maps, Reviews and Listings show as "Not checked".</p>`}
     </fieldset>
-    <p class="mute small">Claude also drafts the room, the emails, rewrites and reply triage. Server-side model fallbacks are on, so a capacity blip on the primary model does not fail a run.</p>`;
+    <p class="mute small">The primary Claude model handles the Claude probe, room and email drafts, rewrites, and reply triage. Anthropic may use a fallback model when the primary is unavailable.</p>`;
 }
 
 function gmailTab(st: StudioState) {

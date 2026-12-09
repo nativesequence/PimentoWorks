@@ -117,7 +117,7 @@ That runs both typechecks, the 31 tests and the dash check.
 npm run deploy
 ```
 
-Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. Models are editable in Settings, AI engines (defaults: `claude-opus-5-5`, `gpt-5.1`, `sonar-pro`, `gemini-2.5-flash`).
+Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, the Primary Claude model dropdown saves the provider's exact model ID. It defaults to Claude Haiku 5.5. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
 
 ## Deliverability checklist
 

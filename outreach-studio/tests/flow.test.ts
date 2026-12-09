@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHarness, connectGmail, addInbound, HUMAN_UA } from './helpers.ts';
+import type { Settings } from '../src/core/types.ts';
 import { findDashes } from '../src/core/util.ts';
 import { HOUR, DAY } from '../src/core/time.ts';
 
@@ -19,6 +20,15 @@ async function researchedProspect(h: ReturnType<typeof makeHarness>, extra: Reco
 
 test('full loop: research, publish, room, send, threaded follow-up, reply, fulfill, opt-out', async () => {
   const h = makeHarness();
+  const defaults = await body<{ settings: Settings }>(await h.req('/api/settings'));
+  assert.equal(defaults.settings.models.anthropic, 'claude-haiku-5-5');
+  const selected = await h.req('/api/settings', {
+    method: 'PUT',
+    body: JSON.stringify({ models: { anthropic: 'claude-sonnet-5-5' } }),
+  });
+  assert.equal(selected.status, 200);
+  const saved = await body<{ settings: Settings }>(await h.req('/api/settings'));
+  assert.equal(saved.settings.models.anthropic, 'claude-sonnet-5-5');
   const pid = await researchedProspect(h);
 
   // Research used the passive scan, Claude probe and synthesis; other engines are explicitly unavailable.
@@ -36,8 +46,8 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(draft.content.scan.robots.aiBots.find((b) => b.bot === 'OAI-SearchBot')!.access, 'blocked');
   assert.equal(findDashes(JSON.stringify(draft)), 0, 'synthesis em dash was fixed');
   assert.ok(h.calls.every((c) => !c.startsWith('POST https://acme.example')), 'site was only read with GET');
-  const ledger = await body<{ rows: Array<{ purpose: string; costUsd: number; status: string }> }>(await h.req('/api/ledger'));
-  assert.ok(ledger.rows.some((r) => r.purpose === 'synthesis' && r.status === 'ok' && r.costUsd > 0));
+  const ledger = await body<{ rows: Array<{ purpose: string; model: string; costUsd: number; status: string }> }>(await h.req('/api/ledger'));
+  assert.ok(ledger.rows.some((r) => r.purpose === 'synthesis' && r.model === 'claude-sonnet-5-5' && r.status === 'ok' && r.costUsd > 0));
 
   // Publish
   const pub = await body<{ specimen: { id: string; slug: string; roomUrl: string; previewUrl: string; subject: string } }>(
@@ -253,7 +263,7 @@ test('manual sends from Gmail are reconciled by the specimen header', async () =
 });
 
 test('AI budget caps stop paid calls with an explicit reason', async () => {
-  const h = makeHarness({ AI_DAILY_BUDGET_USD: '0.05' });
+  const h = makeHarness({ AI_DAILY_BUDGET_USD: '0.005' });
   const pid = await researchedProspect(h);
   const d = await body<{ content: { generatedBy: string; engines: Array<{ engine: string; status: string; reason?: string }> } }>(await h.req(`/api/prospects/${pid}/draft`));
   const claude = d.content.engines.find((e) => e.engine === 'claude')!;
