@@ -3,7 +3,7 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
-import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
+import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenDetail, SpecimenSummary, StudioState } from '../lib.ts';
 import { api, ApiError, ago, copyText, countDashes, countdown, usd } from '../lib.ts';
 import { withoutOpeningAddresses } from '../../src/core/email-copy.ts';
 import { renameRecipient } from '../recipient-name.ts';
@@ -34,6 +34,7 @@ export async function ensureComposer(prospectId: string): Promise<void> {
     jsonLdError: null,
     rewriting: null,
     published: null,
+    gmailDrafts: null,
     tab: 'room',
   };
   update();
@@ -59,6 +60,7 @@ export async function reloadDraft(resetEdits: boolean): Promise<void> {
     c.loading = false;
     update();
     schedulePreview(0);
+    if (S.composer === c) void loadGmailDrafts(c);
   }
 }
 
@@ -440,6 +442,66 @@ function emailEditor(c: ComposerState) {
 
 // ---------- preview ----------
 
+function roomForGmail(c: ComposerState): SpecimenSummary | null {
+  const id = c.published?.id ?? c.draft?.prospect.specimenId;
+  if (!id) return null;
+  const room = S.state?.specimens.find((item) => item.id === id) ?? c.published ?? c.gmailDrafts?.summary;
+  return room?.id === id ? room : null;
+}
+
+async function loadGmailDrafts(c: ComposerState, roomId = c.published?.id ?? c.draft?.prospect.specimenId): Promise<void> {
+  if (!roomId || !S.state?.gmail.connected) return;
+  const pending: NonNullable<ComposerState['gmailDrafts']> = { roomId, status: 'loading', steps: [] };
+  c.gmailDrafts = pending;
+  update();
+  try {
+    const result = await api<SpecimenDetail>('/api/specimens/' + enc(roomId));
+    if (S.composer !== c || c.gmailDrafts !== pending) return;
+    const steps = result.touches.filter((t) => t.status === 'drafted' && t.toEmail === result.summary.email).map((t) => t.step);
+    c.gmailDrafts = { roomId, status: 'ready', steps, summary: result.summary };
+  } catch {
+    if (S.composer === c && c.gmailDrafts === pending) c.gmailDrafts = { roomId, status: 'error', steps: [] };
+  } finally {
+    if (S.composer === c) update();
+  }
+}
+
+async function createPreviewDraft(c: ComposerState, room: SpecimenSummary, step: 1 | 2 | 3) {
+  await draftTouch(room.id, step, room.company);
+  if (S.composer === c) await loadGmailDrafts(c, room.id);
+}
+
+function gmailDraftShortcut(c: ComposerState) {
+  if (!S.state?.gmail.connected) return html`<p class="hint">Connect Gmail in Settings to open saved drafts here.</p>`;
+  const room = roomForGmail(c);
+  if (!room) {
+    const roomId = c.draft?.prospect.specimenId;
+    if (!roomId) return html`<p class="hint">Publish this room before creating a Gmail draft.</p>`;
+    if (c.gmailDrafts?.status === 'loading') return html`<p class="hint" role="status">Checking Gmail draft…</p>`;
+    return html`<button class="btn ghost sm" @click=${() => loadGmailDrafts(c, roomId)}>Check for Gmail draft</button>`;
+  }
+  const drafts = c.gmailDrafts?.roomId === room.id ? c.gmailDrafts : null;
+  const step = c.step;
+  const sent = [room.touch1SentAt, room.touch2SentAt, room.touch3SentAt];
+  if (sent[step - 1]) return nothing;
+  if (drafts?.steps.includes(step)) {
+    const href = '/api/specimens/' + enc(room.id) + '/gmail-draft?step=' + step;
+    return html`<div class="row gap wrap" style="margin-bottom:10px">
+      <a class="btn sm" href=${href} target="_blank" rel="noopener noreferrer" aria-label="Open Gmail draft (opens in a new tab)">Open Gmail draft <span aria-hidden="true">↗</span></a>
+      <span class="hint">Opens the saved copy in Gmail.</span>
+    </div>`;
+  }
+  if (drafts?.status === 'error' || !drafts) return html`<button class="btn ghost sm" @click=${() => loadGmailDrafts(c, room.id)}>Check for Gmail draft</button>`;
+  if (drafts.status === 'loading') return html`<p class="hint" role="status">Checking Gmail draft…</p>`;
+  if (room.state !== 'live' || !room.email || room.unsubscribedAt || room.bouncedAt || room.outcome === 'dnc' ||
+      c.draft?.flags.includes('dnc') || (step > 1 && (!sent[step - 2] || room.repliedAt))) return nothing;
+  const creating = busy('draft:' + room.id + ':' + step);
+  return html`<div class="row gap wrap" style="margin-bottom:10px">
+    <button class="btn sm" ?disabled=${creating} @click=${() => createPreviewDraft(c, room, step)}>${creating ? 'Creating draft…' : 'Create Gmail draft'}</button>
+    <span class="hint">Uses the published copy and does not send.</span>
+  </div>`;
+}
+
 function previewPane(c: ComposerState) {
   const p = c.preview;
   return html`<section class="panel preview" aria-labelledby="pv-h">
@@ -455,6 +517,7 @@ function previewPane(c: ComposerState) {
         <button role="tab" aria-selected=${c.mode === 'text'} class=${c.mode === 'text' ? 'on' : ''} @click=${() => ((c.mode = 'text'), update())}>Plain text</button>
       </div>
     </header>
+    ${gmailDraftShortcut(c)}
     ${p
       ? html`<div class="subject"><span class="mute">Subject</span> <b>${p.subject}</b></div>
           ${p.dashes ? html`<p class="banner warn small">${p.dashes} dash${p.dashes > 1 ? 'es' : ''} in the copy will become hyphens on publish.</p>` : nothing}
@@ -499,6 +562,7 @@ async function publish(): Promise<void> {
   if (r) {
     c.published = r.specimen;
     update();
+    void loadGmailDrafts(c, r.specimen.id);
   }
 }
 
@@ -522,7 +586,7 @@ function publishedCard(c: ComposerState) {
       : html`<div class="row gap wrap">
           <button class="btn primary" ?disabled=${!st?.gmail.connected || busy(`send:${s.id}:1`)} @click=${() => sendNow(s.id, 1, s.company)}>Send touch 01 now</button>
           <button class="btn" ?disabled=${!st?.gmail.connected} @click=${() => openSchedule(s.id, 1, s.company)}>Schedule</button>
-          <button class="btn ghost" ?disabled=${!st?.gmail.connected || busy(`draft:${s.id}:1`)} @click=${() => draftTouch(s.id, 1, s.company)}>Gmail draft</button>
+          <button class="btn ghost" ?disabled=${!st?.gmail.connected || busy(`draft:${s.id}:1`)} @click=${() => createPreviewDraft(c, s, 1)}>Gmail draft</button>
         </div>
         ${st?.gmail.connected ? nothing : html`<p class="hint">Connect Gmail in Settings to send. You can also copy the room link and send it yourself, then mark it sent from the timeline.</p>`}`}
   </section>`;

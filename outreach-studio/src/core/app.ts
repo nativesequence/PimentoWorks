@@ -732,8 +732,10 @@ export class OutreachApp {
     const threadId = t.step > 1 ? s.gmailThreadId : null;
     try {
       if (asDraft) {
+        const draftAccount = gmail.state()?.email;
         const d = await gmail.draft(raw, threadId);
         this.db.run("UPDATE touches SET status = 'drafted', gmail_message_id = ?, gmail_thread_id = ?, rfc_message_id = ? WHERE id = ?", d.message.id, d.message.threadId, mid, t.id);
+        if (draftAccount) setMeta(this.db, 'gmail_draft:' + t.id, { id: d.id, email: draftAccount });
         this.event(s.id, 'drafted', `Touch 0${t.step} saved to Gmail drafts`, { step: t.step }, s.company);
       } else {
         const sent = await gmail.send(raw, threadId);
@@ -1584,6 +1586,31 @@ export class OutreachApp {
       if (action === 'fulfill' && m === 'POST') {
         const b = await this.body<{ kind?: 'brief' | 'reply'; body?: string }>(req);
         return json(await this.fulfill(s.id, b.kind === 'reply' ? 'reply' : 'brief', actor, b.body));
+      }
+      if (action === 'gmail-draft' && m === 'GET') {
+        const step = Number(url.searchParams.get('step') ?? 1);
+        if (![1, 2, 3].includes(step)) throw new HttpError(400, 'step must be 1, 2 or 3');
+        const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+        const account = gmail.state()?.email;
+        if (!account) throw new HttpError(412, 'Connect Gmail in Studio Settings first');
+        const row = this.db.one(
+          "SELECT * FROM touches WHERE specimen_id = ? AND step = ? AND status = 'drafted' AND to_email = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+          s.id, step, s.email,
+        );
+        const draft = row ? toTouch(row) : null;
+        const saved = draft ? getMeta<{ id: string; email: string }>(this.db, 'gmail_draft:' + draft.id) : null;
+        let messageId: string | null = null;
+        if (draft && (!saved || saved.email === account)) {
+          try {
+            if (saved) messageId = await gmail.currentDraftMessage(saved.id);
+            else if (draft.gmailMessageId && await gmail.isDraftMessage(draft.gmailMessageId)) messageId = draft.gmailMessageId;
+          } catch (err) {
+            if ((err as { status?: number }).status !== 404) throw new HttpError(502, 'Could not open the saved Gmail draft. Check your Gmail connection in Studio.');
+          }
+        }
+        const location = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(account) + '#drafts'
+          + (messageId ? '/' + encodeURIComponent(messageId) : '');
+        return new Response(null, { status: 303, headers: { location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
       }
       if (action === 'email' && m === 'GET') {
         const step = (Number(url.searchParams.get('step')) || 1) as 1 | 2 | 3;
