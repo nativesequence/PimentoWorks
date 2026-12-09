@@ -286,7 +286,9 @@ export const APPROVED_LAYER_B_L2_ACTIONS = new Set([
   'field_photo_gbp_pipeline_draft',
   'seasonal_campaign_draft',
   'crew_capacity_ad_pacing_draft',
-  'closed_loop_crm_attribution_sync'
+  'closed_loop_crm_attribution_sync',
+  'recurring_maintenance_recall_digest',
+  'gbp_qa_watchdog_draft'
 ]);
 
 const CUSTOMER_FACING_L2_DRAFTS = new Set([
@@ -294,7 +296,9 @@ const CUSTOMER_FACING_L2_DRAFTS = new Set([
   'review_reply_copilot_draft',
   'low_star_recovery_brief',
   'field_photo_gbp_pipeline_draft',
-  'seasonal_campaign_draft'
+  'seasonal_campaign_draft',
+  'recurring_maintenance_recall_digest',
+  'gbp_qa_watchdog_draft'
 ]);
 
 export type AutomationLayer =

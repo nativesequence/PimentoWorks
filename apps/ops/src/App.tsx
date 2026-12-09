@@ -6,6 +6,7 @@ import {
   runBrowserOpsPublish,
   runBrowserOpsExecute
 } from '../../../packages/db/src/browser-demo.ts';
+import { CLIENT_AUTOMATION_CATALOG } from '../../../packages/domain/src/automations.ts';
 
 interface OpsOverview {
   intakes: Array<{ id: string; businessName: string; city: string; contactEmail: string; pipelineStatus: string; currentMonthlySpendUsd: number }>;
@@ -260,7 +261,7 @@ export function OpsApp() {
               <div className="card__head">
                 <h2>Safe Automation &amp; Layer C Policy Firewall (Option 2)</h2>
                 <span className="badge badge--verified">
-                  {data.automationStats?.totalSafeCatalog ?? 22} Layer A+B Workflows · HIPAA Non-PHI Strict
+                  {data.automationStats?.totalSafeCatalog ?? CLIENT_AUTOMATION_CATALOG.length} Layer A+B Workflows · HIPAA Non-PHI Strict
                 </span>
               </div>
               <p className="dim">

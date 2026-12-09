@@ -28,7 +28,7 @@ Option 2 positions Pimento Works as a complete **Managed Growth & Operational Au
 
 Every workflow maps explicitly to an authority level governed in `packages/policy` and `packages/domain`. This brief is the one place that states the catalog count; the public site and other docs stay count-free so they cannot drift.
 
-**Sync note (2026-12-09):** Workflows `#23` to `#26` are live in the public site catalog (`app.js`, `/automations/`). The typed catalog in `packages/domain/src/automations.ts`, the browser demo store (`packages/db/src/browser-demo.ts`) and the `/ops/` fallback count still hold `#01` to `#22` and need the four new entries added.
+**Sync note (2026-12-09):** All 26 workflows are in the public site catalog (`app.js`, `/automations/`) and the typed catalog in `packages/domain/src/automations.ts`, which feeds the policy tests, `GET /api/automations/catalog`, the Growth Room and `/ops/`. When adding a workflow, update both and this brief.
 
 ### Category 1: Speed-to-Lead & Internal Intake Routing
 1. **`auto-01` Instant Internal Lead Triage Alert** (`L1_RECOMMEND`, Growth+)
