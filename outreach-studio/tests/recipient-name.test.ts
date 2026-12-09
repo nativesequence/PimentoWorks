@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { EmailCopy } from '../src/core/types.ts';
 import { renameRecipient } from '../ui/recipient-name.ts';
 import { makeHarness } from './helpers.ts';
+import { removeOpeningAddress } from '../src/core/email-copy.ts';
 
 function draft(overrides: Partial<EmailCopy> = {}): EmailCopy {
   return {
@@ -80,8 +81,57 @@ test('the preview API renders the same updated recipient in HTML and plain text'
   assert.equal(preview.subject, 'Morgan, a quick note');
   for (const rendition of [preview.html, preview.text]) {
     assert.match(rendition, /Hi Morgan,/);
-    assert.match(rendition, /Morgan, I added a custom sentence/);
+    assert.match(rendition, /I added a custom sentence/);
+    assert.doesNotMatch(rendition, /Morgan, I added a custom sentence/);
     assert.match(rendition, /Checkup for Riley Electric/i);
     assert.doesNotMatch(rendition, /Hi Riley,/);
   }
+});
+
+test('the first, second and third email previews remove only the leading recipient address', async () => {
+  const h = makeHarness();
+  const copy = draft({
+    t1Opening: 'Riley, the contact page offers a phone number and a form. Riley Electric is the company.',
+    t2Opening: 'Riley, the room closes tomorrow.',
+    t3Body: 'Riley, I am closing the file for now.',
+  });
+  const expected = [
+    /The contact page offers a phone number and a form\. Riley Electric is the company\./,
+    /The room closes tomorrow\./,
+    /I am closing the file for now\./,
+  ];
+  for (const step of [1, 2, 3]) {
+    const response = await h.req('/api/preview', {
+      method: 'POST',
+      body: JSON.stringify({ step, company: 'Riley Electric', firstName: 'Riley', copy }),
+    });
+    assert.equal(response.status, 200);
+    const preview = await response.json() as { html: string; text: string };
+    for (const rendition of [preview.html, preview.text]) assert.match(rendition, expected[step - 1]);
+    if (step === 1) assert.match(preview.text, /^Hi Riley,/);
+  }
+});
+
+test('existing synthesized draft opens without a repeat and no new research runs', async () => {
+  const h = makeHarness();
+  const synthesis = h.anthropic.synth!;
+  (synthesis.email as Record<string, unknown>).opening = 'Dana, the contact page lists two ways to reach the team.';
+  const response = await h.req('/api/prospects', {
+    method: 'POST',
+    body: JSON.stringify({ csv: 'company,website,email,first name\nAcme Robotics,acme.example,dana@acme.example,Dana', research: true }),
+  });
+  const rows = await response.json() as { ids: string[] };
+  await h.app.runDue();
+  const calls = h.calls.length;
+  const got = h.app.draftFor(rows.ids[0]);
+  assert.equal(got.copy.t1Greeting, 'Hi Dana,');
+  assert.equal(got.copy.t1Opening, 'The contact page lists two ways to reach the team.');
+  assert.equal(h.calls.length, calls);
+});
+
+test('the name must be a leading direct address, with punctuation handled literally', () => {
+  assert.equal(removeOpeningAddress('A.J., the phone is listed. Thanks, A.J.', 'A.J.'), 'The phone is listed. Thanks, A.J.');
+  assert.equal(removeOpeningAddress('Riley Electric, our review found a form.', 'Riley'), 'Riley Electric, our review found a form.');
+  assert.equal(removeOpeningAddress('Riley, good news.', null), 'Riley, good news.');
+  assert.equal(removeOpeningAddress('Riley, déjà vu.', 'Riley'), 'Déjà vu.');
 });

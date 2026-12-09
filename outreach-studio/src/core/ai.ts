@@ -301,7 +301,7 @@ Ground rules, in priority order:
 5. Write in the brand voice given. Short sentences. No hype words. No flattery.
 6. The headline is one specific observed signal (one sentence, under 140 characters).
 7. Email subjects: three options, each under 60 characters, plain and human, no emoji, no ID codes, no clickbait. Use the company name in at least two.
-8. The opening paragraph is 2 or 3 sentences that name the observation. The card body is 1 or 2 sentences on what the room contains. The context line says who is writing and why, in one sentence.
+8. The opening paragraph is 2 or 3 sentences that name the observation. Start with the observation itself. Do not start an opening or follow-up body with the recipient name or a greeting; the email template handles the greeting. The card body is 1 or 2 sentences on what the room contains. The context line says who is writing and why, in one sentence.
 9. The fit score (0 to 100) estimates how well the offer matches the evidence, with 2 to 4 short reasons.
 10. Fixes are concrete steps the owner or their web person can do in a week. The primary fix is the highest-leverage one.`;
 

@@ -5,6 +5,7 @@ import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
 import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
 import { api, ApiError, ago, copyText, countDashes, countdown, usd } from '../lib.ts';
+import { withoutOpeningAddresses } from '../../src/core/email-copy.ts';
 import { renameRecipient } from '../recipient-name.ts';
 import type { ComposerState } from '../store.ts';
 import { act, brandName, busy, navigate, offerName, S, toast, update } from '../store.ts';
@@ -47,7 +48,7 @@ export async function reloadDraft(resetEdits: boolean): Promise<void> {
     c.draft = d;
     if (resetEdits || !c.content) {
       c.content = structuredClone(d.content);
-      c.copy = structuredClone(d.copy);
+      c.copy = withoutOpeningAddresses(structuredClone(d.copy), d.prospect.firstName);
       c.email = d.prospect.email ?? '';
       c.firstName = d.prospect.firstName ?? '';
       c.jsonLdError = null;
@@ -120,7 +121,7 @@ function setRecipientName(input: HTMLInputElement): void {
   const nextName = input.value.trim();
   input.value = nextName;
   if (!c.copy || c.firstName === nextName) return;
-  c.copy = renameRecipient(c.copy, c.firstName, nextName, c.draft?.prospect.company);
+  c.copy = withoutOpeningAddresses(renameRecipient(withoutOpeningAddresses(c.copy, c.firstName), c.firstName, nextName, c.draft?.prospect.company), nextName);
   c.firstName = nextName;
   schedulePreview(0);
   update();
@@ -149,6 +150,7 @@ async function rewrite(field: string, text: string, instruction: string, apply: 
       return;
     }
     apply(r.text);
+    if (c.copy) c.copy = withoutOpeningAddresses(c.copy, c.firstName);
     c.rewriting = null;
     update();
   }
