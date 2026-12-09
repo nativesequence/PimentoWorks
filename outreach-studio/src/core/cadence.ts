@@ -26,6 +26,10 @@ export function computeQueue(specimens: Specimen[], scheduled: Touch[], settings
       if (!snoozed) push(2, 'fulfill_01', 'Run their free checkup (01)', 'They asked for the free checkup. Start research on the checkup offer, then review and publish their private room.', s.repliedAt, ['start_checkup', 'draft_reply', 'mark_done', 'snooze']);
       continue;
     }
+    if (s.repliedAt && s.replyCommand === '01' && s.content.checkup) {
+      if (!snoozed) push(2, 'fulfill_01', 'Run their full checkup (01)', 'They asked for the full checkup. Reply with a delivery date, run the deeper checks (Maps across the service area, every listing, review replies, social and ads), and send the report files now if useful.', s.repliedAt, ['draft_reply', 'draft_brief', 'mark_done', 'snooze']);
+      continue;
+    }
     if (s.repliedAt && s.replyCommand === '01') {
       if (!snoozed) push(2, 'fulfill_01', 'Send the brief (01)', 'They asked for the raw brief. Draft a threaded reply with both files attached.', s.repliedAt, ['draft_brief', 'copy_brief', 'mark_done', 'snooze']);
       continue;

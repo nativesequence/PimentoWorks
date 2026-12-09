@@ -359,3 +359,104 @@ test('evergreen offer: no research or spend, honest room, reply 01 starts the re
   assert.equal(after.content.mode, undefined, 'now a researched checkup');
   assert.equal(after.content.generatedBy, 'claude');
 });
+
+type Area = { id: string; status: string; line: string; facts: Array<{ label: string; value: string }> };
+
+test('checkup offer: six-area report from Maps, site and AI readings, locked at publish, previewed in the first email', async () => {
+  const h = makeHarness({ GOOGLE_PLACES_API_KEY: 'gp-test' });
+  await connectGmail(h);
+  const csv = `company,website,email,first name,category,city,offer\nAcme Robotics,acme.example,dana@acme.example,Dana,warehouse robotics,"Atlanta, GA",checkup\n`;
+  const imp = await body<{ ids: string[]; queued: number }>(await h.req('/api/prospects', { method: 'POST', body: JSON.stringify({ csv, research: true }) }));
+  assert.equal(imp.queued, 1);
+  const pid = imp.ids[0];
+  await h.app.runDue();
+
+  assert.equal(h.places.bodies.length, 2, 'one profile lookup and one local search');
+  assert.match(h.places.bodies[0].fieldMask, /places\.reviews/);
+  assert.equal(h.places.bodies[0].textQuery, 'Acme Robotics Atlanta, GA');
+  assert.equal(h.places.bodies[1].textQuery, 'warehouse robotics in Atlanta, GA');
+  assert.doesNotMatch(h.places.bodies[1].fieldMask, /reviews|rating/, 'the local search asks for ids and names only');
+  const ledger = await body<{ rows: Array<{ provider: string; costUsd: number; status: string }> }>(await h.req('/api/ledger'));
+  const gp = ledger.rows.filter((r) => r.provider === 'google-places');
+  assert.equal(gp.length, 2, 'both Places calls are on the ledger');
+
+  const draft = await body<{ content: { checkup: { areas: Area[]; working: string[]; broken: string[] }; primaryFix: { title: string }; nextFixes: Array<{ title: string }> }; copy: { snapshot: Array<{ label: string; status: string }>; menu: string[]; t1CardTitle: string } }>(
+    await h.req(`/api/prospects/${pid}/draft`),
+  );
+  const areas = Object.fromEntries(draft.content.checkup.areas.map((a) => [a.id, a]));
+  assert.deepEqual(draft.content.checkup.areas.map((a) => a.id), ['maps', 'website', 'reviews', 'listings', 'ai', 'social']);
+  assert.equal(areas.maps.status, 'mixed', '#5 locally, 3 photos');
+  assert.match(areas.maps.line, /#5 on Google Maps for "warehouse robotics in Atlanta, GA"/);
+  assert.equal(areas.reviews.status, 'good');
+  assert.match(areas.reviews.line, /4\.8 stars from 64 Google reviews, newest we saw 10 days ago/);
+  assert.equal(areas.listings.status, 'gap', 'Google and the site show different numbers');
+  assert.match(areas.listings.line, /\(555\) 555-0199/);
+  assert.equal(areas.social.status, 'mixed', 'LinkedIn only');
+  assert.ok(draft.content.checkup.working.some((x) => /4\.8 stars/.test(x)));
+  assert.ok(draft.content.checkup.broken.some((x) => /different number/.test(x)));
+  assert.equal(draft.copy.snapshot.length, 6);
+  assert.equal(draft.copy.menu[0], 'Run my full checkup');
+  assert.equal(draft.copy.t1CardTitle, 'Checkup report for Acme Robotics');
+
+  // A tampered report in the publish request is ignored: the observed report comes from stored research.
+  const fake = { ...draft.content, checkup: { ...draft.content.checkup, areas: draft.content.checkup.areas.map((a) => ({ ...a, status: 'good', line: 'All perfect.' })) } };
+  const pub = await body<{ specimen: { id: string; slug: string } }>(await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid, content: fake, copy: { ...draft.copy, snapshot: [] } }) }));
+  const s = pub.specimen;
+  const room = await (await h.room(`/${s.slug}`, { ua: HUMAN_UA })).text();
+  assert.doesNotMatch(room, /All perfect\./);
+  assert.match(room, /The checkup/);
+  assert.match(room, /What's working/);
+  assert.match(room, /What's broken/);
+  assert.match(room, /Quick wins/);
+  assert.match(room, /Google Maps, via the Google Places API/);
+  assert.match(room, /Run my full checkup/);
+  const md = await (await h.room(`/${s.slug}/brief.md`)).text();
+  assert.match(md, /\| Listings \| Broken \|/);
+
+  const t1 = await h.req(`/api/specimens/${s.id}/send`, { method: 'POST', body: JSON.stringify({ step: 1, mode: 'now' }) });
+  assert.equal(t1.status, 200, await t1.clone().text());
+  const parts = [...h.sent[0].raw.matchAll(/base64\r\n\r\n([A-Za-z0-9+/=\r\n]+?)\r\n--/g)].map((m) => Buffer.from(m[1].replace(/\r\n/g, ''), 'base64').toString('utf8'));
+  const text = parts.find((x) => !x.includes('<html'))!;
+  const htmlPart = parts.find((x) => x.includes('<html'))!;
+  assert.match(text, /\[Broken\] Listings: /);
+  assert.match(text, /\[Working\] Reviews: 4\.8 stars/);
+  assert.match(htmlPart, /Checkup snapshot/);
+  assert.match(htmlPart, /See the full report/);
+  assert.doesNotMatch(htmlPart, /All perfect/);
+
+  addInbound(h, { id: 'c1', threadId: 'th1', from: 'Dana <dana@acme.example>', subject: 'Re: x', text: '01' });
+  await h.app.syncGmail('manual');
+  await h.app.runDue();
+  const state = await body<{ queue: Array<{ step: string; label: string; specimenId: string }> }>(await h.req('/api/state'));
+  assert.match(state.queue.find((q) => q.specimenId === s.id)!.label, /Run their full checkup \(01\)/);
+});
+
+test('checkup without a Places key, over budget, or on an API error: Maps, reviews and listings say Not checked', async () => {
+  const csv = `company,website,email,first name,category,city,offer\nAcme Robotics,acme.example,dana@acme.example,Dana,warehouse robotics,Atlanta,checkup\n`;
+  const run = async (h: ReturnType<typeof makeHarness>) => {
+    const imp = await body<{ ids: string[] }>(await h.req('/api/prospects', { method: 'POST', body: JSON.stringify({ csv, research: true }) }));
+    await h.app.runDue();
+    const d = await body<{ content: { checkup: { areas: Area[] } } }>(await h.req(`/api/prospects/${imp.ids[0]}/draft`));
+    return Object.fromEntries(d.content.checkup.areas.map((a) => [a.id, a]));
+  };
+  const noKey = makeHarness();
+  const a1 = await run(noKey);
+  assert.equal(noKey.places.bodies.length, 0, 'no call without a key');
+  for (const id of ['maps', 'reviews', 'listings']) {
+    assert.equal(a1[id].status, 'not_checked');
+    assert.match(a1[id].line, /no Google Places API key configured/);
+    assert.deepEqual(a1[id].facts, [], 'nothing filled in');
+  }
+  assert.notEqual(a1.website.status, 'not_checked', 'the free checks still run');
+
+  const capped = makeHarness({ GOOGLE_PLACES_API_KEY: 'gp-test', RESEARCH_RUN_BUDGET_USD: '0.03' });
+  const a2 = await run(capped);
+  assert.equal(capped.places.bodies.length, 0, 'the cap is checked before the call');
+  assert.match(a2.maps.line, /per-run research cap reached/);
+
+  const failing = makeHarness({ GOOGLE_PLACES_API_KEY: 'gp-test' });
+  failing.places.status = 429;
+  const a3 = await run(failing);
+  assert.equal(a3.reviews.status, 'not_checked');
+  assert.match(a3.maps.line, /HTTP 429: quota/);
+});

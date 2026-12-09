@@ -3,7 +3,7 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
-import type { Draft, EmailCopy, EngineReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
+import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
 import { api, ApiError, ago, copyText, countDashes, countdown, usd } from '../lib.ts';
 import type { ComposerState } from '../store.ts';
 import { act, brandName, busy, navigate, offerName, S, toast, update } from '../store.ts';
@@ -216,6 +216,29 @@ function scanCard(s: SiteScan | null) {
     </dl>`;
 }
 
+const AREA_LABEL: Record<string, [string, string]> = { good: ['l-ok', 'Working'], mixed: ['l-modeled', 'Needs work'], gap: ['l-error', 'Broken'], not_checked: ['l-skipped', 'Not checked'] };
+
+function checkupCard(r: CheckupReport) {
+  return html`<ul class="areas small">${r.areas.map(
+    (a) => html`<li><span class="label ${AREA_LABEL[a.status][0]}">${AREA_LABEL[a.status][1]}</span> <b>${a.label}</b><br /><span class="mute">${a.line}</span></li>`,
+  )}</ul>
+    <p class="mute small">Graded from the readings below by fixed rules. It is locked: edits to the room text never change it.</p>`;
+}
+
+function placesCard(g: PlacesReading | null | undefined) {
+  if (!g) return html`<p class="mute small">No Google Maps lookup yet.</p>`;
+  if (g.status !== 'ok')
+    return html`<p class="small"><span class="label l-${g.status === 'no_match' ? 'error' : g.status === 'error' ? 'error' : 'unavailable'}">${g.status === 'no_match' ? 'No profile found' : g.status}</span> ${g.reason ?? ''}</p>`;
+  return html`<dl class="scan small">
+    <dt>Profile</dt><dd>${g.name ?? '-'} ${g.mapsUrl ? html`<a href=${g.mapsUrl} target="_blank" rel="noopener noreferrer">open</a>` : nothing}</dd>
+    <dt>Rating</dt><dd>${g.rating ?? 'none'} · ${g.reviewCount ?? 0} reviews</dd>
+    <dt>Phone</dt><dd>${g.phone ?? 'none listed'}</dd>
+    <dt>Hours, photos</dt><dd>${g.hoursListed ? 'hours listed' : html`<span class="warn-t">no hours</span>`} · ${g.photoCount ?? 0} photos</dd>
+    <dt>Local search</dt><dd>${g.localStatus === 'ok' ? html`"${g.localQuery}": ${g.localRank ? `#${g.localRank}` : html`<span class="warn-t">not in top ${g.localResults}</span>`}` : `not checked${g.localReason ? ` (${g.localReason})` : ''}`}</dd>
+    <dt>Cost</dt><dd class="mono">${usd(g.costUsd)}</dd>
+  </dl>`;
+}
+
 function evergreenPanel(d: Draft) {
   const p = d.prospect;
   return html`<section class="panel research" aria-labelledby="r-h">
@@ -244,6 +267,7 @@ function researchPanel(d: Draft) {
       ? html`<div class="fitbox"><span class="fit mono f${Math.round(p.fitScore / 25)}">${p.fitScore}</span><ul class="small">${p.fitReasons.map((x) => html`<li>${x}</li>`)}</ul></div>`
       : nothing}
     ${r.synthesisError ? html`<p class="banner warn small">Claude drafting unavailable: ${r.synthesisError}. The draft uses the honest template instead.</p>` : nothing}
+    ${d.content.checkup ? html`<h3>Checkup</h3>${checkupCard(d.content.checkup)}<h3>Google Maps</h3>${placesCard(r.places)}` : nothing}
     <h3>Site</h3>
     ${scanCard(r.scan)}
     <h3>Answer engines</h3>
@@ -373,7 +397,7 @@ function emailEditor(c: ComposerState) {
       ${field('Reply lead', 't1ReplyLead', cp.t1ReplyLead, (v) => setCopy('t1ReplyLead', v), { hint: 'Introduces the 01 / 02 / 03 reply menu.' })}
       ${cp.menu
         ? cp.menu.map((label, i) =>
-            field(`Reply 0${i + 1}`, `menu${i}`, label, (v) => setCopy('menu', cp.menu!.map((x, j) => (j === i ? v : x)) as [string, string, string]), { ai: false, hint: i === 0 ? 'On an evergreen room, a reply of 01 queues Start checkup.' : undefined }),
+            field(`Reply 0${i + 1}`, `menu${i}`, label, (v) => setCopy('menu', cp.menu!.map((x, j) => (j === i ? v : x)) as [string, string, string]), { ai: false, hint: i === 0 ? (cp.snapshot?.length ? 'A reply of 01 queues Run their full checkup in Today.' : 'On an evergreen room, a reply of 01 queues Start checkup.') : undefined }),
           )
         : nothing}
     </fieldset>

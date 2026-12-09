@@ -23,6 +23,8 @@ export const WORST_CASE_USD = {
   perplexity_probe: 0.06,
   gemini_probe: 0.1,
   synthesis: 0.3,
+  places_profile: 0.05,
+  places_local: 0.04,
   reply_intent: 0.06,
   rewrite: 0.06,
 };

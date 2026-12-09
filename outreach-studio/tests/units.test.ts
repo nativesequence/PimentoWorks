@@ -11,6 +11,8 @@ import { defaultBrands } from '../src/core/config.ts';
 import { defaultCopy, buildJsonLd } from '../src/core/content.ts';
 import { DEFAULT_OFFERS } from '../src/core/config.ts';
 import { SITE_HTML, ROBOTS } from './helpers.ts';
+import { matchPlace } from '../src/core/places.ts';
+import { socialPlatforms } from '../src/core/checkup.ts';
 
 const TZ = 'America/New_York';
 
@@ -160,4 +162,43 @@ test('rooms match the site look and only load same-origin fonts', async () => {
   const { ROOM_FONTS } = await import('../src/core/room.ts');
   assert.ok(ROOM_FONTS.has('satoshi-400.woff2') && !ROOM_FONTS.has('../secret'));
   for (const f of ROOM_FONTS) assert.ok(existsSync(new URL(`../public/fonts/${f}`, import.meta.url)), f);
+});
+
+test('site scan reads published phone numbers and the mobile viewport', () => {
+  const html = `<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><script type="application/ld+json">{"@type":"Plumber","name":"X","telephone":"+1 (404) 555-0142"}</script></head><body><a href="tel:404.555.0142">Call</a><a href="tel:+1-770-555-0100">Office</a><a href="https://www.facebook.com/x">FB</a><a href="https://nextdoor.com/pages/x">ND</a></body></html>`;
+  const a = analyzeHtml(html, 'https://x.example/');
+  assert.deepEqual(a.phones?.sort(), ['4045550142', '7705550100']);
+  assert.equal(a.viewport, true);
+  assert.equal(analyzeHtml('<html><head></head></html>', 'https://x.example/').viewport, false);
+  assert.deepEqual(socialPlatforms({ ...a, sameAs: [] } as never), ['Facebook', 'Nextdoor']);
+});
+
+test('Places match prefers the website domain, then the same name, and never a different business', () => {
+  const places = [
+    { id: 'a', displayName: { text: 'Summit Ridge Roofing' }, websiteUri: 'https://summitroof.example' },
+    { id: 'b', displayName: { text: 'Summit Ridge Plumbing LLC' }, websiteUri: 'https://www.summitridgeplumbing.example/' },
+  ];
+  assert.equal(matchPlace(places, { company: 'Summit Ridge Plumbing', domain: 'summitridgeplumbing.example' })?.id, 'b');
+  assert.equal(matchPlace(places, { company: 'Summit Ridge Plumbing', domain: null })?.id, 'b');
+  assert.equal(matchPlace(places, { company: 'Oak Street Plumbing', domain: 'oak.example' }), null);
+});
+
+test('first email shows the checkup snapshot in both parts, with status in words', () => {
+  const brand = defaultBrands({} as never)[0];
+  const offer = DEFAULT_OFFERS.find((o) => o.id === 'checkup')!;
+  const copy = { ...defaultCopy({ company: 'Acme & Co', firstName: 'Dana' }, brand, offer, 'Signal.', 72), snapshot: [
+    { label: 'Google Maps', status: 'mixed' as const, line: '#5 on Google Maps for "plumber in Decatur"' },
+    { label: 'Listings', status: 'gap' as const, line: 'Google shows <b>another</b> number.' },
+    { label: 'Social', status: 'not_checked' as const, line: 'Not checked: site unreadable.' },
+  ] };
+  const r = renderEmail({ step: 1, copy, subject: 'S', brand, specimenId: 'PW-001', company: 'Acme & Co', roomUrl: 'https://for.example/x', roomLive: true, expiresAt: Date.UTC(2026, 11, 11), unsubscribeUrl: 'https://for.example/u/x', senderEmail: 'me@x.example', timezone: TZ });
+  assert.match(r.html, /Checkup snapshot/);
+  assert.match(r.html, /Needs work/);
+  assert.match(r.html, /&lt;b&gt;another&lt;\/b&gt;/, 'escaped');
+  assert.match(r.html, /See the full report/);
+  assert.match(r.text, /\[Broken\] Listings: Google shows <b>another<\/b> number\./);
+  assert.match(r.text, /See the full report: https:\/\/for\.example\/x/);
+  const plain = renderEmail({ step: 1, copy: { ...copy, snapshot: undefined }, subject: 'S', brand, specimenId: 'PW-001', company: 'Acme & Co', roomUrl: 'https://for.example/x', roomLive: true, expiresAt: Date.UTC(2026, 11, 11), unsubscribeUrl: 'https://for.example/u/x', senderEmail: 'me@x.example', timezone: TZ });
+  assert.doesNotMatch(plain.html, /Checkup snapshot/);
+  assert.match(plain.html, /Open the room/);
 });

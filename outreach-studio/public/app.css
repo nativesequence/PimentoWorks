@@ -449,3 +449,6 @@ dialog::backdrop { background: rgba(8, 9, 8, 0.62); backdrop-filter: blur(2px); 
 @media (forced-colors: active) {
   .btn, .chip, .label, .panel { border: 1px solid CanvasText; }
 }
+.areas { list-style: none; margin: 0.3rem 0 0.4rem; padding: 0; display: grid; gap: 0.55rem; }
+.areas li { line-height: 1.4; }
+.areas .label { margin-right: 0.25rem; }

@@ -1,6 +1,6 @@
 // Public Specimen Room, the archival receipt (410) and the unsubscribe pages.
 // Zero cookies, zero third-party requests, no fonts or scripts from other origins, noindex everywhere.
-import type { Brand, Offer, Specimen, EngineReading } from './types.ts';
+import type { Brand, CheckupArea, CheckupReport, CheckupStatus, Offer, Specimen, EngineReading } from './types.ts';
 import { escapeHtml as e, firstName } from './util.ts';
 
 export interface RoomView {
@@ -72,6 +72,25 @@ h1 em{display:block;font:italic 400 1em/1.04 var(--serif);letter-spacing:-.02em;
 .chip.ok{background:var(--pine-soft);color:var(--pine)}
 .chip.na{background:var(--paper-2);color:var(--mute)}
 .chip.bad{background:var(--red-soft);color:var(--red)}
+.chip.warn{background:var(--gold-soft);color:#6c4608}
+.score{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.area{background:var(--card);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 1px var(--line);border-top:4px solid var(--line-2)}
+.area.s-good{border-top-color:var(--pine)}.area.s-mixed{border-top-color:var(--gold)}.area.s-gap{border-top-color:var(--red)}
+.area h3{margin:0;font:800 20px/1.2 var(--display);letter-spacing:-.03em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.area .line{margin:0;font-size:15.5px;line-height:1.5}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.facts li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.facts b{color:var(--ink);font-weight:700;text-align:right;flex:0 0 auto;max-width:60%}
+.areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.area h3 .chip{white-space:nowrap}
+.facts b.y{color:var(--pine)}.facts b.n{color:var(--red)}
+.wb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:18px}
+.wb>div{background:var(--card);border-radius:20px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line)}
+.wb h3{margin:0 0 10px;font:800 20px/1.2 var(--display);letter-spacing:-.03em}
+.wb ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.wb li{padding-left:26px;position:relative;line-height:1.5}
+.wb li::before{position:absolute;left:0;top:0;font-weight:800}
+.wb .ok li::before{content:"+";color:var(--pine)}.wb .bad li::before{content:"!";color:var(--red);left:4px}
 .lede{color:var(--ink-2);max-width:760px;margin:18px 0 0;font-size:17px}
 .small{font-size:14px;color:var(--mute)}
 section{padding:clamp(34px,5vw,56px) 0;border-top:1px solid var(--line)}
@@ -134,6 +153,36 @@ footer b{color:var(--ink);font-weight:700}
 </style>`;
 }
 
+const STATUS_CHIP: Record<CheckupStatus, [string, string]> = { good: ['ok', 'Working'], mixed: ['warn', 'Needs work'], gap: ['bad', 'Broken'], not_checked: ['na', 'Not checked'] };
+
+function areaTile(a: CheckupArea, tz: string): string {
+  const [cls, label] = STATUS_CHIP[a.status];
+  return `<article class="area s-${a.status}" aria-label="${e(a.label)}: ${e(label)}">
+<h3>${e(a.label)} <span class="chip ${cls}">${e(label)}</span></h3>
+<p class="line">${e(a.line)}</p>
+${a.facts.length ? `<ul class="facts">${a.facts.map((f) => `<li><span>${e(f.label)}</span><b class="${f.ok === true ? 'y' : f.ok === false ? 'n' : ''}">${e(f.value)}</b></li>`).join('')}</ul>` : ''}
+<details><summary>How we checked this</summary>
+<p><b>Source:</b> ${e(a.source)}${a.checkedAt ? `, ${e(fmt(a.checkedAt, tz))}` : ''}</p>
+<p><b>Method:</b> ${e(a.method)}</p>
+<p><b>Limits:</b> ${e(a.limitation)}</p>
+</details></article>`;
+}
+
+function checkupSection(r: CheckupReport, company: string, tz: string): string {
+  const n = (st: CheckupStatus) => r.areas.filter((a) => a.status === st).length;
+  const score = (['good', 'mixed', 'gap', 'not_checked'] as CheckupStatus[])
+    .filter((st) => n(st))
+    .map((st) => `<span class="chip ${STATUS_CHIP[st][0]}">${n(st)} ${e(STATUS_CHIP[st][1].toLowerCase())}</span>`)
+    .join('');
+  return `<section aria-labelledby="h-report" id="report"><h2 id="h-report">The checkup</h2><p class="h">Six places customers <em>judge</em> ${e(company)}.</p>
+<div class="score">${score}</div>
+<div class="areas">${r.areas.map((a) => areaTile(a, tz)).join('')}</div>
+<div class="wb">
+<div class="ok"><h3>What's working</h3>${r.working.length ? `<ul>${r.working.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : '<p class="small">Nothing we could confirm yet. That is what the full checkup is for.</p>'}</div>
+<div class="bad"><h3>What's broken</h3>${r.broken.length ? `<ul>${r.broken.map((x) => `<li>${e(x)}</li>`).join('')}</ul>` : '<p class="small">Nothing broken in the areas we could check.</p>'}</div>
+</div></section>`;
+}
+
 function engineTile(r: EngineReading, s: Specimen, tz: string): string {
   if (r.status !== 'ok') {
     return `<article class="tile" aria-label="${e(r.label)}">
@@ -180,13 +229,19 @@ ${eyebrow}
 <ol class="checks">${checks.map((f, i) => `<li class="fix"><span class="chip">Check ${i + 1} of ${checks.length}</span><h3>${e(f.title)}</h3><ol>${f.steps.map((st) => `<li>${e(st)}</li>`).join('')}</ol><p class="why"><b>Why it matters:</b> ${e(f.why)}</p></li>`).join('')}</ol>
 <p class="lede small">Stuck on one, or did not like an answer? That is normal, and it is exactly what the free checkup digs into.</p></section>
 `;
+  const quickWins = `<section aria-labelledby="h-fix"><h2 id="h-fix">${c.checkup ? 'Quick wins' : 'Fastest wins'}</h2><p class="h">What to fix <em>first</em>.</p>
+${fixBlock(c.primaryFix, true)}
+${c.nextFixes.length ? `<div class="fixes">${c.nextFixes.map((f) => fixBlock(f, false)).join('')}</div>` : ''}
+</section>`;
   const researchBody = `<div class="hero">
 <div class="eyebrow">Prepared for ${e(s.firstName ? `${s.firstName} at ` : '')}${e(s.company)} | ${e(fmt(s.publishedAt, tz, false))}</div>
 <h1>${e(v.offer.roomTitle)} <em>for ${e(s.company)}.</em></h1>
 <div class="signal"><span class="chip ${c.signalLabel === 'observed' ? 'ok' : ''}">${c.signalLabel === 'observed' ? 'Observed signal' : 'Starting point'}</span><br>${e(c.headline)}</div>
 <p class="lede">${e(c.summary)}</p>
-<div class="btns"><a class="btn primary" href="${e(v.roomUrl)}/brief.md" download>Download brief (.md)</a><a class="btn" href="${e(v.roomUrl)}/patch.jsonld" download>Download JSON-LD</a><button class="btn" type="button" data-copy>Copy JSON-LD</button></div>
+<div class="btns">${c.checkup ? `<a class="btn primary" href="#report">See the checkup</a><a class="btn" href="${e(v.roomUrl)}/brief.md" download>Download report (.md)</a>` : `<a class="btn primary" href="${e(v.roomUrl)}/brief.md" download>Download brief (.md)</a><a class="btn" href="${e(v.roomUrl)}/patch.jsonld" download>Download JSON-LD</a><button class="btn" type="button" data-copy>Copy JSON-LD</button>`}</div>
 </div>
+${c.checkup ? checkupSection(c.checkup, s.company, tz) : ''}
+${c.checkup ? quickWins : ''}
 <section aria-labelledby="h-engines"><h2 id="h-engines">AI search answers</h2><p class="h">What people hear when they <em>ask AI</em> about ${e(s.company)}.</p>
 <div class="grid">${c.engines.map((r) => engineTile(r, s, tz)).join('')}</div></section>
 ${
@@ -198,10 +253,7 @@ ${scan.robots.aiBots.map((x) => `<tr><td class="mono">${e(x.bot)}</td><td>${e(x.
 <p class="lede small">robots.txt ${scan.robots.found ? 'found' : 'not found'} | llms.txt ${scan.llmsTxt ? 'present' : 'missing'} | sitemap ${scan.sitemap ? 'present' : 'missing'} | tap-to-call links ${scan.phoneLinks ? scan.phoneLinks : 'none found'}${scan.responseMs ? ` | homepage answered in ${scan.responseMs} ms` : ''}</p></section>`
     : ''
 }
-<section aria-labelledby="h-fix"><h2 id="h-fix">Fastest wins</h2><p class="h">What to fix <em>first</em>.</p>
-${fixBlock(c.primaryFix, true)}
-${c.nextFixes.length ? `<div class="fixes">${c.nextFixes.map((f) => fixBlock(f, false)).join('')}</div>` : ''}
-</section>
+${c.checkup ? '' : quickWins}
 <section aria-labelledby="h-schema"><h2 id="h-schema">Structured data</h2><p class="h">A patch you can <em>paste today</em>.</p>
 <div class="two"><div>
 <p>Found on the site today: ${scan?.jsonLdTypes.length ? scan.jsonLdTypes.map((t) => `<span class="chip">${e(t)}</span>`).join(' ') : '<span class="chip bad">none</span>'}</p>
@@ -232,7 +284,7 @@ ${c.mode === 'evergreen' ? evergreenBody : researchBody}
 <section aria-labelledby="h-next"><h2 id="h-next">Next step</h2><p class="h">If this is useful, <em>reply with a number</em>.</p>
 <div class="menu">${menu.map((label, i) => mail(`0${i + 1}`, label)).join('')}</div>
 <div class="cta"><div class="eyebrow">The free checkup</div><h3>Six places customers judge you. <em>One clear report.</em></h3>
-<p>${c.mode === 'evergreen' ? 'Rather not do it yourself? We run all six for you with real readings on your business: Google Maps, your website, reviews, listings across the web, AI search answers, and social and ad presence.' : 'This room covers what we could check from outside. The full checkup also covers Google Maps and your Business Profile, reviews, listings across the web, and social and ad presence.'} Free, delivered within 2 business days, no call required.</p>
+<p>${c.checkup ? 'This report is the quick version, run from public data. The full checkup goes further: Google Maps positions across your whole service area, every major listing, owner replies to reviews, social activity and ad presence, and a walkthrough of what to do first.' : c.mode === 'evergreen' ? 'Rather not do it yourself? We run all six for you with real readings on your business: Google Maps, your website, reviews, listings across the web, AI search answers, and social and ad presence.' : 'This room covers what we could check from outside. The full checkup also covers Google Maps and your Business Profile, reviews, listings across the web, and social and ad presence.'} Free, delivered within 2 business days, no call required.</p>
 <div class="btns"><a class="btn primary" href="mailto:${e(v.senderEmail)}?subject=${encodeURIComponent(`Free checkup for ${s.company}`)}&amp;body=${encodeURIComponent(`Yes, please run the full free checkup for ${s.company}.\n\n(${s.id})`)}">Get my free checkup</a>${b.bookingUrl ? `<a class="btn" href="${e(b.bookingUrl)}" rel="noopener" target="_blank">Book 30 minutes with ${e(firstName(b.senderName))}</a>` : ''}</div></div>
 </section>
 ${
@@ -243,7 +295,7 @@ ${
     : ''
 }
 <section aria-labelledby="h-b"><h2 id="h-b">${c.mode === 'evergreen' ? 'About this checklist' : 'How we checked this'}</h2><p>${e(c.boundaries)}</p>
-${c.mode === 'evergreen' ? '' : `<p class="lede">Method: public pages were read with plain HTTP GET requests only. Answer engines were asked the exact questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries were written with Claude from those observations and checked against them.' : 'Summaries were generated from templates over those observations.'}</p>`}</section>
+${c.mode === 'evergreen' ? '' : `<p class="lede">Method: public pages were read with plain HTTP GET requests only.${c.checkup ? ' Google Maps and review data came from the Google Places API, attributed to Google Maps.' : ''} Answer engines were asked the exact questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries were written with Claude from those observations and checked against them.' : 'Summaries were generated from templates over those observations.'}</p>`}</section>
 </main>
 <footer><div class="wrap">${brandMark(b)}<br><b>You own every account. Zero ad-spend markup.</b><br>${e(b.address)}${b.website ? ` | <a href="${e(b.website)}" rel="noopener" target="_blank">${e(b.website.replace(/^https?:\/\//, ''))}</a>` : ''}<br>This page sets no cookies and loads nothing from other sites. Opening it is counted once, without your IP address or browser details. It is not indexed by search engines and archives itself on ${e(fmt(s.expiresAt, tz))}.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

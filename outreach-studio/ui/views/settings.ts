@@ -107,6 +107,7 @@ function offerCard(o: Offer, d: Settings) {
       ${text('Boundaries', `o-${o.id}-bd`, o.boundaries, set('boundaries'), { rows: 2, hint: 'What the room does not claim. Shown on every room.' })}
       ${o.evergreen ? nothing : text('Research focus (for the AI)', `o-${o.id}-pf`, o.probeFocus, set('probeFocus'), { rows: 2 })}
     </div>
+    ${o.evergreen ? nothing : html`<label class="check"><input type="checkbox" .checked=${live(o.checkupReport ?? o.id === 'checkup')} @change=${(e: Event) => ((o.checkupReport = (e.target as HTMLInputElement).checked), update())} /> Six-area checkup report: adds Google Maps and reviews lookups (about $0.07 a prospect), and the email shows a preview of the report.</label>`}
     <label class="check"><input type="checkbox" .checked=${live(!!o.evergreen)} @change=${(e: Event) => ((o.evergreen = (e.target as HTMLInputElement).checked || undefined), update())} /> Evergreen: same message for everyone, no research. Rooms become the six-check self-checkup.</label>
     ${d.offers.length > 1 ? html`<button class="btn ghost sm danger" @click=${() => ((d.offers = d.offers.filter((x) => x !== o)), update())}>Remove offer</button>` : nothing}
   </fieldset>`;
@@ -131,6 +132,11 @@ function enginesTab(d: Settings, st: StudioState) {
         ${has ? nothing : html`<p class="hint">Set <code>${env}</code> as a Worker secret.</p>`}
       </fieldset>`;
     })}</div>
+    <fieldset class="group card">
+      <legend>Google Maps (Places API) ${st.integrations.places ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
+      <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
+      ${st.integrations.places ? nothing : html`<p class="hint">Set <code>GOOGLE_PLACES_API_KEY</code> as a Worker secret. Without it, Maps, Reviews and Listings show as "Not checked".</p>`}
+    </fieldset>
     <p class="mute small">Claude also drafts the room, the emails, rewrites and reply triage. Server-side model fallbacks are on, so a capacity blip on the primary model does not fail a run.</p>`;
 }
 

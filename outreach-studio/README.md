@@ -6,12 +6,19 @@ Built for Pimento Works out of the box: every offer is a door into the Free Chec
 
 | Offer | Angle (from pimentoworks.com) | Room |
 | --- | --- | --- |
-| Free Checkup (default) | Six places customers judge you | AI search answers, website basics, LocalBusiness patch, fix list |
+| Free Checkup (default) | Six places customers judge you | Six-area checkup report (Maps, website, reviews, listings, AI search, social), what's working and what's broken, quick wins; the email carries a preview of it |
 | Named When People Ask AI | AI search (GEO) | 4-assistant readout, crawler access, schema patch |
 | A Site That Answers First | Speed, tap-to-call, conversion | Mobile response, tap-to-call, crawl and schema basics |
 | One Bill Instead of Four Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
 | No Lead Left Sitting | Safe workflows, zero spam bots | Where leads can slip, website basics, AI answers |
 | The 6-Minute Self-Checkup | Evergreen, no research | Six checks any owner can run from a phone, checklist download |
+
+**The checkup report.** The Free Checkup offer runs a quick checkup on a business in six places: Google Maps (Business Profile and one local search position), the website, Google reviews, listings (does Google match the website), AI search answers, and social profiles linked from the site. It produces one report with a status per area (Working, Needs work, Broken, Not checked), what's working, what's broken and the quick wins in order. The first email shows a six-row snapshot of that report with a "See the full report" button to the room, and reply 01 asks for the full checkup (Maps across the service area, every listing, review replies, social and ad activity), which lands in Today as **Run their full checkup**.
+
+- Statuses come from fixed rules over observed readings, never from a model, and the report is locked: room text edits and the publish request cannot change it.
+- Maps, reviews and listings need `GOOGLE_PLACES_API_KEY` (Google Places API, New). Two calls per prospect, about $0.07 at list price, budget-checked first and recorded on the ledger. Without a key, or over a cap, or on an API error, those areas say "Not checked" and why; nothing is filled in.
+- Each area has a "How we checked this" drawer with source, time, method and limits. Google data is attributed to Google Maps. Google's terms limit how long Places content may be stored, so keep `retainDays` short for checkup rooms.
+- Any researched offer can turn the report on in Settings.
 
 **The evergreen offer.** The 6-Minute Self-Checkup is a reusable cold email for lists where research is not worth the spend yet. Every business gets the same message (what did a booked job cost you last month, and four vendors still missing leads) and the same six-check room, personalised only by name and company. It runs no probes, spends nothing, and the room says plainly that nothing in it was observed about them. A reply of `01` ("Run my free checkup") lands in Today as **Start checkup**, which moves that prospect to the Free Checkup offer and queues real research, so you only pay for research on people who asked. Any offer can be marked evergreen in Settings.
 
@@ -102,6 +109,7 @@ That runs both typechecks, the 22 tests and the dash check.
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Gmail sending, drafts and reply sync |
 | `ANTHROPIC_API_KEY` | Claude drafting, rewrites, reply triage and the Claude probe |
 | `OPENAI_API_KEY`, `PERPLEXITY_API_KEY`, `GEMINI_API_KEY` | The ChatGPT, Perplexity and Gemini probes (each optional) |
+| `GOOGLE_PLACES_API_KEY` | Google Maps, reviews and listings in the checkup report (optional; Places API (New) enabled) |
 
 5. **Ship.**
 

@@ -28,9 +28,31 @@ export interface Harness {
   inbox: Map<string, Record<string, unknown>>;
   history: Array<{ id: string; threadId: string; labelIds: string[] }>;
   anthropic: { synth: Record<string, unknown> | null; probeText: string };
+  /** Fake Google Places (New) Text Search: `profile` answers the business lookup, `local` the category search. */
+  places: { profile: Array<Record<string, unknown>>; local: string[]; status: number; bodies: Array<{ fieldMask: string; textQuery: string }> };
   req: (path: string, init?: RequestInit & { actor?: string | null }) => Promise<Response>;
   room: (path: string, init?: RequestInit & { ua?: string }) => Promise<Response>;
 }
+
+export const ACME_PLACE = (): Record<string, unknown> => ({
+  id: 'p_acme',
+  displayName: { text: 'Acme Robotics' },
+  formattedAddress: '12 Dock St, Atlanta, GA 30318',
+  nationalPhoneNumber: '(555) 555-0199',
+  websiteUri: 'https://acme.example/',
+  googleMapsUri: 'https://maps.google.com/?cid=1',
+  primaryTypeDisplayName: { text: 'Industrial equipment supplier' },
+  businessStatus: 'OPERATIONAL',
+  regularOpeningHours: { weekdayDescriptions: ['Monday: 8 AM to 5 PM'] },
+  photos: [{}, {}, {}],
+  rating: 4.8,
+  userRatingCount: 64,
+  reviews: [
+    { rating: 5, publishTime: '2026-11-28T15:00:00Z' },
+    { rating: 2, publishTime: '2026-10-02T15:00:00Z' },
+    { rating: 5, publishTime: '2026-08-14T15:00:00Z' },
+  ],
+});
 
 export const HUMAN_UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15';
 
@@ -64,6 +86,7 @@ export function makeHarness(envOver: Partial<AppEnv> = {}): Harness {
   const history: Harness['history'] = [];
   const anthropic = { synth: synthFixture() as Record<string, unknown> | null, probeText: 'Acme Robotics makes autonomous warehouse carts.' };
   let msgSeq = 0;
+  const places: Harness['places'] = { profile: [ACME_PLACE()], local: ['p_other1', 'p_other2', 'p_other3', 'p_other4', 'p_acme'], status: 200, bodies: [] };
   const env: AppEnv = {
     STUDIO_BASE_URL: 'https://studio.test',
     ROOM_BASE_URL: 'https://for.test',
@@ -116,6 +139,15 @@ export function makeHarness(envOver: Partial<AppEnv> = {}): Harness {
       if (!anthropic.synth) return json({ ...base, stop_reason: 'refusal', content: [] });
       return json({ ...base, stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(anthropic.synth) }] });
     }
+    if (url === 'https://places.googleapis.com/v1/places:searchText') {
+      const h = new Headers(init?.headers);
+      const b = JSON.parse(await bodyText()) as { textQuery: string };
+      places.bodies.push({ fieldMask: h.get('x-goog-fieldmask') ?? '', textQuery: b.textQuery });
+      if (!h.get('x-goog-api-key')) return json({ error: { message: 'no key' } }, 403);
+      if (places.status !== 200) return json({ error: { message: 'quota' } }, places.status);
+      if ((h.get('x-goog-fieldmask') ?? '').includes('places.reviews')) return json({ places: places.profile });
+      return json({ places: places.local.map((id) => ({ id, displayName: { text: id } })) });
+    }
     if (url === 'https://oauth2.googleapis.com/token') return json({ access_token: 'ya29.test', expires_in: 3600, refresh_token: 'rt' });
     if (url.startsWith('https://gmail.googleapis.com/gmail/v1/users/me/')) {
       const path = url.slice('https://gmail.googleapis.com/gmail/v1/users/me'.length);
@@ -163,7 +195,7 @@ export function makeHarness(envOver: Partial<AppEnv> = {}): Harness {
     headers.set('x-os-visit', JSON.stringify({ country: 'US', city: 'Atlanta', asOrg: 'Comcast' }));
     return app.handle(new Request(`https://for.test/_room${path}`, { ...init, headers }));
   };
-  return { app, clock, sent, drafts, events, calls, inbox, history, anthropic, req, room };
+  return { app, clock, sent, drafts, events, calls, inbox, history, anthropic, places, req, room };
 }
 
 export async function connectGmail(h: Harness): Promise<void> {

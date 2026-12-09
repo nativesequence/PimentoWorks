@@ -1,9 +1,9 @@
 // Shared client plumbing: API calls, formatting, store and render scheduling.
 import { Directive, directive, type ElementPart, type PartInfo, PartType } from 'lit-html/directive.js';
 import { noChange } from 'lit-html';
-import type { Brand, EmailCopy, EngineReading, LiveEvent, Offer, Prospect, QueueItem, Settings, SiteScan, SpecimenContent, Touch } from '../src/core/types.ts';
+import type { Brand, CheckupReport, EmailCopy, EngineReading, LiveEvent, Offer, PlacesReading, Prospect, QueueItem, Settings, SiteScan, SpecimenContent, Touch } from '../src/core/types.ts';
 
-export type { Brand, EmailCopy, EngineReading, LiveEvent, Offer, Prospect, QueueItem, Settings, SiteScan, SpecimenContent, Touch };
+export type { Brand, CheckupReport, EmailCopy, EngineReading, LiveEvent, Offer, PlacesReading, Prospect, QueueItem, Settings, SiteScan, SpecimenContent, Touch };
 
 export class ApiError extends Error {
   status: number;
@@ -118,6 +118,7 @@ export interface StudioState {
 
 export interface Research {
   scan: SiteScan | null;
+  places?: PlacesReading | null;
   engines: EngineReading[];
   synthesis: { fit?: { score: number; reasons: string[] } } | null;
   synthesisError: string | null;

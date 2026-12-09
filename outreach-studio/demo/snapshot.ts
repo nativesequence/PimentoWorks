@@ -38,6 +38,9 @@ interface Co {
   headline: string;
   fix: { title: string; why: string; steps: string[] };
   fit: [number, string[]];
+  social?: string[]; // extra social profile URLs linked from the site
+  /** Demo Data Google Maps profile, served by the mock Places API. rank is the position in the local search. */
+  place?: { rating: number; count: number; newestDays: number; photos: number; hours: boolean; rank: number | null; phone: string };
 }
 
 const COS: Co[] = [
@@ -107,6 +110,8 @@ const COS: Co[] = [
     headline: 'Asked for HVAC repair near Decatur, all four assistants named larger Atlanta chains. Northside did not appear in any answer.',
     fix: { title: 'Publish a LocalBusiness entity with service area', why: 'Assistants pick local providers they can place on a map and tie to a service list.', steps: ['Paste the HVACBusiness JSON-LD from this room', 'List each neighborhood you serve', 'Match the name and phone to the Google Business Profile exactly'] },
     fit: [81, ['Not named in any local answer', 'Strong reviews to point to', 'Owner answers the phone']],
+    social: ['https://www.facebook.com/northsidehvac', 'https://www.instagram.com/northsidehvac'],
+    place: { rating: 4.9, count: 127, newestDays: 6, photos: 10, hours: true, rank: 7, phone: '(555) 555-0142' },
   },
   {
     company: 'Brightwater Dental',
@@ -173,6 +178,7 @@ const COS: Co[] = [
     headline: 'Fernbank is not named in any roof replacement answer for Atlanta, and two assistants confuse it with a roofer in Fernbank, Ohio.',
     fix: { title: 'Disambiguate the business name', why: 'Assistants merge businesses with similar names when nothing states the city and service area.', steps: ['Ship the RoofingContractor JSON-LD with address and areaServed', 'Add Atlanta to the site title', 'Link the Google Business Profile with sameAs'] },
     fit: [84, ['Name collision is fixable in a day', 'Storm season starts in March']],
+    place: { rating: 4.3, count: 18, newestDays: 140, photos: 2, hours: false, rank: null, phone: '(555) 555-0187' },
   },
   {
     company: 'Meridian Garage Door Co',
@@ -217,6 +223,8 @@ const COS: Co[] = [
     headline: 'ChatGPT cannot read summitridgeplumbing.example because robots.txt blocks OAI-SearchBot, and no assistant names Summit Ridge for emergency plumbing in Roswell.',
     fix: { title: 'Unblock OAI-SearchBot and publish the Plumber entity', why: 'The search crawler block keeps ChatGPT on old third-party listings with the wrong hours.', steps: ['Allow OAI-SearchBot in robots.txt', 'Paste the Plumber JSON-LD with 24-hour openingHours', 'List Roswell, Alpharetta and Milton in areaServed'] },
     fit: [88, ['Hard block on ChatGPT search', 'Emergency service where being named matters most']],
+    social: ['https://www.facebook.com/summitridgeplumbing'],
+    place: { rating: 4.6, count: 41, newestDays: 20, photos: 6, hours: true, rank: 2, phone: '(555) 555-0142' },
   },
   {
     company: 'Quarry Lane Bakery',
@@ -309,7 +317,7 @@ const byText = (s: string) => COS.find((c) => s.includes(c.company) || s.include
 
 function siteHtml(c: Co): string {
   const ld = c.jsonLd ? `<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"${c.company}","url":"https://${c.domain}/"}</script>` : '';
-  return `<!doctype html><html lang="en"><head><title>${c.company} | ${c.services[0] ?? c.category}</title><meta name="description" content="${c.desc}"><link rel="canonical" href="https://${c.domain}/">${ld}</head><body><h1>${c.services[0] ?? c.company}</h1><a href="https://www.linkedin.com/company/${c.domain.split('.')[0]}">LinkedIn</a>${c.noTel ? '<img src="/phone.png" alt="Call us">' : '<a href="tel:+15555550142">Call</a>'}<p>${(c.desc + ' ').repeat(30)}</p></body></html>`;
+  return `<!doctype html><html lang="en"><head><title>${c.company} | ${c.services[0] ?? c.category}</title><meta name="description" content="${c.desc}"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="canonical" href="https://${c.domain}/">${ld}</head><body><h1>${c.services[0] ?? c.company}</h1><a href="https://www.linkedin.com/company/${c.domain.split('.')[0]}">LinkedIn</a>${(c.social ?? []).map((u) => `<a href="${u}">Profile</a>`).join('')}${c.noTel ? '<img src="/phone.png" alt="Call us">' : '<a href="tel:+15555550142">Call</a>'}<p>${(c.desc + ' ').repeat(30)}</p></body></html>`;
 }
 
 function robots(c: Co): string {
@@ -337,21 +345,35 @@ function categoryAnswer(c: Co): string {
   return `Here are options for ${c.category} near ${c.city}: ${names.map((n, i) => `${i + 1}. ${n}`).join(' ')}`;
 }
 
+function placeFixes(c: Co): Array<Record<string, unknown>> {
+  const g = c.place;
+  if (!g) return [];
+  const out: Array<Record<string, unknown>> = [];
+  if (g.rank === null || g.rank > 3)
+    out.push({ title: `Strengthen the Maps profile for ${c.category}`, why: `${c.company} ${g.rank ? `shows up #${g.rank}` : 'is not in the top 20'} for "${c.category} in ${c.city}". Google ranks profiles that clearly match the search and look active.`, steps: [`Set the primary category to match "${c.category}" exactly`, 'List every service and the towns you serve in the profile', 'Post a photo of a finished job each week'], effort: 'M' });
+  if (g.phone !== '(555) 555-0142') out.push({ title: 'Use one phone number everywhere', why: `Google lists ${g.phone}; the website shows a different number.`, steps: ['Pick the number that rings the office', 'Update the Business Profile and the site header the same day'], effort: 'S' });
+  if (g.count < 25 || g.newestDays > 90) out.push({ title: 'Ask every finished job for a review', why: `${g.count} reviews, the newest ${g.newestDays} days old. New customers read recent reviews right before they call.`, steps: ['Make a short review link from the Business Profile', 'Ask in person when the job is done and text the link from your own phone', 'Reply to every review within two days'], effort: 'S' });
+  if (!g.hours || g.photos < 5) out.push({ title: 'Add hours and photos to the Business Profile', why: 'Profiles without hours look closed, and photos of real jobs get more calls.', steps: ['Add regular and holiday hours', 'Add 10 photos: truck, team and finished jobs'], effort: 'S' });
+  return out;
+}
+
 function synth(c: Co): Record<string, unknown> {
   const first = c.company.split(' ')[0];
+  const checkup = c.offer === 'checkup';
   return {
     headline: c.headline,
     summary: `Four assistants were asked about ${c.company} with web search on, once by name and once by category. ${c.named ? `${first} is named in the category answers.` : `${first} is not named in the category answers.`} The site scan read ${c.domain} passively.`,
     engineSummaries: (['claude', 'chatgpt', 'perplexity', 'gemini'] as const).map((engine) => ({ engine, summary: c.cites[engine] ? `Cites ${c.domain} directly.` : `Relies on third-party listings, not ${c.domain}.` })),
     primaryFix: { ...c.fix, effort: 'S' },
     nextFixes: [
+      ...placeFixes(c).slice(0, 2),
       { title: 'Add an llms.txt with your services and service area', why: 'Gives assistants a short, current summary to quote.', steps: ['Publish /llms.txt', 'Link the five pages that matter most'], effort: 'S' },
       { title: 'Match name, address and phone everywhere', why: 'Mismatched listings split the entity.', steps: ['Audit the top five directories', 'Fix the differences'], effort: 'M' },
     ],
     entity: { description: c.desc, knowsAbout: c.services, services: c.services, audience: c.audience },
     email: {
-      subjects: [`How AI assistants describe ${c.company}`, `${c.company} in four AI answers`, `A private readout for ${c.company}`],
-      opening: `I asked four AI assistants about ${c.company} this week. ${c.headline}`,
+      subjects: checkup ? [`A quick checkup on ${c.company}`, `${c.company}: what customers see before they call`, `What's working for ${c.company}, and what isn't`] : [`How AI assistants describe ${c.company}`, `${c.company} in four AI answers`, `A private readout for ${c.company}`],
+      opening: checkup ? `I ran a quick checkup on ${c.company} this week: Google Maps, your website, reviews, listings, AI search and social. ${c.headline}` : `I asked four AI assistants about ${c.company} this week. ${c.headline}`,
       cardBody: `A private room with what each assistant said, the sources it used, and a JSON-LD patch your team can paste in today.`,
       context: `No login and nothing to install. The room archives itself in 72 hours.`,
       followUpOpening: `The ${c.company} room archives tomorrow morning. If the readout was useful, the patch is still there to copy until then.`,
@@ -391,11 +413,47 @@ const fetchMock = async (input: string | URL | Request, init?: RequestInit): Pro
   const site = COS.find((c) => url.startsWith(`https://${c.domain}`));
   if (site) {
     const path = new URL(url).pathname;
-    if (path === '/' || path === '') return new Response(siteHtml(site), { headers: { 'content-type': 'text/html' } });
+    if (path === '/' || path === '') {
+      await new Promise((r) => setTimeout(r, site.company.startsWith('Fernbank') ? 2900 : 380 + site.company.length * 9));
+      return new Response(siteHtml(site), { headers: { 'content-type': 'text/html' } });
+    }
     if (path === '/robots.txt') return new Response(robots(site));
     if (path === '/llms.txt') return site.llms ? new Response(`# ${site.company}\n> ${site.desc}\n`) : new Response('not found', { status: 404 });
     if (path === '/sitemap.xml') return new Response('<urlset></urlset>');
     return new Response('not found', { status: 404 });
+  }
+  if (url === 'https://places.googleapis.com/v1/places:searchText') {
+    const q = (JSON.parse(body) as { textQuery: string }).textQuery;
+    const mask = new Headers(init?.headers).get('x-goog-fieldmask') ?? '';
+    const c = byText(q);
+    const id = c ? `demo_${c.domain.split('.')[0]}` : 'demo_none';
+    if (mask.includes('places.reviews')) {
+      const g = c?.place;
+      if (!c || !g) return json({ places: [] });
+      const day = 86_400_000;
+      return json({
+        places: [
+          {
+            id,
+            displayName: { text: c.company },
+            formattedAddress: `100 Main St, ${c.city} 30000`,
+            nationalPhoneNumber: g.phone,
+            websiteUri: `https://${c.domain}/`,
+            googleMapsUri: `https://maps.example/${id}`,
+            primaryTypeDisplayName: { text: c.category.replace(/^\w/, (x) => x.toUpperCase()) },
+            businessStatus: 'OPERATIONAL',
+            regularOpeningHours: g.hours ? { weekdayDescriptions: ['Monday: 7 AM to 7 PM'] } : undefined,
+            photos: Array.from({ length: g.photos }, () => ({})),
+            rating: g.rating,
+            userRatingCount: g.count,
+            reviews: [g.newestDays, g.newestDays + 19, g.newestDays + 44, g.newestDays + 80, g.newestDays + 130].map((d, i) => ({ rating: i === 3 && g.rating < 4.5 ? 2 : 5, publishTime: new Date(clock.t - d * day).toISOString() })),
+          },
+        ],
+      });
+    }
+    const ids = Array.from({ length: 20 }, (_, i) => `demo_rival_${i + 1}`);
+    if (c?.place?.rank) ids.splice(c.place.rank - 1, 0, id);
+    return json({ places: ids.slice(0, 20).map((x) => ({ id: x, displayName: { text: x } })) });
   }
   if (url.startsWith('https://api.anthropic.com/v1/messages')) {
     const b = JSON.parse(body) as { tools?: unknown[]; system?: string };
@@ -467,6 +525,7 @@ const env: AppEnv = {
   OPENAI_API_KEY: 'demo',
   PERPLEXITY_API_KEY: 'demo',
   GEMINI_API_KEY: 'demo',
+  GOOGLE_PLACES_API_KEY: 'demo',
   GOOGLE_CLIENT_ID: 'demo',
   GOOGLE_CLIENT_SECRET: 'demo',
   AI_DAILY_BUDGET_USD: '5',

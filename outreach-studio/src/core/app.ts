@@ -2,7 +2,7 @@
 // all state (SQLite). The Worker in front of it handles auth and host routing.
 import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
-import type { AppEnv, EmailCopy, EngineReading, LiveEvent, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
+import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
 import { brandOf, loadSettings, offerOf, saveSettings, senderFor } from './config.ts';
 import {
   clip,
@@ -22,7 +22,9 @@ import {
 } from './util.ts';
 import { scanSite, type FetchLike } from './scan.ts';
 import { ENGINE_ORDER, probeEngine, rewriteCopy, synthesize, triageReply, type AiCtx, type Synthesis } from './ai.ts';
-import { buildContent, buildMarkdown, defaultCopy } from './content.ts';
+import { buildContent, buildMarkdown, defaultCopy, hasCheckupReport } from './content.ts';
+import { checkupSnapshot } from './checkup.ts';
+import { lookupPlaces } from './places.ts';
 import { buildMime, buildMimeWithAttachments, renderEmail } from './email.ts';
 import {
   authUrl,
@@ -273,12 +275,13 @@ export class OutreachApp {
     return flags;
   }
 
-  latestResearch(prospectId: string): { scan: SiteScan | null; engines: EngineReading[]; synthesis: Synthesis | null; synthesisError: string | null; costUsd: number } {
+  latestResearch(prospectId: string): { scan: SiteScan | null; places: PlacesReading | null; engines: EngineReading[]; synthesis: Synthesis | null; synthesisError: string | null; costUsd: number } {
     const rows = this.db.all<{ kind: string; engine: string | null; status: string; data: string; cost_usd: number; created_at: number }>(
       'SELECT kind, engine, status, data, cost_usd, created_at FROM research WHERE prospect_id = ? ORDER BY created_at DESC',
       prospectId,
     );
     let scan: SiteScan | null = null;
+    let places: PlacesReading | null = null;
     let synthesis: Synthesis | null = null;
     let synthesisError: string | null = null;
     const engines = new Map<string, EngineReading>();
@@ -286,13 +289,14 @@ export class OutreachApp {
     for (const r of rows) {
       cost += Number(r.cost_usd);
       if (r.kind === 'site' && !scan) scan = safeJson<SiteScan | null>(r.data, null);
+      if (r.kind === 'places' && !places) places = safeJson<PlacesReading | null>(r.data, null);
       if (r.kind === 'engine' && r.engine && !engines.has(r.engine)) engines.set(r.engine, safeJson<EngineReading>(r.data, { engine: r.engine as EngineReading['engine'], label: r.engine, status: 'error', citations: [] }));
       if (r.kind === 'synthesis' && !synthesis && !synthesisError) {
         if (r.status === 'ok') synthesis = safeJson<Synthesis | null>(r.data, null);
         else synthesisError = safeJson<{ reason?: string }>(r.data, {}).reason ?? 'failed';
       }
     }
-    return { scan, engines: ENGINE_ORDER.map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
+    return { scan, places, engines: ENGINE_ORDER.map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
   }
 
   draftFor(prospectId: string): { prospect: Prospect; content: SpecimenContent; copy: EmailCopy; nextId: string; research: ReturnType<OutreachApp['latestResearch']>; flags: string[] } {
@@ -302,8 +306,9 @@ export class OutreachApp {
     const brand = brandOf(settings, p.brand);
     const offer = offerOf(settings, p.offer, p.brand);
     const research = this.latestResearch(p.id);
-    const content = buildContent(p, brand, offer, research.scan, research.engines, research.synthesis, this.now());
-    const copy = defaultCopy(p, brand, offer, content.headline, settings.roomTtlHours);
+    const content = buildContent(p, brand, offer, research.scan, research.engines, research.synthesis, this.now(), research.places);
+    const copy = defaultCopy(p, brand, offer, content.headline, settings.roomTtlHours, content);
+    const report = !!content.checkup;
     if (research.synthesis && !offer.evergreen) {
       const em = research.synthesis.email;
       const subjects = em.subjects.filter(Boolean).slice(0, 3);
@@ -314,10 +319,11 @@ export class OutreachApp {
         copy.t3Subject = `Re: ${subjects[0]}`;
       }
       if (em.opening) copy.t1Opening = em.opening;
-      if (em.cardBody) copy.t1CardBody = em.cardBody;
-      if (em.context) copy.t1Context = em.context;
-      if (em.followUpOpening) copy.t2Opening = em.followUpOpening;
-      if (em.lastNote) copy.t3Body = em.lastNote;
+      // Checkup emails keep their own card and context lines: they explain the preview and the full checkup.
+      if (em.cardBody && !report) copy.t1CardBody = em.cardBody;
+      if (em.context && !report) copy.t1Context = em.context;
+      if (em.followUpOpening && !report) copy.t2Opening = em.followUpOpening;
+      if (em.lastNote && !report) copy.t3Body = em.lastNote;
     }
     return { prospect: p, content, copy: deepFixDashes(copy), nextId: this.nextSpecimenId(brand.idPrefix, false).id, research, flags: this.prospectAnnotations(p) };
   }
@@ -343,6 +349,14 @@ export class OutreachApp {
         /* nothing: we never guess contact names */
       }
     }
+    let places: PlacesReading | null = null;
+    if (hasCheckupReport(offerOf(this.settings(), p.offer, p.brand))) {
+      if (withEngines) {
+        this.emit({ type: 'research', message: `Looking up ${p.company} on Google Maps`, data: { prospectId: p.id, stage: 'maps' } });
+        places = await lookupPlaces(ctx, p, runSpent);
+        this.db.run('INSERT INTO research (id, prospect_id, created_at, kind, engine, status, data, cost_usd) VALUES (?,?,?,?,?,?,?,?)', `r_${randomId(8)}`, p.id, this.now(), 'places', null, places.status, JSON.stringify(places), places.costUsd ?? 0);
+      } else places = this.latestResearch(p.id).places;
+    }
     const engines: EngineReading[] = [];
     if (withEngines) {
       this.emit({ type: 'research', message: `Asking answer engines about ${p.company}`, data: { prospectId: p.id, stage: 'engines' } });
@@ -356,7 +370,7 @@ export class OutreachApp {
     }
     const settings = this.settings();
     this.emit({ type: 'research', message: `Writing the brief for ${p.company}`, data: { prospectId: p.id, stage: 'synthesis' } });
-    const syn = await synthesize(ctx, { prospect: p, brand: brandOf(settings, p.brand), offer: offerOf(settings, p.offer, p.brand), scan, engines }, runSpent);
+    const syn = await synthesize(ctx, { prospect: p, brand: brandOf(settings, p.brand), offer: offerOf(settings, p.offer, p.brand), scan, engines, places }, runSpent);
     this.db.run(
       'INSERT INTO research (id, prospect_id, created_at, kind, engine, status, data, cost_usd) VALUES (?,?,?,?,?,?,?,?)',
       `r_${randomId(8)}`,
@@ -426,6 +440,10 @@ export class OutreachApp {
     const merged = { ...prospect, email, url, domain, firstName: input.firstName !== undefined ? input.firstName : prospect.firstName };
     let content = input.content ?? draft.content;
     let copy = input.copy ?? draft.copy;
+    // The checkup report is observed data: it always comes from the stored research, never from the request.
+    if (draft.content.checkup) content = { ...content, checkup: draft.content.checkup };
+    else if (content.checkup) content = { ...content, checkup: undefined };
+    copy = { ...copy, snapshot: checkupSnapshot(content.checkup) };
     const dashes = deepCountDashes(content) + deepCountDashes(copy);
     content = deepFixDashes(content);
     copy = deepFixDashes(copy);
@@ -1290,6 +1308,7 @@ export class OutreachApp {
       openai: !!this.env.OPENAI_API_KEY,
       perplexity: !!this.env.PERPLEXITY_API_KEY,
       gemini: !!this.env.GEMINI_API_KEY,
+      places: !!this.env.GOOGLE_PLACES_API_KEY,
       googleOAuth: !!(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET),
       signingKey: !!this.env.SIGNING_KEY,
       studioToken: !!this.env.STUDIO_TOKEN,

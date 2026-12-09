@@ -52,10 +52,12 @@ export const DEFAULT_OFFERS: Offer[] = [
     name: 'Free Checkup',
     short: 'Six places customers judge you',
     promise:
-      'What a nearby customer sees before they call: whether AI assistants name the business, whether the site answers fast with tap-to-call, and the fastest wins worth doing first.',
-    roomTitle: 'Your private checkup',
-    deliverables: ['AI search answers with sources', 'Website basics: speed, tap-to-call, crawl access', 'LocalBusiness JSON-LD patch', 'Take-home fix list'],
-    boundaries: `No one can guarantee map or AI rankings. Everything here comes from public pages and live AI answers on the date shown, and the fixes only touch things the business owns. ${CHECKUP_NEXT}`,
+      'What a nearby customer sees before they call, in six places: Google Maps, the website, reviews, listings, AI search and social. One clean report with what is working, what is broken and the quick wins, and an easy reply for the full checkup.',
+    roomTitle: 'Your checkup report',
+    deliverables: ['Six-area checkup: Maps, website, reviews, listings, AI search, social', "What's working and what's broken, with sources", 'Quick wins in order', 'Report download (.md)'],
+    boundaries:
+      'No one can guarantee map or AI rankings. Everything here comes from public pages, Google Maps (via the Google Places API) and live AI answers on the date shown, and the fixes only touch things the business owns. This is the quick version: the full free checkup adds Maps positions across the service area, every major listing, review replies, and social and ad activity. Free, delivered within 2 business days, no call required.',
+    checkupReport: true,
     probeFocus: 'whether AI assistants recommend the business for its trade in its city, and whether facts like services, service area, phone and hours are right',
   },
   {

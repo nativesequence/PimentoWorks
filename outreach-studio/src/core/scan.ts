@@ -244,7 +244,13 @@ function collectTypes(node: unknown, out: Set<string>, sameAs: Set<string>, name
   for (const [k, v] of Object.entries(obj)) if (k !== 'sameAs' && typeof v === 'object') collectTypes(v, out, sameAs, names);
 }
 
-const SOCIAL = /(linkedin\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|youtube\.com|github\.com|crunchbase\.com|yelp\.com|tiktok\.com|threads\.net|bsky\.app)/i;
+const SOCIAL = /(linkedin\.com|x\.com|twitter\.com|facebook\.com|instagram\.com|youtube\.com|github\.com|crunchbase\.com|yelp\.com|tiktok\.com|threads\.net|bsky\.app|nextdoor\.com|pinterest\.com)/i;
+
+/** Last 10 digits of a phone number, so +1 (404) 555-0142 and 404.555.0142 compare equal. */
+export function phoneKey(raw: string): string | null {
+  const d = raw.replace(/\D/g, '');
+  return d.length >= 10 ? d.slice(-10) : null;
+}
 
 export function analyzeHtml(html: string, baseUrl: string): Partial<SiteScan> {
   const title = decodeEntities((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '').replace(/\s+/g, ' ').trim()) || undefined;
@@ -257,8 +263,13 @@ export function analyzeHtml(html: string, baseUrl: string): Partial<SiteScan> {
   const names: string[] = [];
   let blocks = 0;
   let errors = 0;
+  const phoneSet = new Set<string>();
   for (const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
     blocks++;
+    for (const t of m[1].matchAll(/"telephone"\s*:\s*"([^"]{7,40})"/g)) {
+      const k = phoneKey(t[1]);
+      if (k) phoneSet.add(k);
+    }
     try {
       collectTypes(JSON.parse(m[1].trim()), types, sameAs, names);
     } catch {
@@ -270,7 +281,11 @@ export function analyzeHtml(html: string, baseUrl: string): Partial<SiteScan> {
   let emails = 0;
   for (const m of html.matchAll(/<a\b[^>]*href\s*=\s*["']([^"']+)["']/gi)) {
     const href = m[1];
-    if (href.startsWith('tel:')) phones++;
+    if (href.startsWith('tel:')) {
+      phones++;
+      const k = phoneKey(href.slice(4).replace(/%20|%2B|%28|%29|%2D/gi, ' '));
+      if (k) phoneSet.add(k);
+    }
     else if (href.startsWith('mailto:')) emails++;
     else if (SOCIAL.test(href)) {
       try {
@@ -303,6 +318,8 @@ export function analyzeHtml(html: string, baseUrl: string): Partial<SiteScan> {
     sameAs: [...sameAs].slice(0, 20),
     socialLinks: [...social].slice(0, 20),
     phoneLinks: phones,
+    phones: [...phoneSet].slice(0, 6),
+    viewport: /width\s*=\s*device-width/i.test(metaContent(html, 'viewport') ?? ''),
     emailLinks: emails,
   };
 }

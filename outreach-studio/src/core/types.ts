@@ -16,6 +16,7 @@ export interface AppEnv {
   PERPLEXITY_MODEL?: string;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  GOOGLE_PLACES_API_KEY?: string; // Google Maps Platform key with Places API (New) enabled
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   AI_DAILY_BUDGET_USD?: string;
@@ -79,6 +80,10 @@ export interface SiteScan {
   sameAs: string[];
   socialLinks: string[];
   phoneLinks: number;
+  /** Phone numbers the site publishes (tel: links and JSON-LD telephone), digits only, last 10. */
+  phones?: string[];
+  /** Has a mobile viewport meta tag. */
+  viewport?: boolean;
   emailLinks: number;
   robots: { found: boolean; aiBots: Array<{ bot: string; owner: string; purpose: string; access: 'allowed' | 'blocked' | 'partial' | 'unspecified' }> };
   llmsTxt: boolean;
@@ -108,6 +113,57 @@ export interface EngineReading {
   operatorNote?: string; // edits by the operator are labeled separately
 }
 
+/** One Google Places (New) lookup: the Business Profile, its reviews summary and one local search position. */
+export interface PlacesReading {
+  status: 'ok' | 'no_match' | 'unavailable' | 'error';
+  reason?: string;
+  checkedAt?: number;
+  query?: string;
+  placeId?: string;
+  name?: string;
+  address?: string;
+  phone?: string;
+  website?: string;
+  mapsUrl?: string;
+  category?: string;
+  businessStatus?: string;
+  hoursListed?: boolean;
+  photoCount?: number; // Places returns at most 10 photo references
+  rating?: number | null;
+  reviewCount?: number;
+  reviewSample?: number; // reviews returned with the profile (at most 5, by relevance)
+  newestReviewAt?: number | null; // newest review in that sample
+  lowInSample?: number; // 1 to 3 star reviews in that sample
+  localQuery?: string;
+  localRank?: number | null; // 1-based position in the local text search, null when not in the results
+  localResults?: number;
+  localStatus?: 'ok' | 'skipped' | 'unavailable' | 'error';
+  localReason?: string;
+  costUsd?: number;
+}
+
+export type CheckupAreaId = 'maps' | 'website' | 'reviews' | 'listings' | 'ai' | 'social';
+export type CheckupStatus = 'good' | 'mixed' | 'gap' | 'not_checked';
+
+export interface CheckupArea {
+  id: CheckupAreaId;
+  label: string;
+  status: CheckupStatus;
+  line: string; // one-sentence finding, observed facts only
+  facts: Array<{ label: string; value: string; ok: boolean | null }>;
+  source: string;
+  method: string;
+  checkedAt: number | null;
+  limitation: string;
+}
+
+/** The six-area checkup: built deterministically from observed readings, never from model guesses. */
+export interface CheckupReport {
+  areas: CheckupArea[];
+  working: string[];
+  broken: string[];
+}
+
 export interface Fix {
   title: string;
   why: string;
@@ -128,6 +184,8 @@ export interface SpecimenContent {
   sources: Array<{ url: string; title?: string }>;
   generatedBy: 'claude' | 'template';
   generatedAt: number;
+  /** Six-area checkup report (offers with checkupReport). Quick wins are primaryFix and nextFixes. */
+  checkup?: CheckupReport;
   /** Evergreen rooms carry the same self-checkup for everyone; nothing in them was observed about the prospect. */
   mode?: 'evergreen';
 }
@@ -143,6 +201,8 @@ export interface EmailCopy {
   t1ReplyLead: string;
   /** Labels for the 01 / 02 / 03 reply menu. Unset means the research-offer defaults. */
   menu?: [string, string, string];
+  /** Read-only checkup preview rows shown in the first email. Derived from content.checkup on publish. */
+  snapshot?: Array<{ label: string; status: CheckupStatus; line: string }>;
   t2Subject: string;
   t2Headline: string;
   t2Opening: string;
@@ -267,6 +327,8 @@ export interface Offer {
   probeFocus: string;
   /** Same message for everyone: no research, no paid calls, nothing claimed about the prospect. */
   evergreen?: boolean;
+  /** Research adds Google Maps and reviews lookups and the room leads with the six-area checkup report. */
+  checkupReport?: boolean;
 }
 
 export interface Settings {

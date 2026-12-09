@@ -1,9 +1,18 @@
 // Builds the Specimen content, the JSON-LD patch, the Markdown brief and default email copy,
 // from Claude synthesis when available and from deterministic templates otherwise.
-import type { Brand, EmailCopy, EngineReading, Fix, Offer, Prospect, SiteScan, SpecimenContent } from './types.ts';
+import type { Brand, EmailCopy, EngineReading, Fix, Offer, PlacesReading, Prospect, SiteScan, SpecimenContent } from './types.ts';
+import { buildCheckup, checkupSnapshot, placesFixes, STATUS_LABEL } from './checkup.ts';
 import type { Synthesis } from './ai.ts';
 import { ENGINE_LABELS, ENGINE_ORDER } from './ai.ts';
 import { deepFixDashes, firstName } from './util.ts';
+
+/** Offers whose research adds Maps and reviews lookups and whose room leads with the six-area report. */
+export function hasCheckupReport(offer: Pick<Offer, 'id' | 'checkupReport' | 'evergreen'>): boolean {
+  if (offer.evergreen) return false;
+  return offer.checkupReport ?? offer.id === 'checkup';
+}
+
+export const CHECKUP_MENU: [string, string, string] = ['Run my full checkup', '15-minute walkthrough', 'Not now, no more emails'];
 
 export function buildJsonLd(
   p: Pick<Prospect, 'company' | 'url' | 'domain' | 'category' | 'city'>,
@@ -61,10 +70,10 @@ function blockedBots(scan: SiteScan | null): string[] {
   return (scan?.robots.aiBots ?? []).filter((b) => b.access === 'blocked' && !/training/i.test(b.purpose)).map((b) => b.bot);
 }
 
-export function templateFindings(p: Prospect, scan: SiteScan | null, engines: EngineReading[]): { headline: string; primary: Fix; next: Fix[] } {
+export function templateFindings(p: Prospect, scan: SiteScan | null, engines: EngineReading[], places: PlacesReading | null = null): { headline: string; primary: Fix; next: Fix[] } {
   const dom = p.domain ?? 'the site';
   const blocked = blockedBots(scan);
-  const fixes: Array<{ headline: string; fix: Fix }> = [];
+  const fixes: Array<{ headline: string; fix: Fix }> = [...placesFixes(p, places, scan)];
   if (scan?.status === 'ok') {
     if (blocked.length)
       fixes.push({
@@ -130,7 +139,7 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
     });
   const notMentioned = engines.filter((e) => e.status === 'ok' && e.mentioned === false).map((e) => e.label);
   if (notMentioned.length && p.category)
-    fixes.unshift({
+    fixes.splice(Math.min(1, fixes.length), 0, {
       headline: `${notMentioned.slice(0, 2).join(' and ')} left ${p.company} off ${notMentioned.length > 1 ? 'their' : 'its'} answer for "${p.category}${p.city ? ` in ${p.city}` : ''}".`,
       fix: {
         title: 'Close the category gap',
@@ -152,9 +161,10 @@ export function templateFindings(p: Prospect, scan: SiteScan | null, engines: En
   return { headline: fixes[0].headline, primary: fixes[0].fix, next: fixes.slice(1, 4).map((f) => f.fix) };
 }
 
-export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, headline: string, ttlHours: number): EmailCopy {
+export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, headline: string, ttlHours: number, content?: SpecimenContent): EmailCopy {
   const company = p.company;
   if (offer.evergreen) return evergreenCopy(p, brand, offer, ttlHours);
+  if (hasCheckupReport(offer) && content?.checkup) return checkupCopy(p, brand, offer, headline, ttlHours, content);
   const subjects: Record<string, string[]> = {
     checkup: [`What nearby customers see for ${company}`, `A private checkup for ${company}`, `${company}, from a customer's phone`],
     'ai-answers': [`Who AI recommends instead of ${company}`, `${company} in four AI answers`, `What ChatGPT says about ${company}`],
@@ -190,8 +200,10 @@ export function buildContent(
   engines: EngineReading[],
   synthesis: Synthesis | null,
   now: number,
+  places: PlacesReading | null = null,
 ): SpecimenContent {
   if (offer.evergreen) return evergreenContent(p, brand, offer, now);
+  const checkup = hasCheckupReport(offer) ? buildCheckup(p, scan, engines, places) : undefined;
   const ordered = ENGINE_ORDER.map(
     (id) => engines.find((e) => e.engine === id) ?? { engine: id, label: ENGINE_LABELS[id], status: 'unavailable' as const, reason: 'not probed', citations: [] },
   );
@@ -215,14 +227,17 @@ export function buildContent(
       sources: [...sources.values()].slice(0, 16),
       generatedBy: 'claude',
       generatedAt: now,
+      ...(checkup ? { checkup } : {}),
     });
   }
-  const t = templateFindings(p, scan, ordered);
+  const t = templateFindings(p, scan, ordered, checkup ? places : null);
   const probed = ordered.filter((e) => e.status === 'ok').length;
   return deepFixDashes({
     headline: t.headline,
     signalLabel: scan?.status === 'ok' || probed ? 'observed' : 'template',
-    summary: `${probed ? `${probed} of 4 answer engines were probed live on the date shown.` : 'No answer engines were probed for this room.'} ${scan?.status === 'ok' ? `The site scan read ${p.domain} passively (public pages only).` : 'The site could not be read passively.'}`,
+    summary: checkup
+      ? checkupSummary(p, checkup)
+      : `${probed ? `${probed} of 4 answer engines were probed live on the date shown.` : 'No answer engines were probed for this room.'} ${scan?.status === 'ok' ? `The site scan read ${p.domain} passively (public pages only).` : 'The site could not be read passively.'}`,
     engines: ordered,
     scan,
     primaryFix: t.primary,
@@ -232,6 +247,7 @@ export function buildContent(
     sources: [...sources.values()].slice(0, 16),
     generatedBy: 'template',
     generatedAt: now,
+    ...(checkup ? { checkup } : {}),
   });
 }
 
@@ -251,9 +267,18 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
     '',
     c.summary,
     '',
-    '## Answer engine readout',
-    '',
   ];
+  if (c.checkup) {
+    lines.push('## The checkup', '', '| Area | Status | Finding |', '| --- | --- | --- |');
+    for (const a of c.checkup.areas) lines.push(`| ${a.label} | ${STATUS_LABEL[a.status]} | ${a.line.replace(/\|/g, '/')} |`);
+    lines.push('');
+    if (c.checkup.working.length) lines.push("### What's working", '', ...c.checkup.working.map((x) => `- ${x}`), '');
+    if (c.checkup.broken.length) lines.push("### What's broken", '', ...c.checkup.broken.map((x) => `- ${x}`), '');
+    lines.push('### How each area was checked', '');
+    for (const a of c.checkup.areas) lines.push(`- **${a.label}.** ${a.method} Source: ${a.source}${a.checkedAt ? `, ${new Date(a.checkedAt).toISOString()}` : ''}. Limits: ${a.limitation}`);
+    lines.push('');
+  }
+  lines.push('## Answer engine readout', '');
   for (const e of c.engines) {
     if (e.status !== 'ok') {
       lines.push(`### ${e.label}`, '', `Not probed: ${e.reason ?? e.status}.`, '');
@@ -271,9 +296,9 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
     lines.push('', `Structured data found: ${c.scan.jsonLdTypes.length ? c.scan.jsonLdTypes.join(', ') : 'none'}. llms.txt: ${c.scan.llmsTxt ? 'present' : 'missing'}. Sitemap: ${c.scan.sitemap ? 'present' : 'missing'}.`, '');
   }
   const fix = (f: Fix, n: string) => [`### ${n}. ${f.title} (effort ${f.effort})`, '', f.why, '', ...f.steps.map((st) => `- ${st}`), ''];
-  lines.push('## Highest-leverage fix', '', ...fix(c.primaryFix, '1'));
+  lines.push(c.checkup ? '## Quick wins' : '## Highest-leverage fix', '', ...fix(c.primaryFix, '1'));
   if (c.nextFixes.length) {
-    lines.push('## Next fixes', '');
+    if (!c.checkup) lines.push('## Next fixes', '');
     c.nextFixes.forEach((f, i) => lines.push(...fix(f, String(i + 2))));
   }
   lines.push('## Schema.org JSON-LD patch', '', '```json', c.jsonLd, '```', '');
@@ -284,6 +309,41 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
   }
   lines.push('## Boundaries', '', c.boundaries, '', `Method: public pages read with HTTP GET only; answer engines asked the questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries written with Claude from those observations.' : 'Summaries generated from templates over those observations.'}`, '');
   return lines.filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
+}
+
+// ---------- Six-area checkup report ----------
+
+export function checkupSummary(p: Pick<Prospect, 'company'>, r: NonNullable<SpecimenContent['checkup']>): string {
+  const n = (st: string) => r.areas.filter((a) => a.status === st).length;
+  const good = n('good');
+  const work = n('mixed') + n('gap');
+  const skipped = n('not_checked');
+  return `We checked ${p.company} in the six places customers look before they call. ${good} ${good === 1 ? 'is' : 'are'} working, ${work} need${work === 1 ? 's' : ''} work${skipped ? `, and ${skipped} could not be checked this time` : ''}. Every reading below was observed on the date shown, with the source.`;
+}
+
+function checkupCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: Brand, offer: Offer, headline: string, ttlHours: number, content: SpecimenContent): EmailCopy {
+  const company = p.company;
+  const r = content.checkup!;
+  const checked = r.areas.filter((a) => a.status !== 'not_checked').length;
+  const list = [`A quick checkup on ${company}`, `${company}: what customers see before they call`, `What's working for ${company}, and what isn't`];
+  return deepFixDashes({
+    t1Subject: list[0],
+    t1SubjectVariants: list,
+    t1Greeting: `Hi ${firstName(p.firstName)},`,
+    t1Opening: `I ran a quick checkup on ${company} this week: Google Maps, your website, reviews, listings, AI search and social. ${headline}`,
+    t1CardTitle: `Checkup report for ${company}`,
+    t1CardBody: `${checked} of 6 areas checked from public data. The full report has what we found, where it came from, and the quick wins in order. No login, no form. It archives itself in ${ttlHours} hours.`,
+    t1Context: `I'm ${firstName(brand.senderName)}, founder of ${brand.name} in Atlanta. This is the short version. The full checkup goes further (Maps positions across your whole service area, every major listing, review replies, social and ad activity) and I walk you through it. Free, within 2 business days.`,
+    t1ReplyLead: 'If it is useful, reply with a number:',
+    menu: CHECKUP_MENU,
+    snapshot: checkupSnapshot(r),
+    t2Subject: `Re: ${list[0]}`,
+    t2Headline: `Archiving the ${company} checkup in 24 hours`,
+    t2Opening: `A short note: the checkup report I made for ${company} archives tomorrow. Reply 01 and I will run the full checkup, even after it closes.`,
+    t2Closing: 'Either way, this is the last note about it unless you write back.',
+    t3Subject: `Re: ${list[0]}`,
+    t3Body: `Closing the file on ${company}. If the timing is better later, reply any time and I will run a fresh checkup.`,
+  });
 }
 
 // ---------- Evergreen: one message for everyone ----------

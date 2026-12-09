@@ -1,6 +1,6 @@
 // Two-Reader email rendering: a 600px table-safe HTML card for people and an equally complete
 // text/plain twin for inbox summarizers. Plus the RFC 5322 MIME builder with one-click unsubscribe.
-import type { Brand, EmailCopy } from './types.ts';
+import type { Brand, CheckupStatus, EmailCopy } from './types.ts';
 import { base64Wrapped, escapeHtml, firstName } from './util.ts';
 
 export interface RenderInput {
@@ -103,11 +103,35 @@ function signature(b: Brand, color: string): string {
 <p style="margin:0;font:13.5px/1.6 ${FONT};color:${color};opacity:.68">${escapeHtml(b.signature).replace(/\n/g, '<br>')}</p>`;
 }
 
+const SNAP_LABEL: Record<CheckupStatus, string> = { good: 'Working', mixed: 'Needs work', gap: 'Broken', not_checked: 'Not checked' };
+
+function snapshotRows(c: EmailCopy): Array<{ label: string; status: CheckupStatus; line: string }> {
+  return Array.isArray(c.snapshot) ? c.snapshot.filter((x) => x && typeof x.label === 'string' && x.status in SNAP_LABEL).slice(0, 6) : [];
+}
+
+/** The checkup preview inside the dark card: one row per area, status in words as well as color. */
+function snapshotHtml(b: Brand, rows: ReturnType<typeof snapshotRows>): string {
+  const p = b.palette;
+  const pill: Record<CheckupStatus, string> = {
+    good: `background:${p.accent2};color:${p.paper}`,
+    mixed: `background:${p.accent3};color:${p.ink}`,
+    gap: `background:${p.accent};color:${CARD}`,
+    not_checked: `background:transparent;color:${p.nightInk};border:1px solid ${p.nightInk}66`,
+  };
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 18px">${rows
+    .map(
+      (x) => `<tr><td valign="top" style="padding:11px 0;border-top:1px solid ${p.nightInk}26;width:104px"><span style="display:inline-block;${pill[x.status]};border-radius:999px;padding:5px 9px;font:700 11px/1 ${FONT};letter-spacing:.04em;white-space:nowrap">${SNAP_LABEL[x.status]}</span></td>
+<td valign="top" style="padding:10px 0 10px 8px;border-top:1px solid ${p.nightInk}26;font:14.5px/1.45 ${FONT};color:${p.nightInk}"><b style="font-weight:700">${escapeHtml(x.label)}</b><br><span style="opacity:.82">${escapeHtml(x.line)}</span></td></tr>`,
+    )
+    .join('')}</table>`;
+}
+
 function renderT1(r: RenderInput): Rendered {
   const b = r.brand;
   const p = b.palette;
   const c = r.copy;
   const body = `margin:0 0 14px;font:16px/1.62 ${FONT};color:${p.ink}`;
+  const snap = snapshotRows(c);
   const menu = menuOf(c).map(
     ([n, label]) =>
       `<tr><td style="padding:7px 0"><a href="${escapeHtml(mailto(r.senderEmail, `Re: ${r.subject}`, n))}" style="text-decoration:none;color:${p.ink};font:500 15.5px/1.4 ${FONT}"><span style="display:inline-block;min-width:38px;font:800 17px/1 ${DISPLAY};color:${p.accent}">${n}</span>${escapeHtml(label)}</a></td></tr>`,
@@ -119,10 +143,11 @@ ${paras(c.t1Opening, body)}
 </td></tr>
 <tr><td style="padding:6px 24px 8px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${p.night};border-radius:18px"><tr><td style="padding:24px 24px 24px">
-<p style="margin:0 0 10px;font:700 11px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${p.accent3}">Private room, live until ${escapeHtml(fmtDate(r.expiresAt, r.timezone))}</p>
+<p style="margin:0 0 10px;font:700 11px/1.3 ${FONT};letter-spacing:.16em;text-transform:uppercase;color:${p.accent3}">${snap.length ? 'Checkup snapshot' : 'Private room'}, live until ${escapeHtml(fmtDate(r.expiresAt, r.timezone))}</p>
 <p style="margin:0 0 10px;font:800 23px/1.15 ${DISPLAY};letter-spacing:-0.03em;color:${p.nightInk}">${escapeHtml(c.t1CardTitle)}</p>
+${snap.length ? snapshotHtml(b, snap) : ''}
 <p style="margin:0 0 20px;font:15px/1.58 ${FONT};color:${p.nightInk};opacity:.86">${escapeHtml(c.t1CardBody)}</p>
-${button(r.roomUrl, 'Open the room', p.accent, CARD)}
+${button(r.roomUrl, snap.length ? 'See the full report' : 'Open the room', p.accent, CARD)}
 </td></tr></table>
 </td></tr>
 <tr><td style="padding:20px 32px 0">${paras(c.t1Context, body)}
@@ -137,8 +162,10 @@ ${footer(r)}`;
     c.t1Opening,
     '',
     `${c.t1CardTitle.toUpperCase()}`,
+    ...snap.map((x) => `[${SNAP_LABEL[x.status]}] ${x.label}: ${x.line}`),
+    ...(snap.length ? [''] : []),
     c.t1CardBody,
-    `Open the room: ${r.roomUrl}`,
+    `${snap.length ? 'See the full report' : 'Open the room'}: ${r.roomUrl}`,
     `Specimen ${r.specimenId}, live until ${fmtDate(r.expiresAt, r.timezone)}.`,
     '',
     c.t1Context,
