@@ -94,7 +94,7 @@ export const DEFAULT_OFFERS: Offer[] = [
       'Where the website, ads, SEO and review vendors leave gaps that customers slip through, as seen from outside, and what one accountable partner would fix first. One system, one number: what each booked job cost.',
     roomTitle: 'Your growth checkup',
     deliverables: ['Outside-in read of site, schema and AI answers', 'Where public facts disagree', 'First 30 days, in order', 'Take-home fix list'],
-    boundaries: `This is an outside-in read from public signals only, not a review of any vendor's work. You own every account from day one, ad spend is paid straight to Google and Meta with zero markup, and there are no long-term lock-ins. ${CHECKUP_NEXT}`,
+    boundaries: `This is an outside-in read from public signals only, not a review of any vendor's work. You own every account from day one, ad spend is paid straight to Google and Meta with zero markup, and Growth starts with a 90-day term, then goes month-to-month. ${CHECKUP_NEXT}`,
     probeFocus: 'how consistently assistants and the site describe the business, its services and service area, and where the facts disagree',
   },
   {
