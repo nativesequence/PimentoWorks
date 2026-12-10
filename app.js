@@ -735,9 +735,9 @@
       },
       {
         name: 'AI Search (GEO)', score: 32, sev: 'Critical gap',
-        note: 'In 0 of 5 sample answers',
+        note: 'Cited in 0 of 5 AI surfaces',
         obsLbl: 'Demo Data · example prompt check',
-        obs: 'Our example business appeared in none of the five sample answers (ChatGPT, Claude, Gemini, Perplexity, Google AI) for a local AC repair question.',
+        obs: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.',
         fix: 'Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.'
       },
       {
