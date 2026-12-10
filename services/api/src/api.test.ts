@@ -122,12 +122,12 @@ describe('Platform HTTP API (Stages 1B-5 Integration & Negative Security)', () =
     assert.equal(suppressed.medianConversionLiftPct, null);
   });
 
-  it('serves the 22-workflow Option 2 catalog, Layer C exclusions, and Layer B L2 approval execution', async () => {
+  it('serves the 26-workflow Option 2 catalog, Layer C exclusions, and Layer B L2 approval execution', async () => {
     const store = createSeededStore();
     const catRes = await handleApiRequest(new Request('http://local/api/automations/catalog'), store);
     assert.equal(catRes.status, 200);
     const catalog = (await catRes.json()) as any;
-    assert.equal(catalog.workflows.length, 22);
+    assert.equal(catalog.workflows.length, 26);
     assert.equal(catalog.layerCExclusions.length, 5);
 
     const ownerHeaders = { 'x-actor-tenant': 't_peachtree_hvac', 'x-actor-role': 'owner', 'Content-Type': 'application/json' };

@@ -128,7 +128,9 @@ export const ApprovalItemSchema = z.object({
     'field_photo_gbp_pipeline_draft',
     'review_reply_copilot_draft',
     'seasonal_campaign_draft',
-    'crew_capacity_ad_pacing_draft'
+    'crew_capacity_ad_pacing_draft',
+    'recurring_maintenance_recall_digest',
+    'gbp_qa_watchdog_draft'
   ]),
   authorityLevel: AuthorityLevelSchema,
   title: z.string().min(1),

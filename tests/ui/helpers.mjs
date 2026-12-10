@@ -30,10 +30,22 @@ export async function newContext(browser, opts = {}) {
     let p = path.join(ROOT, decodeURIComponent(u.pathname));
     if (p.endsWith('/') || p.endsWith(path.sep)) p = path.join(p, 'index.html');
     if (!p.startsWith(ROOT) || !existsSync(p)) return route.fulfill({ status: 404, body: 'not found' });
-    return route.fulfill({ status: 200, body: readFileSync(p), headers: { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' } });
+    let body = readFileSync(p);
+    // Pages ship with the production edge in <html data-edge>, which outranks ?api= and ?edge= on purpose
+    // (a link must not be able to redirect lead data). Tests start with no edge and pick a stub per test.
+    if (path.extname(p) === '.html') body = body.toString('utf8').replace(/\sdata-edge="[^"]*"/, '');
+    return route.fulfill({ status: 200, body, headers: { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' } });
   });
   // Never let tests reach real third parties.
-  await ctx.route(/^https:\/\/(calendar\.google\.com|calendar\.app\.google|challenges\.cloudflare\.com)\//, (route) => route.fulfill({ status: 200, body: '<!doctype html><title>stub</title>', headers: { 'content-type': 'text/html' } }));
+  await ctx.route(/^https:\/\/(calendar\.google\.com|calendar\.app\.google|challenges\.cloudflare\.com)\//, (route) => (
+    // Script requests (the Turnstile loader) get an empty script, pages get an empty page.
+    /\.js(\?|$)/.test(new URL(route.request().url()).pathname + '?')
+      ? route.fulfill({ status: 200, body: '/* stub */', headers: { 'content-type': 'text/javascript' } })
+      : route.fulfill({ status: 200, body: '<!doctype html><title>stub</title>', headers: { 'content-type': 'text/html' } })
+  ));
+  // The production edge worker, API and geo lookup count as unreachable, so results never depend on live
+  // services; tests that need an edge stub https://edge.test with their own (later, higher priority) routes.
+  await ctx.route(/^https:\/\/([a-z0-9-]+\.[a-z0-9-]+\.workers\.dev|(api|edge)\.pimentoworks\.com|get\.geojs\.io)\//, (route) => route.abort('connectionrefused'));
   return ctx;
 }
 

@@ -109,6 +109,18 @@ describe('Option 2 Automation Safety Firewall (Layer A + B Allowed, Layer C Bloc
     assert.equal(phiBlocked.code, 'HIPAA_PHI_BLOCKED');
   });
 
+  it('gates the maintenance recall digest (#23) and Google Q&A answers (#24) behind human approval', () => {
+    for (const actionType of ['recurring_maintenance_recall_digest', 'gbp_qa_watchdog_draft']) {
+      const blocked = evaluateAutomationSafety({ actionType, authorityLevel: 'L2_PREPARE', vertical: 'dental', containsPhi: false });
+      assert.equal(blocked.allowed, false);
+      assert.equal(blocked.code, 'HUMAN_APPROVAL_REQUIRED');
+
+      const approved = evaluateAutomationSafety({ actionType, authorityLevel: 'L2_PREPARE', vertical: 'dental', containsPhi: false, approvalId: 'apr-1' });
+      assert.equal(approved.allowed, true);
+      assert.equal(approved.code, 'LAYER_B_APPROVED');
+    }
+  });
+
   it('requires human approvalId for customer-visible L2 drafts and allows approved Layer B + CRM-Native workflows', () => {
     const needsApproval = evaluateAutomationSafety({
       actionType: 'unclosed_estimate_watchdog_draft',

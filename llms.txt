@@ -1,6 +1,6 @@
 # Pimento Works
 
-> Done-for-you local growth partner in metro Atlanta, Georgia. New-school engine. Old-school accountability.
+> Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one. New-school engine. Old-school accountability.
 
 Pimento Works helps single-location and multi-location local businesses (HVAC, plumbing, electrical, roofing, dental, medical, hospitality, law, and home services) consolidate fragmented marketing vendors into one accountable local growth system.
 
@@ -10,21 +10,21 @@ Pimento Works helps single-location and multi-location local businesses (HVAC, p
 - **Foundation Sprint**: $2,500 to $4,500 one-time (30 days). Repairs core visibility leaks, Google Business Profile and directory/NAP mismatches, mobile conversion UX friction, CRM-native intake/review triggers, GA4 call/form tracking, and client-owned Google Search Console setup with a dated AI baseline.
 - **Growth Retainer**: $2,500 to $4,500/mo (typical default $3,000/mo) for single-location ongoing managed growth across Local SEO, Google Maps, GEO service pages, review reply co-pilot, internal lead triage, paid local ads, weekly Pulse guardrails, and a monthly AI report from the client's own Search Console.
 - **Workflow Automation Sprint (Optional Growth Add-On)**: $2,500 to $4,500 one-time (3 weeks) to deploy 3 to 5 custom Layer B CRM-native and human-approved (`L2`) workflows without upgrading to multi-location Expansion.
-- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all 22 Layer A + Layer B operational automations active and location-page AI reporting (shared brand profiles counted once).
+- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all Layer A + Layer B operational automations active and location-page AI reporting (shared brand profiles counted once).
 - **Enterprise**: Custom pricing for 6+ locations and regional brands.
 - **Paid Media Spend Policy**: Always separated from retainer fees and paid directly by the client to Google or Meta with 0% agency markup.
 - **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, Google Search Console (including verified YouTube, Instagram, TikTok, and X profiles), ad accounts, and automation blueprints from day one. Standard 90-day initial term, then month-to-month.
 - **AI Reporting**: Included at no extra fee. Uses the client's Google Search Console (read-only) to report clicks and impressions from Google AI features by page and date. Google does not provide the exact question searched or an average position, and an impression does not show that a booking followed. Sampled answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI are labeled Observed with the question and date, and are never blended with Search Console data.
 
-## Safe Client Automations (Layer A + Layer B - 22 Workflows)
+## Safe Client Automations (Layer A + Layer B)
 
-Pimento Works delivers 22 safe, auditable operational workflows spanning 6 categories:
+Pimento Works delivers safe, auditable operational workflows spanning 6 categories:
 - Speed-to-Lead & Internal Intake Routing (instant internal lead triage, CRM capture/deduplication, 7:30 AM overnight callback sheet, unanswered paid-call internal escalation)
-- Estimate & Pipeline Recovery (unclosed estimate watchdog with 1-click L2 drafts, high-ticket stall alerts, native CRM quote/booking & pre-visit triggers)
-- Reputation & Review Velocity (post-invoice review triggers, approval-gated review reply co-pilot, 1-3 star recovery escalation, Friday tech 5-star leaderboard)
+- Estimate & Pipeline Recovery (unclosed estimate watchdog with 1-click L2 drafts, high-ticket stall alerts, native CRM quote/booking & pre-visit triggers, approval-gated maintenance & recall digest)
+- Reputation & Review Velocity (post-invoice review triggers, approval-gated review reply co-pilot, 1-3 star recovery escalation, Friday tech 5-star leaderboard, Google Q&A watchdog with drafted answers)
 - Field Proof, Content & GEO (EXIF-stripped field-photo-to-GBP pipeline, seasonal weather/demand drafting, competitor & AI-search shift radar)
-- Revenue Protection & Guardrails (24/7 uptime/SSL/synthetic form watch, GA4/call tag monitor, GBP edit shield, weekly negative-keyword sweep, crew-capacity ad pacing)
-- Executive Intelligence & Attribution (closed-loop read-only CRM attribution, Monday Executive Brief with Ask Pimento)
+- Revenue Protection & Guardrails (24/7 uptime/SSL/synthetic form watch, GA4/call tag monitor, GBP edit shield, weekly negative-keyword sweep, crew-capacity ad pacing, citation/NAP drift guardrail)
+- Executive Intelligence & Attribution (closed-loop read-only CRM attribution, Monday Executive Brief with Ask Pimento, unanswered call & peak-hour leak audit)
 
 ## Explicit V1 Scope Boundaries (Layer C Excluded)
 
@@ -44,15 +44,32 @@ Every client workflow enforces human-in-the-loop (`L2`) approval or client-owned
 - All ROI models enforce crew/job capacity caps (`bookedJobs = min(potentialJobs, monthlyJobCapacity)`) and editable contribution margin percentage.
 - Aggregate benchmarks in the Local Growth Index enforce small-cohort privacy suppression (`k >= 10` distinct opt-in tenants required before publishing cohort medians).
 
-## Public Surfaces
+## Public Pages
 
-- [Home & Offer Overview](https://nativesequence.github.io/PimentoWorks/): Core positioning, interactive sample preview, capacity-aware revenue calculator, and Free Checkup request.
-- [Sample Checkup Studio](https://nativesequence.github.io/PimentoWorks/studio/): Interactive 6-pillar diagnostic studio with 5x5 Map Pack Radar, Before/After Mobile X-Ray, AI Search & GEO Terminal, capacity-capped ROI modeler, and Take-Home Quick Wins Lab.
-- [Fieldnotes & Local Growth Index](https://nativesequence.github.io/PimentoWorks/fieldnotes/): Open methodology studies and privacy-protected consented benchmarks.
-- [Can you tell when your business appears in Google AI?](https://nativesequence.github.io/PimentoWorks/fieldnotes/#google-ai): What Search Console's Google AI report shows a local owner, what it cannot show, and how Pimento Works turns it into one page decision a month.
+- [Home and offer overview](https://pimentoworks.com/): What Pimento Works does, the offer ladder and pricing, a capacity-capped ROI calculator, FAQs, and the free checkup request. Markdown: https://pimentoworks.com/index.md
+- [Safe Client Automations](https://pimentoworks.com/automations/): The full Layer A + Layer B workflow catalog and the Layer C V1 exclusions. Markdown: https://pimentoworks.com/automations/index.md
+- [About and Georgia reach](https://pimentoworks.com/about/): Founder Christian Gregory, where we work, and sample trade playbooks. Markdown: https://pimentoworks.com/about/index.md
+- [Fieldnotes and Local Growth Index](https://pimentoworks.com/fieldnotes/): Open-method studies and privacy-protected (k >= 10) benchmarks. Markdown: https://pimentoworks.com/fieldnotes/index.md
+- [Can you tell when your business appears in Google AI?](https://pimentoworks.com/fieldnotes/#google-ai): What Search Console's AI report shows a local owner, what it cannot show, and how Pimento Works turns it into one page decision a month.
+
+## Demo and Private Surfaces (not indexed)
+
+- Sample Checkup Studio (https://pimentoworks.com/studio/): an interactive sample report built on labeled Demo Data. Real prospect checkups are private, signed, expiring links that are never indexed.
+- Growth Room (https://pimentoworks.com/growth-room/): the client dashboard, shown publicly only with labeled Demo Data.
+
+## Machine-Readable Files
+
+- Full context in one file: https://pimentoworks.com/llms-full.txt
+- Discovery manifest (read-only JSON): https://pimentoworks.com/manifest.discovery.json
+- Sitemap: https://pimentoworks.com/sitemap.xml
+- Fieldnotes feeds: https://pimentoworks.com/fieldnotes/rss.xml and https://pimentoworks.com/fieldnotes/feed.json
+- Any public page returns its Markdown twin when requested with Accept: text/markdown.
+
+Note: llms.txt and Markdown twins are emerging conventions for AI assistants, not search engine standards. The HTML pages are canonical.
 
 ## Contact
 
-- Location: Metro Atlanta, Georgia (serving Georgia and Southeast local & multi-location businesses, English and Spanish)
+- Location: Metro Atlanta, Georgia (service-area business serving Georgia and Southeast local & multi-location businesses, English and Spanish)
 - Email: hello@pimentoworks.com
 - Phone / Text: +1-770-750-5607
+- Book a call with Christian Gregory: https://calendar.app.google/8i3FsRTyvRMFNKi76

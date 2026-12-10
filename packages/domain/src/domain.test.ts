@@ -114,9 +114,10 @@ describe('Stage 5 Service Catalog & Enterprise Hybrid Incentive', () => {
   });
 });
 
-describe('Option 2 Safe Client Automation Catalog (22 Layer A + Layer B Workflows)', () => {
-  it('defines 22 workflows across 6 categories with zero Layer C collisions and strict dental HIPAA safety', () => {
-    assert.equal(CLIENT_AUTOMATION_CATALOG.length, 22);
+describe('Option 2 Safe Client Automation Catalog (26 Layer A + Layer B Workflows)', () => {
+  it('defines 26 workflows across 6 categories with zero Layer C collisions and strict dental HIPAA safety', () => {
+    assert.equal(CLIENT_AUTOMATION_CATALOG.length, 26);
+    assert.equal(new Set(CLIENT_AUTOMATION_CATALOG.map((w) => w.id)).size, 26);
     assert.equal(LAYER_C_EXCLUDED_SUMMARY.length, 5);
 
     const summary = getAutomationCatalogSummary();
@@ -134,8 +135,8 @@ describe('Option 2 Safe Client Automation Catalog (22 Layer A + Layer B Workflow
     assert.ok(dental.length >= 12);
     assert.ok(dental.every((w) => w.hipaaSafeMode === true));
 
-    assert.equal(getAutomationsForTier('expansion').length, 22);
-    assert.ok(getAutomationsForTier('growth').length < 22);
+    assert.equal(getAutomationsForTier('expansion').length, 26);
+    assert.ok(getAutomationsForTier('growth').length < 26);
     assert.ok(getAutomationsForTier('foundation_sprint').length > 0);
   });
 });

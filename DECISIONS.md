@@ -28,7 +28,7 @@ Canonical decision log for Pimento Works. Locked decisions require explicit foun
 - **Decision:**
   - **Free Checkup Studio:** Private interactive diagnostic wedge.
   - **Foundation Sprint:** `$2,500 - $4,500` one-time (30 days) for core fixes, GBP/NAP cleanup, conversion UX, and GA4/call tracking.
-  - **Growth:** `$2,500 - $4,500/mo` (default `$3,000/mo` in calculators, editable within range) for single-location ongoing managed growth.
+  - **Growth:** `$2,500 - $4,500/mo` (default `$3,000/mo` in Checkup Studio forecasts; the home-page ROI calculator and Pricing Compare deliberately open at the `$2,500/mo` starting price; both editable within range) for single-location ongoing managed growth.
   - **Expansion:** `$5,000 - $8,500+/mo` (default `$6,000/mo` in multi-location comparisons) for 2-5 locations or accelerated multi-channel velocity.
   - **Enterprise:** Custom pricing for 6+ locations / regional brands.
   - **Media Spend:** Always paid directly by the client to Google/Meta with zero markup and separated from retainer fees.

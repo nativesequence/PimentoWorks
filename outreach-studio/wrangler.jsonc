@@ -1,0 +1,56 @@
+// Outreach Studio: one Worker, one SQLite Durable Object, static Studio assets.
+// No account ids live here. Set secrets with `npx wrangler secret put NAME` (see README).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "outreach-studio",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "build": { "command": "npm run build:ui" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "WORKSPACE", "class_name": "Workspace" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Workspace"] }],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    // Local defaults. Override per environment (or in the dashboard) for production.
+    "STUDIO_BASE_URL": "http://localhost:8787",
+    "ROOM_BASE_URL": "http://localhost:8787/r",
+    "TIMEZONE": "America/New_York",
+    "SENDER_NAME": "Outreach Studio",
+    "SENDER_EMAIL": "",
+    "AI_DAILY_BUDGET_USD": "5",
+    "AI_MONTHLY_BUDGET_USD": "60",
+    "RESEARCH_RUN_BUDGET_USD": "1"
+  },
+  "env": {
+    "production": {
+      "name": "outreach-studio",
+      "vars": {
+        "STUDIO_BASE_URL": "https://studio.pimentoworks.com",
+        "ROOM_BASE_URL": "https://for.pimentoworks.com",
+        "TIMEZONE": "America/New_York",
+        "SENDER_NAME": "Christian Gregory",
+        "SENDER_EMAIL": "christian@pimentoworks.com",
+        "AI_DAILY_BUDGET_USD": "5",
+        "AI_MONTHLY_BUDGET_USD": "60",
+        "RESEARCH_RUN_BUDGET_USD": "1"
+      },
+      "durable_objects": {
+        "bindings": [{ "name": "WORKSPACE", "class_name": "Workspace" }]
+      },
+      "triggers": { "crons": ["*/15 * * * *"] },
+      "routes": [
+        { "pattern": "studio.pimentoworks.com", "custom_domain": true },
+        { "pattern": "for.pimentoworks.com", "custom_domain": true }
+      ]
+    }
+  }
+}

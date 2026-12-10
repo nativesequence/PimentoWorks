@@ -1,0 +1,30 @@
+{
+  "name": "outreach-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "lit-html": "^3.3.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.172.0"
+  },
+  "scripts": {
+    "build:ui": "esbuild ui/main.ts --bundle --format=esm --target=es2022 --minify --sourcemap --outfile=public/app.js",
+    "typecheck": "tsc -p tsconfig.json && tsc -p ui/tsconfig.json",
+    "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
+    "check:dashes": "node scripts/check-dashes.mjs",
+    "check": "npm run typecheck && npm test && npm run check:dashes",
+    "dev": "wrangler dev",
+    "deploy": "npm run check && wrangler deploy --env production"
+  },
+  "engines": {
+    "node": ">=22.6"
+  }
+}

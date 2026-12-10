@@ -1,0 +1,84 @@
+# Cloudflare Pages headers for https://pimentoworks.com (ignored by GitHub Pages).
+# Host-aware rules (www -> apex, preview noindex, Markdown negotiation) live in
+# functions/_middleware.js. Private surfaces are marked noindex here as well, so
+# they stay protected even if the middleware is ever bypassed.
+#
+# The Content-Security-Policy starts in Report-Only mode: it lists every origin
+# the site uses today (edge worker, Turnstile, Google Calendar booking, geo
+# lookup). Switch the header name to Content-Security-Policy once a week of
+# reports shows no violations. 'unsafe-inline' remains for the inline
+# speculation rules, the Fieldnotes hydration script and inline style attributes.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://pimento-studio-edge.christiangregory.workers.dev https://edge.pimentoworks.com https://get.geojs.io https://challenges.cloudflare.com; frame-src https://calendar.google.com https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+
+/studio/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
+/studio-preview/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
+/growth-room/*
+  X-Robots-Tag: noindex, nofollow
+
+/growth-room-preview/*
+  X-Robots-Tag: noindex, nofollow
+
+/ops/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
+/pipeline/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
+/apps/*
+  X-Robots-Tag: noindex, nofollow
+
+/outreach-studio/*
+  X-Robots-Tag: noindex, nofollow
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/images/*
+  Cache-Control: public, max-age=2592000
+
+/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pimentoworks.com/>; rel="canonical"
+
+/automations/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pimentoworks.com/automations/>; rel="canonical"
+
+/about/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pimentoworks.com/about/>; rel="canonical"
+
+/fieldnotes/index.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://pimentoworks.com/fieldnotes/>; rel="canonical"
+
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+
+/fieldnotes/feed.json
+  Content-Type: application/feed+json; charset=utf-8
+
+/fieldnotes/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
+
+/manifest.discovery.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *

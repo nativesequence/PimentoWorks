@@ -1,0 +1,802 @@
+# Pimento Works: full context for AI assistants
+
+> Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+This file is generated from the public pages of https://pimentoworks.com by npm run build:discovery. It is a convenience copy for AI assistants; the HTML pages are canonical. llms.txt is an emerging convention, not a search standard.
+
+## Contact
+
+- Email: hello@pimentoworks.com
+- Phone: +1-770-750-5607
+- Book a call with Christian Gregory: https://calendar.app.google/8i3FsRTyvRMFNKi76
+- Service area: Metro Atlanta, Georgia and the Southeastern United States (service-area business, no public street address)
+
+## Offer ladder (locked pricing)
+
+- Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
+- Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
+- Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
+- Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
+- Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
+
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
+
+## How evidence is labeled (Two-Layer Truth)
+
+Layer 1 is what was observed and stays locked. Layer 2 is the modeled scenario, selected action plan and 30/60/90-day roadmap, which are the only things that change when a user toggles a fix. Toggles never fabricate map rankings or AI search citations.
+
+- Observed: Seen directly in public data during a passive, read-only check, with source and timestamp.
+- Verified: Confirmed from a client-connected account (for example GA4, Google Business Profile or a read-only CRM sync).
+- Modeled: A labeled projection from stated inputs, such as the capacity-capped ROI scenario.
+- Demo Data: Illustrative sample data for a fictional business. Never presented as Measured or Verified.
+- Unavailable: A source could not be reached or was not authorized; shown as missing, never filled with mock numbers.
+
+## Capacity-capped ROI method
+
+- potential_jobs = monthly_opportunities x close_rate x capture_rate
+- booked_jobs = min(potential_jobs, monthly_job_capacity)
+- contribution_profit = booked_jobs x average_job_value x contribution_margin
+- net_monthly_impact = contribution_profit - retainer_fee (media spend is separate, 0% markup)
+
+## Automation scope
+
+Included: 26 safe workflows in Layer A (monitoring guardrails) and Layer B (CRM-native or human-approved L2). Excluded from V1 (Layer C):
+
+- 24/7 AI or voice call reception, including overflow reception
+- Automated missed-call SMS text-back bots
+- Unsupervised automated outbound quote or estimate follow-up SMS bots
+- Automated outbound past-customer reactivation bots or SMS promo blasts
+- Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
+
+## Privacy and audit ethics
+
+- Prospect checks are passive and read-only: public HTTP and page inspection only, never submitting forms, triggering callbacks or bypassing logins or CAPTCHAs.
+- Private checkup links are signed, expiring and never indexed.
+- Local Growth Index benchmarks publish only for cohorts of at least 10 consenting businesses (k >= 10); smaller cohorts are shown as Suppressed.
+
+---
+
+<!-- Source: https://pimentoworks.com/ -->
+
+# Page: Pimento Works | More Booked Jobs for Atlanta Businesses
+
+> Pimento Works is a done-for-you local growth partner in Metro Atlanta: Google Maps, local SEO, AI search, websites, reviews, ads and GA4 run as one system.
+
+Canonical page: https://pimentoworks.com/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Done-for-you local growth New-school engine Old-school accountability
+
+## More booked jobs from people *already searching* for you.
+
+Most local businesses pay four vendors and still miss leads. We run your Google Maps, website, ads, reviews, and GA4 tracking as one system, and report one number: what each booked job cost.
+
+Get my free checkup [Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76)
+
+Free. Delivered within 2 business days. No call required.
+
+Read-only · Nothing gets submitted
+
+Peachtree Comfort HVAC Decatur, GA
+
+51/100 *36 local buyers/mo reaching rivals first*
+
+(Demo Data)
+
+Where Peachtree Comfort HVAC ranks on Google Maps for "ac repair near me" at 25 spots within 2 miles. Tap any dot:
+
+#3
+
+Downtown Decatur HQ In the Google Maps Top 3 here (where most calls go). Only 4 of 25 spots make Top 3.
+
+Top 3 (calls) #4-7 (buried) #8+ (invisible)
+
+Open Checkup Studio ->
+
+Two-Layer Truth Standard
+
+Pimento Works never labels sample numbers as measured results or fabricates simulated rankings.
+
+- Demo Data: Illustrative Georgia business fixtures used for public exploration.
+
+- Observed: Real timestamped passive checks on your actual site and listings.
+
+- Modeled: Editable capacity-capped scenarios that never alter locked baselines.
+
+- You own every account, from day one
+
+- 90-day start, then month-to-month
+
+- Ad spend paid straight to Google and Meta, zero markup
+
+- English & Spanish
+
+How we fill a calendar
+
+It starts with a search "near me" which leads to a call picked up on the second ring so we can fix the traffic booking problem and ends with a full calendar. every week
+
+Most local businesses hire one company for the website, another for ads, a third for SEO, and someone's nephew for social. Customers slip through the gaps between them. We run every step, from the first search to the booked job, and answer for the number at the bottom.
+
+01 / 05
+
+ac repair near me
+
+Map Pack · 2 mi
+
+1. Your business ★★★★★ 4.9 (184) · Open now *Top pick*
+
+2. Nearby competitor4.3 stars · Closes 5 p.m.
+
+3. Another shop3.8 stars · No website
+
+The free checkup
+
+### Six places customers judge you. *One clear report.*
+
+We check Google Maps, your website, reviews, listings across the web, answers from five AI services, and social pages. You get what's working, what's broken, and the fastest wins, in an interactive studio you can click through with your team.
+
+51 /100
+
+Checkup Studio Preview Demo Data · Baseline Locked
+
+#### Peachtree Comfort HVAC
+
+Decatur, GA · 6-pillar diagnostic snapshot
+
+Click any pillar to inspect the finding & Day-1 fix
+
+AI Search (GEO) · 32 / 100 Critical gap
+
+Example Prompt Check
+
+Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.
+
+30-Day Foundation Sprint Fix
+
+Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.
+
+Open the full sample Studio ->
+
+Done-For-You Managed Services
+
+### Everything you need, *built, automated, and managed.*
+
+We handle the strategy, the build, the automation behind the scenes, and the weekly tuning. You stay focused on serving customers while one flat program keeps your visibility high and your pipeline moving.
+
+01 · Get found 5 AI Surfaces
+
+#### Maps, local SEO & AI search
+
+Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite. Your own Search Console shows which pages appear in Google's AI results.
+
+Measured by: map top-3 coverage, AI impressions & AI answers
+
+02 · Convert < 2s Mobile
+
+#### A fast site & local ads
+
+Sub-2-second mobile speed, above-the-fold tap-to-call, two-tap booking, and Google/Meta ads pointing to the right page.
+
+Measured by: calls & forms per visit
+
+03 · Safe workflows L2 Approved
+
+#### No lead or review left sitting
+
+Instant internal lead alerts, unclosed estimate watchdogs, and review-reply drafts inside your own CRM, sent only with your 1-click OK. [See all safe workflows](https://pimentoworks.com/automations/).
+
+Measured by: speed-to-lead & quotes closed
+
+04 · Prove it Live Ledger
+
+#### Your Growth Room
+
+Calls and forms tracked to their source wherever tracking is installed (gaps labeled), every shipped change logged with receipts, and one honest monthly cost per booked job.
+
+Measured by: cost per booked job
+
+Growth Room Console · Demo Data
+
+Open live Growth Room ->
+
+#### Here is what your money did.
+
+Map top 3 12/25 up from 4/25
+
+Tracked leads / wk 21 13 calls, 8 forms
+
+Cost / booked job $41 down from $84
+
+Approved 2 this week
+
+Shipped Ledger (rollback ready)
+
+- *✓*Synced 14 NAP listings & GBP hoursMon
+
+- *✓*Verified GA4 call & form conversion tagsWed
+
+AI report · from your Search Console · Demo Data
+
+/heat-pump-repair 1,240 impressions · 38 clicks · last 28 days
+
+Decision: add your service area and a booking button near the top of this page. Bookings stay tracked in your scorecard above.
+
+Nothing goes live without you 3 awaiting OK
+
+Decision 1 of 3 L2 Draft
+
+##### Reply to a 2-star review from Dana
+
+Draft offers a calm call with your service manager. Posts only if you approve.
+
+What it's costing you
+
+### What would you keep each month, *after our fee?*
+
+Sample numbers to start. Pick your trade or drag any slider. If the math doesn't work for your shop, we will tell you on the call.
+
+01 Your shop & margin
+
+02 Friction, crew cap & retainer
+
+You keep, after our fee
+
+Capacity-capped model
+
+$2,252/mo
+
+Annual net after retainer, before Sprint +$27,024/yr
+
+Year-one net after the $2,500 Sprint +$24,524 yr 1
+
+Contribution profit from jobs won back$4,752
+
+Pimento Works monthly retainer$2,500
+
+Jobs won back9.6/mo
+
+Jobs to cover fee5.1/mo
+
+Sprint pays back1.1 mo
+
+Get my free checkup
+
+This estimate uses the $2,500 starting price for the one-time Foundation Sprint. Paid media spend is always separate with zero markup.
+
+Pricing
+
+### One bill instead of *four vendors.*
+
+Step 1 · 30 days One-time setup
+
+#### Foundation Sprint
+
+Fix the leaks, verify tracking, and switch cleanly in 14 days.
+
+Starting at $2,500 one-time
+
+- Fix wrong listings & Google categories
+
+- Mobile speed, tap-to-call & conversion UX
+
+- GA4 call & form tracking verified
+
+- Search Console in your name + AI baseline
+
+- 14-day zero-downtime switchover
+
+Start with your free checkup ->
+
+Step 2 · 1 location Most common
+
+#### Growth
+
+Your full local growth engine, managed weekly with L2 sign-off.
+
+Starting at $2,500/mo
+
+- Maps, Local SEO & AI search (GEO)
+
+- Website care, CRO & paid ad management
+
+- Review co-pilot & weekly Layer A guardrails
+
+- Monthly AI report + one page fix
+
+- Growth Room & monthly cost-per-booking scorecard
+
+Get my free checkup ->
+
+Step 2 · 2+ locations Multi-location
+
+#### Expansion
+
+Everything in Growth scaled across territories with location rollups.
+
+Custom scope by location
+
+- Everything in Growth, scaled per location
+
+- Dedicated location pages & GBP management
+
+- Per-location cost-per-booking rollups
+
+- Location-page AI reporting, shared profiles shown once
+
+- Full safe Layer A + Layer B automation catalog included
+
+Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. AI reporting from your own Search Console is included at no extra fee. Growth starts with a 90-day term, then month-to-month. Paid media spend is always paid directly to Google and Meta with zero markup.
+
+Switching is the scary part
+
+### Off your old vendors in 14 days, *phones ringing the whole time.*
+
+The vendor switch happens inside your 30-day Foundation Sprint. Click any window to inspect the safety checks:
+
+Live Site & Phones: 100% Online Zero-downtime parallel cutover
+
+- Days 1-3
+
+Get your keys back. *Ownership audit*
+
+Domain, Google profile, GA4, Search Console, ads, and call numbers verified in your name.
+
+Registrar & DNS verified GBP primary owner locked Ads, GA4 & Search Console confirmed
+
+- Days 4-7
+
+Build in parallel. *Private staging*
+
+Speed fixes, conversion UX, and tracking staged privately while your live site keeps running.
+
+Zero changes to live site Mobile LCP tuned < 1.2s Call & form events dry-tested
+
+- Days 8-11
+
+Switch after hours. *Night cutover*
+
+Same phone numbers, ad history preserved, every call and form path tested.
+
+Zero dropped calls 301 redirects & SEO intact Live test ring verified
+
+- Days 12-14
+
+Cancel the old bills. *Clean exit*
+
+Only once every line, tag, and form checks out clean.
+
+72h clean telemetry verified Old vendor access revoked One clean bill going forward
+
+L1 / L2 Guardrails Human-first
+
+#### What stays human
+
+- You approve every L2 draft before it goes live, or run native triggers inside your own CRM.
+
+- Zero unsupervised spam bots or AI receptionists pretending to be your staff.
+
+- A senior strategist owns your account, not a ticket queue.
+
+[Inspect our safe workflows ->](https://pimentoworks.com/automations/)
+
+#### You own everything
+
+100% in your name
+
+Every asset is set up under your business's own logins from day one. If you ever leave, you take every key with you.
+
+*✓*Domain & DNS *✓*Website Code *✓*Google Profile *✓*GA4 & Call Logs *✓*Search Console *✓*Ad Accounts *✓*CRM Workflows
+
+Who you're hiring
+
+### Christian Gregory, founder
+
+Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost demand and cut agency waste. Based in Georgia, working with local and multi-location operators nationwide. If your checkup shows you are better off keeping what you have, I will tell you on the call.
+
+[Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76) or call [(770) 750-5607](tel:+17707505607) [Read our story ->](https://pimentoworks.com/about/)
+
+Straight answers
+
+### Questions owners ask *before they switch.*
+
+#### How can one partner cost less than the vendors I have?
+
+Traditional agencies bill high retainers because they run manual checklists across separate account managers and stack software subscriptions on top. We automated the diagnostic, monitoring, and reporting plumbing on our side, so you stop paying for overlapping tools and separate retainers. Use the comparison tab above with your real bills.
+
+#### What is inside the free Local Business Checkup?
+
+We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, sample answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI (each shown with the question we asked and the date), and social and ad presence. No logins needed. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.
+
+#### How do you handle lead follow-up and automations?
+
+We focus on safe operational workflows (Layer A guardrails and Layer B CRM-native or 1-click human-approved L2 flows): instant internal team lead alerts, 7:30 AM callback sheets, unclosed estimate watchdogs, and review-reply co-pilots inside your own Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA-safe Dentrix account. We keep unsupervised SMS spam bots and 24/7 AI voice receptionists out of V1. [See all safe workflows](https://pimentoworks.com/automations/).
+
+#### How fast will I see measurable results?
+
+Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps and directory work usually takes longer to show, and AI search is the least predictable. Here is what we commit to: a dated baseline during onboarding, a monthly review of what changed, and a plain note when the numbers are too small to read. We put channel-by-channel expectations in writing.
+
+#### Who owns my website, GA4, Google Business Profile, and ad accounts?
+
+You do, 100%. Every account, domain, analytics property, Search Console property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero markup. If you leave, you get a written list of every account and we remove our access.
+
+#### Can you tell whether AI brought me a booked job?
+
+Partly, and we label which part. With your permission, your Google Search Console shows which of your pages appeared and got clicks in Google's AI results. It does not show the exact question someone asked. Your call tracking, website analytics, and booking records show what happened next. We show which steps we can connect and mark the gaps. Our free checkup also shows sample answers from selected AI services on the day we checked. [How Google AI reporting works](https://pimentoworks.com/fieldnotes/#google-ai).
+
+#### How much does Pimento Works cost?
+
+The Local Business Checkup is free. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.
+
+#### Why don't you offer AI voice receptionists or missed-call text-back bots?
+
+Because they talk to your customers before a person has checked what they say. Unsupervised voice and SMS bots risk mishandled emergencies, carrier spam filtering, and consent violations. Instead, your team gets an instant internal alert, and anything customer-facing runs through your own CRM's opt-in tools or waits for your 1-click approval.
+
+#### How do you label what is real versus projected?
+
+Every number carries a label: Observed (seen in public data during a read-only check), Verified (confirmed from accounts you connect), Modeled (a projection from stated inputs), Demo Data (sample businesses), or Unavailable (a source we could not reach, never filled in with made-up numbers). Projections never change what we observed.
+
+#### Am I locked into a long-term contract?
+
+No long lock-in. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation. Growth then runs a 90-day initial term and goes month-to-month after that, with a full export of your data whenever you ask. You see the terms in writing before you commit.
+
+Free Checkup Queue · 2-Business-Day Turnaround
+
+### Get your free checkup.
+
+About a minute. Passive read-only inspection, zero spam, no logins needed. Rather talk first? .
+
+What we inspect passively for your shop
+
+Google Maps 5x5 5 AI Surfaces (GEO) Mobile Speed & UX 14+ Directories Review Velocity Ads & GA4 Tags
+
+- Private interactive Checkup Studio link built for your business
+
+- Observed evidence across Maps, website, reviews, listings, AI search & ads
+
+- Capacity-capped 90-day scenario & vendor consolidation math
+
+## Offer ladder
+
+- Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
+- Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
+- Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
+- Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
+- Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
+
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/automations/ -->
+
+# Page: Safe CRM Automations for Local Businesses | Pimento Works
+
+> Safe CRM-native and human-approved automations for local businesses: lead alerts, estimate watchdogs and review co-pilots. No AI voice bots or SMS blasts.
+
+Canonical page: https://pimentoworks.com/automations/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Safe Client Automations · Layer A + Layer B
+
+## Operational workflows. *Zero spam bots.*
+
+Every workflow we deploy runs either as an automated monitoring guardrail (Layer A) or inside the CRM you already pay for and human-approved L2 queues (Layer B). Nothing customer-facing goes out without your sign-off or your own compliant CRM rail.
+
+Layer A · L0 / L1 24/7 Guardrails & Triage
+
+Uptime, GA4 tag health, instant Slack/email alerts, and 7:30 AM callback sheets.
+
+Layer B · L2 Queue 1-Click Human Approval
+
+Review replies, estimate watchdogs, and field-photo posts wait in your Growth Room.
+
+Client-Owned CRM Native Trigger Rails
+
+Runs inside Jobber, ServiceTitan, Housecall Pro, HubSpot, or HIPAA Dentrix.
+
+Layer C · Blocked Zero Unsupervised Bots
+
+No AI voice receptionists, no missed-call SMS bots, no outbound spam blasts.
+
+[Get my free checkup](https://pimentoworks.com/#start)
+
+Full Automation Catalog · Layer A + B
+
+### Filter by trade, category, or search any workflow.
+
+Trade
+
+Category
+
+Grouped into 6 categories · Click any header to expand
+
+Workflow Automation Sprint (starts from $2,500 one-time, 3 weeks): Optional add-on for single-location Growth clients to deploy 3-5 custom CRM & L2 workflows, or included across the full catalog in Expansion (custom scope).
+
+[Request a Workflow Audit](https://pimentoworks.com/#start)
+
+## Full workflow catalog
+
+### Speed-to-Lead & Intake
+
+- #01 Instant Internal Lead Triage Alert (Internal Alert (L1); Growth). Pings Slack, Teams, or staff email under 10s with zip fit and channel. Trigger: New form or tracked call. Outcome: Cuts lead delay from hours to minutes.
+- #02 CRM-Native Lead Capture & Dedupe (CRM-Native Rail; Foundation Sprint). Sends clean lead fields + GCLID directly into Jobber, ServiceTitan, Housecall Pro, or HubSpot. Trigger: Qualified web booking request. Outcome: Ends manual front-desk copy-pasting.
+- #03 7:30 AM Overnight Triage Call Sheet (Internal Digest (L1); Growth). Ranks overnight leads, web requests, and voicemails by ticket size and zip code. Trigger: Weekday 7:30 AM local schedule. Outcome: First call goes to best-margin jobs.
+- #04 Unanswered Ad-Call Internal Escalation (Internal Alert (L1); Growth). Alerts backup dispatcher internally with campaign attribution so a human calls back fast. Trigger: Paid call unanswered > 25s. Outcome: Protects paid ad clicks without spam bots.
+
+### Estimate & Pipeline Recovery
+
+- #05 Unclosed Estimate Watchdog (Human-Approved (L2); Expansion / Workflow Sprint). Surfaces stalled pipeline dollars and queues 1-click follow-up drafts for owner sign-off. Trigger: Open quote idle 48h, 7d, or 14d. Outcome: Recovers $10k-$50k+ in forgotten quotes.
+- #06 High-Ticket Job Stall Alert (Owner Alert (L1); Expansion / Workflow Sprint). Pings owner directly with margin tier and days elapsed for a high-trust call. Trigger: Install/roof quote > threshold idle 72h. Outcome: Keeps major installs from stalling out.
+- #07 CRM-Native Quote & Booking Activation (CRM-Native Rail; Foundation Sprint). Turns on native online booking windows, quote approvals, and arrival alerts inside your own CRM. Trigger: 30-day Foundation Sprint onboarding. Outcome: Uses SaaS features you already pay for.
+- #08 Pre-Appointment Prep & No-Show Cut (CRM-Native Rail; Growth). Configures compliant prep checklists and reminders inside your CRM or HIPAA Dentrix/Weave rail. Trigger: Confirmed booking in CRM or PMS. Outcome: Cuts day-of no-shows & wasted truck rolls.
+- #23 Recurring Maintenance & Recall Digest (Human-Approved (L2); Expansion / Workflow Sprint). Surfaces due-for-service accounts in Growth Room with 1-click approval to fire your native CRM reminder rail (HIPAA non-PHI safe). Trigger: Customer reaches 6- or 12-month service interval in CRM. Outcome: Turns one-time repairs into repeat bookings.
+
+### Reputation & Reviews
+
+- #09 Post-Invoice Review Trigger (CRM-Native Rail; Foundation Sprint). Fires native CRM review requests paired with crew/chair QR review cards. Trigger: Completed visit or paid invoice. Outcome: Sustains steady monthly 5-star reviews.
+- #10 AI Review-Reply Co-Pilot (Human-Approved (L2); Growth). Drafts localized reply (strictly non-confirming HIPAA safe mode for dental/medical) for 1-click send. Trigger: New Google, Yelp, or FB review. Outcome: 100% authentic reply cadence, zero PHI risk.
+- #11 1-3 Star Service-Recovery Escalation (Alert + Draft (L2); Growth). Escalates within minutes with calm public response draft plus private recovery call script. Trigger: 1-3 star review detected. Outcome: Resolves issues fast before scores drop.
+- #12 Tech & Staff 5-Star Leaderboard (Internal Digest (L1); Expansion / Workflow Sprint). Tallies verified crew, advisor, or hygienist shout-outs from new 5-star reviews. Trigger: Weekly Friday review rollup. Outcome: Powers effortless monthly crew spiffs.
+- #24 Google Q&A & Maps Question Watchdog (Human-Approved (L2); Growth). Alerts manager immediately and drafts a verified, keyword-clean answer for 1-click publishing. Trigger: New public question posted on Google Business Profile. Outcome: Captures high-intent Maps shoppers before rivals answer.
+
+### Field Proof & GEO
+
+- #13 Field-Photo-to-GBP & Social Pipeline (Human-Approved (L2); Expansion / Workflow Sprint). Strips EXIF GPS & PII, then queues neighborhood GBP post, social caption, and project card for approval. Trigger: Tech drops job photo + 1-line note. Outcome: Fresh Map Pack & AI search proof weekly.
+- #14 Seasonal Weather & Demand Drafting (Human-Approved (L2); Expansion / Workflow Sprint). Pre-stages seasonal GBP offers, hero callouts, and FAQ schema additions for 1-click sign-off. Trigger: Heatwave, freeze, hail, or Q4 benefits. Outcome: Captures peak demand weeks ahead.
+- #15 Competitor & AI-Search Shift Radar (Guardrail (L0); Growth). Logs Map Pack rank moves, sampled ChatGPT/Claude/Gemini/Perplexity/Google AI answers, and Google AI impressions and clicks by page from your own Search Console, kept as separate evidence. Trigger: Scheduled 5x5 grid, AI answer samples & Search Console. Outcome: Auditable evidence drives next month play.
+
+### 24/7 Revenue Guardrails
+
+- #16 24/7 Website Uptime & Form Watch (24/7 Guardrail (L0); Foundation Sprint). Monitors uptime, SSL, speed, and authorized client form routing (post-close only). Trigger: Scheduled client site health probes. Outcome: Catches silent broken forms in minutes.
+- #17 GA4, Call-Tracking & Tag Monitor (24/7 Guardrail (L0); Foundation Sprint). Detects dropped GA4 conversion IDs, GTM containers, or call-pool script failures immediately. Trigger: Post-deploy and scheduled checks. Outcome: Zero blind weeks on cost-per-booking.
+- #18 Google Profile Edit & Rollback Shield (Guardrail + Rollback (L2); Foundation Sprint). Alerts on category/hours/phone changes and prepares clean JSON rollback snapshot. Trigger: Unauthorized GBP edit suggested. Outcome: Stops competitor profile tampering fast.
+- #19 Weekly Negative-Keyword Waste Sweep (Policy-Capped ($0 Delta); Growth). Filters DIY queries, job seekers, and out-of-territory clicks under $0 spend-delta rollback rules. Trigger: Weekly Google Ads search audit. Outcome: Stops wasted ad clicks every week.
+- #20 Crew-Capacity Ad Pacing Watchdog (Human-Approved (L2); Expansion / Workflow Sprint). Proposes shifting spend from low-ticket tune-ups toward high-margin installs or throttling. Trigger: Dispatch/bay schedule nears full. Outcome: Matches ad spend to open truck/chair slots.
+- #25 Citation & Directory NAP Drift Guardrail (24/7 Guardrail (L0); Foundation Sprint). Flags mismatched phone numbers, addresses, or holiday hours and logs exact fix steps in the Ledger. Trigger: Weekly parity scan across Apple Maps, Bing, Yelp & GBP. Outcome: Protects Map Pack trust and stops misrouted calls.
+
+### Attribution & Briefs
+
+- #21 Closed-Loop Read-Only CRM Sync (Read-Only Sync (L0); Expansion). Ties ad clicks and Maps calls to collected revenue in Jobber/ServiceTitan/non-PHI Dentrix. Trigger: Scheduled read-only CRM export. Outcome: Proves true cost per booked job & profit.
+- #22 Monday Executive Brief & Ask Pimento (Weekly Brief (L1); Growth). Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links. Trigger: Every Monday morning schedule. Outcome: Replaces 40-page agency fluff PDFs.
+- #26 Unanswered Call & Peak-Hour Leak Audit (Weekly Brief (L1); Growth). Breaks down missed vs. answered calls by hour, day, and ad campaign so you can fix staffing gaps without spam bots. Trigger: Weekly read-only call-tracking & answer-rate rollup. Outcome: Plugs front-desk leak hours with zero extra ad spend.
+
+## Excluded from V1 (Layer C)
+
+- 24/7 AI or voice call reception, including overflow reception
+- Automated missed-call SMS text-back bots
+- Unsupervised automated outbound quote or estimate follow-up SMS bots
+- Automated outbound past-customer reactivation bots or SMS promo blasts
+- Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/about/ -->
+
+# Page: About Pimento Works | Metro Atlanta Local Growth Partner
+
+> Pimento Works is rooted in Metro Atlanta and serves local and multi-location businesses across Georgia and the Southeast. Meet founder Christian Gregory.
+
+Canonical page: https://pimentoworks.com/about/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Every great spread starts with
+
+## one humble red pepper
+
+Pimento cheese is the South's favorite thing to share, and it starts with a few simple ingredients put together right. Marketing works the same way. We take the pieces every local business already has, from reviews and a Google profile to a website and a phone line, and make them work together for every location across metro Atlanta.
+
+What we focus on
+
+### Local first.
+
+We build for the drive radius around each location: the neighborhoods, the search terms, and the competitors on your block.
+
+### Bookings, not traffic.
+
+We are judged by calls answered and customers booked, not by rankings, impressions, or follower counts.
+
+### What each one cost.
+
+Every month you see the count and the cost: per booked customer, per location, per channel.
+
+pimento
+works. Modern growth that works Made in Georgia
+
+About Pimento Works
+
+### A small team, *close to home.*
+
+Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. You own every account, from day one.
+
+We are strategists, designers, and ad buyers based in Georgia, working with the kind of businesses we use every day. A century ago, Georgia growers near Griffin bred a better pepper and built a repeatable system that reached every table in the country. We run that same recipe for local businesses today: an automated modern engine on our side, old-school accountability on yours.
+
+- You own your domain, website, GA4 & ad accounts
+
+- No long-term lock-ins
+
+- One flat monthly bill, zero ad-spend markup
+
+- Bilingual English and Spanish programs
+
+Our mark is a heart-shaped pimento because even with modern automation and AI search doing the heavy lifting, trust is still earned the same way: show up, do what you promised, and let your neighbors do the talking.
+
+#### Christian Gregory
+
+Founder · Metro Atlanta
+
+Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost revenue and cut multi-agency waste. Christian runs every checkup walkthrough personally.
+
+[Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76) [Or call (770) 750-5607](tel:+17707505607)
+
+- Metro AtlantaHome base. Decatur, Marietta, Alpharetta, Roswell, Lawrenceville, and inside the Perimeter.
+
+- Middle GeorgiaGriffin, Macon, Warner Robins, Columbus, and the historic pimento belt.
+
+- The CoastSavannah, Brunswick, and the Golden Isles.
+
+- Athens & AugustaCollege towns, river towns, and growing I-20 corridors.
+
+- North GeorgiaGainesville, Dahlonega, Blue Ridge, and Lake Lanier communities.
+
+- Multi-Location & BeyondRegional service brands and multi-state groups across the Southeast and nationwide.
+
+Sample Playbook (Demo Data) · Home Services
+
+#### HVAC & Lawn Care Group
+
+Open live Studio demo
+
+Days 1-30 · Foundation Sprint
+
+Fix 14 directory conflicts, rebuild mobile landing page under 1.2s LCP, verify GA4 call & form attribution, and complete 14-day zero-downtime vendor switchover.
+
+Days 31-60 · Maps & AI Search
+
+Publish city & emergency service pages, add LocalBusiness JSON-LD schema for ChatGPT, Claude, Gemini, Perplexity & Google AI, and launch L2 review replies.
+
+Days 61-90 · Scale & Scorecard
+
+Shift ad budget toward lowest cost-per-booked-job neighborhoods, run weekly Layer A spend guardrails, and review monthly booked-job unit economics.
+
+Sample Plans (Demo Data) These are illustrative 90-day playbooks showing how we structure local engagements, not published client case studies. Click any card above to inspect its blueprint or open the matching Checkup Studio demo.
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/fieldnotes/ -->
+
+# Page: Fieldnotes: Georgia Local Growth Index | Pimento Works
+
+> Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.
+
+Canonical page: https://pimentoworks.com/fieldnotes/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Pimento Works Fieldnotes · Georgia & Southeast Research
+
+## Local market studies with *every method shown.*
+
+Most marketing blogs publish recycled guesses. Fieldnotes publishes methodology-transparent local visibility studies, permissioned operator teardowns, and the Pimento Local Growth Index built strictly from opt-in consented cohorts with small-cohort privacy suppression.
+
+Consented Aggregate Intelligence (Pimento Network)
+
+### Local Growth Index
+
+Static Preview Cohort (k >= 10 enforced)
+
+Every published benchmark requires opt-in consent from at least 10 distinct businesses (`k >= 10`) in the same vertical and region. Smaller cohorts are explicitly shown as Suppressed to eliminate re-identification risk.
+
+- Vertical & Region | Intervention Scope | Consented Cohort | Privacy Status | Median CVR Lift | Median Cost / Job
+
+- HVAC · Southeast US | Foundation Sprint (Mobile CRO + GBP/NAP) | 14 tenants (Demo Data) | Published (k >= 10) | +25.0% | $60
+
+- Roofing · Metro Atlanta | GEO Service Pages & Schema | 6 tenants (Demo Data) | Suppressed (k < 10) | Suppressed | Suppressed
+
+Fieldnote 04 · December 10, 2026
+
+### Can your Atlanta service business tell when it appears in Google AI?
+
+Since December 9, 2026, Google Search Console reports clicks and impressions from Google's AI features, and its API makes that data available for regular reports. Here is what that tells an owner, what it cannot, and how we use it.
+
+What Google reports
+
+#### Your pages inside Google AI
+
+Impressions, clicks and click-through rate for your pages in AI Overviews, AI Mode and Discover's AI features, by page, date, country and device. Website history goes back to May 18, 2026. Verified YouTube, Instagram, TikTok and X profiles report too, starting on the day you verify them.
+
+What it cannot show
+
+#### The question, the place, the booking
+
+Google does not share the exact question someone asked, where they were, or an AI "ranking". It cannot tell you whether a click became a booked job, and it says nothing about ChatGPT, Claude or Perplexity. For those, we sample answers and date them.
+
+How we use it
+
+#### One page decision a month
+
+We compare the last 28 days with the 28 before, look at the service pages that matter to you, and pick one change, or tell you why none is needed. Your calls, forms and booked jobs stay at the top of the report, with their own sources.
+
+#### A worked example Demo Data
+
+A fictional Decatur HVAC shop. In a real report, Search Console rows are labeled Verified and sampled answers are labeled Observed.
+
+- Step | What we see | Source
+
+- 1. Google AI report | /furnace-repair: 860 impressions, 14 clicks in the last 28 days | The shop's own Search Console
+
+- 2. Sample answer | For "who does emergency furnace repair in Decatur?", one answer cited a manufacturer guide, not the shop | Our dated prompt check
+
+- 3. Owner context | Most after-hours requests come from outside the service area | Conversation with the owner
+
+- 4. Decision | Put service boundaries and after-hours availability next to the phone number on that page | Strategist, logged in the Growth Ledger
+
+- 5. What we watch | Qualified calls from that page over the next 28 days, next to the Google AI counts. We report both, and do not claim one caused the other. | Call tracking and Search Console
+
+That change serves the owner's economics even if AI impressions never go up. That is the point: the report helps you choose work, and the scorecard shows what the work did.
+
+#### Two things worth doing this month
+
+- Make sure Search Console is in your name. If an old vendor set it up under their login, ask for ownership. You can grant us read-only access later.
+
+- Verify the profiles you actually use. Google only reports YouTube, Instagram, TikTok and X profile data from the day you verify them, so waiting costs history.
+
+Source: [Google Search Central blog, December 9, 2026](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms). Google says it expects to update the list of included AI features over time.
+
+Published Studies & Methodology Notes
+
+### Open Methodology Fieldnotes
+
+Methodology 01
+
+#### Why 5x5 Geo-Grids Beat City-Center Rank Checks
+
+A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.
+
+Methodology 02
+
+#### Capacity-Capped ROI vs. Agency Vanity Projections
+
+Why multiplying search volume by ticket size misleads trades owners, and how enforcing `min(potential_jobs, crew_capacity)` plus contribution margin % produces honest payback math.
+
+Methodology 03
+
+#### Passive Inspection & Two-Layer Truth UI
+
+Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated "simulated #1" map pins.
+
+Methodology 04
+
+#### Can Your Business Tell When It Appears in Google AI?
+
+What Search Console's new AI report shows a local owner (pages, impressions, clicks), what it cannot show (the question asked, the searcher's location, the booking), and how we turn it into one page decision a month. Read the fieldnote.
+
+#### Want a private 6-pillar checkup on your own territory?
+
+Reviewed live with founder Christian Gregory. Private, non-indexed link delivered within 2 business days.
+
+[Request Free Business Checkup ->](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76

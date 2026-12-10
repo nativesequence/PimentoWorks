@@ -57,6 +57,46 @@
     return { ok: res.ok, error: data.error || '' };
   };
 
+  /* ---------- Paid-landing attribution (gclid / UTM) + conversion events ---------- */
+  // Landing pages set data-landing (e.g. "google-ads") so leads arrive tagged by page.
+  // Click IDs and UTM params are kept for the session and sent with the lead as plan text.
+  const LANDING = (doc.dataset.landing || '').trim();
+  const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  const attribution = (() => {
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem('pw_attr') || '{}') || {}; } catch { saved = {}; }
+    const qs = new URLSearchParams(location.search);
+    const fresh = {};
+    ATTR_KEYS.forEach((k) => { const v = (qs.get(k) || '').trim().slice(0, 200); if (v) fresh[k] = v; });
+    const merged = Object.keys(fresh).length ? { ...fresh, landing: location.pathname } : saved;
+    try { if (Object.keys(fresh).length) sessionStorage.setItem('pw_attr', JSON.stringify(merged)); } catch { /* private mode */ }
+    return merged;
+  })();
+  const attributionText = () => {
+    const parts = Object.entries(attribution).map(([k, v]) => `${k}: ${v}`);
+    return parts.length ? `Attribution\n${parts.join('\n')}` : '';
+  };
+  const leadSource = (fallback) => (LANDING ? `${LANDING}-${fallback.replace(/^homepage-/, '')}` : fallback);
+  const trackLeadEvent = (step) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'checkup_lead', checkup_step: step, landing: LANDING || 'homepage' });
+    const sendTo = (doc.dataset.gadsSendTo || '').trim();
+    if (step === 'step1' && sendTo && typeof window.gtag === 'function') {
+      window.gtag('event', 'conversion', { send_to: sendTo });
+    }
+  };
+
+  /* Landing CTAs jump to the form and put the cursor in the first field. */
+  $$('[data-lp-jump]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = $('#start');
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => $('#fsite')?.focus({ preventScroll: true }), reduce ? 0 : 450);
+    });
+  });
+
   /* ---------- Keyboard Arrow Navigation Helper for Tablists ---------- */
   const wireTablistKeys = (tabs, onSelect) => {
     tabs.forEach((tab, idx) => {
@@ -911,7 +951,7 @@
   if (roiSlidersEl) {
     const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
-    const SPRINT_MIDPOINT = 3500;
+    const SPRINT_FEE = 2500;
     const ROI_PRESETS = {
       hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
       roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
@@ -957,7 +997,7 @@
       currentJobProfit = contrib;
       const net = contrib - fee;
       const breakEven = fee / perJobProfit;
-      const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
+      const paybackMo = net > 0 ? SPRINT_FEE / net : 0;
       const maxBar = Math.max(contrib, fee, 1);
 
       $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
@@ -970,7 +1010,7 @@
       if (annBox) annBox.classList.toggle('is-neg', net < 0);
       if (annVal) annVal.textContent = `${net >= 0 ? '+' : ''}${money(net * 12)}/yr`;
 
-      const yr1 = net * 12 - SPRINT_MIDPOINT;
+      const yr1 = net * 12 - SPRINT_FEE;
       const yr1El = $('#roiYear1Val');
       if (yr1El) {
         yr1El.textContent = `${yr1 >= 0 ? '+' : ''}${money(yr1)} yr 1`;
@@ -979,7 +1019,7 @@
 
       const curveEl = $('#roiCurve');
       if (curveEl) {
-        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_MIDPOINT);
+        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_FEE);
         const maxAbs = Math.max(...pts.map((v) => Math.abs(v)), 1);
         const beIdx = pts.findIndex((v) => v >= 0);
         curveEl.innerHTML = pts.map((v, i) => {
@@ -1006,7 +1046,7 @@
       $('#roiPaybackVal').textContent = net > 0 ? (paybackMo < 1 ? 'Under 1 mo' : `${paybackMo.toFixed(1)} mo`) : 'Not yet';
 
       $('#roiVerdict').textContent = net > 0
-        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. A $3,500 midpoint Foundation Sprint pays back in about ${paybackMo < 1 ? 'a month' : `${paybackMo.toFixed(1)} months`}.`
+        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. The one-time ${money(SPRINT_FEE)} Foundation Sprint pays back in ${paybackMo < 1 ? 'under a month' : `about ${paybackMo.toFixed(1)} months`}.`
         : 'At these numbers we would likely cost more than we win back. We would tell you that plainly on the call and show which lever would need to change.';
 
       const capNote = $('#roiCapNote');
@@ -1182,7 +1222,11 @@
       }
     };
 
+    // One decision per card: taps during the 220ms card-out animation are ignored, so a double tap
+    // cannot log the same decision twice or skip the next one.
+    let grAnimating = false;
     const advanceDecision = (didApprove) => {
+      if (grAnimating) return;
       const current = DECISIONS[decIdx];
       if (didApprove && current) {
         approved += 1;
@@ -1193,10 +1237,12 @@
         renderGr();
         return;
       }
+      grAnimating = true;
       grDecisionCard.classList.add('is-out');
       setTimeout(() => {
         grDecisionCard.classList.remove('is-out');
         decIdx += 1;
+        grAnimating = false;
         renderGr();
       }, 220);
     };
@@ -1265,7 +1311,7 @@
       const maxBill = Math.max(sum, currentRetainerFee, 1);
 
       const vcEl = $('#billsVendorCount');
-      if (vcEl) vcEl.textContent = activeBills === 0 ? '0 bills -> 1 bill' : `${activeBills} ${activeBills === 1 ? 'bill' : 'bills'} -> 1 bill`;
+      if (vcEl) vcEl.textContent = activeBills === 0 ? '0 bills \u2192 1 bill' : `${activeBills} ${activeBills === 1 ? 'bill' : 'bills'} \u2192 1 bill`;
 
       $('#billsCurrentTotal').textContent = `${money(sum)}/mo`;
       $('#billsPwFee').textContent = `${money(currentRetainerFee)}/mo`;
@@ -1450,7 +1496,8 @@
             business: site,
             website: site.includes('.') ? site : '',
             email,
-            source: 'homepage-wizard-step1'
+            planText: attributionText(),
+            source: leadSource('homepage-wizard-step1')
           }, startForm);
           if (!res.ok) {
             fErr.textContent = res.error || 'Complete the quick check above or email hello@pimentoworks.com.';
@@ -1458,6 +1505,7 @@
             return;
           }
           step1Sent = true;
+          trackLeadEvent('step1');
         } catch {
           fErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
           btn.disabled = false;
@@ -1490,13 +1538,16 @@
             business: site,
             website: site.includes('.') ? site : '',
             contactName: name,
+            name,
             email,
             phone,
             notes,
-            source: 'homepage-wizard-complete'
+            planText: [notes, attributionText()].filter(Boolean).join('\n\n'),
+            source: leadSource('homepage-wizard-complete')
           }, startForm);
         } catch { /* Step 1 already captured the lead */ }
       }
+      trackLeadEvent('complete');
 
       const greeting = name ? `Thanks, ${name.split(/\s+/)[0]}. ` : '';
       fDoneMsg.textContent = `${greeting}We will email your interactive checkup for ${site} to ${email} within 2 business days. Want to walk through it together? Pick a time now.`;
@@ -1547,7 +1598,7 @@
     });
   }
 
-  /* ---------- Option 2: 22-Workflow Safe Client Automation Catalog (/automations/) ---------- */
+  /* ---------- Option 2: Safe Client Automation Catalog (/automations/) ---------- */
   const CLIENT_AUTOMATIONS = [
     { id: 'auto-01', number: '01', actionType: 'internal_lead_triage_alert', title: 'Instant Internal Lead Triage Alert', category: 'Speed-to-Lead & Intake', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Alert (L1)', tierLabel: 'Growth', trigger: 'New form or tracked call.', action: 'Pings Slack, Teams, or staff email under 10s with zip fit and channel.', outcome: 'Cuts lead delay from hours to minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
     { id: 'auto-02', number: '02', actionType: 'crm_native_workflow_config', title: 'CRM-Native Lead Capture & Dedupe', category: 'Speed-to-Lead & Intake', authority: 'CRM_NATIVE', authorityBadge: 'CRM-Native Rail', tierLabel: 'Foundation Sprint', trigger: 'Qualified web booking request.', action: 'Sends clean lead fields + GCLID directly into Jobber, ServiceTitan, Housecall Pro, or HubSpot.', outcome: 'Ends manual front-desk copy-pasting.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
@@ -1570,7 +1621,11 @@
     { id: 'auto-19', number: '19', actionType: 'negative_keyword_hygiene', title: 'Weekly Negative-Keyword Waste Sweep', category: '24/7 Revenue Guardrails', authority: 'L3_EXECUTE', authorityBadge: 'Policy-Capped ($0 Delta)', tierLabel: 'Growth', trigger: 'Weekly Google Ads search audit.', action: 'Filters DIY queries, job seekers, and out-of-territory clicks under $0 spend-delta rollback rules.', outcome: 'Stops wasted ad clicks every week.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-20', number: '20', actionType: 'crew_capacity_ad_pacing_draft', title: 'Crew-Capacity Ad Pacing Watchdog', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Dispatch/bay schedule nears full.', action: 'Proposes shifting spend from low-ticket tune-ups toward high-margin installs or throttling.', outcome: 'Matches ad spend to open truck/chair slots.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: false },
     { id: 'auto-21', number: '21', actionType: 'closed_loop_crm_attribution_sync', title: 'Closed-Loop Read-Only CRM Sync', category: 'Attribution & Briefs', authority: 'L0_OBSERVE', authorityBadge: 'Read-Only Sync (L0)', tierLabel: 'Expansion', trigger: 'Scheduled read-only CRM export.', action: 'Ties ad clicks and Maps calls to collected revenue in Jobber/ServiceTitan/non-PHI Dentrix.', outcome: 'Proves true cost per booked job & profit.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
-    { id: 'auto-22', number: '22', actionType: 'monday_executive_brief', title: 'Monday Executive Brief & Ask Pimento', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Every Monday morning schedule.', action: 'Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links.', outcome: 'Replaces 40-page agency fluff PDFs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false }
+    { id: 'auto-22', number: '22', actionType: 'monday_executive_brief', title: 'Monday Executive Brief & Ask Pimento', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Every Monday morning schedule.', action: 'Emails 2-minute summary of shipped Ledger work, 0% markup spend split, and Ask Pimento citation links.', outcome: 'Replaces 40-page agency fluff PDFs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-23', number: '23', actionType: 'recurring_maintenance_recall_digest', title: 'Recurring Maintenance & Recall Digest', category: 'Estimate & Pipeline Recovery', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Customer reaches 6- or 12-month service interval in CRM.', action: 'Surfaces due-for-service accounts in Growth Room with 1-click approval to fire your native CRM reminder rail (HIPAA non-PHI safe).', outcome: 'Turns one-time repairs into repeat bookings.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-24', number: '24', actionType: 'gbp_qa_watchdog_draft', title: 'Google Q&A & Maps Question Watchdog', category: 'Reputation & Reviews', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Growth', trigger: 'New public question posted on Google Business Profile.', action: 'Alerts manager immediately and drafts a verified, keyword-clean answer for 1-click publishing.', outcome: 'Captures high-intent Maps shoppers before rivals answer.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-25', number: '25', actionType: 'citation_nap_drift_guardrail', title: 'Citation & Directory NAP Drift Guardrail', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Weekly parity scan across Apple Maps, Bing, Yelp & GBP.', action: 'Flags mismatched phone numbers, addresses, or holiday hours and logs exact fix steps in the Ledger.', outcome: 'Protects Map Pack trust and stops misrouted calls.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-26', number: '26', actionType: 'missed_call_hour_audit_brief', title: 'Unanswered Call & Peak-Hour Leak Audit', category: 'Attribution & Briefs', authority: 'L1_RECOMMEND', authorityBadge: 'Weekly Brief (L1)', tierLabel: 'Growth', trigger: 'Weekly read-only call-tracking & answer-rate rollup.', action: 'Breaks down missed vs. answered calls by hour, day, and ad campaign so you can fix staffing gaps without spam bots.', outcome: 'Plugs front-desk leak hours with zero extra ad spend.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false }
   ];
 
   const autoGrid = $('#autoGrid');
@@ -1579,8 +1634,19 @@
     let activeCat = 'all';
     let searchQuery = '';
     let showAllAuto = autoGrid.dataset.showAll === 'true';
+    const AUTO_CATEGORIES = [
+      { key: 'Speed-to-Lead & Intake', num: '01', desc: 'Route new inquiries to your team in under 60 seconds with zero lost leads.' },
+      { key: 'Estimate & Pipeline Recovery', num: '02', desc: 'Surface stalled quotes, high-ticket follow-ups, and native CRM booking rails.' },
+      { key: 'Reputation & Reviews', num: '03', desc: 'Prepare draft review replies, flag negative ratings, and track crew shout-outs.' },
+      { key: 'Field Proof & GEO', num: '04', desc: 'Turn job photos, seasonal demand, and local rankings into weekly proof.' },
+      { key: '24/7 Revenue Guardrails', num: '05', desc: 'Catch broken forms, dropped tags, GBP edits, and ad-spend waste early.' },
+      { key: 'Attribution & Briefs', num: '06', desc: 'Connect ad clicks and Maps calls to booked revenue in a 2-minute Monday brief.' }
+    ];
+    const openCats = new Set(['Speed-to-Lead & Intake']);
     const shortlist = new Set();
     const expandBtn = $('#autoExpandBtn');
+    const toggleAllBtn = $('#autoToggleAll');
+    const toolbarHint = $('#autoToolbarHint');
     const searchInput = $('#autoSearch');
     const countEl = $('#autoCount');
     const slBar = $('#autoShortlistBar');
@@ -1618,28 +1684,122 @@
       }
 
       const WORKFLOW_SCENES = {
-        'auto-01': { url: 'peachtreehvac.com/repair', s1Label: 'Customer Form', s2Label: 'Routed in 6s', brand: 'Peachtree Comfort HVAC', pill: 'Same-Day', chip: 'AC Not Cooling', fieldLbl: 'Zip:', fieldVal: '30030', fieldOk: 'In Area', btn: 'Request Service', n1Ico: '#', n1Title: '#dispatch-leads · New AC Lead', n1Sub: 'Zip 30030 (In Area) · Google Maps', n1Tag: '6s', n2Ico: '✉', n2Title: 'To: dispatch@peachtreehvac.com', n2Sub: 'New Same-Day AC Lead · Call now', n2Tag: 'Sent' },
-        'auto-02': { url: 'peachtreehvac.com/book', s1Label: 'Web Booking', s2Label: 'CRM Synced', brand: 'Online Booking Request', pill: 'GCLID Tagged', chip: 'Heat Pump', fieldLbl: 'Lead:', fieldVal: 'Sarah M.', fieldOk: 'Verified', btn: 'Confirm Request', n1Ico: 'J', n1Title: 'Jobber CRM · New Request Created', n1Sub: 'Sarah M. · GCLID + Source attached', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Dedupe Guard · 0 Duplicates', n2Sub: 'Matched to existing customer record', n2Tag: 'Clean' },
-        'auto-03': { url: '7:30 AM Daily Schedule', s1Label: 'Overnight Queue', s2Label: 'Sheet Emailed', brand: 'Overnight Lead Rollup', pill: '4 Leads', chip: '$4,800 Install', fieldLbl: 'Top Zip:', fieldVal: '30030', fieldOk: 'High Margin', btn: 'Build Call Sheet', n1Ico: '✉', n1Title: '7:30 AM Priority Call Sheet', n1Sub: '4 overnight leads ranked by margin & zip', n1Tag: '7:30 AM', n2Ico: '★', n2Title: '#1 Call: Emergency AC Install', n2Sub: 'Submitted 11:14 PM · Zip 30030', n2Tag: 'Top Pick' },
-        'auto-04': { url: 'Call Tracking · Google Ads', s1Label: 'Missed Ad Call', s2Label: 'Escalated', brand: 'Inbound Paid Ad Call', pill: 'Google Ads', chip: 'No Answer 25s', fieldLbl: 'Keyword:', fieldVal: 'ac repair', fieldOk: 'Logged', btn: 'Alert Backup', n1Ico: '!', n1Title: 'Backup Dispatcher Alerted', n1Sub: 'Paid ad call missed · Campaign attached', n1Tag: 'Instant', n2Ico: '☎', n2Title: 'Human Callback Queued', n2Sub: 'Zero SMS spam bots · Real staff calls back', n2Tag: 'Safe' },
-        'auto-05': { url: 'Jobber · Open Estimates', s1Label: 'Quote Watch', s2Label: '1-Click OK', brand: 'Open Estimate Watchdog', pill: 'Idle 7 Days', chip: '$4,800 Quote', fieldLbl: 'Status:', fieldVal: 'Unopened', fieldOk: 'Flagged', btn: 'Queue L2 Draft', n1Ico: 'L2', n1Title: 'Growth Room · Approval Ready', n1Sub: 'Calm check-in drafted for $4,800 quote', n1Tag: '1-Click OK', n2Ico: 'J', n2Title: 'Sends Only After Owner Sign-Off', n2Sub: 'Logs directly inside your Jobber rail', n2Tag: 'Protected' },
-        'auto-06': { url: 'Pipeline · High-Ticket', s1Label: 'Major Install', s2Label: 'Owner Alerted', brand: 'High-Ticket Stall Watch', pill: 'Idle 72h', chip: '$14,200 Roof', fieldLbl: 'Tier:', fieldVal: 'High Margin', fieldOk: 'Priority', btn: 'Ping Owner', n1Ico: '★', n1Title: 'Direct Owner Escalation', n1Sub: '$14,200 roof quote idle 72h · High margin', n1Tag: 'Priority', n2Ico: '☎', n2Title: 'High-Trust Follow-Up Ready', n2Sub: 'Full estimate history attached', n2Tag: 'Sent' },
-        'auto-07': { url: 'CRM Native Activation', s1Label: 'Foundation Setup', s2Label: 'Rails Active', brand: 'Your Own CRM Rails', pill: 'Jobber / ST', chip: 'Online Booking', fieldLbl: 'Alerts:', fieldVal: 'Arrival + Quote', fieldOk: 'Native', btn: 'Activate Rails', n1Ico: '✓', n1Title: 'Native CRM Booking Active', n1Sub: 'Uses software you already pay for', n1Tag: 'Live', n2Ico: '✓', n2Title: 'Arrival & Quote Reminders On', n2Sub: '100% client-owned credentials', n2Tag: 'Yours' },
-        'auto-08': { url: 'CRM Appointment Rail', s1Label: 'Booked Visit', s2Label: 'Prep Sent', brand: 'Confirmed Visit #4819', pill: 'Tomorrow 9 AM', chip: 'Tech Assigned', fieldLbl: 'Rail:', fieldVal: 'CRM / Dentrix', fieldOk: 'Compliant', btn: 'Send Checklist', n1Ico: '✓', n1Title: 'Prep Checklist Fired in CRM', n1Sub: 'Clear window + arrival prep sent', n1Tag: 'Sent', n2Ico: '✓', n2Title: 'No-Show Risk Reduced', n2Sub: 'HIPAA-safe & CRM-native rail', n2Tag: 'Verified' },
-        'auto-09': { url: 'Invoice Paid · Job #4812', s1Label: 'Job Complete', s2Label: 'Review Asked', brand: 'Paid Invoice Trigger', pill: 'Tech Marcus', chip: '5-Star QR', fieldLbl: 'Status:', fieldVal: 'Paid $1,140', fieldOk: 'Verified', btn: 'Fire CRM Request', n1Ico: '★', n1Title: 'CRM Review Request Sent', n1Sub: 'Native Jobber / Housecall Pro email', n1Tag: 'Triggered', n2Ico: 'QR', n2Title: 'Paired With Crew QR Card', n2Sub: 'Steady monthly 5-star review velocity', n2Tag: 'Active' },
-        'auto-10': { url: 'Google Business Profile', s1Label: 'New 5★ Review', s2Label: '1-Click OK', brand: '★★★★★ · Google Review', pill: 'Just Now', chip: 'Non-PHI Safe', fieldLbl: 'Text:', fieldVal: '"Fast & fair"', fieldOk: 'Verified', btn: 'Draft Reply', n1Ico: 'L2', n1Title: 'Localized Reply Drafted', n1Sub: 'Non-confirming HIPAA-safe wording', n1Tag: '1-Click OK', n2Ico: 'G', n2Title: 'Posts Only On Your Approval', n2Sub: '100% authentic owner reply cadence', n2Tag: 'Ready' },
-        'auto-11': { url: 'Reputation Guardrail', s1Label: '2★ Alert', s2Label: 'Escalated', brand: '★★☆☆☆ · Low-Star Alert', pill: '2 Min SLA', chip: 'Calm Draft', fieldLbl: 'Action:', fieldVal: 'Manager Call', fieldOk: 'Urgent', btn: 'Prepare Recovery', n1Ico: '!', n1Title: 'Manager Escalation Sent', n1Sub: 'Private recovery call script attached', n1Tag: '2 Min', n2Ico: 'L2', n2Title: 'Calm Public Reply Drafted', n2Sub: 'Awaiting owner 1-click approval', n2Tag: '1-Click OK' },
-        'auto-12': { url: 'Friday Weekly Rollup', s1Label: 'Review Tally', s2Label: 'Digest Sent', brand: '5-Star Crew Shout-Outs', pill: '9 New Reviews', chip: 'Marcus (4)', fieldLbl: 'Runner-up:', fieldVal: 'Elena (3)', fieldOk: 'Verified', btn: 'Email Digest', n1Ico: '★', n1Title: 'Crew Leaderboard Emailed', n1Sub: 'Marcus (4) · Elena (3) · Sam (2)', n1Tag: 'Friday', n2Ico: '$', n2Title: 'Ready For Monthly Spiffs', n2Sub: 'Zero manual spreadsheet counting', n2Tag: 'Emailed' },
-        'auto-13': { url: 'Field Photo Pipeline', s1Label: 'Job Photo Drop', s2Label: 'GBP Queued', brand: 'IMG_4029.jpg · Heat Pump', pill: 'Decatur', chip: 'Strip EXIF/PII', fieldLbl: 'Privacy:', fieldVal: 'GPS Cleared', fieldOk: 'Clean', btn: 'Queue GBP Post', n1Ico: 'G', n1Title: 'Neighborhood GBP Post Ready', n1Sub: 'EXIF GPS & license plates stripped', n1Tag: '1-Click OK', n2Ico: 'AI', n2Title: 'Project Card + Social Staged', n2Sub: 'Fresh Map Pack & AI proof weekly', n2Tag: 'Queued' },
-        'auto-14': { url: 'Local Weather & Demand', s1Label: '95°F Forecast', s2Label: 'Offer Staged', brand: 'Peak Demand Trigger', pill: 'Heatwave', chip: 'Same-Day AC', fieldLbl: 'Schema:', fieldVal: 'FAQ + Offer', fieldOk: 'Ready', btn: 'Stage Campaign', n1Ico: 'L2', n1Title: 'Seasonal GBP Offer Staged', n1Sub: 'Hero banner + FAQ schema prepared', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Live Weeks Before Rivals', n2Sub: 'Publishes only when you click OK', n2Tag: 'Ready' },
-        'auto-15': { url: '5x5 Grid & AI Radar', s1Label: 'Weekly Scan', s2Label: 'Shift Logged', brand: 'Map Pack + 5 AI Models', pill: '25 Grid Pins', chip: '+3 Top-3 Pins', fieldLbl: 'AI Cited:', fieldVal: 'Claude + GPT', fieldOk: 'Up 2/5', btn: 'Log Evidence', n1Ico: '◎', n1Title: 'Map Pack Shift Logged', n1Sub: '4/25 -> 7/25 Top-3 intersections', n1Tag: 'Logged', n2Ico: 'AI', n2Title: '5-Surface AI Citation Check', n2Sub: 'ChatGPT, Claude, Gemini, Perplexity, Google', n2Tag: 'Audited' },
-        'auto-16': { url: '24/7 Site Health Probe', s1Label: 'Live Check', s2Label: '200 OK', brand: 'Uptime, SSL & Forms', pill: 'Every 5 Min', chip: 'SSL Valid', fieldLbl: 'LCP:', fieldVal: '0.9s Mobile', fieldOk: 'Fast', btn: 'Verify Form', n1Ico: '✓', n1Title: 'Site & Form Verified 200 OK', n1Sub: 'SSL, speed, and form routing healthy', n1Tag: '200 OK', n2Ico: '!', n2Title: 'Instant Alert If Anything Drops', n2Sub: 'Catches silent broken forms in minutes', n2Tag: '24/7' },
-        'auto-17': { url: 'Tag Integrity Monitor', s1Label: 'Tag Audit', s2Label: 'Verified', brand: 'GA4 + GTM + Call Pool', pill: 'Post-Deploy', chip: 'GA4 Active', fieldLbl: 'Calls:', fieldVal: 'DNI Verified', fieldOk: '100%', btn: 'Run Tag Check', n1Ico: '✓', n1Title: 'All Conversion Tags Healthy', n1Sub: 'GA4, GTM, and call-tracking intact', n1Tag: 'Verified', n2Ico: '✓', n2Title: 'Zero Blind Attribution Weeks', n2Sub: 'Instant alert if any tag drops', n2Tag: 'Guarded' },
-        'auto-18': { url: 'GBP Rollback Shield', s1Label: 'Edit Flagged', s2Label: 'Shielded', brand: 'Unauthorized GBP Edit', pill: 'Hours Changed', chip: 'Flagged', fieldLbl: 'Backup:', fieldVal: 'JSON Snapshot', fieldOk: 'Saved', btn: 'Queue Rollback', n1Ico: '!', n1Title: 'Profile Tampering Flagged', n1Sub: 'External hours/category edit caught', n1Tag: 'Alert', n2Ico: '↺', n2Title: '1-Click JSON Rollback Ready', n2Sub: 'Restores verified profile instantly', n2Tag: 'Shielded' },
-        'auto-19': { url: 'Google Ads Hygiene', s1Label: 'Waste Audit', s2Label: 'Cleaned', brand: 'Weekly Search-Term Sweep', pill: '$0 Spend Delta', chip: '18 DIY Clicks', fieldLbl: 'Action:', fieldVal: 'Add Negatives', fieldOk: 'Policy OK', btn: 'Apply Negatives', n1Ico: '✓', n1Title: '18 Wasted Terms Blocked', n1Sub: 'DIY, job seekers & out-of-area filtered', n1Tag: 'Cleaned', n2Ico: '↺', n2Title: '$0 Delta · Rollback Logged', n2Sub: 'Every change recorded in Ledger', n2Tag: 'Logged' },
-        'auto-20': { url: 'Capacity Ad Pacing', s1Label: '92% Full', s2Label: '1-Click OK', brand: 'Dispatch Board Watch', pill: '2 Open Slots', chip: 'Shift Budget', fieldLbl: 'Focus:', fieldVal: 'High-Margin', fieldOk: 'Capped', btn: 'Draft Rebalance', n1Ico: 'L2', n1Title: 'Ad Pacing Shift Proposed', n1Sub: 'Pause tune-ups -> push installs', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Spend Matches Crew Capacity', n2Sub: 'Never pay for jobs you cannot run', n2Tag: 'Aligned' },
-        'auto-21': { url: 'Read-Only CRM Sync', s1Label: 'Revenue Sync', s2Label: 'Matched', brand: 'Closed-Loop Attribution', pill: 'Read-Only', chip: 'Jobber / ST', fieldLbl: 'Result:', fieldVal: '44 Booked', fieldOk: 'Verified', btn: 'Sync Scorecard', n1Ico: '$', n1Title: 'True Cost/Booked Job Updated', n1Sub: 'Maps $14/job · Ads $41/job', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Read-Only · Zero Write-Back', n2Sub: 'HIPAA non-PHI compliant export', n2Tag: 'Safe' },
-        'auto-22': { url: 'Monday 8:00 AM Brief', s1Label: 'Weekly Brief', s2Label: 'Emailed', brand: '2-Min Owner Summary', pill: '0% Markup', chip: 'Shipped Work', fieldLbl: 'Ledger:', fieldVal: '6 Receipts', fieldOk: 'Verified', btn: 'Send Brief', n1Ico: '✉', n1Title: 'Monday Executive Brief Sent', n1Sub: 'Shipped work, booked jobs & spend split', n1Tag: '8:00 AM', n2Ico: '?', n2Title: 'Ask Pimento Citations Linked', n2Sub: 'Replaces 40-page agency fluff PDFs', n2Tag: '2 Min' }
+        'auto-01': { kind: 'form', url: 'peachtreehvac.com/repair', s1Label: 'Customer Form', s2Label: 'Routed in 6s', brand: 'Peachtree Comfort HVAC', pill: 'Same-Day', chip: 'AC Not Cooling', fieldLbl: 'Zip:', fieldVal: '30030', fieldOk: 'In Area', btn: 'Request Service', n1Ico: '#', n1Title: '#dispatch-leads · New AC Lead', n1Sub: 'Zip 30030 (In Area) · Google Maps', n1Tag: '6s', n2Ico: '✉', n2Title: 'To: dispatch@peachtreehvac.com', n2Sub: 'New Same-Day AC Lead · Call now', n2Tag: 'Sent' },
+        'auto-02': { kind: 'form', url: 'peachtreehvac.com/book', s1Label: 'Web Booking', s2Label: 'CRM Synced', brand: 'Online Booking Request', pill: 'GCLID Tagged', chip: 'Heat Pump', fieldLbl: 'Lead:', fieldVal: 'Sarah M.', fieldOk: 'Verified', btn: 'Confirm Request', n1Ico: 'J', n1Title: 'Jobber CRM · New Request Created', n1Sub: 'Sarah M. · GCLID + Source attached', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Dedupe Guard · 0 Duplicates', n2Sub: 'Matched to existing customer record', n2Tag: 'Clean' },
+        'auto-03': { kind: 'form', url: '7:30 AM Daily Schedule', s1Label: 'Overnight Queue', s2Label: 'Sheet Emailed', brand: 'Overnight Lead Rollup', pill: '4 Leads', chip: '$4,800 Install', fieldLbl: 'Top Zip:', fieldVal: '30030', fieldOk: 'High Margin', btn: 'Build Call Sheet', n1Ico: '✉', n1Title: '7:30 AM Priority Call Sheet', n1Sub: '4 overnight leads ranked by margin & zip', n1Tag: '7:30 AM', n2Ico: '★', n2Title: '#1 Call: Emergency AC Install', n2Sub: 'Submitted 11:14 PM · Zip 30030', n2Tag: 'Top Pick' },
+        'auto-04': { kind: 'form', url: 'Call Tracking · Google Ads', s1Label: 'Missed Ad Call', s2Label: 'Escalated', brand: 'Inbound Paid Ad Call', pill: 'Google Ads', chip: 'No Answer 25s', fieldLbl: 'Keyword:', fieldVal: 'ac repair', fieldOk: 'Logged', btn: 'Alert Backup', n1Ico: '!', n1Title: 'Backup Dispatcher Alerted', n1Sub: 'Paid ad call missed · Campaign attached', n1Tag: 'Instant', n2Ico: '☎', n2Title: 'Human Callback Queued', n2Sub: 'Zero SMS spam bots · Real staff calls back', n2Tag: 'Safe' },
+
+        'auto-05': { kind: 'pipeline', url: 'Jobber · Open Estimates', s1Label: 'Idle 7 Days', s2Label: '1-Click OK', deal: '$4,800', dealTitle: 'Heat Pump Install #4812', age: 'Idle 7d · Unopened', crm: 'Jobber', pct: 78, n1Ico: 'L2', n1Title: 'Growth Room · Approval Ready', n1Sub: 'Calm check-in drafted for $4,800 quote', n1Tag: '1-Click OK', n2Ico: 'J', n2Title: 'Sends Only After Owner Sign-Off', n2Sub: 'Logs directly inside your Jobber rail', n2Tag: 'Protected' },
+        'auto-06': { kind: 'pipeline', url: 'Pipeline · High-Ticket', s1Label: 'Idle 72h', s2Label: 'Owner Alerted', deal: '$14,200', dealTitle: 'Full Roof Replacement', age: 'Idle 72h · High Margin', crm: 'ServiceTitan', pct: 90, n1Ico: '★', n1Title: 'Direct Owner Escalation', n1Sub: '$14,200 roof quote idle 72h · High margin', n1Tag: 'Priority', n2Ico: '☎', n2Title: 'High-Trust Follow-Up Ready', n2Sub: 'Full estimate history attached', n2Tag: 'Sent' },
+        'auto-07': { kind: 'pipeline', url: 'CRM Native Activation', s1Label: 'Setup Rail', s2Label: 'Rails Active', deal: '100%', dealTitle: 'Native Booking & Quote Rail', age: 'Jobber / ServiceTitan', crm: 'Client-Owned', pct: 100, n1Ico: '✓', n1Title: 'Native CRM Booking Active', n1Sub: 'Uses software you already pay for', n1Tag: 'Live', n2Ico: '✓', n2Title: 'Arrival & Quote Reminders On', n2Sub: '100% client-owned credentials', n2Tag: 'Yours' },
+        'auto-08': { kind: 'pipeline', url: 'CRM Appointment Rail', s1Label: 'Booked Visit', s2Label: 'Prep Sent', deal: '9:00 AM', dealTitle: 'Confirmed Visit #4819', age: 'Tomorrow · Tech Assigned', crm: 'CRM / Dentrix', pct: 64, n1Ico: '✓', n1Title: 'Prep Checklist Fired in CRM', n1Sub: 'Clear window + arrival prep sent', n1Tag: 'Sent', n2Ico: '✓', n2Title: 'No-Show Risk Reduced', n2Sub: 'HIPAA-safe & CRM-native rail', n2Tag: 'Verified' },
+
+        'auto-09': { kind: 'review', url: 'Invoice Paid · Job #4812', s1Label: 'Job Complete', s2Label: 'Review Asked', stars: '★★★★★', reviewer: 'Invoice Paid · $1,140', quote: 'Tech Marcus finished install · Ready for review request + crew QR card.', badge: 'Paid', n1Ico: '★', n1Title: 'CRM Review Request Sent', n1Sub: 'Native Jobber / Housecall Pro email', n1Tag: 'Triggered', n2Ico: 'QR', n2Title: 'Paired With Crew QR Card', n2Sub: 'Steady monthly 5-star review velocity', n2Tag: 'Active' },
+        'auto-10': { kind: 'review', url: 'Google Business Profile', s1Label: 'New 5★ Review', s2Label: '1-Click OK', stars: '★★★★★', reviewer: 'David R. · Verified Local', quote: '"Showed up same day, upfront price, AC blowing cold in an hour."', badge: 'Just now', n1Ico: 'L2', n1Title: 'Localized Reply Drafted', n1Sub: 'Non-confirming HIPAA-safe wording', n1Tag: '1-Click OK', n2Ico: 'G', n2Title: 'Posts Only On Your Approval', n2Sub: '100% authentic owner reply cadence', n2Tag: 'Ready' },
+        'auto-11': { kind: 'review', url: 'Reputation Guardrail', s1Label: '2★ Alert', s2Label: 'Escalated', stars: '★★☆☆☆', reviewer: 'Dana K. · Google Review', quote: '"Tech arrived late and left a dusty filter box in the hallway."', badge: '2 Min SLA', n1Ico: '!', n1Title: 'Manager Escalation Sent', n1Sub: 'Private recovery call script attached', n1Tag: '2 Min', n2Ico: 'L2', n2Title: 'Calm Public Reply Drafted', n2Sub: 'Awaiting owner 1-click approval', n2Tag: '1-Click OK' },
+        'auto-12': { kind: 'review', url: 'Friday Weekly Rollup', s1Label: '9 New 5★', s2Label: 'Digest Sent', stars: '★★★★★', reviewer: 'Weekly Crew Shout-Outs', quote: 'Marcus (4 mentions) · Elena (3 mentions) · Sam (2 mentions)', badge: 'Friday', n1Ico: '★', n1Title: 'Crew Leaderboard Emailed', n1Sub: 'Marcus (4) · Elena (3) · Sam (2)', n1Tag: 'Friday', n2Ico: '$', n2Title: 'Ready For Monthly Spiffs', n2Sub: 'Zero manual spreadsheet counting', n2Tag: 'Emailed' },
+
+        'auto-13': { kind: 'media', url: 'Field Photo Pipeline', s1Label: 'EXIF Strip', s2Label: 'GBP Queued', mediaTag: 'IMG_4029.jpg', mediaSub: 'Heat Pump Install · Decatur', scanLbl: 'Stripping GPS EXIF & PII...', n1Ico: 'G', n1Title: 'Neighborhood GBP Post Ready', n1Sub: 'EXIF GPS & license plates stripped', n1Tag: '1-Click OK', n2Ico: 'AI', n2Title: 'Project Card + Social Staged', n2Sub: 'Fresh Map Pack & AI proof weekly', n2Tag: 'Queued' },
+        'auto-14': { kind: 'media', url: 'Local Weather & Demand', s1Label: '95°F Forecast', s2Label: 'Offer Staged', mediaTag: '95°F HEATWAVE', mediaSub: 'Peak AC Demand · 5-Day Alert', scanLbl: 'Staging seasonal GBP & FAQ schema...', n1Ico: 'L2', n1Title: 'Seasonal GBP Offer Staged', n1Sub: 'Hero banner + FAQ schema prepared', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Live Weeks Before Rivals', n2Sub: 'Publishes only when you click OK', n2Tag: 'Ready' },
+        'auto-15': { kind: 'media', url: '5x5 Grid & AI Radar', s1Label: 'Weekly Scan', s2Label: 'Shift Logged', mediaTag: '5×5 MAP + 5 AI', mediaSub: '25 Grid Pins · 5 AI Surfaces', scanLbl: 'Auditing ChatGPT, Claude & Gemini...', n1Ico: '◎', n1Title: 'Map Pack Shift Logged', n1Sub: '4/25 -> 7/25 Top-3 intersections', n1Tag: 'Logged', n2Ico: 'AI', n2Title: '5-Surface AI Citation Check', n2Sub: 'ChatGPT, Claude, Gemini, Perplexity, Google', n2Tag: 'Audited' },
+
+        'auto-16': { kind: 'monitor', url: '24/7 Site Health Probe', s1Label: 'Live Probe', s2Label: '200 OK', m1: ['SSL', 'Valid'], m2: ['Mobile LCP', '0.9s'], m3: ['Form', '200 OK'], n1Ico: '✓', n1Title: 'Site & Form Verified 200 OK', n1Sub: 'SSL, speed, and form routing healthy', n1Tag: '200 OK', n2Ico: '!', n2Title: 'Instant Alert If Anything Drops', n2Sub: 'Catches silent broken forms in minutes', n2Tag: '24/7' },
+        'auto-17': { kind: 'monitor', url: 'Tag Integrity Monitor', s1Label: 'Tag Audit', s2Label: 'Verified', m1: ['GA4 ID', 'Active'], m2: ['GTM', 'Loaded'], m3: ['Call Pool', '100%'], n1Ico: '✓', n1Title: 'All Conversion Tags Healthy', n1Sub: 'GA4, GTM, and call-tracking intact', n1Tag: 'Verified', n2Ico: '✓', n2Title: 'Zero Blind Attribution Weeks', n2Sub: 'Instant alert if any tag drops', n2Tag: 'Guarded' },
+        'auto-18': { kind: 'monitor', url: 'GBP Rollback Shield', s1Label: 'Edit Flagged', s2Label: 'Shielded', m1: ['Hours', 'Edited!'], m2: ['Snapshot', 'Locked'], m3: ['Status', 'Alert'], n1Ico: '!', n1Title: 'Profile Tampering Flagged', n1Sub: 'External hours/category edit caught', n1Tag: 'Alert', n2Ico: '↺', n2Title: '1-Click JSON Rollback Ready', n2Sub: 'Restores verified profile instantly', n2Tag: 'Shielded' },
+        'auto-19': { kind: 'monitor', url: 'Google Ads Hygiene', s1Label: 'Waste Audit', s2Label: 'Cleaned', m1: ['DIY Terms', '18 Found'], m2: ['Spend Delta', '$0'], m3: ['Rollback', 'Ready'], n1Ico: '✓', n1Title: '18 Wasted Terms Blocked', n1Sub: 'DIY, job seekers & out-of-area filtered', n1Tag: 'Cleaned', n2Ico: '↺', n2Title: '$0 Delta · Rollback Logged', n2Sub: 'Every change recorded in Ledger', n2Tag: 'Logged' },
+        'auto-20': { kind: 'monitor', url: 'Capacity Ad Pacing', s1Label: '92% Full', s2Label: '1-Click OK', m1: ['Trucks', '92% Full'], m2: ['Open Slots', '2 Left'], m3: ['Action', 'Shift'], n1Ico: 'L2', n1Title: 'Ad Pacing Shift Proposed', n1Sub: 'Pause tune-ups -> push installs', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Spend Matches Crew Capacity', n2Sub: 'Never pay for jobs you cannot run', n2Tag: 'Aligned' },
+
+        'auto-21': { kind: 'ledger', url: 'Read-Only CRM Sync', s1Label: 'Revenue Sync', s2Label: 'Matched', b1: ['Maps', '$14', 88], b2: ['Ads', '$41', 64], b3: ['Forms', '$33', 46], n1Ico: '$', n1Title: 'True Cost/Booked Job Updated', n1Sub: 'Maps $14/job · Ads $41/job', n1Tag: 'Synced', n2Ico: '✓', n2Title: 'Read-Only · Zero Write-Back', n2Sub: 'HIPAA non-PHI compliant export', n2Tag: 'Safe' },
+        'auto-22': { kind: 'ledger', url: 'Monday 8:00 AM Brief', s1Label: 'Weekly Brief', s2Label: 'Emailed', b1: ['Booked', '44', 92], b2: ['Receipts', '6', 68], b3: ['Markup', '0%', 22], n1Ico: '✉', n1Title: 'Monday Executive Brief Sent', n1Sub: 'Shipped work, booked jobs & spend split', n1Tag: '8:00 AM', n2Ico: '?', n2Title: 'Ask Pimento Citations Linked', n2Sub: 'Replaces 40-page agency fluff PDFs', n2Tag: '2 Min' },
+        'auto-23': { kind: 'pipeline', url: 'CRM Service Intervals', s1Label: '12 Due Soon', s2Label: '1-Click OK', deal: '12 Accts', dealTitle: '6-Month Tune-Up & Recall Batch', age: 'Due This Month · Native CRM', crm: 'Jobber / Dentrix', pct: 84, n1Ico: 'L2', n1Title: 'Growth Room · Recall List Ready', n1Sub: '12 past customers due for routine service', n1Tag: '1-Click OK', n2Ico: '✓', n2Title: 'Fires Inside Your Own CRM Rail', n2Sub: 'HIPAA non-PHI compliant · Zero spam bots', n2Tag: 'Protected' },
+        'auto-24': { kind: 'review', url: 'Google Maps Q&A', s1Label: 'New Question', s2Label: '1-Click OK', stars: 'Q&A', reviewer: 'Public Google Maps Shopper', quote: '"Do you service zip 30030 for same-day AC compressor repair?"', badge: 'High Intent', n1Ico: 'L2', n1Title: 'Verified Answer Drafted', n1Sub: 'Exact service area & same-day hours included', n1Tag: '1-Click OK', n2Ico: 'G', n2Title: 'Publishes Only On Your Approval', n2Sub: 'Stops random Local Guides answering for you', n2Tag: 'Ready' },
+        'auto-25': { kind: 'monitor', url: 'Directory Parity Scan', s1Label: 'NAP Audit', s2Label: 'Mismatch Caught', m1: ['GBP', 'Matched'], m2: ['Apple Maps', 'Old Suite'], m3: ['Yelp', 'Matched'], n1Ico: '!', n1Title: 'Apple Maps Address Drift Flagged', n1Sub: 'Old suite # detected before rankings slip', n1Tag: 'Alert', n2Ico: '✓', n2Title: 'Exact Fix Logged In Ledger', n2Sub: 'Keeps NAP citations 100% consistent', n2Tag: 'Guarded' },
+        'auto-26': { kind: 'ledger', url: 'Call-Tracking Rollup', s1Label: 'Answer Audit', s2Label: 'Brief Sent', b1: ['8-11 AM', '94%', 94], b2: ['12-1 PM', '61%', 61], b3: ['2-5 PM', '89%', 89], n1Ico: '☎', n1Title: 'Lunch-Hour Leak Highlighted', n1Sub: '12-1 PM accounted for 58% of missed ad calls', n1Tag: 'Insight', n2Ico: '✓', n2Title: 'Staffing Fix · Zero Spam Bots', n2Sub: 'Recovers paid leads without extra ad spend', n2Tag: 'Emailed' }
+      };
+
+      const renderScene1 = (s) => {
+        if (s.kind === 'form') {
+          return `
+            <div class="wfc-ui wfc-ui--paper wfc-form">
+              <div class="wfc-form__top">
+                <strong>${s.brand}</strong>
+                <span class="wfc-tag wfc-tag--sage">${s.pill}</span>
+              </div>
+              <div class="wfc-form__chips">
+                <span class="wfc-chip">${s.chip}</span>
+                <span class="wfc-chip wfc-chip--muted">Other issue</span>
+              </div>
+              <div class="wfc-form__row">
+                <div class="wfc-input"><span>${s.fieldLbl} <b class="wfc-val"></b></span><em class="wfc-ok">&#10003; ${s.fieldOk}</em></div>
+                <div class="wfc-cta">${s.btn}</div>
+              </div>
+              <svg class="wfc-cur" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3l7.2 17.2 2.4-6.4 6.4-2.4L4 3z" fill="#181b16" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            </div>`;
+        }
+        if (s.kind === 'pipeline') {
+          return `
+            <div class="wfc-ui wfc-ui--paper wfc-pipe">
+              <div class="wfc-pipe__top">
+                <span class="wfc-tag wfc-tag--ink">${s.crm}</span>
+                <strong class="wfc-pipe__amt">${s.deal}</strong>
+              </div>
+              <div class="wfc-pipe__title">${s.dealTitle}</div>
+              <div class="wfc-pipe__meta"><span>${s.age}</span><em>Watching SLA</em></div>
+              <div class="wfc-pipe__track"><i style="--p:${s.pct}%"></i></div>
+            </div>`;
+        }
+        if (s.kind === 'review') {
+          return `
+            <div class="wfc-ui wfc-ui--paper wfc-rev">
+              <div class="wfc-rev__top">
+                <span class="wfc-rev__stars">${s.stars}</span>
+                <span class="wfc-tag wfc-tag--gold">${s.badge}</span>
+              </div>
+              <strong class="wfc-rev__who">${s.reviewer}</strong>
+              <p class="wfc-rev__quote">${s.quote}</p>
+            </div>`;
+        }
+        if (s.kind === 'media') {
+          return `
+            <div class="wfc-ui wfc-ui--dark wfc-media">
+              <div class="wfc-media__vp">
+                <span class="wfc-media__tag">${s.mediaTag}</span>
+                <span class="wfc-media__laser"></span>
+                <div class="wfc-media__grid"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="wfc-media__meta">
+                <strong>${s.mediaSub}</strong>
+                <span>${s.scanLbl}</span>
+              </div>
+            </div>`;
+        }
+        if (s.kind === 'monitor') {
+          return `
+            <div class="wfc-ui wfc-ui--dark wfc-mon">
+              <div class="wfc-mon__kpis">
+                <div><span>${s.m1[0]}</span><strong>${s.m1[1]}</strong></div>
+                <div><span>${s.m2[0]}</span><strong>${s.m2[1]}</strong></div>
+                <div><span>${s.m3[0]}</span><strong>${s.m3[1]}</strong></div>
+              </div>
+              <div class="wfc-mon__wave">
+                <svg viewBox="0 0 240 36" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="wfc-ecg" d="M0 20 H48 L58 20 L66 6 L76 31 L84 13 L92 20 H152 L160 10 L168 27 L176 20 H240" />
+                </svg>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="wfc-ui wfc-ui--paper wfc-led">
+            <div class="wfc-led__head">
+              <strong>Weekly Rollup</strong>
+              <span class="wfc-tag wfc-tag--sage">Verified</span>
+            </div>
+            <div class="wfc-led__bars">
+              <div class="wfc-lb"><span>${s.b1[0]}</span><div><i style="--w:${s.b1[2]}%"></i></div><strong>${s.b1[1]}</strong></div>
+              <div class="wfc-lb"><span>${s.b2[0]}</span><div><i style="--w:${s.b2[2]}%"></i></div><strong>${s.b2[1]}</strong></div>
+              <div class="wfc-lb"><span>${s.b3[0]}</span><div><i style="--w:${s.b3[2]}%"></i></div><strong>${s.b3[1]}</strong></div>
+            </div>
+          </div>`;
       };
 
       const cardTimers = new WeakMap();
@@ -1652,23 +1812,25 @@
         clearCardTimers(card);
         const s = WORKFLOW_SCENES[card.dataset.workflowId];
         if (!s) return;
-        $('.axs-s1', card)?.classList.remove('is-out');
-        $('.axs-s2', card)?.classList.remove('is-in');
-        $('.axs-chip', card)?.classList.remove('is-on');
-        $('.axs-in', card)?.classList.remove('is-focus');
-        const val = $('.axs-val', card);
+        card.classList.remove('is-playing', 'is-done');
+        $('.wfc__s1', card)?.classList.remove('is-out');
+        $('.wfc__s2', card)?.classList.remove('is-in');
+        $('.wfc-chip', card)?.classList.remove('is-on');
+        $('.wfc-input', card)?.classList.remove('is-focus');
+        const val = $('.wfc-val', card);
         if (val) val.textContent = '';
-        $('.axs-ok', card)?.classList.remove('is-on');
-        const btn = $('.axs-btn', card);
-        if (btn) { btn.classList.remove('is-press', 'is-sent'); btn.textContent = s.btn; }
-        const cur = $('.axs-cur', card);
-        if (cur) { cur.style.opacity = '0'; cur.style.transform = 'translate(185px, 84px)'; }
-        const cap = $('.axs-cap', card);
-        if (cap) cap.textContent = s.url;
-        const bdg = $('.axs-bdg', card);
+        $('.wfc-ok', card)?.classList.remove('is-on');
+        const cta = $('.wfc-cta', card);
+        if (cta) { cta.classList.remove('is-press', 'is-sent'); cta.textContent = s.btn; }
+        const cur = $('.wfc-cur', card);
+        if (cur) { cur.style.opacity = '0'; cur.style.transform = 'translate(220px, 92px)'; }
+        const bdg = $('.wfc__bdg', card);
         if (bdg) bdg.textContent = s.s1Label;
-        const pf = $('.axs-pf', card);
-        if (pf) pf.style.width = '0%';
+        const pf = $('.wfc__pf', card);
+        if (pf) {
+          pf.style.transition = 'none';
+          pf.style.transform = 'scaleX(0)';
+        }
       };
 
       const playCardScene = (card) => {
@@ -1679,121 +1841,209 @@
         const at = (ms, fn) => arr.push(setTimeout(fn, ms));
         cardTimers.set(card, arr);
 
-        const cur = $('.axs-cur', card);
-        const chip = $('.axs-chip', card);
-        const inp = $('.axs-in', card);
-        const val = $('.axs-val', card);
-        const ok = $('.axs-ok', card);
-        const btn = $('.axs-btn', card);
-        const s1 = $('.axs-s1', card);
-        const s2 = $('.axs-s2', card);
-        const bdg = $('.axs-bdg', card);
-        const pf = $('.axs-pf', card);
+        const s1 = $('.wfc__s1', card);
+        const s2 = $('.wfc__s2', card);
+        const bdg = $('.wfc__bdg', card);
+        const pf = $('.wfc__pf', card);
 
         if (reduce) {
           s1?.classList.add('is-out');
           s2?.classList.add('is-in');
+          card.classList.add('is-playing', 'is-done');
           if (bdg) bdg.textContent = s.s2Label;
-          if (pf) pf.style.width = '100%';
+          if (pf) {
+            pf.style.transition = 'none';
+            pf.style.transform = 'scaleX(1)';
+          }
           return;
         }
 
-        if (cur) cur.style.opacity = '1';
-        if (pf) pf.style.width = '15%';
-        at(180, () => { if (cur) cur.style.transform = 'translate(54px, 34px)'; });
-        at(520, () => { chip?.classList.add('is-on'); if (pf) pf.style.width = '34%'; });
-        at(760, () => {
-          if (cur) cur.style.transform = 'translate(88px, 68px)';
-          inp?.classList.add('is-focus');
-        });
-        const chars = s.fieldVal.split('');
-        chars.forEach((ch, idx) => {
-          at(980 + idx * 75, () => {
-            if (val) val.textContent += ch;
-            if (pf) pf.style.width = `${42 + Math.round(((idx + 1) / chars.length) * 20)}%`;
+        card.classList.add('is-playing');
+
+        const chars = s.kind === 'form' ? s.fieldVal.split('') : [];
+        const afterType = 1020 + chars.length * 70;
+        const totalMs = s.kind === 'form' ? afterType + 780 : 1080;
+
+        if (pf) {
+          void pf.offsetWidth;
+          pf.style.transition = `transform ${totalMs}ms cubic-bezier(0.25, 0.8, 0.25, 1)`;
+          pf.style.transform = 'scaleX(1)';
+        }
+
+        if (s.kind === 'form') {
+          const cur = $('.wfc-cur', card);
+          const chip = $('.wfc-chip', card);
+          const inp = $('.wfc-input', card);
+          const val = $('.wfc-val', card);
+          const ok = $('.wfc-ok', card);
+          const cta = $('.wfc-cta', card);
+
+          if (cur) { cur.style.opacity = '1'; cur.style.transform = 'translate(220px, 92px)'; }
+          at(160, () => { if (cur) cur.style.transform = 'translate(62px, 44px)'; });
+          at(480, () => { chip?.classList.add('is-on'); });
+          at(720, () => {
+            if (cur) cur.style.transform = 'translate(94px, 82px)';
+            inp?.classList.add('is-focus');
           });
-        });
-        const afterType = 1080 + chars.length * 75;
-        at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(120px, 98px)'; });
-        at(afterType + 320, () => { btn?.classList.add('is-press'); if (pf) pf.style.width = '78%'; });
-        at(afterType + 460, () => {
-          btn?.classList.remove('is-press');
-          btn?.classList.add('is-sent');
-          if (btn) btn.textContent = `✓ ${s.s2Label}`;
-          if (cur) cur.style.opacity = '0';
-        });
-        at(afterType + 840, () => {
-          s1?.classList.add('is-out');
-          s2?.classList.add('is-in');
-          if (bdg) bdg.textContent = s.s2Label;
-          if (pf) pf.style.width = '100%';
-        });
+          chars.forEach((ch, idx) => {
+            at(920 + idx * 70, () => {
+              if (val) val.textContent += ch;
+            });
+          });
+          at(afterType, () => { ok?.classList.add('is-on'); if (cur) cur.style.transform = 'translate(228px, 84px)'; });
+          at(afterType + 300, () => { cta?.classList.add('is-press'); });
+          at(afterType + 440, () => {
+            cta?.classList.remove('is-press');
+            cta?.classList.add('is-sent');
+            if (cta) cta.textContent = '✓ Sent';
+            if (cur) cur.style.opacity = '0';
+          });
+          at(totalMs, () => {
+            s1?.classList.add('is-out');
+            s2?.classList.add('is-in');
+            card.classList.add('is-done');
+            if (bdg) bdg.textContent = s.s2Label;
+          });
+        } else {
+          at(totalMs, () => {
+            s1?.classList.add('is-out');
+            s2?.classList.add('is-in');
+            card.classList.add('is-done');
+            if (bdg) bdg.textContent = s.s2Label;
+          });
+        }
       };
 
-      autoGrid.innerHTML = list.map((w) => {
+      const renderCard = (w) => {
         const railTone = w.authority === 'L2_PREPARE' ? 'is-l2' : w.authority === 'L3_EXECUTE' ? 'is-l3' : 'is-safe';
-        const authCls = w.authority === 'L2_PREPARE' ? 'auto-pill auto-pill--l2' : w.authority === 'L3_EXECUTE' ? 'auto-pill auto-pill--l3' : 'auto-pill';
+        const authCls = w.authority === 'L2_PREPARE' ? 'wfc-pill wfc-pill--l2' : w.authority === 'L3_EXECUTE' ? 'wfc-pill wfc-pill--l3' : 'wfc-pill';
         const hipaaBadge = w.hipaaSafeMode && activeVert === 'dental'
-          ? '<span class="auto-pill auto-pill--hipaa">HIPAA Non-PHI</span>'
+          ? '<span class="wfc-pill wfc-pill--hipaa">HIPAA Non-PHI</span>'
           : '';
         const picked = shortlist.has(w.id);
         const s = WORKFLOW_SCENES[w.id];
         return `
-          <article class="auto-card ax-card ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
-            <div class="auto-card__top ax-card__top">
-              <span class="auto-num ax-num">#${w.number}</span>
-              <div class="auto-badges">
+          <article class="wfc ${railTone}${picked ? ' is-picked' : ''}" data-workflow-id="${w.id}">
+            <div class="wfc__canvas wfc__canvas--${s.kind}" data-axs-play title="Hover or click to preview workflow">
+              <div class="wfc__ctop">
+                <span class="wfc__url">${s.url}</span>
+                <span class="wfc__status"><i></i><em class="wfc__bdg">${s.s1Label}</em></span>
+              </div>
+              <div class="wfc__stage">
+                <div class="wfc__scene wfc__s1">${renderScene1(s)}</div>
+                <div class="wfc__scene wfc__s2">
+                  <div class="wfc-notif wfc-notif--1">
+                    <span class="wfc-notif__ico">${s.n1Ico}</span>
+                    <div class="wfc-notif__txt"><strong>${s.n1Title}</strong><small>${s.n1Sub}</small></div>
+                    <em class="wfc-notif__tag">${s.n1Tag}</em>
+                  </div>
+                  <div class="wfc-notif wfc-notif--2">
+                    <span class="wfc-notif__ico is-g">${s.n2Ico}</span>
+                    <div class="wfc-notif__txt"><strong>${s.n2Title}</strong><small>${s.n2Sub}</small></div>
+                    <em class="wfc-notif__tag is-g">${s.n2Tag}</em>
+                  </div>
+                </div>
+              </div>
+              <span class="wfc__cue">Hover or click to run</span>
+              <div class="wfc__prog"><i class="wfc__pf"></i></div>
+            </div>
+            <div class="wfc__body">
+              <div class="wfc__meta">
+                <span class="wfc__num">#${w.number}</span>
                 <span class="${authCls}">${w.authorityBadge}</span>
                 ${hipaaBadge}
+                <span class="wfc__tier">${w.tierLabel}</span>
               </div>
-            </div>
-            <h4>${w.title}</h4>
-            <p class="auto-card__cat ax-cat">${w.category} &middot; <span class="auto-card__tier">${w.tierLabel}</span></p>
-            <div class="axs-stage" data-axs-play title="Hover or click to watch workflow run">
-              <div class="axs-bar">
-                <span class="axs-dots"><i></i><i></i><i></i></span>
-                <span class="axs-cap">${s.url}</span>
-                <span class="axs-st"><i></i><em class="axs-bdg">${s.s1Label}</em></span>
+              <h4 class="wfc__title">${w.title}</h4>
+              <p class="wfc__outcome">${w.outcome}</p>
+              <div class="wfc__details" hidden>
+                <p><strong>Trigger:</strong> ${w.trigger}</p>
+                <p><strong>Action:</strong> ${w.action}</p>
               </div>
-              <div class="axs-scene axs-s1">
-                <div class="axs-mf">
-                  <div class="axs-mf-h"><strong>${s.brand}</strong><span>${s.pill}</span></div>
-                  <div class="axs-mf-chips"><span class="axs-chip">${s.chip}</span><span class="axs-chip axs-chip--alt">Hover to run</span></div>
-                  <div class="axs-in"><span>${s.fieldLbl} <b class="axs-val"></b></span><em class="axs-ok">&#10003; ${s.fieldOk}</em></div>
-                  <div class="axs-btn">${s.btn}</div>
-                  <svg class="axs-cur" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 3l7.2 17.2 2.4-6.4 6.4-2.4L4 3z" fill="#141713" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>
-                </div>
+              <div class="wfc__foot">
+                <button type="button" class="wfc__detbtn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
+                <button type="button" class="wfc__pickbtn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
+                  ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
+                </button>
               </div>
-              <div class="axs-scene axs-s2">
-                <div class="axs-notif axs-notif--1">
-                  <span class="axs-nico">${s.n1Ico}</span>
-                  <div><strong>${s.n1Title}</strong><small>${s.n1Sub}</small></div>
-                  <em>${s.n1Tag}</em>
-                </div>
-                <div class="axs-notif axs-notif--2">
-                  <span class="axs-nico axs-nico--g">${s.n2Ico}</span>
-                  <div><strong>${s.n2Title}</strong><small>${s.n2Sub}</small></div>
-                  <em class="is-g">${s.n2Tag}</em>
-                </div>
-              </div>
-              <div class="axs-pt"><i class="axs-pf"></i></div>
-            </div>
-            <p class="auto-card__outcome ax-outcome-lead">${w.outcome}</p>
-            <div class="ax-plain-details" hidden>
-              <p><strong>Trigger:</strong> ${w.trigger}</p>
-              <p><strong>Action:</strong> ${w.action}</p>
-            </div>
-            <div class="ax-card__foot">
-              <button type="button" class="ax-details-btn" data-toggle-pipe aria-expanded="false">How it works &#9662;</button>
-              <button type="button" class="ax-pick-btn${picked ? ' is-picked' : ''}" data-pick-auto="${w.id}" aria-pressed="${picked}">
-                ${picked ? '&#10003; Shortlisted' : '+ Shortlist'}
-              </button>
             </div>
           </article>
         `;
-      }).join('');
+      };
 
-      $$('.ax-card', autoGrid).forEach((card) => {
+      const useGrouped = showAllAuto && autoGrid.dataset.showAll === 'true';
+      autoGrid.classList.toggle('ax-grid--grouped', useGrouped);
+
+      if (useGrouped) {
+        const autoOpenAll = !!q || activeCat !== 'all';
+        const groups = AUTO_CATEGORIES
+          .map((cat) => ({ cat, items: list.filter((w) => w.category === cat.key) }))
+          .filter((g) => g.items.length > 0);
+
+        autoGrid.innerHTML = groups.map(({ cat, items }) => {
+          const isOpen = autoOpenAll || openCats.has(cat.key);
+          const countTxt = `${items.length} ${items.length === 1 ? 'workflow' : 'workflows'}`;
+          return `
+            <section class="ax-group${isOpen ? ' is-open' : ''}" data-ax-group="${cat.key}">
+              <button type="button" class="ax-group__head" data-ax-toggle="${cat.key}" aria-expanded="${isOpen}">
+                <span class="ax-group__num">${cat.num}</span>
+                <span class="ax-group__meta">
+                  <strong>${cat.key}</strong>
+                  <span>${cat.desc}</span>
+                </span>
+                <span class="ax-group__right">
+                  <span class="ax-group__count">${countTxt}</span>
+                  <span class="ax-group__chev" aria-hidden="true">&#9662;</span>
+                </span>
+              </button>
+              <div class="ax-group__body"${isOpen ? '' : ' hidden'}>
+                <div class="ax-group__grid">
+                  ${items.map(renderCard).join('')}
+                </div>
+              </div>
+            </section>
+          `;
+        }).join('');
+
+        const syncToolbar = () => {
+          const groupEls = $$('.ax-group', autoGrid);
+          const openCount = groupEls.filter((g) => g.classList.contains('is-open')).length;
+          const totalGroups = groupEls.length;
+          const allOpen = totalGroups > 0 && openCount === totalGroups;
+          if (toggleAllBtn) {
+            toggleAllBtn.hidden = totalGroups <= 1;
+            toggleAllBtn.setAttribute('aria-expanded', String(allOpen));
+            toggleAllBtn.textContent = allOpen ? 'Collapse all' : `Expand all ${totalGroups}`;
+          }
+          if (toolbarHint) {
+            toolbarHint.textContent = totalGroups === 1
+              ? `Showing 1 category (${list.length} ${list.length === 1 ? 'workflow' : 'workflows'})`
+              : `${openCount} of ${totalGroups} categories open · Click any header to toggle`;
+          }
+        };
+
+        $$('[data-ax-toggle]', autoGrid).forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.axToggle;
+            const grp = btn.closest('.ax-group');
+            const body = $('.ax-group__body', grp);
+            if (!grp || !body) return;
+            const willOpen = !grp.classList.contains('is-open');
+            grp.classList.toggle('is-open', willOpen);
+            body.hidden = !willOpen;
+            btn.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) openCats.add(key);
+            else openCats.delete(key);
+            syncToolbar();
+          });
+        });
+
+        syncToolbar();
+      } else {
+        autoGrid.innerHTML = list.map(renderCard).join('');
+      }
+
+      $$('.wfc', autoGrid).forEach((card) => {
         card.addEventListener('mouseenter', () => playCardScene(card));
         card.addEventListener('mouseleave', () => resetCardScene(card));
         $('[data-axs-play]', card)?.addEventListener('click', () => playCardScene(card));
@@ -1801,8 +2051,8 @@
 
       $$('[data-toggle-pipe]', autoGrid).forEach((btn) => {
         btn.addEventListener('click', () => {
-          const card = btn.closest('.ax-card');
-          const box = $('.ax-plain-details', card);
+          const card = btn.closest('.wfc');
+          const box = $('.wfc__details', card);
           if (!box) return;
           const open = box.hidden;
           box.hidden = !open;
@@ -1822,7 +2072,7 @@
       });
 
       if (!reduce) {
-        $$('.ax-card', autoGrid).forEach((card) => {
+        $$('.wfc', autoGrid).forEach((card) => {
           card.addEventListener('pointermove', (e) => {
             const r = card.getBoundingClientRect();
             card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
@@ -1839,6 +2089,17 @@
       }
     };
 
+    toggleAllBtn?.addEventListener('click', () => {
+      const groupEls = $$('.ax-group', autoGrid);
+      const allOpen = groupEls.length > 0 && groupEls.every((g) => g.classList.contains('is-open'));
+      if (allOpen) {
+        openCats.clear();
+      } else {
+        groupEls.forEach((g) => openCats.add(g.dataset.axGroup));
+      }
+      renderAutos();
+    });
+
     $$('[data-auto-vert]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeVert = btn.dataset.autoVert;
@@ -1851,6 +2112,7 @@
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.autoCat;
         $$('[data-auto-cat]').forEach((b) => b.classList.toggle('is-on', b === btn));
+        if (activeCat !== 'all') openCats.add(activeCat);
         renderAutos();
       });
     });
@@ -1884,8 +2146,8 @@
       }
       if (asTierHint) {
         asTierHint.textContent = items.length >= 6
-          ? 'Expansion ($5,000-$8,500+/mo · All 22 included)'
-          : 'Workflow Automation Sprint ($2,500-$4,500 · 3 weeks)';
+          ? 'Expansion (Custom scope · Full catalog included)'
+          : 'Workflow Automation Sprint (Starts from $2,500 · 3 weeks)';
       }
       if (asChips) {
         asChips.innerHTML = items.map((w) => `
@@ -1997,7 +2259,7 @@
           { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated AI baseline' },
           { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly AI report from the client\'s Search Console' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows and location-page AI reporting' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes the full Layer A+B automation catalog and location-page AI reporting' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })
@@ -2053,7 +2315,7 @@
         cohortSuppressionRule: 'k >= 10 distinct opt-in tenants required for published benchmarks.',
         includedAutomationLayers: [
           'Layer A: Managed Growth & Weekly Pulse Guardrails',
-          'Layer B: CRM-Native & Human-Approved (L2) Client Operational Workflows (22 catalog workflows)'
+          'Layer B: CRM-Native & Human-Approved (L2) Client Operational Workflows (full catalog)'
         ],
         layerCExclusions: [
           '24/7 AI/voice call reception or overflow reception',
@@ -2066,7 +2328,7 @@
     },
     {
       name: 'pimento_list_client_automations',
-      description: 'Return the 22 safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries.',
+      description: 'Return the safe Layer A + Layer B operational client workflows and 5 hard-excluded Layer C consumer bot boundaries.',
       inputSchema: {
         type: 'object',
         properties: {

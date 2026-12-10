@@ -24,9 +24,11 @@ Option 2 positions Pimento Works as a complete **Managed Growth & Operational Au
 
 ---
 
-## 02. Complete Layer A + Layer B Catalog (22 Workflows)
+## 02. Complete Layer A + Layer B Catalog (26 Workflows)
 
-All 22 workflows map explicitly to authority levels governed in `packages/policy` and `packages/domain`.
+Every workflow maps explicitly to an authority level governed in `packages/policy` and `packages/domain`. This brief is the one place that states the catalog count; the public site and other docs stay count-free so they cannot drift.
+
+**Sync note (2026-12-09):** All 26 workflows are in the public site catalog (`app.js`, `/automations/`) and the typed catalog in `packages/domain/src/automations.ts`, which feeds the policy tests, `GET /api/automations/catalog`, the Growth Room and `/ops/`. When adding a workflow, update both and this brief.
 
 ### Category 1: Speed-to-Lead & Internal Intake Routing
 1. **`auto-01` Instant Internal Lead Triage Alert** (`L1_RECOMMEND`, Growth+)
@@ -128,6 +130,24 @@ All 22 workflows map explicitly to authority levels governed in `packages/policy
     - **Action:** Sends a 2-minute owner brief summarizing Growth Ledger deployments, direct media vs retainer split (`0%` markup), Pulse alerts resolved, pending `L2` approvals, and next-week priority, backed by citation-enforced `Ask Pimento`.
     - **Outcome:** Replaces 40-page agency PDFs with verified weekly accountability.
 
+### Added 2026-12-08: Workflows 23 to 26
+23. **`auto-23` Recurring Maintenance & Recall Digest** (`L2_PREPARE`, Expansion / Workflow Sprint; Category 2: Estimate & Pipeline Recovery)
+    - **Trigger:** Customer reaches a 6- or 12-month service interval in the CRM.
+    - **Action:** Surfaces due-for-service accounts in the Growth Room with 1-click approval to fire the client's native CRM reminder rail (HIPAA `non_phi_strict` safe). Nothing is sent without that human approval.
+    - **Outcome:** Turns one-time repairs into repeat bookings.
+24. **`auto-24` Google Q&A & Maps Question Watchdog** (`L2_PREPARE`, Growth+; Category 3: Reputation & Review Velocity)
+    - **Trigger:** New public question posted on the Google Business Profile.
+    - **Action:** Alerts the manager immediately and drafts a verified, keyword-clean answer for 1-click publishing.
+    - **Outcome:** Captures high-intent Maps shoppers before rivals answer.
+25. **`auto-25` Citation & Directory NAP Drift Guardrail** (`L0_OBSERVE`, Foundation Sprint+; Category 5: Revenue Protection & Guardrails)
+    - **Trigger:** Weekly parity scan across Apple Maps, Bing, Yelp and GBP.
+    - **Action:** Flags mismatched phone numbers, addresses or holiday hours and logs exact fix steps in the Growth Ledger.
+    - **Outcome:** Protects Map Pack trust and stops misrouted calls.
+26. **`auto-26` Unanswered Call & Peak-Hour Leak Audit** (`L1_RECOMMEND`, Growth+; Category 6: Executive Intelligence & Attribution)
+    - **Trigger:** Weekly read-only call-tracking and answer-rate rollup.
+    - **Action:** Breaks down missed vs answered calls by hour, day and ad campaign so the owner can fix staffing gaps. No text-back or voice bots (Layer C stays excluded).
+    - **Outcome:** Plugs front-desk leak hours with zero extra ad spend.
+
 ---
 
 ## 03. Tier Packaging & Workflow Automation Sprint
@@ -136,10 +156,10 @@ Aligned directly with locked pricing in `MASTER_BRIEF.md` Section 02:
 
 | Offer / Tier | Pricing | Included Operational Automations |
 | :--- | :--- | :--- |
-| **Foundation Sprint** *(30 Days)* | **`$2,500 - $4,500`** one-time | Lead-to-CRM hygiene (`#02`), CRM-native booking/review triggers (`#07`, `#09`), uptime/form/tag Pulse monitoring (`#16`, `#17`), GBP edit shield (`#18`). |
-| **Growth** *(1 Location)* | **`$2,500 - $4,500/mo`** *(default `$3,000/mo`)* | Everything in Sprint **plus** internal lead triage & 7:30 AM call sheet (`#01`, `#03`, `#04`), pre-visit prep (`#08`), review co-pilot & 1-3 star escalation (`#10`, `#11`), AI/competitor radar (`#15`), weekly negative-keyword hygiene (`#19`), and Monday Executive Brief + Ask Pimento (`#22`). |
-| **Workflow Automation Sprint** *(Optional Growth Add-On)* | **`$2,500 - $4,500`** one-time | Standalone 3-week sprint allowing single-location Growth clients to deploy 3-5 custom Layer B CRM/`L2` workflows (`#05`, `#06`, `#12`, `#13`, `#14`) without moving up to a multi-location Expansion retainer. |
-| **Expansion** *(2-5 Locations or Full Ops Automation)* | **`$5,000 - $8,500+/mo`** | All **22** Layer A + Layer B workflows active across locations, including Unclosed Estimate Watchdog (`#05`, `#06`), Field-Photo-to-GBP (`#13`), Seasonal Drafting (`#14`), Crew-Capacity Pacing (`#20`), Closed-Loop Read-Only CRM Attribution (`#21`), and up to 2 custom `L2` office workflows per quarter. |
+| **Foundation Sprint** *(30 Days)* | **`$2,500 - $4,500`** one-time | Lead-to-CRM hygiene (`#02`), CRM-native booking/review triggers (`#07`, `#09`), uptime/form/tag Pulse monitoring (`#16`, `#17`), GBP edit shield (`#18`), citation/NAP drift guardrail (`#25`). |
+| **Growth** *(1 Location)* | **`$2,500 - $4,500/mo`** *(default `$3,000/mo`)* | Everything in Sprint **plus** internal lead triage & 7:30 AM call sheet (`#01`, `#03`, `#04`), pre-visit prep (`#08`), review co-pilot & 1-3 star escalation (`#10`, `#11`), Google Q&A watchdog (`#24`), AI/competitor radar (`#15`), weekly negative-keyword hygiene (`#19`), Monday Executive Brief + Ask Pimento (`#22`), and unanswered call & peak-hour leak audit (`#26`). |
+| **Workflow Automation Sprint** *(Optional Growth Add-On)* | **`$2,500 - $4,500`** one-time | Standalone 3-week sprint allowing single-location Growth clients to deploy 3-5 custom Layer B CRM/`L2` workflows (`#05`, `#06`, `#12`, `#13`, `#14`, `#23`) without moving up to a multi-location Expansion retainer. |
+| **Expansion** *(2-5 Locations or Full Ops Automation)* | **`$5,000 - $8,500+/mo`** | All Layer A + Layer B workflows active across locations, including Unclosed Estimate Watchdog (`#05`, `#06`), Maintenance & Recall Digest (`#23`), Field-Photo-to-GBP (`#13`), Seasonal Drafting (`#14`), Crew-Capacity Pacing (`#20`), Closed-Loop Read-Only CRM Attribution (`#21`), and up to 2 custom `L2` office workflows per quarter. |
 | **Enterprise** *(6+ Locations)* | **Custom** | Multi-branch territory rollups, custom read-only ERP/CRM connectors, and governed multi-location execution policies. |
 
 **Portability Guarantee:** Clients retain 100% ownership of domains, CRMs, ad accounts, Growth Ledger exports, and workflow blueprints with zero proprietary agency lock-in.
