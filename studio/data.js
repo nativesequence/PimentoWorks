@@ -132,7 +132,7 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 66, note: '4.7★ · 2 new in 90d', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 48, note: '4.8s LCP · No call tags', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 44, note: '14 directory conflicts', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'In 0 of 5 sample answers', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 32, note: 'Cited in 0 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 62, note: 'Active ads, no conv. tag', fixId: 'web', status: 'demo' }
     ],
     fixes: [
@@ -251,7 +251,7 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 78, note: '4.9★ · 9 new in 90d', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 50, note: '3.9s LCP · 9-field form', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 58, note: '9 directory conflicts', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'In 1 of 5 sample answers', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 39, note: 'Cited in 1 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Active Ads', score: 60, note: 'No booking attribution', fixId: 'web', status: 'demo' }
     ],
     fixes: [
@@ -489,7 +489,7 @@ export const REPORTS = {
       { id: 'reviews', wb: 'radar', name: 'Reviews & Velocity', score: 62, note: '4.9★ · 38 total reviews', fixId: 'reviews', status: 'demo' },
       { id: 'web', wb: 'xray', name: 'Website & GA4', score: 40, note: 'Broken Safari quote form', fixId: 'web', status: 'demo' },
       { id: 'nap', wb: 'radar', name: 'Listings & NAP', score: 36, note: '18 missing directories', fixId: 'maps', status: 'demo' },
-      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'In 0 of 5 sample answers', fixId: 'geo', status: 'demo' },
+      { id: 'geo', wb: 'geo', name: 'AI Search (GEO)', score: 26, note: 'Cited in 0 of 5 surfaces', fixId: 'geo', status: 'demo' },
       { id: 'social', wb: 'social', name: 'Social & Proof', score: 50, note: '2 posts this quarter', fixId: 'reviews', status: 'demo' }
     ],
     fixes: [

@@ -736,7 +736,7 @@
       {
         name: 'AI Search (GEO)', score: 32, sev: 'Critical gap',
         note: 'Cited in 0 of 5 AI surfaces',
-        obsLbl: 'Demo Data · example prompt check',
+        obsLbl: 'Example Prompt Check',
         obs: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.',
         fix: 'Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.'
       },
@@ -1045,7 +1045,7 @@
       });
     }
 
-    // 01: Toggle Top-3 Maps vs AI view (Google AI report + sampled answers)
+    // 01: Toggle Top-3 Maps vs 5 AI Surfaces
     let fxMapsMode = 0;
     $('[data-fx-act="maps"]', fxServicesGrid)?.addEventListener('click', () => {
       fxMapsMode = (fxMapsMode + 1) % 2;
@@ -1053,10 +1053,10 @@
       if (g) {
         g.innerHTML = fxMapsMode === 0
           ? '<span class="is-on">1</span><span class="is-on">2</span><span>4</span><span class="is-on">1</span><span class="is-on">1</span><span class="is-on">3</span>'
-          : '<span class="is-on">SC</span><span>G</span><span>C</span><span>Cl</span><span>P</span><span>AI</span>';
+          : '<span class="is-on">G</span><span class="is-on">C</span><span class="is-on">P</span><span class="is-on">AI</span><span class="is-on">★</span><span>5/5</span>';
       }
-      $('#fxMapsTitle').textContent = fxMapsMode === 0 ? 'Top 3 Pack' : 'Google AI + 4 more';
-      $('#fxMapsSub').textContent = fxMapsMode === 0 ? 'Tap to preview AI' : 'Search Console + samples';
+      $('#fxMapsTitle').textContent = fxMapsMode === 0 ? 'Top 3 Pack' : '5 AI Surfaces';
+      $('#fxMapsSub').textContent = fxMapsMode === 0 ? 'Tap to preview AI' : 'ChatGPT · Claude · +3';
     });
 
     // 02: Toggle Before (4.8s) vs After (1.2s) mobile speed
