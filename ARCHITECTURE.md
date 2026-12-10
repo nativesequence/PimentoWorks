@@ -70,7 +70,7 @@ packages/
   schemas/              # Canonical Zod & OpenAPI/JSON-Schema contracts (shared across web, ops, collector)
   intelligence/         # Opportunity ranking, Atlas layer math, experiment evaluation
   design-system/        # Brand tokens, Two-Layer Truth epistemic badges, accessible primitives
-  integrations/         # Scoped OAuth connectors (GBP, GA4, GSC, Google Ads Data Manager, Meta Ads, read-only CRMs)
+  integrations/         # Scoped OAuth connectors (GBP, GA4, GSC incl. Google AI performance, Google Ads Data Manager, Meta Ads, read-only CRMs)
   policy/               # Authority tiers (Observe/Recommend/Prepare/Execute), spend guards, SSRF & tenant guards
 ```
 
@@ -90,3 +90,31 @@ packages/
   - `X-Robots-Tag: noindex, nofollow`
   - `Cache-Control: private, no-store`
   - `X-Content-Type-Options: nosniff`
+
+---
+
+## 5. Google AI Performance Reporting (Search Console, ADR-008)
+
+Authenticated, client-permissioned collection only. The public prospect collector never touches it.
+
+```text
+[Client grants read-only Search Console access (webmasters.readonly), tokens stored server-side per tenant]
+   │
+   ▼ sites.list -> classifySearchConsoleProperty()  (domain | url_prefix | platform "sc-creator-profile:")
+[Strategist confirms property -> client/branch mapping (brand-level for shared profiles)]
+   │
+   ▼ buildGenerativeAiQuery(): scope "generativeAi", type web | webMultimodal | discover,
+   │   dimensions page/date/country/device (never query), history floor 2026-05-18 or profile verification date
+[fetchGenerativeAiPerformance()]  paginate (rowLimit <= 25,000), named states on every failure
+   │
+   ▼ replaceWindowRows() refreshes recent days without double counting
+[PostgreSQL evidence_records: property, search type, scope, dimensions, window, retrievedAt, aggregation]
+   │
+   ▼ compareGoogleAiWindows() (28 vs prior 28, low-volume flag), combineGoogleAiSnapshots(), rollupPagesByLocation()
+[Growth Room: Verified Google performance | Observed AI answers | Business outcomes]
+```
+
+- Code: `packages/integrations/src/search-console.ts` (pure functions, transport injected; tests in `search-console.test.ts`).
+- Live transport, OAuth client and scheduled refresh are not built yet (`STATE.md`).
+- Reconciliation: spot-check totals against the Search Console interface with the same property, dates, scope and filters before a client sees them.
+- BigQuery bulk export (platform properties are included) is deferred until a multi-property client needs daily joins.

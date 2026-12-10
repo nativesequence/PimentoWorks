@@ -11,7 +11,7 @@ Every metric, finding, map rank, AI citation, or financial projection displayed 
 | **`Demo Data`** | Fictional sample business or illustrative fixture used to demonstrate how the Studio works. | Public sample presets on `pimentoworks.com` and `/studio/` when no live report is loaded. NEVER labeled `Measured` or `Verified`. |
 | **`Observed`** | Passively collected public snapshot from an identified source at a recorded UTC timestamp (e.g., PageSpeed Insights, Playwright DOM check, DataForSEO Maps 5x5 grid, Google Places). | Live Prospect Checkup Studios and baseline snapshots. Must include provenance in "How we checked this". |
 | **`Modeled`** | Deterministic calculation derived from editable business assumptions (job value, close rate, capture rate, monthly job capacity, contribution margin, retainer cost). | Scenario Builder, Action Plan upside, ROI & Vendor Consolidator, and improvement concept mockups. |
-| **`Verified`** | Confirmed via authorized first-party client integrations (GA4, Google Business Profile, Google Ads, read-only CRM) or verified append-only Growth Ledger tests. | Authenticated Client Growth Rooms (Stage 2+) only. NEVER used on fictional demos. |
+| **`Verified`** | Confirmed via authorized first-party client integrations (GA4, Google Business Profile, Google Search Console including its Google AI performance data, Google Ads, read-only CRM) or verified append-only Growth Ledger tests. | Authenticated Client Growth Rooms (Stage 2+) only. NEVER used on fictional demos. |
 | **`Unavailable`** | Source was not configured, not connected, blocked, or errored during collection. Must display an explicit reason. | Any missing pillar or skipped adapter. Zero silent synthetic fallbacks allowed. |
 
 ---
@@ -58,6 +58,24 @@ All automated systems and client workflow automations (Layer A guardrails and La
 ## 5. Client Ownership Promise
 
 Every Pimento Works client engagement is governed by full client asset ownership:
-- **100% Ownership:** Domain, website code and media, Google Business Profile, GA4 property, Google Search Console, Google Ads, Meta Ads accounts, and deployed Layer B workflow blueprints remain in the client's name from day one.
+- **100% Ownership:** Domain, website code and media, Google Business Profile, GA4 property, Google Search Console (website and verified YouTube, Instagram, TikTok and X platform properties), Google Ads, Meta Ads accounts, and deployed Layer B workflow blueprints remain in the client's name from day one. Pimento Works holds read-only Search Console access only.
+- **Property Inventory & Handover:** Each client has a one-page inventory: owner, property (exact Search Console identifier), handle, verification date, access granted, branch mapping, analytics contact. On exit Pimento delivers the inventory and agreed exports and removes its own access.
 - **Zero Ad-Spend Markup:** Media budgets are billed directly by Google and Meta to the client's payment method.
 - **Kill Switch & Portable History:** Every Layer B automation includes an instant pause toggle, and clients retain full access to their Growth Ledger history and one-click JSON/blueprint export upon request or offboarding.
+
+---
+
+## 6. Google AI Performance Reporting Policy
+
+Applies to Search Console `scope: "generativeAi"` data and to sampled AI answer checks (`DECISIONS.md` ADR-008).
+
+1. **Three separate evidence blocks.** Growth Rooms show *Verified Google performance* (property, search type, period, freshness, page, impressions, clicks, CTR, comparison period), *Observed AI answers* (service, question, date, cited URL, short excerpt), and *Business outcomes* (landing-page activity, calls, forms, booked jobs, tracking coverage, shipped-work ledger), each with its own source. No combined "AI visibility score".
+2. **No overclaiming.** Never state or imply: the searcher's exact question or prompt, the searcher's city or neighborhood, an AI "rank" or "position", citation placement guarantees, or that a Google AI impression or click produced a specific booking. A Google click and a CRM booking in the same week are reported side by side, not as cause and effect.
+3. **No double counting.** Google AI results are already inside overall Search totals; the generative AI subset is never added on top. Each property counts once in a rollup (shared brand profiles appear once at brand level). Data from different search types or scopes is never summed.
+4. **Correct arithmetic.** Rolled-up CTR = total clicks / total impressions. Property totals and page tables are aggregated differently by Google and are labeled, not reconciled by force.
+5. **Named states, never a red zero.** `No Google AI impressions reported for this period`, `Property not verified`, `Access revoked or expired`, `Last refresh failed`, `Outside available history`, `Search Console not connected yet`. A successful empty response is `Verified` with no impressions, not `Unavailable`. Nothing in this list may appear as a zero score on a prospect scorecard.
+6. **Low volume is disclosed.** Default window: last complete 28 days vs the previous 28. Below about 100 impressions in a period, show counts and widen the window instead of quoting percentage swings.
+7. **Provenance drawer.** "How we checked this" shows property identifier, search type, scope, date range, source, last successful sync, and limitations (no query data, no position, Google-only, profile data covers Google surfaces only).
+8. **Modeled stays modeled.** ROI sliders and Action Plan toggles never read from or alter verified impressions, observed citations, or booked-job history.
+9. **Data handling.** Tokens are stored server-side, read-only scope (`webmasters.readonly`) only, tenant-isolated (RLS + R2 prefixes), exportable, and revoked at offboarding. Private Growth Room reports are never publicly indexed.
+10. **Public benchmarks** built from this data follow section 3 and the `k >= 10` consented cohort rule.

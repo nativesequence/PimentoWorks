@@ -735,8 +735,9 @@
       },
       {
         name: 'AI Search (GEO)', score: 32, sev: 'Critical gap',
-        note: 'Cited in 0 of 5 AI surfaces',
-        obs: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.',
+        note: 'In 0 of 5 sample answers',
+        obsLbl: 'Demo Data · example prompt check',
+        obs: 'Our example business appeared in none of the five sample answers (ChatGPT, Claude, Gemini, Perplexity, Google AI) for a local AC repair question.',
         fix: 'Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.'
       },
       {
@@ -769,10 +770,12 @@
       const t = $('#ckInspTitle');
       const s = $('#ckInspSev');
       const o = $('#ckInspObs');
+      const ol = $('#ckInspObsLbl');
       const f = $('#ckInspFix');
       if (t) t.textContent = `${p.name} · ${p.score} / 100`;
       if (s) { s.textContent = p.sev; s.className = `ck-inspector__sev ${scoreTone(p.score)}`; }
       if (o) o.textContent = p.obs;
+      if (ol) ol.textContent = p.obsLbl || 'Demo Data · example finding';
       if (f) f.textContent = p.fix;
     };
 
@@ -1042,7 +1045,7 @@
       });
     }
 
-    // 01: Toggle Top-3 Maps vs 5 AI Surfaces
+    // 01: Toggle Top-3 Maps vs AI view (Google AI report + sampled answers)
     let fxMapsMode = 0;
     $('[data-fx-act="maps"]', fxServicesGrid)?.addEventListener('click', () => {
       fxMapsMode = (fxMapsMode + 1) % 2;
@@ -1050,10 +1053,10 @@
       if (g) {
         g.innerHTML = fxMapsMode === 0
           ? '<span class="is-on">1</span><span class="is-on">2</span><span>4</span><span class="is-on">1</span><span class="is-on">1</span><span class="is-on">3</span>'
-          : '<span class="is-on">G</span><span class="is-on">C</span><span class="is-on">P</span><span class="is-on">AI</span><span class="is-on">★</span><span>5/5</span>';
+          : '<span class="is-on">SC</span><span>G</span><span>C</span><span>Cl</span><span>P</span><span>AI</span>';
       }
-      $('#fxMapsTitle').textContent = fxMapsMode === 0 ? 'Top 3 Pack' : '5 AI Surfaces';
-      $('#fxMapsSub').textContent = fxMapsMode === 0 ? 'Tap to preview AI' : 'ChatGPT · Claude · +3';
+      $('#fxMapsTitle').textContent = fxMapsMode === 0 ? 'Top 3 Pack' : 'Google AI + 4 more';
+      $('#fxMapsSub').textContent = fxMapsMode === 0 ? 'Tap to preview AI' : 'Search Console + samples';
     });
 
     // 02: Toggle Before (4.8s) vs After (1.2s) mobile speed
@@ -1560,7 +1563,7 @@
     { id: 'auto-12', number: '12', actionType: 'tech_review_leaderboard', title: 'Tech & Staff 5-Star Leaderboard', category: 'Reputation & Reviews', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Digest (L1)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Weekly Friday review rollup.', action: 'Tallies verified crew, advisor, or hygienist shout-outs from new 5-star reviews.', outcome: 'Powers effortless monthly crew spiffs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-13', number: '13', actionType: 'field_photo_gbp_pipeline_draft', title: 'Field-Photo-to-GBP & Social Pipeline', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Tech drops job photo + 1-line note.', action: 'Strips EXIF GPS & PII, then queues neighborhood GBP post, social caption, and project card for approval.', outcome: 'Fresh Map Pack & AI search proof weekly.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: true },
     { id: 'auto-14', number: '14', actionType: 'seasonal_campaign_draft', title: 'Seasonal Weather & Demand Drafting', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Heatwave, freeze, hail, or Q4 benefits.', action: 'Pre-stages seasonal GBP offers, hero callouts, and FAQ schema additions for 1-click sign-off.', outcome: 'Captures peak demand weeks ahead.', verticals: ['all', 'hvac', 'roofing', 'dental'], hipaaSafeMode: true, featured: false },
-    { id: 'auto-15', number: '15', actionType: 'competitor_geo_shift_radar', title: 'Competitor & AI-Search Shift Radar', category: 'Field Proof & GEO', authority: 'L0_OBSERVE', authorityBadge: 'Guardrail (L0)', tierLabel: 'Growth', trigger: 'Scheduled 5x5 grid & AI prompt check.', action: 'Logs Map Pack rank moves and ChatGPT/Claude/Gemini/Perplexity/Google AI citation shifts across zip codes.', outcome: 'Auditable evidence drives next month play.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-15', number: '15', actionType: 'competitor_geo_shift_radar', title: 'Competitor & AI-Search Shift Radar', category: 'Field Proof & GEO', authority: 'L0_OBSERVE', authorityBadge: 'Guardrail (L0)', tierLabel: 'Growth', trigger: 'Scheduled 5x5 grid, AI answer samples & Search Console.', action: 'Logs Map Pack rank moves, sampled ChatGPT/Claude/Gemini/Perplexity/Google AI answers, and Google AI impressions and clicks by page from your own Search Console, kept as separate evidence.', outcome: 'Auditable evidence drives next month play.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-16', number: '16', actionType: 'pulse_uptime_form_watch', title: '24/7 Website Uptime & Form Watch', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Scheduled client site health probes.', action: 'Monitors uptime, SSL, speed, and authorized client form routing (post-close only).', outcome: 'Catches silent broken forms in minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
     { id: 'auto-17', number: '17', actionType: 'pulse_tag_integrity_monitor', title: 'GA4, Call-Tracking & Tag Monitor', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Post-deploy and scheduled checks.', action: 'Detects dropped GA4 conversion IDs, GTM containers, or call-pool script failures immediately.', outcome: 'Zero blind weeks on cost-per-booking.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-18', number: '18', actionType: 'gbp_description_update', title: 'Google Profile Edit & Rollback Shield', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Guardrail + Rollback (L2)', tierLabel: 'Foundation Sprint', trigger: 'Unauthorized GBP edit suggested.', action: 'Alerts on category/hours/phone changes and prepares clean JSON rollback snapshot.', outcome: 'Stops competitor profile tampering fast.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
@@ -1987,13 +1990,14 @@
       execute: async () => ({
         currency: 'USD',
         mediaSpendPolicy: 'Paid directly by client to Google/Meta with 0% agency markup.',
-        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, ad accounts, and Layer B workflow blueprints.',
+        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, Search Console, ad accounts, and Layer B workflow blueprints.',
+        googleAiReporting: 'Included at no extra fee. Google Search Console reports Google AI clicks and impressions by page, not the exact question asked, and not bookings. Sampled answers from other AI services are labeled Observed with the question and date.',
         tiers: [
-          { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge' },
-          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days)' },
-          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month' },
+          { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge, passive and login-free, with sampled AI answers' },
+          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated Google AI baseline' },
+          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly Google AI review from the client\'s Search Console' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows and location-page Google AI reporting' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })

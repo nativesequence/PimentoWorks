@@ -331,10 +331,10 @@ export const CLIENT_AUTOMATION_CATALOG: ReadonlyArray<ClientAutomationWorkflow> 
     authorityBadge: '24/7 Guardrail (L0)',
     tier: 'growth',
     tierLabel: 'Growth',
-    trigger: 'Scheduled 5x5 geo-grid, competitor review, and grounded AI surface probes.',
-    action: 'Tracks pin movement, rival ad launches, and ChatGPT/Gemini/Google AI citation shifts across priority neighborhoods.',
+    trigger: 'Scheduled 5x5 geo-grid, competitor review, grounded AI answer samples, and (where connected) the client\'s Search Console Google AI report.',
+    action: 'Tracks pin movement, rival ad launches, sampled ChatGPT/Claude/Gemini/Perplexity/Google AI citation shifts (Observed), and Google AI impressions and clicks by page (Verified), kept as separate evidence.',
     humanGate: 'Read-only evidence logging; converts deltas into Growth Plan actions.',
-    outcome: 'Keeps visibility gains compounding across Maps and AI search.',
+    outcome: 'Turns Maps and AI search movement into dated, sourced evidence for the next Growth Plan action.',
     verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'],
     hipaaSafeMode: true
   },

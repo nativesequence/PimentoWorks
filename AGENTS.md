@@ -35,6 +35,8 @@ Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 4. **Honest Evidence Labeling:**
    - Fictional preset businesses MUST be labeled `Demo Data`, never `Measured` or `Verified`.
    - Fix toggles MUST NEVER fabricate simulated map rankings or simulated AI search citations. Observed/Demo baseline data remains locked; toggles only update the Modeled Scenario, Selected Action Plan, and 30/60/90-Day Roadmap.
+   - AI visibility copy follows `POLICIES.md` section 6: sampled AI answers are `Observed` (name the service, question and date); Search Console Google AI data is `Verified` and Google-only. Never claim exact prompts, searcher location, AI "rankings", guaranteed citations, or that an AI impression produced a booking.
+   - Public commitment copy must match `MASTER_BRIEF.md` commercial terms (90-day initial Growth term, then month-to-month). Never write "no commitment" or "no contract".
 
 ---
 

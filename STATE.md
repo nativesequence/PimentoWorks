@@ -1,6 +1,6 @@
 # Pimento Works Repository State (`STATE.md`)
 
-**Last Updated:** 2026-12-08
+**Last Updated:** 2026-12-10
 **Active Branch:** `main` (deployed live on GitHub Pages at `https://nativesequence.github.io/PimentoWorks/`)
 **Current Stage:** Stages 0, 1B through 5 + 2026 Frontier Web Overhaul (Tiers 1 to 3) Complete & Verified | Stage 1A Live Concierge Pilot Ready on Standby
 
@@ -23,7 +23,7 @@
 | `packages/design-system/` | Stage 1B | Locked editorial & diagnostic studio tokens + Two-Layer Truth epistemic badge specs |
 | `packages/policy/` | Stage 1B-4 / Option 2 | Tenant isolation guard, L0-L3 execution policy, `evaluateAutomationSafety` (Layer C block, HIPAA `non_phi_strict` PHI firewall, `CRM_NATIVE`, human `approvalId` enforcement), adversarial `Ask Pimento` firewall, `k >= 10` consented cohort privacy aggregator |
 | `packages/domain/` | Stage 3-5 / Option 2 | Living Business Twin (CRM-calibrated forecasts), Multi-Location Rollup & Territory Cannibalization analyzer, Schema.org `OfferCatalog` builder, Enterprise incentive calculator, and typed 22-workflow `CLIENT_AUTOMATION_CATALOG` + `LAYER_C_EXCLUDED_SUMMARY` (`automations.ts`) |
-| `packages/integrations/` | Stage 2-3 | Scoped OAuth connectors (GBP, GA4, GSC, Google Ads Data Manager offline conversions, Meta Ads) + PHI-stripping read-only CRM sync (Jobber, ServiceTitan, Housecall Pro, Dentrix) with explicit `unavailable` handling |
+| `packages/integrations/` | Stage 2-3 | Scoped OAuth connectors (GBP, GA4, GSC, Google Ads Data Manager offline conversions, Meta Ads) + PHI-stripping read-only CRM sync (Jobber, ServiceTitan, Housecall Pro, Dentrix) with explicit `unavailable` handling. Added 2026-12-10 (`search-console.ts`, ADR-008): Google AI performance logic for Search Console `scope: "generativeAi"` (property discovery incl. `sc-creator-profile:` profiles, query builder that refuses query-level requests and clamps to 2026-05-18 or the profile verification date, paginated fetch with named states, total-clicks/total-impressions CTR, 28-vs-28 comparison with low-volume flag, rollups that count each property once, branch page mapping, safe window refresh). Pure functions with an injected transport; no live OAuth or scheduler yet. |
 | `packages/intelligence/` | Stage 3-4 | Forecast backtesting (MAE/MAPE/bias bounds), PostGIS Layered Atlas with explicit gap disclosure, Controlled Experimentation Registry (keeping failed tests visible), tenant-scoped read-only `Ask Pimento`, Consented Pimento Network benchmarks |
 | `packages/db/` | Stage 1B-5 / Option 2 | 5 versioned PostgreSQL + PostGIS migrations (strict RLS, append-only `growth_ledger` SQL trigger, spatial GIST indexes, small-cohort check constraint), tenant-isolated `PlatformStore`, R2 key builder, and browser-safe `browser-demo.ts` with Layer B L2 approvals & 22-workflow catalog |
 | `tools/collector/` | Stage 1A | Lean CLI collector (`npm run collect`), SSRF validator, USD `CostTracker`, 5x5 WGS84 grid, passive Website/PageSpeed/Playwright, DataForSEO Maps, Google Places Reputation |
@@ -55,3 +55,22 @@ When ready to deploy to live production environments (dev/staging/prod):
 2. Provision private **Cloudflare R2** bucket + deploy `services/studio-edge` with `STUDIO_SIGNING_SECRET`, and place `apps/ops` behind **Cloudflare Access**.
 3. **Live Edge Worker (`pimento-studio-edge`):** Deployed live at `https://pimento-studio-edge.christiangregory.workers.dev` with `pimento-edge` D1 (all 6 tables), private R2 bucket `pimento-studio-reports-private` (`STUDIO_REPORTS_BUCKET`), Browser Run phone test, `STUDIO_SIGNING_SECRET`, `ADMIN_KEY`, `VAPID_PRIVATE_JWK`, `ANTHROPIC_API_KEY`, and `TURNSTILE_SECRET` configured, and wired into `studio/index.html`, `studio-preview/index.html`, `apps/web/index.html`, `growth-room/index.html`, `growth-room-preview/index.html`, and `pipeline/index.html` (with Turnstile site key `0x4AAAAAAGmYEnJ-UvgfquyG`). Remaining optional add-on: email alerts via a Google-Workspace-safe sender (do not enable Cloudflare Email Routing on `pimentoworks.com` because MX is `smtp.google.com`).
 4. Configure live OAuth apps (GBP, GA4, GSC, Google Ads Data Manager, Meta Ads, read-only CRMs) and budgeted collector API keys in environment secrets (never committed to Git).
+
+---
+
+## 4. Google AI Reporting Rollout (ADR-008, started 2026-12-10)
+
+**Done in repo (2026-12-10):** governance spine updated (`MASTER_BRIEF.md` offer ladder, Pillar 5 and reporting rules; `DECISIONS.md` ADR-008; `POLICIES.md` section 6 and ownership inventory; `AGENTS.md` copy rules; `ARCHITECTURE.md` section 5; `AUTOMATIONS_BRIEF.md` auto-15), `packages/integrations/src/search-console.ts` + tests, homepage copy (demo AI labels, honest timing and call-tracking claims, 90-day term stated, Search Console in ownership list and Days 1-3 audit, pricing card lines, new FAQ in page and JSON-LD, Growth Room preview Google AI example), WebMCP pricing tool, `llms.txt`, Studio AI copy (`studio/`, `studio-preview/`), Fieldnote 04 (`fieldnotes/#google-ai`).
+
+**Blockers / not built:**
+- Live Search Console OAuth client, token storage, transport and scheduled refresh (part of Section 3 item 4).
+- Growth Room panel in `apps/web` (needs the three evidence blocks from `POLICIES.md` section 6; build after the concierge pilot).
+- Pimento Works' own Search Console property status for `pimentoworks.com` and any controlled profiles: not recorded in this repo. Confirm in the Search Console interface.
+- Live site is GitHub Pages (`nativesequence.github.io/PimentoWorks/`); there is no sitemap, Spanish page set, or generated Markdown copy in this repo to update.
+
+**Next tasks (in order):**
+1. First 3 business days: confirm Pimento's own Search Console property and history; verify only profiles Pimento controls; pick one single-location pilot (and a multi-location pilot if available).
+2. Weeks 1-2: concierge baseline from the client's Search Console interface, reconciled by hand; owner review; record which decision, if any, the data changed; finalize the monthly template.
+3. Weeks 3-4: wire OAuth + transport to `fetchGenerativeAiPerformance`, property mapping UI, Growth Room panel with named empty/error states. Release only when totals reconcile with the Search Console interface for the same scope and filters and tenant-isolation tests pass.
+4. Month 2: update proposal, SOW, onboarding inventory and offboarding checklist; introduce to existing clients before broad promotion.
+5. Month 3: review setup and monthly labor, share of eligible properties connected, discrepancies, actions shipped and owner feedback; decide on BigQuery export, more profiles, or separately priced content production.
