@@ -1994,10 +1994,10 @@
         googleAiReporting: 'Included at no extra fee. Google Search Console reports Google AI clicks and impressions by page, not the exact question asked, and not bookings. Sampled answers from other AI services are labeled Observed with the question and date.',
         tiers: [
           { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge, passive and login-free, with sampled AI answers' },
-          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated Google AI baseline' },
-          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly Google AI review from the client\'s Search Console' },
+          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated AI baseline' },
+          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly AI report from the client\'s Search Console' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows and location-page Google AI reporting' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes all 22 Layer A+B workflows and location-page AI reporting' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })
