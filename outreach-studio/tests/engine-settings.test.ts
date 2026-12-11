@@ -80,3 +80,44 @@ test('the primary Muse uses Meta for grounded probes, synthesis, triage and rewr
   assert.equal(requests.length, 5);
   assert.ok(Math.abs(museCost(Date.UTC(2027, 0), 1000000, 500000, 1000000, 2) - 0.391) < 1e-8);
 });
+
+test('each probe keeps independent model and effort settings and applies them on the wire', async () => {
+  const h = makeHarness({ OPENAI_API_KEY: 'test', GEMINI_API_KEY: 'test', PERPLEXITY_API_KEY: 'test' });
+  const put = (data: unknown) => h.req('/api/settings', { method: 'PUT', body: JSON.stringify(data) });
+  const initial = (await (await h.req('/api/settings')).json()).settings;
+  assert.deepEqual(initial.probeEfforts, { openai: 'auto', perplexity: 'auto', gemini: 'auto' });
+  assert.equal((await put({ probeEfforts: { perplexity: 'high' } })).status, 400);
+  assert.equal((await put({ models: { openai: 'gpt-6.2-sol', perplexity: 'openai/gpt-6-luna', gemini: 'gemini-3.8-flash' },
+    probeEfforts: { openai: 'xhigh', perplexity: 'low', gemini: 'medium' } })).status, 200);
+  assert.equal((await put({ probeEfforts: { openai: 'high' } })).status, 200);
+  const ctx = await h.app.aiCtx();
+  assert.equal(ctx.settings.thinkingEffort, 'auto');
+  assert.deepEqual(ctx.settings.probeEfforts, { openai: 'high', perplexity: 'low', gemini: 'medium' });
+  const id = h.app.importProspects([{ company: 'Acme' }], null, 'operator').ids[0];
+  const prospect = getProspect(h.app.db, id)!;
+  const calls: Array<{ url: string; body: Record<string, any> }> = [];
+  ctx.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
+    return Response.json({
+      output: [{ type: 'message', content: [{ type: 'output_text', text: 'Result.' }] },
+        { type: 'search_results', results: [{ url: 'https://acme.example/', title: 'Acme' }] }],
+      candidates: [{ content: { parts: [{ text: 'Result.' }] } }],
+      usage: { cost: { total_cost: 0.004 }, input_tokens: 100, output_tokens: 20 },
+    });
+  };
+  for (const engine of ['chatgpt', 'perplexity', 'gemini'] as const) {
+    assert.equal((await probeEngine(ctx, engine, prospect, { usd: 0 })).status, 'ok');
+  }
+  assert.equal(calls[0].body.model, 'gpt-6.2-sol');
+  assert.equal(calls[0].body.reasoning.effort, 'high');
+  assert.equal(calls[1].url, 'https://api.perplexity.ai/v1/agent');
+  assert.equal(calls[1].body.reasoning.effort, 'low');
+  assert.match(calls[2].url, /gemini-3.8-flash:generateContent$/);
+  assert.deepEqual(calls[2].body.generationConfig.thinkingConfig, { thinkingLevel: 'MEDIUM' });
+  ctx.settings.models.gemini = 'gemini-2.5-flash';
+  await probeEngine(ctx, 'gemini', prospect, { usd: 0 });
+  assert.deepEqual(calls[3].body.generationConfig.thinkingConfig, { thinkingBudget: 2048 });
+  ctx.settings.probeEfforts.gemini = 'auto';
+  await probeEngine(ctx, 'gemini', prospect, { usd: 0 });
+  assert.equal(calls[4].body.generationConfig, undefined);
+});

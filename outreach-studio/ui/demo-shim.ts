@@ -31,6 +31,7 @@ const D = shift(structuredClone(data)) as unknown as {
   jobs: Json;
 };
 
+Object.assign(D.state.settings, { probeEfforts: { openai: 'auto', perplexity: 'auto', gemini: 'auto' }, ...D.state.settings });
 delete D.state.credentials; // The public demo never accepts credentials.
 
 // Owner preview links open the recorded room page that ships beside this page.

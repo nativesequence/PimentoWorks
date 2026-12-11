@@ -118,7 +118,7 @@ That runs both typechecks, the 31 tests and the dash check.
 npm run deploy
 ```
 
-Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, select a primary model and its thinking effort. The default is Claude Haiku 5.5 with automatic effort. Muse Ember 1.1 uses Meta’s Responses API (`muse-ember-1.1`) for grounded research, structured drafts, rewrites and reply triage. Its ledger entries use Meta’s token, cached-input and web-search pricing. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
+Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, each engine card saves its own primary model and thinking effort. The Claude or Muse selection also controls drafting and reply triage. The default drafting model is Claude Haiku 5.5 with automatic effort. For adjustable Perplexity thinking, select GPT-6 Luna (Perplexity Agent API). Sonar and Sonar Pro use automatic effort. Muse Ember 1.1 uses Meta’s Responses API (`muse-ember-1.1`) for grounded research, structured drafts, rewrites and reply triage. Its ledger entries use Meta’s token, cached-input and web-search pricing. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
 
 ## Deliverability checklist
 

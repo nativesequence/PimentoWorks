@@ -5,6 +5,7 @@ import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
 import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
 import { brandOf, loadSettings, offerOf, saveSettings, senderFor } from './config.ts';
+import { probeEffortOptions, PROBE_PROVIDERS } from './probe-models.ts';
 import { AI_KEYS, GMAIL_KEYS, credentialEnv, credentialStatus, writeCredential } from './credentials.ts';
 import { effortOptions, isClaudeFable } from './claude-models.ts';
 import {
@@ -1678,9 +1679,15 @@ export class OutreachApp {
         const next: Settings = deepFixDashes({
           ...cur,
           ...b,
+          probeEfforts: { ...cur.probeEfforts, ...b.probeEfforts },
           enginesEnabled: { ...cur.enginesEnabled, ...(b.enginesEnabled ?? {}) },
           models: { ...cur.models, ...(b.models ?? {}) },
         });
+        for (const provider of PROBE_PROVIDERS) {
+          const modelId = next.models[provider];
+          if (typeof modelId !== 'string' || !modelId.trim() || modelId.length > 200) throw new HttpError(400, `Enter a valid ${provider} model ID.`);
+          if (!probeEffortOptions(provider, modelId).includes(next.probeEfforts[provider])) throw new HttpError(400, `Choose a supported thinking effort for ${modelId}.`);
+        }
         next.roomTtlHours = Math.max(1, Math.min(336, Number(next.roomTtlHours) || 72));
         next.dailySendCap = Math.max(1, Math.min(200, Number(next.dailySendCap) || 25));
         next.touch2BusinessDays = Math.max(1, Math.min(20, Number(next.touch2BusinessDays) || 2));

@@ -95,7 +95,20 @@ export const PRICES: Record<string, ModelRate> = {
   gemini: { inPerM: 0.3, outPerM: 2.5, perSearch: 0.035 },
 };
 
-export function priceFor(provider: string, model?: string, inTok = 0): ModelRate {
+export function priceFor(provider: string, model?: string, inTok = 0, at = Date.now()): ModelRate {
+  if (provider === 'openai') {
+    if (model === 'gpt-6.2-sol') return { inPerM: 2, outPerM: 10, perSearch: 0.01 };
+    if (model === 'gpt-6-luna') return { inPerM: 0.1, outPerM: 0.5, perSearch: 0.01 };
+    if (model === 'gpt-5.4-mini') return { inPerM: 0.75, outPerM: 4.5, perSearch: 0.01 };
+  }
+  if (provider === 'gemini') {
+    if (model === 'gemini-3.8-flash') {
+      const introductory = at < Date.UTC(2027, 0, 1);
+      return { inPerM: introductory ? 0.75 : 1.5, outPerM: introductory ? 3.75 : 7.5, perSearch: 0.014 };
+    }
+    if (model === 'gemini-3.5-flash-lite') return { inPerM: 0.3, outPerM: 2.5, perSearch: 0.014 };
+  }
+  if (provider === 'perplexity' && model === 'sonar') return { inPerM: 1, outPerM: 1, perSearch: 0.005 };
   if (provider === 'anthropic' && model) {
     const m = model.toLowerCase();
     if (m.includes('haiku-5-5') || m.includes('haiku-5.5')) {
@@ -127,7 +140,7 @@ export function worstCaseUsd(kind: keyof typeof WORST_CASE_USD, model?: string):
   return WORST_CASE_USD[kind];
 }
 
-export function costOf(provider: string, inTok: number, outTok: number, searches: number, model?: string): number {
-  const p = priceFor(provider, model, inTok);
+export function costOf(provider: string, inTok: number, outTok: number, searches: number, model?: string, at?: number): number {
+  const p = priceFor(provider, model, inTok, at);
   return (inTok / 1e6) * p.inPerM + (outTok / 1e6) * p.outPerM + searches * p.perSearch;
 }

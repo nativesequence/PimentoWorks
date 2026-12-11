@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
 import { keyed } from 'lit-html/directives/keyed.js';
+import { PROBE_MODELS, probeEffortOptions, type ProbeProvider } from '../../src/core/probe-models.ts';
 import { CLAUDE_MODELS, MUSE_MODEL, MUSE_NAME, effortOptions } from '../../src/core/claude-models.ts';
 import type { Brand, Offer, Settings, StudioState } from '../lib.ts';
 import { api, ago, stamp } from '../lib.ts';
@@ -130,13 +131,39 @@ function primaryModelField(d: Settings, savedModel: string): TemplateResult {
     }}>
       ${models.map(({ id, name }) => html`<option value=${id} .selected=${live(selected === id)}>${name}</option>`)}
     </select>
-    <label for="thinking-effort">Thinking effort</label>
-    <select id="thinking-effort" @change=${(event: Event) => {
-      d.thinkingEffort = (event.currentTarget as HTMLSelectElement).value as Settings['thinkingEffort'];
+    ${effortField('thinking-effort', effortOptions(d.primaryEngine), d.thinkingEffort, (v) => { d.thinkingEffort = v; })}
+  </div>`;
+}
+
+function effortField(id: string, choices: readonly Settings['thinkingEffort'][], value: Settings['thinkingEffort'], set: (v: Settings['thinkingEffort']) => void) {
+  return html`<label for=${id}>Thinking effort</label>
+    <select id=${id} @change=${(event: Event) => {
+      set((event.currentTarget as HTMLSelectElement).value as Settings['thinkingEffort']);
       update();
     }}>
-      ${effortOptions(d.primaryEngine).map((v) => html`<option value=${v} .selected=${live((d.thinkingEffort ?? 'auto') === v)}>${v === 'auto' ? 'Automatic' : v === 'xhigh' ? 'Extra high' : v[0].toUpperCase() + v.slice(1)}</option>`)}
+      ${choices.map((v) => html`<option value=${v} .selected=${live((value ?? 'auto') === v)}>${v === 'auto' ? 'Automatic' : v === 'xhigh' ? 'Extra high' : v[0].toUpperCase() + v.slice(1)}</option>`)}
+    </select>`;
+}
+
+function probeModelFields(d: Settings, provider: ProbeProvider) {
+  const models = PROBE_MODELS[provider];
+  const selected = d.models[provider];
+  const custom = !models.some((m) => m.id === selected);
+  const efforts = probeEffortOptions(provider, selected);
+  const setModel = (value: string) => {
+    d.models[provider] = value;
+    if (!probeEffortOptions(provider, value).includes(d.probeEfforts[provider])) d.probeEfforts[provider] = 'auto';
+    update();
+  };
+  return html`<div class="field">
+    <label for=${`m-${provider}`}>Primary model</label>
+    <select id=${`m-${provider}`} @change=${(e: Event) => setModel((e.currentTarget as HTMLSelectElement).value)}>
+      ${models.map(({ id, name }) => html`<option value=${id} .selected=${live(selected === id)}>${name}</option>`)}
+      <option value="" .selected=${live(custom)}>Custom model</option>
     </select>
+    ${custom ? text('Model ID', `model-id-${provider}`, selected, setModel) : nothing}
+    ${effortField(`effort-${provider}`, efforts, d.probeEfforts[provider], (v) => { d.probeEfforts[provider] = v; })}
+    ${provider === 'perplexity' && efforts.length === 1 ? html`<span class="hint">Choose GPT-6 Luna for adjustable thinking effort.</span>` : nothing}
   </div>`;
 }
 
@@ -181,7 +208,7 @@ function enginesTab(d: Settings, st: StudioState) {
         <label class="check"><input type="checkbox" .checked=${live(d.enginesEnabled[id])} @change=${(e: Event) => ((d.enginesEnabled = { ...d.enginesEnabled, [id]: (e.target as HTMLInputElement).checked }), update())} /> Probe this engine</label>
         ${id === 'claude'
           ? primaryModelField(d, st.settings.models.anthropic)
-          : text('Model', `m-${id}`, d.models[model as keyof Settings['models']], (v) => (d.models = { ...d.models, [model]: v }))}
+          : probeModelFields(d, model as ProbeProvider)}
         ${credentialField(st, env, `${model === 'meta' ? 'Meta' : names[id]} API key`)}
       </fieldset>`;
     })}</div>
@@ -190,7 +217,7 @@ function enginesTab(d: Settings, st: StudioState) {
       <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
       ${credentialField(st, 'GOOGLE_PLACES_API_KEY', 'Google Places API key')}
     </fieldset>
-    <p class="mute small">The primary model and thinking effort apply to its probe, room and email drafts, rewrites, and reply triage.</p>`;
+    <p class="mute small">Each probe uses its own model and thinking effort. The Claude or Muse selection also handles room and email drafts, rewrites, and reply triage.</p>`;
 }
 
 function gmailTab(st: StudioState) {

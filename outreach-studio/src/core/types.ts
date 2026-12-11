@@ -346,6 +346,7 @@ export interface Settings {
   minGapMinutes: number;
   primaryEngine: 'claude' | 'muse';
   thinkingEffort: 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'minimal';
+  probeEfforts: Record<'openai' | 'perplexity' | 'gemini', Settings['thinkingEffort']>;
   enginesEnabled: Record<Exclude<EngineId, 'muse'>, boolean>;
   models: { openai: string; perplexity: string; gemini: string; anthropic: string };
   quietDays: string[]; // extra YYYY-MM-DD dates to skip

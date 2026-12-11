@@ -140,6 +140,7 @@ export function defaultSettings(env: AppEnv): Settings {
     minGapMinutes: 4,
     primaryEngine: 'claude',
     thinkingEffort: 'auto',
+    probeEfforts: { openai: 'auto', perplexity: 'auto', gemini: 'auto' },
     enginesEnabled: { claude: true, chatgpt: true, perplexity: true, gemini: true },
     models: {
       anthropic: isClaudeFable(claudeModel) ? DEFAULT_CLAUDE_MODEL : claudeModel,
@@ -163,6 +164,7 @@ export function loadSettings(db: Db, env: AppEnv): Settings {
   return {
     ...base,
     ...saved,
+    probeEfforts: { ...base.probeEfforts, ...saved.probeEfforts },
     enginesEnabled: { ...base.enginesEnabled, ...(saved.enginesEnabled ?? {}) },
     models,
     brands: brands.length ? brands : base.brands,

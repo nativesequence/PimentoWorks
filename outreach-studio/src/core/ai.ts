@@ -1,6 +1,7 @@
 // AI layer: live answer-engine probes (Claude, ChatGPT, Perplexity, Gemini), Claude synthesis of the
 // specimen, reply triage and copy rewrites. Every paid call is budget-checked and written to the ledger.
 // Engines without a key return an explicit `unavailable` reading. Nothing is ever simulated.
+import { PERPLEXITY_AGENT_MODEL } from './probe-models.ts';
 import { MUSE_MODEL, MUSE_NAME } from './claude-models.ts';
 import { askMuse } from './muse.ts';
 import Anthropic from '@anthropic-ai/sdk';
@@ -108,10 +109,12 @@ async function askClaude(ctx: AiCtx, q: string): Promise<RawAnswer> {
 
 async function askOpenAI(ctx: AiCtx, q: string): Promise<RawAnswer> {
   const model = ctx.settings.models.openai;
+  const effort = ctx.settings.probeEfforts.openai;
   const res = await ctx.fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: { authorization: `Bearer ${ctx.env.OPENAI_API_KEY}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model, input: q, tools: [{ type: 'web_search' }], max_output_tokens: 2000 }),
+    body: JSON.stringify({ model, input: q, tools: [{ type: 'web_search' }], max_tool_calls: 1, max_output_tokens: 2000,
+      ...(effort !== 'auto' && { reasoning: { effort } }) }),
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`OpenAI HTTP ${res.status}`);
@@ -132,11 +135,12 @@ async function askOpenAI(ctx: AiCtx, q: string): Promise<RawAnswer> {
   }
   const inTok = data.usage?.input_tokens ?? 0;
   const outTok = data.usage?.output_tokens ?? 0;
-  return { text, citations: dedupeCitations(cites), model, inputTokens: inTok, outputTokens: outTok, costUsd: costOf('openai', inTok, outTok, searches), note: 'cost from list prices' };
+  return { text, citations: dedupeCitations(cites), model, inputTokens: inTok, outputTokens: outTok, costUsd: costOf('openai', inTok, outTok, searches, model), note: 'cost from list prices' };
 }
 
 async function askPerplexity(ctx: AiCtx, q: string): Promise<RawAnswer> {
   const model = ctx.settings.models.perplexity;
+  if (model === PERPLEXITY_AGENT_MODEL) return askPerplexityAgent(ctx, q);
   const res = await ctx.fetch('https://api.perplexity.ai/chat/completions', {
     method: 'POST',
     headers: { authorization: `Bearer ${ctx.env.PERPLEXITY_API_KEY}`, 'content-type': 'application/json' },
@@ -160,17 +164,53 @@ async function askPerplexity(ctx: AiCtx, q: string): Promise<RawAnswer> {
     model,
     inputTokens: inTok,
     outputTokens: outTok,
-    costUsd: typeof reported === 'number' ? reported : costOf('perplexity', inTok, outTok, 1),
+    costUsd: typeof reported === 'number' ? reported : costOf('perplexity', inTok, outTok, 1, model),
     note: typeof reported === 'number' ? 'cost reported by provider' : 'cost from list prices',
+  };
+}
+
+async function askPerplexityAgent(ctx: AiCtx, q: string): Promise<RawAnswer> {
+  const model = ctx.settings.models.perplexity;
+  const effort = ctx.settings.probeEfforts.perplexity;
+  const res = await ctx.fetch('https://api.perplexity.ai/v1/agent', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${ctx.env.PERPLEXITY_API_KEY}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ model, input: q, instructions: 'Search the web before answering. Cite the sources you use.',
+      tools: [{ type: 'web_search', max_results: 5, max_tokens: 2000 }], max_steps: 2, max_output_tokens: 2000,
+      ...(effort !== 'auto' && { reasoning: { effort } }),
+    }),
+    signal: AbortSignal.timeout(90_000),
+  });
+  if (!res.ok) throw new Error(`Perplexity HTTP ${res.status}`);
+  const data = await res.json() as {
+    model?: string;
+    output?: Array<{ type: string; results?: Array<{ url: string; title?: string }>; content?: Array<{ type: string; text?: string }> }>;
+    usage?: { input_tokens: number; output_tokens: number; cost?: { total_cost: number } };
+  };
+  const cost = data.usage?.cost?.total_cost;
+  if (typeof cost !== 'number') throw new Error('Perplexity returned no usage cost');
+  const output = data.output ?? [];
+  const sources = output.filter((item) => item.type === 'search_results').flatMap((item) => item.results ?? []);
+  return {
+    model: data.model || model,
+    text: output.filter((item) => item.type === 'message').flatMap((item) => item.content ?? []).filter((block) => block.type === 'output_text').map((block) => block.text).join(''),
+    citations: dedupeCitations(sources.map(({ url, title }) => ({ url, title }))),
+    incompleteReason: sources.length ? undefined : 'Perplexity returned no web search results',
+    inputTokens: data.usage!.input_tokens, outputTokens: data.usage!.output_tokens,
+    costUsd: cost, note: 'cost reported by provider',
   };
 }
 
 async function askGemini(ctx: AiCtx, q: string): Promise<RawAnswer> {
   const model = ctx.settings.models.gemini;
+  const effort = ctx.settings.probeEfforts.gemini;
+  const budgets: Partial<Record<typeof effort, number>> = { low: 512, medium: 2048, high: 8192 };
+  const thinkingConfig = model === 'gemini-2.5-flash' ? { thinkingBudget: budgets[effort] } : { thinkingLevel: effort.toUpperCase() };
   const res = await ctx.fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST',
     headers: { 'x-goog-api-key': ctx.env.GEMINI_API_KEY!, 'content-type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: q }] }], tools: [{ google_search: {} }] }),
+    body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: q }] }], tools: [{ google_search: {} }],
+      ...(effort !== 'auto' && { generationConfig: { thinkingConfig, maxOutputTokens: 12288 } }) }),
     signal: AbortSignal.timeout(90_000),
   });
   if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
@@ -179,15 +219,16 @@ async function askGemini(ctx: AiCtx, q: string): Promise<RawAnswer> {
       content?: { parts?: Array<{ text?: string }> };
       groundingMetadata?: { webSearchQueries?: string[]; groundingChunks?: Array<{ web?: { uri?: string; title?: string } }> };
     }>;
-    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number };
+    usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number; thoughtsTokenCount?: number };
   };
   const cand = data.candidates?.[0];
   const text = (cand?.content?.parts ?? []).map((p) => p.text ?? '').join('');
   const cites = (cand?.groundingMetadata?.groundingChunks ?? []).filter((c) => c.web?.uri).map((c) => ({ url: c.web!.uri!, title: c.web!.title }));
   const inTok = data.usageMetadata?.promptTokenCount ?? 0;
-  const outTok = data.usageMetadata?.candidatesTokenCount ?? 0;
-  const searches = cand?.groundingMetadata?.webSearchQueries?.length ? 1 : 0;
-  return { text, citations: dedupeCitations(cites), model, inputTokens: inTok, outputTokens: outTok, costUsd: costOf('gemini', inTok, outTok, searches), note: 'cost from list prices' };
+  const outTok = (data.usageMetadata?.candidatesTokenCount ?? 0) + (data.usageMetadata?.thoughtsTokenCount ?? 0);
+  const queryCount = cand?.groundingMetadata?.webSearchQueries?.length ?? 0;
+  const searches = model.startsWith('gemini-3.') ? queryCount : Math.min(1, queryCount);
+  return { text, citations: dedupeCitations(cites), model, inputTokens: inTok, outputTokens: outTok, costUsd: costOf('gemini', inTok, outTok, searches, model, ctx.now()), note: 'cost from list prices' };
 }
 
 const ASKERS: Record<EngineId, (ctx: AiCtx, q: string) => Promise<RawAnswer>> = {
