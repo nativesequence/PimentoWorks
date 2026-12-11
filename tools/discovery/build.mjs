@@ -324,6 +324,8 @@ function graphFor(route, html, catalog) {
       name: 'Excluded from V1 (Layer C)',
       itemListElement: LAYER_C.map((name, i) => ({ '@type': 'ListItem', position: i + 1, name }))
     });
+  } else if (route.kind === 'checkup') {
+    graph.push(pageNode(route, 'WebPage', { mainEntity: { '@id': `${SITE.origin}/#offer-free-checkup` } }));
   } else if (route.kind === 'sprint') {
     graph.push(pageNode(route, 'WebPage', { mainEntity: { '@id': `${SITE.origin}/#offer-foundation-sprint` } }));
   } else if (route.kind === 'fieldnote') {
@@ -691,9 +693,7 @@ export function buildAll({ today } = {}) {
   const catalog = loadSiteCatalog();
   const files = {};
   const twins = [];
-  for (const [file, path] of [['404.html', '/404.html'], ['free-checkup/index.html', '/free-checkup/']]) {
-    files[file] = renderSiteShell(read(file), path);
-  }
+  files['404.html'] = renderSiteShell(read('404.html'), '/404.html');
   for (const route of PUBLIC_ROUTES) {
     const source = read(route.file);
     const newsletter = route.kind === 'home' ? source.match(/<form class="site-news"[\s\S]*?<\/form>/)?.[0] : '';

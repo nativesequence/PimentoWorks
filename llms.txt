@@ -46,6 +46,8 @@ Every client workflow enforces human-in-the-loop (`L2`) approval or client-owned
 
 ## Public Pages
 
+- [Free Local Business Checkup](https://pimentoworks.com/free-checkup/): Request a free checkup and receive a private diagnostic report.
+
 - [Home and offer overview](https://pimentoworks.com/): What Pimento Works does, the offer ladder and pricing, a capacity-capped ROI calculator, FAQs, and the free checkup request. Markdown: https://pimentoworks.com/index.md
 - [Safe Client Automations](https://pimentoworks.com/automations/): The full Layer A + Layer B workflow catalog and the Layer C V1 exclusions. Markdown: https://pimentoworks.com/automations/index.md
 - [About and Georgia reach](https://pimentoworks.com/about/): Founder Christian Gregory, where we work, and sample trade playbooks. Markdown: https://pimentoworks.com/about/index.md

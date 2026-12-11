@@ -165,6 +165,17 @@ export const PUBLIC_ROUTES = [
     ogAlt: 'Pimento Works Fieldnotes: open-method local market studies and the Local Growth Index.'
   },
   {
+    path: '/free-checkup/',
+    file: 'free-checkup/index.html',
+    md: 'free-checkup/index.md',
+    kind: 'checkup',
+    breadcrumb: 'Free Checkup',
+    title: 'Free Local Business Checkup | Pimento Works, Metro Atlanta',
+    description: 'Request a free local business checkup of your Google Maps visibility, website, listings, reviews and ads. Get a private report within two business days.',
+    ogImage: '/images/og/home.png',
+    ogAlt: 'Pimento Works local growth checkup for Metro Atlanta businesses.'
+  },
+  {
     path: '/foundation-sprint/',
     file: 'foundation-sprint/index.html',
     md: 'foundation-sprint/index.md',

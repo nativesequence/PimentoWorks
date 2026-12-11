@@ -59,9 +59,8 @@
   };
 
   /* ---------- Paid-landing attribution (gclid / UTM) + conversion events ---------- */
-  // Landing pages set data-landing (e.g. "google-ads") so leads arrive tagged by page.
+  // Click IDs or paid-search UTM tags identify Google Ads visits to the checkup page.
   // Click IDs and UTM params are kept for the session and sent with the lead as plan text.
-  const LANDING = (doc.dataset.landing || '').trim();
   const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
   const attribution = (() => {
     let saved = {};
@@ -73,6 +72,10 @@
     try { if (Object.keys(fresh).length) sessionStorage.setItem('pw_attr', JSON.stringify(merged)); } catch { /* private mode */ }
     return merged;
   })();
+  const landingPage = (doc.dataset.landing || '').trim();
+  const googleAdsVisit = attribution.gclid || attribution.gbraid || attribution.wbraid ||
+    (/^google$/i.test(attribution.utm_source) && /^(cpc|ppc|paid[-_ ]?search)$/i.test(attribution.utm_medium));
+  const LANDING = landingPage === 'free-checkup' && googleAdsVisit ? 'google-ads' : landingPage;
   const attributionText = () => {
     const parts = Object.entries(attribution).map(([k, v]) => `${k}: ${v}`);
     return parts.length ? `Attribution\n${parts.join('\n')}` : '';
