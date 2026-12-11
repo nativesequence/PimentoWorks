@@ -1,6 +1,6 @@
 # Pimento Works Repository State (`STATE.md`)
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-11
 **Active Branch:** `main` (deployed live at `https://pimentoworks.com/` via Cloudflare Workers Static Assets `pimento-works-site` with auto-deploy from `main`, plus GitHub Pages at `https://nativesequence.github.io/PimentoWorks/` kept active during the 2-4 week Search Console transition)
 **Current Stage:** Stages 0, 1B through 5 + 2026 Frontier Web Overhaul (Tiers 1 to 3) Complete & Verified | Stage 1A Live Concierge Pilot Ready on Standby
 
@@ -87,3 +87,53 @@ When ready to deploy to live production environments (dev/staging/prod):
 3. Weeks 3-4: wire OAuth + transport to `fetchGenerativeAiPerformance`, property mapping UI, Growth Room panel with named empty/error states. Release only when totals reconcile with the Search Console interface for the same scope and filters and tenant-isolation tests pass.
 4. Month 2: update proposal, SOW, onboarding inventory and offboarding checklist; introduce to existing clients before broad promotion.
 5. Month 3: review setup and monthly labor, share of eligible properties connected, discrepancies, actions shipped and owner feedback; decide on BigQuery export, more profiles, or separately priced content production.
+
+---
+
+## 5. Layer C Client Communications Rollout (ADR-009, approved 2026-12-11)
+
+**Done in repo (2026-12-11):** governance only. `DECISIONS.md` ADR-009 (ADR-002 Layer C exclusion superseded), `POLICIES.md` section 4 Layer C rail, section 5 "resell, never trap" ownership rule and section 7 Layer C policy, `MASTER_BRIEF.md` offer table row and section 03, `AUTOMATIONS_BRIEF.md` Layer C table, golden rule, safety stack and section 06 catalog (C1 to C6), `AGENTS.md` rule 2.2 and release gate. No code, site, or Outreach Studio copy changed yet: the policy firewall still blocks every Layer C action and the public site still says Pimento does not offer them, which stays true until launch.
+
+**Launch gates (check per capability before selling):**
+- [ ] Platform chosen, reseller agreement signed (and BAA chain for C6)
+- [ ] Layer C pricing added to ADR-003 and `MASTER_BRIEF.md`
+- [ ] Code changes below shipped with tests passing
+- [ ] Client agreement addendum reviewed by counsel (TCPA, state texting and recording laws, AI disclosure, HIPAA for C6)
+- [ ] 30-day single-client pilot completed and reviewed
+- [ ] Public copy and discovery verifier updated
+
+**Files to change: code (before the pilot)**
+- `packages/policy/src/index.ts`: replace the hard `FORBIDDEN_V1_ACTIONS` block (lines 45-50, 76, 335-340) with a per-tenant enablement and compliance check returning the named reasons in `POLICIES.md` section 7; rename the `layer_c_excluded` layer and `LAYER_C_FORBIDDEN` code.
+- `packages/policy/src/policy.test.ts`: replace "blocks Layer C" tests (lines 44, 90-96) with blocked-when-off, allowed-when-on, and one test per block reason (quiet hours, opt-out, no consent, no 10DLC, no BAA, paused).
+- `packages/domain/src/automations.ts`: turn `LAYER_C_EXCLUDED_SUMMARY` (lines 36-64) into a C1 to C6 catalog; update the `auto-26` human gate text (line 534) and `excludedLayerCCount` (line 569).
+- `packages/domain/src/domain.test.ts`: update the 5-exclusion and `FORBIDDEN_V1_ACTIONS` assertions (lines 9-14, 118-130).
+- `services/api/src/router.ts` and `services/api/src/api.test.ts`: `layerCExclusions` and `excludedLayerC` fields (router lines 8, 95, 117-119, 258; test lines 125-131) become the Layer C catalog plus each tenant's enablement status.
+- `packages/db/src/browser-demo.ts`: same fields in the demo store (lines 9, 497, 526-528).
+- New: `packages/db/migrations/006_layer_c.sql` (tenant enablement, compliance record, consent records, opt-out list, platform account ids) and `packages/integrations/src/<platform>.ts` with tests (call and message logs in, enable/pause out, explicit `unavailable` on errors).
+- `apps/ops/src/App.tsx`: the "Layer C Policy Firewall" panel (lines 17-18, 262-271) becomes per-client enablement, compliance checklist and kill switch.
+- `apps/web/src/App.tsx` (lines 47, 763-766) and `apps/web/scripts/demo-snapshot.ts` (regenerates `apps/web/src/demo-snapshot.ts`): Growth Room shows Layer C status, call and message log, kill switch.
+- Rebuild, do not hand-edit: `growth-room/`, `growth-room-preview/`, `ops/` (`npm run build:web` and the ops build).
+
+**Files to change: public site (at launch only)**
+- `index.html`: FAQ "Why don't you offer AI voice receptionists or missed-call text-back bots?" (lines 373 JSON-LD and 1570 visible), lines 336, 1481 and 1551, and the WebMCP tool descriptions (lines 437, 441).
+- `app.js`: WebMCP `layerCExclusions` data (lines 2310-2355) and the automation copy at line 1717.
+- `automations/index.html`: "Layer C Blocked" pillar (lines 793-795) and its JSON-LD (318, 664-674).
+- `studio/index.html` and `studio-preview/index.html`: line 319 ("We never switch on AI phone answering, automatic text-backs, or promo blasts").
+- `llms.txt`: "Explicit V1 Scope Boundaries (Layer C Excluded)" section (lines 29-50).
+- `tools/discovery/build.mjs`: `LAYER_C` list (lines 130-136) and its uses (306, 323-324, 460, 610, 661-663).
+- `tools/discovery/verify.mjs`: Layer C claim rule (lines 214-227): change from "no claims" to "claims only for launched capabilities, with disclosure wording".
+- Regenerated by `npm run build:discovery`, do not hand-edit: `index.md`, `automations/index.md`, `llms-full.txt`, `manifest.discovery.json`, and the JSON-LD blocks in the HTML pages.
+- `docs/SEO_AND_AI_GROWTH_PLAYBOOK.md`: lines 45 and 55 (the "why no voice or text-back bots" FAQ).
+- `tests/ui/`: update any expectations that read the changed FAQ or automations copy.
+
+**Files to change: Outreach Studio (at launch only, then redeploy the Worker)**
+- `outreach-studio/LAUNCH.md` (line 13) and `outreach-studio/README.md` (line 27): "No Layer C claims" rule becomes the launch gate rule.
+- `outreach-studio/src/core/config.ts` (lines 34, 109) and `outreach-studio/src/core/ai.ts` (line 299): offer copy and the AI drafting guard.
+- `outreach-studio/tests/units.test.ts` (line 152): the test that no offer mentions text-back, reactivation or answering service.
+
+**Next tasks (in order):**
+1. Shortlist and pick a white-label voice and SMS platform (white-label dashboard, number porting, recording and transcript export, CRM integrations for Jobber, ServiceTitan and Housecall Pro, 10DLC handled per sub-account, a BAA for C6).
+2. Set Layer C pricing (ADR-003 amendment).
+3. Counsel review of the client addendum.
+4. Ship the code changes above, then a 30-day C1 + C2 pilot with one home-services client.
+5. At launch: public site, discovery and Outreach Studio changes above.

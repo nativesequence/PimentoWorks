@@ -30,17 +30,18 @@ All public pages, interactive studios, proposals, and calculators MUST align wit
 | **Growth** | Core Monthly Retainer (1 Location) | **$2,500 - $4,500/mo** (default **$3,000/mo**) | Ongoing Local SEO, Google Maps & GBP management, AI search (GEO) content & schema, conversion UX iteration, paid ads management, internal lead triage & review co-pilot workflows, GA4/attribution reporting, automated weekly guardrails, and a Monthly AI report in the Growth Room (Search Console Google AI clicks and impressions for priority service pages and agreed profiles, one recommended action or a stated reason for none, and the result of the prior action). |
 | **Workflow Automation Sprint** | Optional Growth Add-On (3 Weeks) | **$2,500 - $4,500** one-time | Deploys 3-5 custom Layer B CRM-native and human-approved (`L2`) workflows (Estimate Watchdog, Field-Photo-to-GBP, Staff Review Leaderboard, Crew-Capacity Pacing) for single-location Growth clients without upgrading to multi-location Expansion. |
 | **Expansion** | Multi-Location / Full Ops Automation | **$5,000 - $8,500+/mo** | Multi-location (2-5 locations) or aggressive multi-channel programs, all Layer A + Layer B operational automations, unclosed estimate/field-photo workflows, read-only closed-loop CRM attribution, local brand/creative cadence, and location-page AI reporting (Google AI performance by branch page; branch pages mapped to the branches they serve, shared brand profiles shown once at brand level, missing permissions visible). |
+| **Layer C Client Communications** | Add-On (any tier) | **Pricing not set** (ADR-009; ADR-003 amendment required before launch) | Resold white-label AI voice receptionist, missed-call text-back, quote follow-up, reactivation and promotions, booking and dispatch write-back, and BAA-covered healthcare versions. Launch gated (`STATE.md` section 5). Platform usage (minutes, messages, carrier fees) shown separately. |
 | **Enterprise** | Regional / Franchise / 6+ Locations | **Custom** | Parent-tenant rollups, territory cannibalization intelligence, custom read-only integrations, optional hybrid base + verified incremental outcome models where clean CRM attribution exists, and scoped Search Console property inventory, regional permissions, retention and optional BigQuery bulk export, priced by property count and reporting work. |
 
 **Commercial Rules:**
 1. **Direct Media Spend Separation:** Paid media budgets (Google Ads, Local Services Ads, Meta Ads) are paid directly by the client to the ad platforms with **zero agency markup** and are always shown separately from Pimento Works retainer fees.
-2. **Client Ownership Promise:** Clients own 100% of their domain, website code/assets, Google Business Profile, GA4 property, Google Search Console, ad accounts, and workflow blueprints from day one.
+2. **Client Ownership Promise:** Clients own 100% of their domain, website code/assets, Google Business Profile, GA4 property, Google Search Console, ad accounts, and workflow blueprints from day one. Layer C is resold, but the client's business phone number, call recordings, transcripts, message logs, consent records and contact lists stay theirs and are exportable (ADR-009, "resell, never trap").
 3. **Commitment Terms:** 30-day Foundation Sprint followed by 90-day initial Growth commitment, then month-to-month with one-click data export. Public copy states this term plainly (never "no commitment").
 4. **Google AI Reporting Inside Current Fees:** Google AI performance reporting (Search Console `scope: "generativeAi"`) is included in Foundation, Growth, Expansion and Enterprise at current prices during the pilot. No separate AI-reporting fee. Proposals list profile *reporting* and profile *content production* (video, social posts) as separate lines so a measurement commitment never becomes a four-platform publishing retainer.
 
 ---
 
-## 03. V1 Managed Scope & Layer C Exclusions
+## 03. Managed Scope & Layer C Client Communications
 
 ### Included in V1 Managed Scope
 - **Pillar 1: Google Maps & Business Profile (GBP):** 5x5 local geo-grid visibility monitoring, category/service/attribute optimization, photo/post cadence, GBP edit protection.
@@ -54,13 +55,14 @@ All public pages, interactive studios, proposals, and calculators MUST align wit
 - **Operational Automations (Layer A + Layer B Catalog):** Automated weekly Pulse guardrails plus safe client-facing CRM-native activations and human-in-the-loop (`L2`) office workflows (instant internal lead triage, 7:30 AM overnight call sheets, unclosed estimate watchdogs, field-photo-to-GBP EXIF-stripped pipelines, crew-capacity ad pacing, and Monday Executive Briefs with `Ask Pimento`, detailed in `AUTOMATIONS_BRIEF.md`).
 - **Client Growth Room & Guardrails:** The Prospect Checkup Studio transitions post-close into an authenticated Client Growth Room with automated weekly monitoring (uptime, conversion tags, authorized synthetic form checks, GBP edit watch, review alerts) and 1-click `L2` approval queues.
 
-### Explicitly Excluded from V1 (Layer C - MUST NOT Be Advertised or Promised)
-To maintain operational reliability, TCPA/10DLC compliance, HIPAA boundaries, and delivery margin, **Layer C autonomous consumer-facing bots remain strictly excluded from V1**:
-- **NO 24/7 AI voice receptionists or live AI call-answering / overflow reception.**
-- **NO automated missed-call SMS text-back bots.**
-- **NO unsupervised outbound quote/estimate follow-up SMS bots** (drafts may be queued in an `L2` human-approved queue or sent via client's native opt-in CRM rails only).
-- **NO automated outbound past-customer reactivation bots or automated SMS promo blasts.**
-- **NO unapproved two-way CRM dispatch write-back automation or PHI-exposing medical workflows.** (Read-only CRM attribution and approved `CRM_NATIVE` / `L2_PREPARE` office workflows are in scope; autonomous external consumer bots remain deferred to an optional opt-in Phase 2B once compliance and call volume prove ROI.)
+### Layer C Client Communications (Approved Add-On, Launch Gated)
+Approved by the founder on 2026-12-11 (`DECISIONS.md` ADR-009, superseding the ADR-002 exclusion). Delivered on a resold white-label voice and SMS platform. **Not sold, configured or advertised until each capability's launch gates are checked in `STATE.md` section 5.** Every capability follows `POLICIES.md` section 7 (AI disclosure, human and emergency handoff, 10DLC registration, consent records, quiet hours, opt-outs, kill switch).
+- **C1 AI voice receptionist:** 24/7 and overflow call answering from an owner-approved script, with transfer to a person.
+- **C2 Missed-call SMS text-back:** one informational reply to the number that just called.
+- **C3 Quote and estimate follow-up by SMS:** capped automated touches to contacts who asked for the quote.
+- **C4 Reactivation and SMS promotions:** owner-approved campaigns to contacts with written consent on file.
+- **C5 Two-way booking and dispatch write-back:** writes inside owner-set availability, logged with rollback.
+- **C6 Healthcare versions:** C1 to C5 for dental and medical on a BAA-covered platform only.
 
 ---
 

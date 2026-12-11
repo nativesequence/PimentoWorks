@@ -2,7 +2,7 @@
 
 **Status:** Canonical Option 2 Operations Playbook  
 **Alignment:** `ADR-002`, `MASTER_BRIEF.md` Section 03, `POLICIES.md` Section 4  
-**Scope:** Safe Layer A (Managed Guardrails) + Layer B (CRM-Native & Human-in-the-Loop `L2` Operational Automations)
+**Scope:** Layer A (Managed Guardrails) + Layer B (CRM-Native & Human-in-the-Loop `L2` Operational Automations) + Layer C (Client Communications add-on, approved 2026-12-11 under `ADR-009`, launch gated)
 
 ---
 
@@ -12,15 +12,15 @@ Local service business owners leak revenue in two places simultaneously:
 1. **Demand leaks** (weak Google Maps Top-3 coverage, slow mobile pages, broken conversion tags, invisibility in AI search, and fragmented vendors).
 2. **Operational leaks** (web leads sitting unread for hours, unclosed estimates forgotten in Jobber/ServiceTitan/Housecall Pro, field technicians never posting job photos, reviews going unanswered, and paying `$500+/mo` for CRM software whose native workflows were never turned on).
 
-Option 2 positions Pimento Works as a complete **Managed Growth & Operational Automation Partner** while drawing a strict engineering and compliance line between safe operational workflows (**Layer A + Layer B**) and unsupervised consumer-facing bots (**Layer C**):
+Option 2 positions Pimento Works as a complete **Managed Growth & Operational Automation Partner** while drawing a strict engineering and compliance line between internal and approval-gated workflows (**Layer A + Layer B**) and automated customer-facing communications (**Layer C**), which run only for tenants that have switched them on and completed their compliance record:
 
 | Layer | Classification | Governance Status | What It Covers |
 | :--- | :--- | :--- | :--- |
 | **Layer A** | Managed Growth & Guardrails | **In V1 Core (Automated)** | Continuous monitoring, 5x5 Map Pack re-scans, uptime/form/tag watchdogs, GBP edit shield, review escalation alerts, negative-keyword hygiene drafts, Monday briefs, and append-only Growth Ledger logging. |
 | **Layer B** | CRM-Native & Human-Approved (`L2`) Client Automations | **In V1 Expansion / Sprint (Approved)** | Activating native workflows inside the client's existing CRM/PMS (Jobber, ServiceTitan, Housecall Pro, HubSpot, Dentrix) plus approval-gated `L2` office co-pilots: internal speed-to-lead alerts, unclosed estimate watchdogs, field-photo-to-GBP pipelines, review reply co-pilots, and read-only closed-loop attribution. |
-| **Layer C** | Autonomous Customer-Facing Voice & Outbound SMS | **Excluded from V1 (Future Opt-In Only)** | Zero 24/7 AI voice receptionists, zero automated missed-call SMS text-back bots, zero unsupervised outbound quote-chasing SMS bots, zero automated cold/past-customer SMS blasts, zero unapproved two-way CRM dispatch write-back, and zero PHI-exposing medical bots. |
+| **Layer C** | Client Communications (Voice & SMS) | **Approved Add-On, Launch Gated (`ADR-009`)** | Resold white-label AI voice receptionist, missed-call text-back, quote follow-up, reactivation and promotions, booking and dispatch write-back, and BAA-covered healthcare versions (section 06). Each runs only per tenant, under `POLICIES.md` section 7. |
 
-**The Golden Rule for Clients:** *AI never calls, texts, or emails your customers unsupervised. Automations either run inside your existing compliant CRM rails, alert your internal team instantly, or stage finished work for 1-click human approval.*
+**The Golden Rule for Clients:** *AI only talks to your customers when you have switched it on, approved what it says, and the consent and registration records are in place. It always says it is an AI, always hands off to a person on request or in an emergency, and you can pause it in one click. Everything else runs inside your CRM, alerts your team, or waits for your approval.*
 
 ---
 
@@ -145,7 +145,7 @@ Every workflow maps explicitly to an authority level governed in `packages/polic
     - **Outcome:** Protects Map Pack trust and stops misrouted calls.
 26. **`auto-26` Unanswered Call & Peak-Hour Leak Audit** (`L1_RECOMMEND`, Growth+; Category 6: Executive Intelligence & Attribution)
     - **Trigger:** Weekly read-only call-tracking and answer-rate rollup.
-    - **Action:** Breaks down missed vs answered calls by hour, day and ad campaign so the owner can fix staffing gaps. No text-back or voice bots (Layer C stays excluded).
+    - **Action:** Breaks down missed vs answered calls by hour, day and ad campaign so the owner can fix staffing gaps. The audit itself contacts no callers; the fix is staffing, or the Layer C receptionist and text-back add-on once launched.
     - **Outcome:** Plugs front-desk leak hours with zero extra ad spend.
 
 ---
@@ -178,7 +178,24 @@ Aligned directly with locked pricing in `MASTER_BRIEF.md` Section 02:
 ## 05. Safety, Compliance & Delivery Stack
 
 1. **Human Approval Gate (`L2_PREPARE`):** External copy (estimate follow-up drafts, GBP posts, review replies, seasonal promos) requires an explicit 1-click owner/operator `approvalId` enforced in `packages/policy`.
-2. **Hard Layer C Code Firewall:** `FORBIDDEN_V1_ACTIONS` blocks `ai_voice_receptionist`, `missed_call_sms_bot`, `outbound_quote_followup_bot`, `outbound_reactivation_blast`, and `crm_two_way_dispatch_write` across policy checks.
+2. **Layer C Enablement Firewall:** `ai_voice_receptionist`, `missed_call_sms_bot`, `outbound_quote_followup_bot`, `outbound_reactivation_blast`, `crm_two_way_dispatch_write` and their healthcare versions are blocked unless the tenant has that capability enabled and a complete compliance record (`POLICIES.md` section 7). Until the code change ships, `FORBIDDEN_V1_ACTIONS` still blocks them for every tenant.
 3. **HIPAA Non-PHI Firewall:** Dental/medical operations run under `non_phi_strict`, blocking any payload flagged with PHI before external LLM formatting or reporting.
 4. **Media & Metadata Hygiene:** Field-photo pipelines strip EXIF GPS metadata and private customer identifiers before staging GBP or social assets.
-5. **Productized Tech Stack:** CRM-native setup in Foundation Sprint + core TypeScript platform (`packages/policy`, `packages/domain`, `services/workflows`, `services/api`) for guardrails, approvals, and Growth Ledger + standardized, client-portable workflow blueprints for Expansion CRM glue (never trapping clients inside proprietary GHL resells).
+5. **Productized Tech Stack:** CRM-native setup in Foundation Sprint + core TypeScript platform (`packages/policy`, `packages/domain`, `services/workflows`, `services/api`) for guardrails, approvals, and Growth Ledger + standardized, client-portable workflow blueprints for Expansion CRM glue + a resold white-label voice and SMS platform for Layer C (resell, never trap: phone numbers, recordings, transcripts, message logs and consent records stay exportable, `ADR-009`).
+
+---
+
+## 06. Layer C Client Communications Catalog (Launch Gated)
+
+Approved 2026-12-11 (`ADR-009`). Separate from the 26-workflow Layer A + B catalog above. 6 capabilities. Each needs its launch gates checked in `STATE.md` section 5 before it is sold, and every client needs the per-tenant enablement and compliance record in `POLICIES.md` section 7.
+
+| ID | Capability | Action type | Trigger | What it does | Key guardrails |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `C1` | AI Voice Receptionist (24/7 & Overflow) | `ai_voice_receptionist` | After hours, or a call unanswered past the owner's ring limit | Answers, qualifies, books or takes a message, sends the owner a summary | AI and recording disclosure, transfer on request, emergency transfer, approved script only |
+| `C2` | Missed-Call Text-Back | `missed_call_sms_bot` | Missed call to a tracked line | One informational text to that number with booking or callback options, then handles replies | 10DLC registered, reply only to that caller, no promo content, STOP honored |
+| `C3` | Quote & Estimate Follow-Up | `outbound_quote_followup_bot` | Open estimate at set intervals (as `auto-05`) | Capped automated texts to the customer who requested the quote | Stops on reply, booking, decline or opt-out; quiet hours |
+| `C4` | Reactivation & SMS Promotions | `outbound_reactivation_blast` | Owner-approved campaign or due-for-service list (as `auto-23`) | Sends the campaign to consented contacts | Written consent per contact, DNC and suppression scrub, frequency cap, `L2` approval per campaign |
+| `C5` | Two-Way Booking & Dispatch Write-Back | `crm_two_way_dispatch_write` | Booking made by C1 to C4 | Creates or moves the job in the client's CRM | Owner-set availability and job types only, Growth Ledger log with rollback, human confirm for first 30 days |
+| `C6` | Healthcare Versions | `*_phi` variants of C1 to C5 | As above, for dental and medical | As above, with PHI kept inside BAA-covered systems | BAA chain (platform to Pimento to practice), `non_phi_strict` everywhere else |
+
+**Recommended launch order:** C1 and C2 together for home services (the strongest fit with `auto-04` and `auto-26`, which already show the missed-call leak), then C3 and C5, then C4, then C6. All six are approved; the order only sets which launch gates are worked first.

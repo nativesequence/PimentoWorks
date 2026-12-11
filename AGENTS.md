@@ -10,10 +10,10 @@ Before editing code or copy, read and obey all six canonical documents at the re
 1. `MASTER_BRIEF.md` (v2.1 canonical product, offer, and math specification)
 2. `AGENTS.md` (this file: workflow, editorial, safety, and release gate rules)
 3. `ARCHITECTURE.md` (current static layout, Stage 1A bridge, target monorepo, Postgres/PostGIS + R2 contracts)
-4. `DECISIONS.md` (locked brand tokens, pricing, Option 2 scope & Layer C exclusions, architecture decisions)
+4. `DECISIONS.md` (locked brand tokens, pricing, Option 2 scope, Layer C add-on (ADR-009), architecture decisions)
 5. `STATE.md` (current repo inventory, completed milestones, active blockers, next tasks)
 6. `POLICIES.md` (evidence taxonomy, Two-Layer Truth UI, tenant isolation, agent authority levels, client ownership)
-7. `AUTOMATIONS_BRIEF.md` (canonical Layer A + Layer B automation catalog, the one doc that states the workflow count, and Layer C firewall)
+7. `AUTOMATIONS_BRIEF.md` (canonical Layer A + Layer B automation catalog, the Layer C catalog, and the one doc that states the counts)
 
 Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 
@@ -22,12 +22,15 @@ Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 ## 2. Hard Copy & Editorial Rules
 
 1. **Zero Em Dashes:** NEVER use em dashes (`U+2014` or HTML entity `&` + `mdash;`) anywhere in HTML, JS, CSS, TS, JSON copy, or Markdown documentation. Use commas, colons, parentheses, periods, or spaced hyphens (` - `) only where appropriate. Verify with `rg -n "\u2014" .` before committing.
-2. **Layer C V1 Exclusion Claims (Safe Layer A + Layer B Only):** Option 2 explicitly includes Layer A weekly guardrails and Layer B CRM-native and human-approved (`L2`) internal operational workflows (`AUTOMATIONS_BRIEF.md`). NEVER advertise, imply, or include **Layer C** autonomous consumer-facing capabilities in V1:
-   - 24/7 AI/voice call reception or overflow reception
-   - Automated missed-call SMS text-back bots
-   - Unsupervised automated outbound quote/estimate follow-up SMS bots
-   - Automated outbound past-customer reactivation bots or automated SMS promo blasts
-   - Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
+2. **Layer C Launch Gate (ADR-009):** Layer C client communications are an approved add-on, but NEVER advertise, imply, sell, or switch on a Layer C capability until its launch gates are checked in `STATE.md` section 5. Until then, existing public copy saying Pimento does not offer these stays as it is. The Layer C capabilities are:
+   - C1: 24/7 AI voice receptionist and overflow answering
+   - C2: Missed-call SMS text-back
+   - C3: Automated quote and estimate follow-up by SMS
+   - C4: Past-customer reactivation and SMS promotions
+   - C5: Two-way CRM booking and dispatch write-back
+   - C6: Dental and medical versions that handle PHI (BAA-covered platform only)
+
+   Once launched, Layer C copy must follow `POLICIES.md` section 7: never imply the AI is a person, never promise every call answered or every lead booked, and never attribute a booking to Layer C without the platform record.
 3. **Locked Offer & Pricing Fidelity:**
    - Free Checkup Studio -> Foundation Sprint ($2,500-$4,500 one-time, 30 days) -> Growth ($2,500-$4,500/mo, default $3,000/mo) / Optional Workflow Automation Sprint ($2,500-$4,500 one-time) / Expansion ($5,000-$8,500+/mo) / Enterprise (Custom).
    - Media spend is always explicitly separated and paid directly to ad platforms with zero markup.
@@ -55,7 +58,7 @@ Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
 Before merging any branch or declaring a stage complete, verify all applicable checks:
 
 - [ ] **Em-dash check:** `rg -n "\u2014" .` returns zero matches.
-- [ ] **V1 exclusion audit:** No excluded V1 capabilities appear in `index.html`, `app.js`, or `studio/`.
+- [ ] **Layer C launch audit:** No Layer C capability is advertised in `index.html`, `app.js`, `studio/` or other public copy unless its launch gates are checked in `STATE.md` section 5, and launched capabilities follow `POLICIES.md` section 7.
 - [ ] **Evidence integrity audit:** Zero fictional demo records labeled `Measured`; observed data locked when toggles change; "How we checked this" drawer shows source, timestamp, method, and limitations.
 - [ ] **Deterministic math check:** Capacity cap (`min(potential, capacity)`) and contribution margin % active and verified by unit tests.
 - [ ] **Responsive & Accessibility check:** Visual and functional check passed at **390px** (mobile) and **1440px** (desktop), zero horizontal overflow, full keyboard navigation (Tab, Enter/Space, Escape on modals/drawers, arrow keys on tablists), WCAG 2.2 AA contrast and focus rings intact.
