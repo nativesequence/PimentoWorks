@@ -205,7 +205,7 @@ Pricing
 
 Step 1 · 30 days One-time setup
 
-#### Foundation Sprint
+#### [Foundation Sprint](https://pimentoworks.com/foundation-sprint/)
 
 Fix the leaks, verify tracking, and switch cleanly in 14 days.
 

@@ -70,3 +70,7 @@ Note: llms.txt and Markdown twins are emerging conventions for AI assistants, no
 - Email: hello@pimentoworks.com
 - Phone / Text: +1-770-750-5607
 - Book a call with Christian Gregory: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+- [Foundation Sprint](https://pimentoworks.com/foundation-sprint/): See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.
+
+- [Google Maps grid](https://pimentoworks.com/fieldnotes/google-maps-grid/): See how a five-by-five local search grid reveals where an HVAC business appears in Google Maps. Read a labeled example and choose a neighborhood to investigate.

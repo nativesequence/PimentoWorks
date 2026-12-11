@@ -84,6 +84,19 @@ describe('Intake: plan claims and self-serve checkup requests', () => {
     assert.notEqual(row.ip_hash, '203.0.113.9', 'raw IP must never be stored');
   });
 
+  it('stores checkup attribution and includes it in the owner notification', async () => {
+    const { env, sent } = makeEnv();
+    const landingPage = '/fieldnotes/google-maps-grid/';
+    const res = await handleStudioRequest(post('/api/lead', {
+      business: 'Example HVAC', email: 'office@example.com', landingPage
+    }), env, NOW);
+    assert.equal(res.status, 200);
+    const row = (env.DB as ReturnType<typeof makeD1>).db.prepare('SELECT payload FROM inquiries').get() as { payload: string };
+    const stored = JSON.parse(row.payload);
+    assert.equal(stored.landingPage, landingPage);
+    assert.ok(sent[0].text.includes(landingPage));
+  });
+
   it('validates fields, rejects failed Turnstile checks, and rate-limits a single network', async () => {
     const { env } = makeEnv({ TURNSTILE_SECRET: 'ts-secret' });
     const bad = await handleStudioRequest(post('/api/lead', { business: 'X', email: 'not-an-email' }), env, NOW);

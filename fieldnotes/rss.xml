@@ -6,13 +6,13 @@
     <atom:link href="https://pimentoworks.com/fieldnotes/rss.xml" rel="self" type="application/rss+xml" />
     <description>Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 09 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 00:00:00 GMT</lastBuildDate>
     <item>
-      <title>Why 5x5 Geo-Grids Beat City-Center Rank Checks</title>
-      <link>https://pimentoworks.com/fieldnotes/#methodology-01</link>
-      <guid isPermaLink="true">https://pimentoworks.com/fieldnotes/#methodology-01</guid>
+      <title>Why HVAC Maps rankings change across neighborhoods</title>
+      <link>https://pimentoworks.com/fieldnotes/google-maps-grid/</link>
+      <guid isPermaLink="true">https://pimentoworks.com/fieldnotes/google-maps-grid/</guid>
       <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
-      <description>A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.</description>
+      <description>Follow one AC repair search across 25 points and see how an HVAC owner could use the pattern to choose a neighborhood to investigate.</description>
     </item>
     <item>
       <title>Capacity-Capped ROI vs. Agency Vanity Projections</title>

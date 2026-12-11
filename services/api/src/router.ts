@@ -84,6 +84,7 @@ export async function handleApiRequest(
     // 2. Public Fieldnotes Consented Benchmarks (Stage 4) & Safe Automations Catalog (Option 2)
     if (req.method === 'GET' && path === '/api/fieldnotes/benchmarks') {
       return json({
+        demo: true, // This endpoint serves the seeded platform preview.
         benchmarks: store.listNetworkBenchmarks(),
         privacyNotice: 'All benchmarks reflect opt-in consented tenants only; cohorts below 10 distinct businesses are automatically suppressed.'
       });

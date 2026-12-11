@@ -154,3 +154,23 @@ Each new study adds an `<article id="...">` to the Fieldnotes page; the feeds an
 | Private surfaces protected by header as well as meta tag | 0 of 6 | 6 of 6 (on Cloudflare Pages) |
 | Automated discovery and house-rule checks | 0 | 335 checks + 11 edge tests |
 | Core Web Vitals work (CSS/JS weight) | Not started | Not started (see section 2) |
+
+### Sprint and Maps Fieldnote measurement
+
+Once a month, run `node tools/discovery/citation-check.mjs` to generate a fresh CSV worksheet. Keep a dated copy in the private measurement folder. Run each query exactly as written in fresh searches from the same market. Mark each trial cited, mentioned only, absent, no AI answer, or unavailable. For citations, paste the exact Pimento Works URL the answer links to. Record the market, model if shown and any pricing or scope errors in notes. Report citation counts per page and the number of completed trials.
+
+For traffic, group the site Worker’s `public_landing` logs by `page` for the reporting period. These are successful direct or cross-site browser navigations to public pages. Save weekly totals within the account’s log retention window. Compare them with Search Console landing-page impressions and clicks.
+
+For checkups, the intake email and D1 inquiry payload include the entry page. Count the initial wizard submission once, excluding completion updates, newsletters and scope requests. Use this aggregate D1 query for the wizard, quick scan and sample report:
+
+```sql
+SELECT json_extract(payload, '$.landingPage') AS landing_page,
+       COUNT(DISTINCT lower(email)) AS requesting_contacts
+FROM inquiries
+WHERE kind = 'lead'
+  AND source IN ('homepage-wizard-step1', 'homepage-quick-scan', 'homepage-sample-report')
+  AND created_at >= ? AND created_at < ?
+GROUP BY landing_page;
+```
+
+Use UTC date boundaries. A missing entry page means attribution was unavailable. During follow-up, mark which requesting businesses fit the Sprint scope and count those separately. A citation alone cannot identify a visitor or establish that an AI answer caused a sale.

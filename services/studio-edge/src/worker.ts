@@ -466,6 +466,7 @@ export async function handleStudioRequest(
       JSON.stringify({
         region,
         privacyRule: 'k >= 10 distinct opt-in tenants required',
+        demo: rows === DEFAULT_EDGE_BENCHMARKS,
         benchmarks: sanitizeBenchmarksWithSuppression(rows)
       }),
       { status: 200, headers }

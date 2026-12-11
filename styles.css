@@ -8217,3 +8217,22 @@ p, li { text-wrap: pretty; }
 .ax-noscript { max-width: 72ch; }
 .ax-noscript h3 { margin: 1.5rem 0 .5rem; }
 .ax-noscript li { margin: .4rem 0; }
+
+/* Standalone offer and methodology pages */
+.editorial { background: var(--paper-soft); color: var(--ink); }
+.editorial header { max-width: 70rem; margin: auto; padding: 1.2rem 5vw; display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--paper-2); }
+.editorial .wordmark { font: 800 clamp(1.2rem,4vw,2rem)/1 var(--f-display); text-decoration: none; }
+.editorial nav { display: flex; gap: 1rem; font-size: .95rem; }
+.editorial main { width: min(90%, 46rem); margin: clamp(2.5rem,7vw,6rem) auto; }
+.editorial .kicker { color: var(--pimento); font-weight: 700; }
+.editorial h1 { font: 400 clamp(2.4rem,6vw,4.5rem)/1.05 Gambetta, Georgia, serif; letter-spacing: -.035em; }
+.editorial h2 { font: 700 clamp(1.55rem,4vw,2.2rem)/1.15 var(--f-display); margin-top: 2.5rem; }
+.editorial main p, .editorial li { margin: 1rem 0; line-height: 1.65; }
+.editorial .intro { font-size: 1.2rem; }
+.editorial ul { padding-left: 1.3rem; }
+.editorial a:not(.btn):not(.wordmark) { text-decoration: underline; text-underline-offset: .2em; }
+.editorial figure { margin: 1.5rem 0; }
+.rank-grid { border-collapse: collapse; width: min(100%, 32rem); table-layout: fixed; }
+.rank-grid caption { text-align: left; font-weight: 700; padding-bottom: .8rem; }
+.rank-grid td { border: 1px solid var(--muted); background: var(--paper); text-align: center; padding: .55rem; font-variant-numeric: tabular-nums; }
+.rank-grid td:has(strong) { background: var(--dusk); color: var(--paper-soft); }

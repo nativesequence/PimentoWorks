@@ -25,7 +25,7 @@
       "markdown": "https://pimentoworks.com/index.md",
       "title": "Pimento Works | More Booked Jobs for Atlanta Businesses",
       "description": "Pimento Works is a done-for-you local growth partner in Metro Atlanta: Google Maps, local SEO, AI search, websites, reviews, ads and GA4 run as one system.",
-      "dateModified": "2026-12-09"
+      "dateModified": "2026-12-11"
     },
     {
       "url": "https://pimentoworks.com/automations/",
@@ -46,7 +46,21 @@
       "markdown": "https://pimentoworks.com/fieldnotes/index.md",
       "title": "Fieldnotes: Georgia Local Growth Index | Pimento Works",
       "description": "Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.",
-      "dateModified": "2026-12-09"
+      "dateModified": "2026-12-11"
+    },
+    {
+      "url": "https://pimentoworks.com/foundation-sprint/",
+      "markdown": "https://pimentoworks.com/foundation-sprint/index.md",
+      "title": "30-Day Local Marketing Sprint and Pricing | Pimento Works",
+      "description": "See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.",
+      "dateModified": "2026-12-11"
+    },
+    {
+      "url": "https://pimentoworks.com/fieldnotes/google-maps-grid/",
+      "markdown": "https://pimentoworks.com/fieldnotes/google-maps-grid/index.md",
+      "title": "Why HVAC Google Maps Rankings Vary by Neighborhood",
+      "description": "See how a five-by-five local search grid reveals where an HVAC business appears in Google Maps. Read a labeled example and choose a neighborhood to investigate.",
+      "dateModified": "2026-12-11"
     }
   ],
   "privateSurfaces": {

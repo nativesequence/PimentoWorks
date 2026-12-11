@@ -50,6 +50,7 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...payload,
+        landingPage: window.pimentoLandingPage,
         turnstileToken: getTurnstileToken(container)
       })
     });

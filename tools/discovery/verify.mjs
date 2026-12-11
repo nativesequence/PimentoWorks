@@ -173,7 +173,8 @@ check(feed.version === 'https://jsonfeed.org/version/1.1' && feed.items.length >
 check(/<rss version="2.0"/.test(read('fieldnotes/rss.xml')) && /<item>/.test(read('fieldnotes/rss.xml')), 'RSS 2.0 feed has items');
 for (const it of feed.items) {
   const id = it.url.split('#')[1];
-  check(read('fieldnotes/index.html').includes(`id="${id}"`), `Feed item anchor #${id} exists`);
+  if (id) check(read('fieldnotes/index.html').includes(`id="${id}"`), `Feed item anchor #${id} exists`);
+  else check(PUBLIC_ROUTES.some(r => it.url === SITE.origin + r.path), `Feed item ${it.url} has a public page`);
 }
 const llms = read('llms.txt');
 check(!llms.includes('github.io'), 'llms.txt uses canonical pimentoworks.com URLs');

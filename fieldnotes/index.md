@@ -23,7 +23,7 @@ Every published benchmark requires opt-in consent from at least 10 distinct busi
 
 - Vertical & Region | Intervention Scope | Consented Cohort | Privacy Status | Median CVR Lift | Median Cost / Job
 
-- HVAC · Southeast US | Foundation Sprint (Mobile CRO + GBP/NAP) | 14 tenants (Demo Data) | Published (k >= 10) | +25.0% | $60
+- HVAC · Southeast US | Foundation Sprint (Mobile CRO + GBP/NAP) | 14 tenants (Demo Data) | Demo preview | +25.0% (Demo Data) | $60 (Demo Data)
 
 - Roofing · Metro Atlanta | GEO Service Pages & Schema | 6 tenants (Demo Data) | Suppressed (k < 10) | Suppressed | Suppressed
 
@@ -33,9 +33,9 @@ Published Studies & Methodology Notes
 
 Methodology 01
 
-#### Why 5x5 Geo-Grids Beat City-Center Rank Checks
+#### [Why HVAC Maps rankings change across neighborhoods](https://pimentoworks.com/fieldnotes/google-maps-grid/)
 
-A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.
+Follow one AC repair search across 25 points and see how an HVAC owner could use the pattern to choose a neighborhood to investigate.
 
 Methodology 02
 

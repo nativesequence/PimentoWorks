@@ -276,7 +276,7 @@ export function fieldnotesNotes(html) {
     const id = (m[1].match(/id="([^"]+)"/) || [])[1];
     const title = stripTags((m[2].match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] || '');
     const summary = stripTags((m[2].match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '');
-    if (id && title) out.push({ id, title, summary, url: abs(`/fieldnotes/#${id}`) });
+    if (id && title) out.push({ id, title, summary, url: abs(m[2].match(/<h3[^>]*><a href="([^"]+)"/)?.[1] || `/fieldnotes/#${id}`) });
   }
   return out;
 }
@@ -323,6 +323,10 @@ function graphFor(route, html, catalog) {
       name: 'Excluded from V1 (Layer C)',
       itemListElement: LAYER_C.map((name, i) => ({ '@type': 'ListItem', position: i + 1, name }))
     });
+  } else if (route.kind === 'sprint') {
+    graph.push(pageNode(route, 'WebPage', { mainEntity: { '@id': `${SITE.origin}/#offer-foundation-sprint` } }));
+  } else if (route.kind === 'fieldnote') {
+    graph.push(pageNode(route, ['WebPage', 'TechArticle'], { headline: route.title, publisher: { '@id': ORG } }));
   } else if (route.kind === 'about') {
     graph.push(pageNode(route, 'AboutPage', { mainEntity: { '@id': ORG } }));
   } else if (route.kind === 'fieldnotes') {
@@ -365,6 +369,7 @@ function headBlock(route, html, catalog) {
     .join('\n');
   const lines = [
     `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />`,
+    `<script defer src="${p}landing.js"></script>`,
     `<link rel="canonical" href="${abs(route.path)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="${escapeHtml(SITE.name)}" />`,

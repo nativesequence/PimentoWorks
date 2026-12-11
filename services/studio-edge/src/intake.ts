@@ -93,6 +93,8 @@ export async function handleInquiry(
   const website = clean(body.website, 300);
   const channel = clean(body.channel, 40);
   const source = clean(body.source, 120) || (kind === 'claim' ? 'studio-claim' : 'studio-self-serve');
+  const publicPages = ['/', '/about/', '/automations/', '/foundation-sprint/', '/fieldnotes/', '/fieldnotes/google-maps-grid/'];
+  const landingPage = publicPages.includes(String(body.landingPage)) ? String(body.landingPage) : null;
   const planText = cleanMultiline(body.planText, 4000);
   const moves = Array.isArray(body.moves) ? body.moves.map((m) => clean(m, 160)).filter(Boolean).slice(0, 12) : [];
 
@@ -120,7 +122,7 @@ export async function handleInquiry(
       if (recent && Number(recent.n) >= MAX_PER_HOUR) {
         return json(429, { status: 'error', error: 'Too many requests from this network. Try again in an hour or email hello@pimentoworks.com.' }, origin);
       }
-      const payload = JSON.stringify({ moves, planText, scan: body.scan ?? null, reportRef: clean(body.reportRef, 120) || null });
+      const payload = JSON.stringify({ moves, planText, landingPage, scan: body.scan ?? null, reportRef: clean(body.reportRef, 120) || null });
       await env.DB.prepare(
         'INSERT INTO inquiries (id, kind, created_at, business, contact_name, email, phone, website, channel, source, payload, ip_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       )
@@ -141,6 +143,7 @@ export async function handleInquiry(
     website ? `Website: ${website}` : '',
     channel ? `Prefers: ${channel}` : '',
     `Source: ${source}`,
+    landingPage ? `Landing page: ${landingPage}` : '',
     `Reference: ${id}${stored ? '' : ' (not stored, database unavailable)'}`,
     moves.length ? `\nSelected moves:\n- ${moves.join('\n- ')}` : '',
     body.scan ? `\nPassive scan:\n${summarizeScan(body.scan)}` : '',

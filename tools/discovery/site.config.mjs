@@ -163,6 +163,28 @@ export const PUBLIC_ROUTES = [
       'Fieldnotes from Pimento Works: open-method local search studies and a Georgia Local Growth Index that only publishes cohorts of 10 or more businesses.',
     ogImage: '/images/og/fieldnotes.png',
     ogAlt: 'Pimento Works Fieldnotes: open-method local market studies and the Local Growth Index.'
+  },
+  {
+    path: '/foundation-sprint/',
+    file: 'foundation-sprint/index.html',
+    md: 'foundation-sprint/index.md',
+    kind: 'sprint',
+    breadcrumb: 'Foundation Sprint',
+    title: '30-Day Local Marketing Sprint and Pricing | Pimento Works',
+    description: 'See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.',
+    ogImage: '/images/og/home.png',
+    ogAlt: 'Pimento Works Foundation Sprint'
+  },
+  {
+    path: '/fieldnotes/google-maps-grid/',
+    file: 'fieldnotes/google-maps-grid/index.html',
+    md: 'fieldnotes/google-maps-grid/index.md',
+    kind: 'fieldnote',
+    breadcrumb: 'Google Maps grid',
+    title: 'Why HVAC Google Maps Rankings Vary by Neighborhood',
+    description: 'See how a five-by-five local search grid reveals where an HVAC business appears in Google Maps. Read a labeled example and choose a neighborhood to investigate.',
+    ogImage: '/images/og/fieldnotes.png',
+    ogAlt: 'Pimento Works Google Maps grid'
   }
 ];
 

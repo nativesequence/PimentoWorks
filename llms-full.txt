@@ -266,7 +266,7 @@ Pricing
 
 Step 1 · 30 days One-time setup
 
-#### Foundation Sprint
+#### [Foundation Sprint](https://pimentoworks.com/foundation-sprint/)
 
 Fix the leaks, verify tracking, and switch cleanly in 14 days.
 
@@ -693,7 +693,7 @@ Every published benchmark requires opt-in consent from at least 10 distinct busi
 
 - Vertical & Region | Intervention Scope | Consented Cohort | Privacy Status | Median CVR Lift | Median Cost / Job
 
-- HVAC · Southeast US | Foundation Sprint (Mobile CRO + GBP/NAP) | 14 tenants (Demo Data) | Published (k >= 10) | +25.0% | $60
+- HVAC · Southeast US | Foundation Sprint (Mobile CRO + GBP/NAP) | 14 tenants (Demo Data) | Demo preview | +25.0% (Demo Data) | $60 (Demo Data)
 
 - Roofing · Metro Atlanta | GEO Service Pages & Schema | 6 tenants (Demo Data) | Suppressed (k < 10) | Suppressed | Suppressed
 
@@ -703,9 +703,9 @@ Published Studies & Methodology Notes
 
 Methodology 01
 
-#### Why 5x5 Geo-Grids Beat City-Center Rank Checks
+#### [Why HVAC Maps rankings change across neighborhoods](https://pimentoworks.com/fieldnotes/google-maps-grid/)
 
-A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.
+Follow one AC repair search across 25 points and see how an HVAC owner could use the pattern to choose a neighborhood to investigate.
 
 Methodology 02
 
@@ -724,6 +724,99 @@ Our public audit ethics standard: read-only HTML & PageSpeed inspection (never s
 Reviewed live with founder Christian Gregory. Private, non-indexed link delivered within 2 business days.
 
 [Request Free Business Checkup ->](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/foundation-sprint/ -->
+
+# Page: 30-Day Local Marketing Sprint and Pricing | Pimento Works
+
+> See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.
+
+Canonical page: https://pimentoworks.com/foundation-sprint/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Foundation Sprint
+
+## What does a 30-day local marketing sprint cost, and what gets fixed?
+
+The Pimento Works Foundation Sprint costs $2,500 to $4,500 once and runs for 30 days. We repair local listings, mobile contact paths and call or form tracking. You pay any media spend directly to the ad platform with zero markup.
+
+### What moves the quote?
+
+A single location with consistent listings and a working mobile site may only need a category correction, a clearer call button and a tracking repair. That smaller scope points toward the $2,500 end.
+
+If old phone numbers appear across directories, key service pages need mobile repairs and calls and forms reach the office without a recorded source, more cleanup and testing can bring the scope closer to $4,500. The free checkup identifies which repairs your business needs before you commit.
+
+### What will we check together?
+
+- Can nearby customers find you? We check your Google Business Profile categories and contact details against directory listings. See [how to read a neighborhood Maps grid](https://pimentoworks.com/fieldnotes/google-maps-grid/).
+
+- Can mobile visitors reach you? We follow the path from a service page to a call or inquiry and repair the points where it breaks down.
+
+- Can you tell where inquiries came from? We verify that call and form events reach your GA4 property. You own the accounts from day one.
+
+### Where should I start?
+
+Bring your website or your business name and city. We’ll review the private checkup with you and identify the first repairs worth paying for.
+
+[Request a free checkup](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/fieldnotes/google-maps-grid/ -->
+
+# Page: Why HVAC Google Maps Rankings Vary by Neighborhood
+
+> See how a five-by-five local search grid reveals where an HVAC business appears in Google Maps. Read a labeled example and choose a neighborhood to investigate.
+
+Canonical page: https://pimentoworks.com/fieldnotes/google-maps-grid/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Fieldnotes · Search methodology
+
+## Why does my HVAC business show up near my shop but disappear a few miles away?
+
+Google Maps takes the searcher’s location into account. Someone outside your shop and someone three miles east can search for the same repair and see different businesses. A grid shows where that change happens.
+
+### Read the neighborhood grid
+
+Each cell represents the same search for “AC repair” from a different point. North is up. Adjacent points are 1.5 miles apart. The number is the shop’s position in the results at that point. A smaller number means it appeared earlier.
+
+Demo Data · Illustrative Google Maps positions for a fictional HVAC shop
+
+- 6 | 5 | 5 | 8 | 11
+
+- 5 | 3 | 3 | 6 | 10
+
+- 4 | 3 | 2
+Shop | 6 | 9
+
+- 5 | 4 | 3 | 7 | 10
+
+- 7 | 5 | 5 | 8 | 12
+
+### What would you do with this result?
+
+Start at the shop, where the example reads 2. Move two cells east and it reads 9. If the crew already serves that neighborhood profitably, check the listing category and whether the AC repair page clearly explains the service available there. The grid alone cannot tell you which factor caused the difference.
+
+Repeat the same query from the same points after a change. Record the date and compare the pattern alongside actual calls and booked jobs from that neighborhood.
+
+See which listing and tracking repairs fit a [30-day Foundation Sprint](https://pimentoworks.com/foundation-sprint/), or request a private checkup for your service area.
+
+[Request a free checkup](https://pimentoworks.com/#start)
 
 ---
 

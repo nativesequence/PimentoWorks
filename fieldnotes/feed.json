@@ -13,13 +13,13 @@
   ],
   "items": [
     {
-      "id": "https://pimentoworks.com/fieldnotes/#methodology-01",
-      "url": "https://pimentoworks.com/fieldnotes/#methodology-01",
-      "title": "Why 5x5 Geo-Grids Beat City-Center Rank Checks",
-      "summary": "A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.",
-      "content_text": "A service business ranking #2 at its own shop address often sits #9 just three miles away. We document how 1.5-mile WGS84 coordinate grids expose neighborhood blind spots without inflating claims.",
+      "id": "https://pimentoworks.com/fieldnotes/google-maps-grid/",
+      "url": "https://pimentoworks.com/fieldnotes/google-maps-grid/",
+      "title": "Why HVAC Maps rankings change across neighborhoods",
+      "summary": "Follow one AC repair search across 25 points and see how an HVAC owner could use the pattern to choose a neighborhood to investigate.",
+      "content_text": "Follow one AC repair search across 25 points and see how an HVAC owner could use the pattern to choose a neighborhood to investigate.",
       "date_published": "2026-12-09T00:00:00Z",
-      "date_modified": "2026-12-09T00:00:00Z"
+      "date_modified": "2026-12-11T00:00:00Z"
     },
     {
       "id": "https://pimentoworks.com/fieldnotes/#methodology-02",
@@ -28,7 +28,7 @@
       "summary": "Why multiplying search volume by ticket size misleads trades owners, and how enforcing min(potential_jobs, crew_capacity) plus contribution margin % produces honest payback math.",
       "content_text": "Why multiplying search volume by ticket size misleads trades owners, and how enforcing min(potential_jobs, crew_capacity) plus contribution margin % produces honest payback math.",
       "date_published": "2026-12-09T00:00:00Z",
-      "date_modified": "2026-12-09T00:00:00Z"
+      "date_modified": "2026-12-11T00:00:00Z"
     },
     {
       "id": "https://pimentoworks.com/fieldnotes/#methodology-03",
@@ -37,7 +37,7 @@
       "summary": "Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated \"simulated #1\" map pins.",
       "content_text": "Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated \"simulated #1\" map pins.",
       "date_published": "2026-12-09T00:00:00Z",
-      "date_modified": "2026-12-09T00:00:00Z"
+      "date_modified": "2026-12-11T00:00:00Z"
     }
   ]
 }
