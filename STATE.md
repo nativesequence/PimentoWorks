@@ -1,6 +1,6 @@
 # Pimento Works Repository State (`STATE.md`)
 
-**Last Updated:** 2026-12-10
+**Last Updated:** 2026-12-11
 **Active Branch:** `main` (deployed live at `https://pimentoworks.com/` via Cloudflare Workers Static Assets `pimento-works-site` with auto-deploy from `main`, plus GitHub Pages at `https://nativesequence.github.io/PimentoWorks/` kept active during the 2-4 week Search Console transition)
 **Current Stage:** Stages 0, 1B through 5 + 2026 Frontier Web Overhaul (Tiers 1 to 3) Complete & Verified | Stage 1A Live Concierge Pilot Ready on Standby
 
@@ -42,6 +42,8 @@
 ---
 
 ## 2. Stage Progress & Exit Gate Summary
+
+- **Homepage discovery response header (2026-12-11):** The site Worker links the homepage (HTML and negotiated Markdown, GET and HEAD) and its direct Markdown twin to `/manifest.discovery.json` using registered `rel="describedby"` with `type="application/json"`, alongside the existing canonical link. Private routes, redirects, and unrelated public pages retain their existing behavior. The business manifest is not advertised as an API catalog; `api-catalog`, `service-desc`, and `service-doc` are reserved for actual published API/service resources. Release checks: site-edge regressions, discovery verification, required unit suites, then live header checks and the isitagentready.com Link-header scan after the main-branch deployment.
 
 - **Stage 0:** Complete & Exit Gate Passed (merged via PR #1).
 - **Stage 1A:** Paused per user direction ("Skip 1a for now"); Tasks 1-3 tooling sits ready on standby.

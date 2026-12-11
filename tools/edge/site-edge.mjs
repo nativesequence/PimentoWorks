@@ -8,6 +8,7 @@
 //   HTML is never cached (Cache-Control: private, no-store)
 // - Public routes answer Accept: text/markdown with their Markdown twin
 // - Public routes canonicalize their trailing slash and send Link: rel=canonical
+// - The homepage and its Markdown twin link to the public discovery manifest
 
 import { SITE, PUBLIC_ROUTES, PRIVATE_PATHS } from '../discovery/site.config.mjs';
 
@@ -56,6 +57,13 @@ function withHeaders(res, mutate) {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
+function setPageLinks(headers, route) {
+  headers.set('Link', `<${SITE.origin}${route.path}>; rel="canonical"`);
+  if (route.path === '/') {
+    headers.append('Link', '</manifest.discovery.json>; rel="describedby"; type="application/json"');
+  }
+}
+
 function appendVary(headers, value) {
   const cur = headers.get('Vary');
   if (!cur) headers.set('Vary', value);
@@ -92,14 +100,12 @@ export async function handleSiteRequest(request, next, env = {}) {
     return Response.redirect(`${base}${route.path}${url.search}`, 301);
   }
 
-  const canonical = route ? `${SITE.origin}${route.path}` : null;
-
   if (route && prefersMarkdown(request.headers.get('Accept')) && env.ASSETS) {
     const twin = await env.ASSETS.fetch(new Request(new URL(`/${route.md}`, url), { method: 'GET' }));
     if (twin.ok) {
       return withHeaders(twin, (h) => {
         h.set('Content-Type', 'text/markdown; charset=utf-8');
-        h.set('Link', `<${canonical}>; rel="canonical"`);
+        setPageLinks(h, route);
         appendVary(h, 'Accept');
         if (!production) h.set('X-Robots-Tag', NOINDEX);
       });
@@ -114,12 +120,12 @@ export async function handleSiteRequest(request, next, env = {}) {
     if (!production || isPrivatePath(url.pathname)) h.set('X-Robots-Tag', NOINDEX);
     if (isPrivatePath(url.pathname) && isHtml) h.set('Cache-Control', 'private, no-store');
     if (route && res.ok) {
-      h.set('Link', `<${canonical}>; rel="canonical"`);
+      setPageLinks(h, route);
       appendVary(h, 'Accept');
     }
     if (twinOf) {
       h.set('Content-Type', 'text/markdown; charset=utf-8');
-      h.set('Link', `<${SITE.origin}${twinOf.path}>; rel="canonical"`);
+      setPageLinks(h, twinOf);
     }
   });
 }

@@ -13,8 +13,8 @@ const assets = {
   }
 };
 
-const run = (url, { accept, next = () => Promise.resolve(html()) } = {}) =>
-  handleSiteRequest(new Request(url, { headers: accept ? { Accept: accept } : {} }), next, { ASSETS: assets });
+const run = (url, { accept, method = 'GET', next = () => Promise.resolve(html()) } = {}) =>
+  handleSiteRequest(new Request(url, { method, headers: accept ? { Accept: accept } : {} }), next, { ASSETS: assets });
 
 describe('site edge: hosts', () => {
   it('301s www to the apex, keeping path and query', async () => {
@@ -39,11 +39,15 @@ describe('site edge: hosts', () => {
   });
 
   it('lets production robots.txt and public pages through without noindex', async () => {
-    const page = await run('https://pimentoworks.com/');
-    assert.equal(page.status, 200);
-    assert.equal(page.headers.get('X-Robots-Tag'), null);
-    assert.equal(page.headers.get('Link'), '<https://pimentoworks.com/>; rel="canonical"');
-    assert.match(page.headers.get('Vary'), /Accept/);
+    for (const method of ['GET', 'HEAD']) {
+      for (const accept of ['text/html', 'text/markdown']) {
+        const page = await run('https://pimentoworks.com/', { method, accept });
+        assert.equal(page.status, 200);
+        assert.equal(page.headers.get('X-Robots-Tag'), null);
+        assert.equal(page.headers.get('Link'), '<https://pimentoworks.com/>; rel="canonical", </manifest.discovery.json>; rel="describedby"; type="application/json"');
+        assert.match(page.headers.get('Vary'), /Accept/);
+      }
+    }
     const robots = await run('https://pimentoworks.com/robots.txt', { next: () => Promise.resolve(new Response('User-agent: *\nAllow: /\n')) });
     assert.match(await robots.text(), /Allow: \//);
   });
@@ -55,6 +59,7 @@ describe('site edge: private surfaces', () => {
       const res = await run(`https://pimentoworks.com${p}`);
       assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow', p);
       assert.equal(res.headers.get('Cache-Control'), 'private, no-store', p);
+      assert.equal(res.headers.get('Link'), null, p);
     }
     assert.equal(isPrivatePath('/studio'), true);
     assert.equal(isPrivatePath('/fieldnotes/'), false);
