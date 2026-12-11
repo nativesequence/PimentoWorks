@@ -13,7 +13,7 @@ Done-for-you local growth New-school engine Old-school accountability
 
 Most local businesses pay four vendors and still miss leads. We run your Google Maps, website, ads, reviews, and GA4 tracking as one system, and report one number: what each booked job cost.
 
-Get my free checkup [Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76)
+Get my free checkup [Book 30 minutes with the founder](https://calendar.app.google/8i3FsRTyvRMFNKi76)
 
 Free. Delivered within 2 business days. No call required.
 
