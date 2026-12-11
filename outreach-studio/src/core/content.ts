@@ -3,7 +3,7 @@
 import type { Brand, EmailCopy, EngineReading, Fix, Offer, PlacesReading, Prospect, SiteScan, SpecimenContent } from './types.ts';
 import { buildCheckup, checkupSnapshot, placesFixes, STATUS_LABEL } from './checkup.ts';
 import type { Synthesis } from './ai.ts';
-import { ENGINE_LABELS, engineOrder } from './ai.ts';
+import { ENGINE_LABELS, ENGINE_ORDER } from './ai.ts';
 import { deepFixDashes, firstName } from './util.ts';
 
 /** Offers whose research adds Maps and reviews lookups and whose room leads with the six-area report. */
@@ -167,7 +167,7 @@ export function defaultCopy(p: Pick<Prospect, 'company' | 'firstName'>, brand: B
   if (hasCheckupReport(offer) && content?.checkup) return checkupCopy(p, brand, offer, headline, ttlHours, content);
   const subjects: Record<string, string[]> = {
     checkup: [`What nearby customers see for ${company}`, `A private checkup for ${company}`, `${company}, from a customer's phone`],
-    'ai-answers': [`Who AI recommends instead of ${company}`, `${company} in four AI answers`, `What ChatGPT says about ${company}`],
+    'ai-answers': [`Who AI recommends instead of ${company}`, `How AI describes ${company}`, `What ChatGPT says about ${company}`],
     'lead-leaks': [`Where ${company}'s site loses calls`, `${company}'s site on a phone`, `A quick website check for ${company}`],
     'one-partner': [`One read on ${company}'s site, search and listings`, `${company}: where the gaps are`, `A first 30 days for ${company}`],
     'safe-workflows': [`Where ${company} leads can slip`, `A lead follow-up check for ${company}`, `${company}: calls that go elsewhere`],
@@ -204,7 +204,7 @@ export function buildContent(
 ): SpecimenContent {
   if (offer.evergreen) return evergreenContent(p, brand, offer, now);
   const checkup = hasCheckupReport(offer) ? buildCheckup(p, scan, engines, places) : undefined;
-  const ordered = engineOrder(engines.some((e) => e.engine === 'muse') ? 'muse' : 'claude').map(
+  const ordered = ENGINE_ORDER.filter((id) => !engines.length || engines.some((e) => e.engine === id)).map(
     (id) => engines.find((e) => e.engine === id) ?? { engine: id, label: ENGINE_LABELS[id], status: 'unavailable' as const, reason: 'not probed', citations: [] },
   );
   const sources = new Map<string, { url: string; title?: string }>();
@@ -237,7 +237,7 @@ export function buildContent(
     signalLabel: scan?.status === 'ok' || probed ? 'observed' : 'template',
     summary: checkup
       ? checkupSummary(p, checkup)
-      : `${probed ? `${probed} of 4 answer engines were probed live on the date shown.` : 'No answer engines were probed for this room.'} ${scan?.status === 'ok' ? `The site scan read ${p.domain} passively (public pages only).` : 'The site could not be read passively.'}`,
+      : `${probed ? `${probed} of ${ordered.length} answer engines were probed live on the date shown.` : 'No answer engines were probed for this room.'} ${scan?.status === 'ok' ? `The site scan read ${p.domain} passively (public pages only).` : 'The site could not be read passively.'}`,
     engines: ordered,
     scan,
     primaryFix: t.primary,

@@ -116,22 +116,21 @@ function offerCard(o: Offer, d: Settings) {
   </fieldset>`;
 }
 
-function primaryModelField(d: Settings, savedModel: string): TemplateResult {
-  const models: Array<{ id: string; name: string }> = [...CLAUDE_MODELS, { id: MUSE_MODEL, name: MUSE_NAME }];
-  if (!models.some(({ id }) => id === savedModel)) models.push({ id: savedModel, name: `Current model (${savedModel})` });
-  const selected = d.primaryEngine === 'muse' ? MUSE_MODEL : d.models.anthropic;
+function draftingModelFields(d: Settings, engine: Settings['primaryEngine'], savedClaude: string): TemplateResult {
+  const models: Array<{ id: string; name: string }> = engine === 'muse' ? [{ id: MUSE_MODEL, name: MUSE_NAME }] : [...CLAUDE_MODELS];
+  if (engine === 'claude' && !models.some(({ id }) => id === savedClaude)) models.push({ id: savedClaude, name: `Current model (${savedClaude})` });
+  const selected = engine === 'muse' ? MUSE_MODEL : d.models.anthropic;
   return html`<div class="field">
-    <label for="m-primary">Primary model</label>
-    <select id="m-primary" @change=${(event: Event) => {
-      const id = (event.currentTarget as HTMLSelectElement).value;
-      d.primaryEngine = id === MUSE_MODEL ? 'muse' : 'claude';
-      if (d.primaryEngine === 'claude') d.models.anthropic = id;
-      if (!effortOptions(d.primaryEngine).some((v) => v === d.thinkingEffort)) d.thinkingEffort = 'auto';
+    <label for=${`model-${engine}`}>Primary model</label>
+    <select id=${`model-${engine}`} @change=${(event: Event) => {
+      if (engine === 'claude') d.models.anthropic = (event.currentTarget as HTMLSelectElement).value;
       update();
     }}>
       ${models.map(({ id, name }) => html`<option value=${id} .selected=${live(selected === id)}>${name}</option>`)}
     </select>
-    ${effortField('thinking-effort', effortOptions(d.primaryEngine), d.thinkingEffort, (v) => { d.thinkingEffort = v; })}
+    ${effortField(`effort-${engine}`, effortOptions(engine), d.draftingEfforts?.[engine] ?? 'auto', (value) => {
+      d.draftingEfforts = { ...d.draftingEfforts, [engine]: value };
+    })}
   </div>`;
 }
 
@@ -196,9 +195,10 @@ function enginesTab(d: Settings, st: StudioState) {
     chatgpt: ['openai', 'OPENAI_API_KEY'],
     perplexity: ['perplexity', 'PERPLEXITY_API_KEY'],
     gemini: ['gemini', 'GEMINI_API_KEY'],
-    claude: d.primaryEngine === 'muse' ? ['meta', 'META_API_KEY'] : ['anthropic', 'ANTHROPIC_API_KEY'],
+    claude: ['anthropic', 'ANTHROPIC_API_KEY'],
+    muse: ['meta', 'META_API_KEY'],
   };
-  const names: Record<string, string> = { chatgpt: 'ChatGPT (OpenAI)', perplexity: 'Perplexity', gemini: 'Gemini', claude: d.primaryEngine === 'muse' ? MUSE_NAME : 'Claude' };
+  const names: Record<string, string> = { chatgpt: 'ChatGPT (OpenAI)', perplexity: 'Perplexity', gemini: 'Gemini', claude: 'Claude', muse: 'Muse (Meta)' };
   return html`<p class="mute small">Each enabled engine is asked a branded and an unbranded category question with web search on. A missing key or a reached budget cap shows as "unavailable", never as a made-up reading.</p>
     <div class="engines-grid">${(Object.keys(names) as Array<keyof Settings['enginesEnabled']>).map((id) => {
       const [model, env] = keys[id];
@@ -206,18 +206,28 @@ function enginesTab(d: Settings, st: StudioState) {
       return html`<fieldset class="group card">
         <legend>${names[id]} ${has ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
         <label class="check"><input type="checkbox" .checked=${live(d.enginesEnabled[id])} @change=${(e: Event) => ((d.enginesEnabled = { ...d.enginesEnabled, [id]: (e.target as HTMLInputElement).checked }), update())} /> Probe this engine</label>
-        ${id === 'claude'
-          ? primaryModelField(d, st.settings.models.anthropic)
+        ${id === 'claude' || id === 'muse'
+          ? draftingModelFields(d, id, st.settings.models.anthropic)
           : probeModelFields(d, model as ProbeProvider)}
         ${credentialField(st, env, `${model === 'meta' ? 'Meta' : names[id]} API key`)}
       </fieldset>`;
     })}</div>
+    <div class="field">
+      <label for="drafting-engine">Drafting engine</label>
+      <select id="drafting-engine" @change=${(e: Event) => {
+        d.primaryEngine = (e.currentTarget as HTMLSelectElement).value as Settings['primaryEngine'];
+        update();
+      }}>
+        <option value="claude" .selected=${live(d.primaryEngine === 'claude')}>Claude</option>
+        <option value="muse" .selected=${live(d.primaryEngine === 'muse')}>Muse (Meta)</option>
+      </select>
+      <span class="hint">Writes room and email drafts, rewrites, and reply suggestions using the selected engine’s model and thinking effort.</span>
+    </div>
     <fieldset class="group card">
       <legend>Google Maps (Places API) ${st.integrations.places ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
       <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
       ${credentialField(st, 'GOOGLE_PLACES_API_KEY', 'Google Places API key')}
-    </fieldset>
-    <p class="mute small">Each probe uses its own model and thinking effort. The Claude or Muse selection also handles room and email drafts, rewrites, and reply triage.</p>`;
+    </fieldset>`;
 }
 
 function gmailTab(st: StudioState) {

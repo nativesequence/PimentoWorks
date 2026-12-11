@@ -69,7 +69,7 @@ export const DEFAULT_OFFERS: Offer[] = [
     promise:
       'Whether ChatGPT, Claude, Gemini and Perplexity name the business when someone nearby asks who to call, whether what they say is right, and the schema patch that makes it easier to describe accurately.',
     roomTitle: 'Your AI search check',
-    deliverables: ['4-assistant answer readout with sources', 'AI crawler access check', 'LocalBusiness and Service JSON-LD patch', 'Take-home fix list'],
+    deliverables: ['Answer engine readout with sources', 'AI crawler access check', 'LocalBusiness and Service JSON-LD patch', 'Take-home fix list'],
     boundaries: `No one can guarantee placement or mentions inside AI answers. This check covers the levers the business controls: crawler access, clear business facts, structured data and the listings assistants cite. ${CHECKUP_NEXT}`,
     probeFocus: 'which local providers AI assistants recommend for the trade in the city, whether this business is named, and which sources they cite',
   },
@@ -140,8 +140,9 @@ export function defaultSettings(env: AppEnv): Settings {
     minGapMinutes: 4,
     primaryEngine: 'claude',
     thinkingEffort: 'auto',
+    draftingEfforts: { claude: 'auto', muse: 'auto' },
     probeEfforts: { openai: 'auto', perplexity: 'auto', gemini: 'auto' },
-    enginesEnabled: { claude: true, chatgpt: true, perplexity: true, gemini: true },
+    enginesEnabled: { claude: true, muse: false, chatgpt: true, perplexity: true, gemini: true },
     models: {
       anthropic: isClaudeFable(claudeModel) ? DEFAULT_CLAUDE_MODEL : claudeModel,
       openai: env.OPENAI_MODEL || DEFAULT_MODELS.openai,
@@ -161,11 +162,21 @@ export function loadSettings(db: Db, env: AppEnv): Settings {
   const offers = (saved.offers ?? []).filter((o) => brandIds.has(o.brand));
   const models = { ...base.models, ...(saved.models ?? {}) };
   if (typeof models.anthropic !== 'string' || isClaudeFable(models.anthropic)) models.anthropic = DEFAULT_CLAUDE_MODEL;
+  const primary = saved.primaryEngine ?? base.primaryEngine;
+  const draftingEfforts = { ...base.draftingEfforts, [primary]: saved.thinkingEffort ?? 'auto', ...saved.draftingEfforts };
+  const enginesEnabled = { ...base.enginesEnabled, ...saved.enginesEnabled };
+  // Older settings used the Claude checkbox for whichever drafting provider was selected.
+  if (saved.enginesEnabled?.muse === undefined && primary === 'muse') {
+    enginesEnabled.muse = enginesEnabled.claude;
+    enginesEnabled.claude = false;
+  }
   return {
     ...base,
     ...saved,
+    draftingEfforts,
+    thinkingEffort: draftingEfforts[primary],
     probeEfforts: { ...base.probeEfforts, ...saved.probeEfforts },
-    enginesEnabled: { ...base.enginesEnabled, ...(saved.enginesEnabled ?? {}) },
+    enginesEnabled,
     models,
     brands: brands.length ? brands : base.brands,
     offers: offers.length ? offers : base.offers,

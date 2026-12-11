@@ -21,9 +21,7 @@ export const ENGINE_LABELS: Record<EngineId, string> = {
   muse: MUSE_NAME,
 };
 
-export function engineOrder(primary: Settings['primaryEngine']): EngineId[] {
-  return ['chatgpt', 'perplexity', 'gemini', primary];
-}
+export const ENGINE_ORDER: EngineId[] = ['chatgpt', 'perplexity', 'gemini', 'claude', 'muse'];
 
 export interface AiCtx {
   db: Db;
@@ -266,7 +264,7 @@ function citesDomain(cites: Array<{ url: string; title?: string }>, domain: stri
 
 export async function probeEngine(ctx: AiCtx, engine: EngineId, p: Prospect, runSpent: { usd: number }): Promise<EngineReading> {
   const base: EngineReading = { engine, label: ENGINE_LABELS[engine], status: 'unavailable', citations: [] };
-  if (!ctx.settings.enginesEnabled[engine === 'muse' ? 'claude' : engine]) return { ...base, status: 'skipped', reason: 'turned off in Settings' };
+  if (!ctx.settings.enginesEnabled[engine]) return { ...base, status: 'skipped', reason: 'turned off in Settings' };
   if (!keyFor(engine, ctx.env)) return { ...base, reason: `no ${ENGINE_LABELS[engine]} API key configured` };
   const worst = engine === 'muse' ? WORST_CASE_USD.claude_probe : engine === 'claude' ? worstCaseUsd('claude_probe', ctx.settings.models.anthropic) : WORST_CASE_USD[`${engine}_probe` as keyof typeof WORST_CASE_USD];
   const q = brandedQuery(p);
@@ -359,7 +357,7 @@ Ground rules, in priority order:
 10. Fixes are concrete steps the owner or their web person can do in a week. The primary fix is the highest-leverage one.`;
 
 function claudeEffort(ctx: AiCtx, fallback: 'low' | 'medium') {
-  const effort = ctx.settings.thinkingEffort;
+  const effort = ctx.settings.draftingEfforts.claude;
   return effort === 'auto' || effort === 'minimal' ? fallback : effort;
 }
 

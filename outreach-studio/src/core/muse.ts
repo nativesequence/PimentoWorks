@@ -28,7 +28,7 @@ export async function askMuse(ctx: AiCtx, prompt: string, options: { system?: st
     body: JSON.stringify({
       model: MUSE_MODEL, store: false, input: prompt, instructions: options.system,
       max_output_tokens: options.maxTokens,
-      ...(ctx.settings.thinkingEffort !== 'auto' && { reasoning: { effort: ctx.settings.thinkingEffort } }),
+      ...(ctx.settings.draftingEfforts.muse !== 'auto' && { reasoning: { effort: ctx.settings.draftingEfforts.muse } }),
       ...(options.schema && { text: { format: { type: 'json_schema', name: 'result', strict: true, schema: options.schema } } }),
       ...(options.search && { tools: [{ type: 'web_search', search_context_size: 'low' }], max_tool_calls: 1 }),
     }),

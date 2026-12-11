@@ -25,7 +25,7 @@ import {
   slugify,
 } from './util.ts';
 import { scanSite, type FetchLike } from './scan.ts';
-import { engineOrder, probeEngine, rewriteCopy, synthesize, triageReply, type AiCtx, type Synthesis } from './ai.ts';
+import { ENGINE_ORDER, probeEngine, rewriteCopy, synthesize, triageReply, type AiCtx, type Synthesis } from './ai.ts';
 import { buildContent, buildMarkdown, defaultCopy, hasCheckupReport } from './content.ts';
 import { checkupSnapshot } from './checkup.ts';
 import { lookupPlaces } from './places.ts';
@@ -295,15 +295,14 @@ export class OutreachApp {
       if (r.kind === 'site' && !scan) scan = safeJson<SiteScan | null>(r.data, null);
       if (r.kind === 'places' && !places) places = safeJson<PlacesReading | null>(r.data, null);
       if (r.kind === 'engine' && r.engine) {
-        const slot = r.engine === 'muse' ? 'claude' : r.engine;
-        if (!engines.has(slot)) engines.set(slot, safeJson<EngineReading>(r.data, { engine: r.engine as EngineReading['engine'], label: r.engine, status: 'error', citations: [] }));
+        if (!engines.has(r.engine)) engines.set(r.engine, safeJson<EngineReading>(r.data, { engine: r.engine as EngineReading['engine'], label: r.engine, status: 'error', citations: [] }));
       }
       if (r.kind === 'synthesis' && !synthesis && !synthesisError) {
         if (r.status === 'ok') synthesis = safeJson<Synthesis | null>(r.data, null);
         else synthesisError = safeJson<{ reason?: string }>(r.data, {}).reason ?? 'failed';
       }
     }
-    return { scan, places, engines: engineOrder('claude').map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
+    return { scan, places, engines: ENGINE_ORDER.map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
   }
 
   draftFor(prospectId: string): { prospect: Prospect; content: SpecimenContent; copy: EmailCopy; nextId: string; research: ReturnType<OutreachApp['latestResearch']>; flags: string[] } {
@@ -367,8 +366,9 @@ export class OutreachApp {
     const engines: EngineReading[] = [];
     if (withEngines) {
       this.emit({ type: 'research', message: `Asking answer engines about ${p.company}`, data: { prospectId: p.id, stage: 'engines' } });
-      const readings = await Promise.all(engineOrder(ctx.settings.primaryEngine).map((id) => probeEngine(ctx, id, p, runSpent)));
-      for (const r of readings) {
+      // Each probe checks the run budget after the preceding provider's ledger entries.
+      for (const engine of ENGINE_ORDER) {
+        const r = await probeEngine(ctx, engine, p, runSpent);
         engines.push(r);
         this.db.run('INSERT INTO research (id, prospect_id, created_at, kind, engine, status, data, cost_usd) VALUES (?,?,?,?,?,?,?,?)', `r_${randomId(8)}`, p.id, this.now(), 'engine', r.engine, r.status, JSON.stringify(r), r.costUsd ?? 0);
       }
@@ -1672,15 +1672,26 @@ export class OutreachApp {
         }
         const cur = this.settings();
         const primary = b.primaryEngine ?? cur.primaryEngine;
-        if (!['claude', 'muse'].includes(primary) || !effortOptions(primary).some((v) => v === (b.thinkingEffort ?? cur.thinkingEffort))) {
-          throw new HttpError(400, 'Choose a supported model and thinking effort.');
+        if (primary !== 'claude' && primary !== 'muse') throw new HttpError(400, 'Choose a supported drafting engine.');
+        const draftingEfforts = { ...cur.draftingEfforts, ...b.draftingEfforts };
+        // Clients using the shared card send the active provider's effort in thinkingEffort.
+        if (b.thinkingEffort !== undefined && b.draftingEfforts?.[primary] === undefined) draftingEfforts[primary] = b.thinkingEffort;
+        for (const engine of ['claude', 'muse'] as const) {
+          if (!effortOptions(engine).some((v) => v === draftingEfforts[engine])) throw new HttpError(400, `Choose a supported thinking effort for ${engine}.`);
+        }
+        const enginesEnabled = { ...cur.enginesEnabled, ...b.enginesEnabled };
+        if (primary === 'muse' && b.enginesEnabled?.claude !== undefined && b.enginesEnabled.muse === undefined && b.draftingEfforts === undefined) {
+          enginesEnabled.muse = b.enginesEnabled.claude;
+          enginesEnabled.claude = cur.enginesEnabled.claude;
         }
         if (Object.keys(b).some((key) => !Object.hasOwn(cur, key))) throw new HttpError(400, 'Unknown setting');
         const next: Settings = deepFixDashes({
           ...cur,
           ...b,
           probeEfforts: { ...cur.probeEfforts, ...b.probeEfforts },
-          enginesEnabled: { ...cur.enginesEnabled, ...(b.enginesEnabled ?? {}) },
+          enginesEnabled,
+          draftingEfforts,
+          thinkingEffort: draftingEfforts[primary],
           models: { ...cur.models, ...(b.models ?? {}) },
         });
         for (const provider of PROBE_PROVIDERS) {

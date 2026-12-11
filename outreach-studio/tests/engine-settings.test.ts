@@ -31,7 +31,7 @@ test('the primary Muse uses Meta for grounded probes, synthesis, triage and rewr
   const h = makeHarness({ ANTHROPIC_API_KEY: undefined });
   const put = (path: string, data: unknown) => h.req(path, { method: 'PUT', body: JSON.stringify(data) });
   await put('/api/credentials/META_API_KEY', { value: 'test-meta' });
-  assert.equal((await put('/api/settings', { primaryEngine: 'muse', thinkingEffort: 'max' })).status, 200);
+  assert.equal((await put('/api/settings', { primaryEngine: 'muse', thinkingEffort: 'max', enginesEnabled: { muse: true } })).status, 200);
   assert.equal((await put('/api/settings', { thinkingEffort: 'none' })).status, 400);
   const ctx = await h.app.aiCtx();
   const brand = ctx.settings.brands[0];
@@ -120,4 +120,79 @@ test('each probe keeps independent model and effort settings and applies them on
   ctx.settings.probeEfforts.gemini = 'auto';
   await probeEngine(ctx, 'gemini', prospect, { usd: 0 });
   assert.equal(calls[4].body.generationConfig, undefined);
+});
+
+test('legacy combined cards migrate the checkbox and effort to the previously selected provider', async () => {
+  const { setMeta } = await import('../src/core/db.ts');
+  const h = makeHarness();
+  for (const primaryEngine of ['claude', 'muse'] as const) {
+    for (const enabled of [true, false]) {
+      const effort = primaryEngine === 'claude' ? 'medium' : 'max';
+      setMeta(h.app.db, 'settings', { primaryEngine, thinkingEffort: effort, models: { anthropic: 'claude-sonnet-5-5' }, enginesEnabled: { claude: enabled } });
+      const s = h.app.settings();
+      const other = primaryEngine === 'claude' ? 'muse' : 'claude';
+      assert.equal(s.primaryEngine, primaryEngine);
+      assert.equal(s.models.anthropic, 'claude-sonnet-5-5');
+      assert.equal(s.enginesEnabled[primaryEngine], enabled);
+      assert.equal(s.enginesEnabled[other], false);
+      assert.equal(s.draftingEfforts[primaryEngine], effort);
+      assert.equal(s.draftingEfforts[other], 'auto');
+      const saved = await h.req('/api/settings', { method: 'PUT', body: JSON.stringify(s) });
+      assert.equal(saved.status, 200);
+      assert.deepEqual(h.app.settings(), s);
+    }
+  }
+});
+
+test('Claude and Muse probe together, keep separate evidence, and switch drafting without changing either probe', async () => {
+  const h = makeHarness({ META_API_KEY: 'test-meta' });
+  const put = (data: unknown) => h.req('/api/settings', { method: 'PUT', body: JSON.stringify(data) });
+  assert.equal((await put({ primaryEngine: 'muse', enginesEnabled: { claude: true, muse: true },
+    models: { anthropic: 'claude-sonnet-5-5' }, draftingEfforts: { claude: 'medium', muse: 'max' } })).status, 200);
+  assert.equal((await put({ draftingEfforts: { claude: 'max' } })).status, 400);
+  const original = h.app.fetch;
+  const calls: string[] = [];
+  h.app.fetch = async (url, init) => {
+    const path = String(url);
+    if (path.startsWith('https://api.meta.ai/')) {
+      const request = JSON.parse(String(init?.body));
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test-meta');
+      assert.equal(request.model, 'muse-ember-1.1');
+      assert.equal(request.reasoning.effort, 'max');
+      const probe = !!request.tools;
+      calls.push(probe ? 'muse-probe' : 'muse-draft');
+      return Response.json({ model: request.model, status: 'completed', usage: { input_tokens: 100, output_tokens: 40 },
+        output: [...(probe ? [{ type: 'web_search_call', status: 'completed' }] : []),
+          { type: 'message', content: [{ type: 'output_text', text: probe ? 'Meta reading' : JSON.stringify(synthFixture()) }] }] });
+    }
+    if (path.startsWith('https://api.anthropic.com/')) {
+      const request = JSON.parse(String(init?.body));
+      assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer sk-test');
+      assert.equal(request.model, 'claude-sonnet-5-5');
+      assert.equal(request.output_config.effort, 'medium');
+      const kind = request.tools ? 'probe' : request.system.startsWith('Rewrite') ? 'rewrite' : request.system.startsWith('Classify') ? 'triage' : 'draft';
+      calls.push('claude-' + kind);
+      if (kind === 'rewrite') h.anthropic.synth = { text: 'Claude rewrite' };
+    }
+    return original(url, init);
+  };
+  const id = h.app.importProspects([{ company: 'Acme' }], null, 'operator').ids[0];
+  await h.app.runResearch(id, true);
+  const draft = h.app.draftFor(id);
+  assert.equal(draft.content.generatedBy, 'muse');
+  const readings = draft.content.engines.filter((e) => e.status === 'ok');
+  assert.deepEqual(readings.map((r) => [r.engine, r.model]), [['claude', 'claude-sonnet-5-5'], ['muse', 'muse-ember-1.1']]);
+  assert.deepEqual(calls, ['claude-probe', 'muse-probe', 'muse-draft']);
+  assert.equal((await put({ primaryEngine: 'claude', enginesEnabled: { muse: false } })).status, 200);
+  await h.app.runResearch(id, true);
+  const next = h.app.draftFor(id);
+  assert.equal(next.content.generatedBy, 'claude');
+  assert.equal(next.content.engines.find((r) => r.engine === 'muse')?.status, 'skipped');
+  const ctx = await h.app.aiCtx();
+  const brand = ctx.settings.brands[0];
+  const rewrite = await rewriteCopy(ctx, { text: 'Original', instruction: 'Shorten', field: 'opening', ref: id, brand });
+  assert.deepEqual(rewrite, { ok: true, text: 'Claude rewrite' });
+  const reply = await triageReply(ctx, { company: 'Acme', brand, replyText: 'Interested', specimenId: 'test', roomUrl: '', roomLive: false });
+  assert.equal(reply?.intent, 'interested');
+  assert.deepEqual(calls.slice(3), ['claude-probe', 'claude-draft', 'claude-rewrite', 'claude-triage']);
 });

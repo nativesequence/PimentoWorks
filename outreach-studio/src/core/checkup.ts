@@ -267,7 +267,7 @@ function aiArea(p: Prospect, engines: EngineReading[]): Built {
   const ok = engines.filter((e) => e.status === 'ok');
   const method = 'Asked each assistant, live with web search on, what it knows about the business and who it recommends for the trade in the city.';
   const limitation = 'One answer per assistant on the date shown. Answers vary by wording, account and day.';
-  const source = ok.map((e) => e.label).join(', ') || 'ChatGPT, Perplexity, Gemini, Claude';
+  const source = ok.map((e) => e.label).join(', ') || engines.map((e) => e.label).join(', ') || 'Configured AI engines';
   if (!ok.length) return notChecked('ai', 'AI search', engines.find((e) => e.reason)?.reason ?? 'no assistants were asked for this room', source, method, limitation);
   const asked = ok.filter((e) => e.mentioned !== undefined);
   const named = asked.filter((e) => e.mentioned);

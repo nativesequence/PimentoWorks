@@ -7,7 +7,7 @@ Built for Pimento Works out of the box: every offer is a door into the Free Chec
 | Offer | Angle (from pimentoworks.com) | Room |
 | --- | --- | --- |
 | Free Checkup (default) | Six places customers judge you | Six-area checkup report (Maps, website, reviews, listings, AI search, social), what's working and what's broken, quick wins; the email carries a preview of it |
-| Named When People Ask AI | AI search (GEO) | 4-assistant readout, crawler access, schema patch |
+| Named When People Ask AI | AI search (GEO) | Multi-engine readout, crawler access, schema patch |
 | A Site That Answers First | Speed, tap-to-call, conversion | Mobile response, tap-to-call, crawl and schema basics |
 | One Bill Instead of Four Vendors | Foundation Sprint, then Growth | Outside-in read, where facts disagree, first 30 days |
 | No Lead Left Sitting | Safe workflows, zero spam bots | Where leads can slip, website basics, AI answers |
@@ -31,7 +31,7 @@ Every room says plainly what it could and could not observe, and points to the f
 | Step | What happens |
 | --- | --- |
 | **Import** | Paste or drop a CSV in any column order. Duplicates and Do Not Contact entries are caught on the way in. |
-| **Research** | A passive, SSRF-guarded read of the public site (title, JSON-LD, robots.txt AI crawler access for 13 bots, llms.txt, sitemap), plus ChatGPT, Perplexity, Gemini and the primary model's probes with web search: a branded question and an unbranded category question. Everything runs in background jobs inside the AI budget. |
+| **Research** | A passive, SSRF-guarded read of the public site (title, JSON-LD, robots.txt AI crawler access for 13 bots, llms.txt, sitemap), plus ChatGPT, Perplexity, Gemini and independent Claude and Muse probes with web search: a branded question and an unbranded category question. Everything runs in background jobs inside the AI budget. |
 | **Draft** | The primary model writes the room and all three emails from the observed evidence only, with a fit score and reasons. With no key or no budget, an honest template is used, labeled as such. |
 | **Compose** | Evidence on the left, room and email editor in the middle, a live sandboxed preview of each touch on the right (HTML and its plain-text twin). Rewrite any field with one click, keep up to 3 subject variants for A/B, fix JSON-LD with inline validation. |
 | **Publish** | The room goes live at `ROOM_BASE_URL/<company>-<random>` with a countdown (default 72h), then archives itself and returns a polite 410. |
@@ -42,7 +42,7 @@ Every room says plainly what it could and could not observe, and points to the f
 ## How it is better than the brief
 
 - **Real reads, not pixel opens.** No tracking pixels in any email. A visit only counts as a read after scroll depth or dwell is confirmed by the page; link scanners, prefetches, cloud ASNs and headless agents are filtered. No IP address, user agent or cookie is ever stored, and Global Privacy Control strips location too.
-- **Four answer engines with receipts.** Every reading has "How we checked this": the exact query, model, time, cost, citations and limits. A missing key or a reached cap reads "unavailable" with the reason, never a guessed number.
+- **Five answer engines with receipts.** Every reading has "How we checked this": the exact query, model, time, cost, citations and limits. A missing key or a reached cap reads "unavailable" with the reason, never a guessed number.
 - **Hard AI budget.** Daily, monthly and per-prospect caps, checked against the worst case before every call, with a full ledger in Insights.
 - **Human-approved sending only.** Nothing sends on its own. Scheduling is an explicit approval for that one touch, canceled automatically by a reply, a bounce or an opt-out. The MCP endpoint has no send tool at all.
 - **Compliance built in.** RFC 8058 one-click unsubscribe on every touch, postal address in every footer, Do Not Contact checked at import, publish, send and scheduled send, SPF / DMARC / MX checks in Settings.
@@ -118,7 +118,7 @@ That runs both typechecks, the 31 tests and the dash check.
 npm run deploy
 ```
 
-Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, each engine card saves its own primary model and thinking effort. The Claude or Muse selection also controls drafting and reply triage. The default drafting model is Claude Haiku 5.5 with automatic effort. For adjustable Perplexity thinking, select GPT-6 Luna (Perplexity Agent API). Sonar and Sonar Pro use automatic effort. Muse Ember 1.1 uses Meta’s Responses API (`muse-ember-1.1`) for grounded research, structured drafts, rewrites and reply triage. Its ledger entries use Meta’s token, cached-input and web-search pricing. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
+Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, each engine card saves its own primary model and thinking effort. Claude and Muse each have a separate key, probe toggle, model and effort. The Drafting engine selector chooses which one writes drafts, rewrites and reply suggestions. Existing workspaces retain their selected drafting engine and probe preferences. The default drafting model is Claude Haiku 5.5 with automatic effort. For adjustable Perplexity thinking, select GPT-6 Luna (Perplexity Agent API). Sonar and Sonar Pro use automatic effort. Muse Ember 1.1 uses Meta’s Responses API (`muse-ember-1.1`) for grounded research, structured drafts, rewrites and reply triage. Its ledger entries use Meta’s token, cached-input and web-search pricing. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
 
 ## Deliverability checklist
 
