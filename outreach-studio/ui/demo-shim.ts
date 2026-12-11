@@ -56,13 +56,14 @@ async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
     return refuse();
   }
   if (method === 'POST' && p === '/api/preview') {
-    const b = JSON.parse(String(init?.body ?? '{}')) as { step?: number; copy: EmailCopy; brand?: string; company?: string; id?: string; ttlHours?: number; subjectVariant?: number };
+    const b = JSON.parse(String(init?.body ?? '{}')) as { step?: number; copy: EmailCopy; brand?: string; company?: string; firstName?: string; id?: string; ttlHours?: number; subjectVariant?: number };
     const brand = D.state.settings.brands.find((x) => x.id === b.brand) ?? D.state.settings.brands[0];
     const step = (Number(b.step) || 1) as 1 | 2 | 3;
     const subject = step === 1 ? (b.copy.t1SubjectVariants?.[b.subjectVariant ?? -1] ?? b.copy.t1Subject) : `Re: ${b.copy.t1Subject}`;
     const r = renderEmail({
       step,
       copy: b.copy,
+      recipientFirstName: b.firstName,
       subject,
       brand,
       specimenId: b.id ?? 'PW-000',

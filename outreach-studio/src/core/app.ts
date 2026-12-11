@@ -1,9 +1,11 @@
 // The Outreach Studio application. One instance lives inside the Workspace Durable Object and owns
 // all state (SQLite). The Worker in front of it handles auth and host routing.
+import { withoutOpeningAddresses } from './email-copy.ts';
 import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
 import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
 import { brandOf, loadSettings, offerOf, saveSettings, senderFor } from './config.ts';
+import { isClaudeFable } from './claude-models.ts';
 import {
   clip,
   csvCell,
@@ -325,7 +327,7 @@ export class OutreachApp {
       if (em.followUpOpening && !report) copy.t2Opening = em.followUpOpening;
       if (em.lastNote && !report) copy.t3Body = em.lastNote;
     }
-    return { prospect: p, content, copy: deepFixDashes(copy), nextId: this.nextSpecimenId(brand.idPrefix, false).id, research, flags: this.prospectAnnotations(p) };
+    return { prospect: p, content, copy: deepFixDashes(withoutOpeningAddresses(copy, p.firstName)), nextId: this.nextSpecimenId(brand.idPrefix, false).id, research, flags: this.prospectAnnotations(p) };
   }
 
   async runResearch(prospectId: string, withEngines: boolean): Promise<void> {
@@ -446,7 +448,7 @@ export class OutreachApp {
     copy = { ...copy, snapshot: checkupSnapshot(content.checkup) };
     const dashes = deepCountDashes(content) + deepCountDashes(copy);
     content = deepFixDashes(content);
-    copy = deepFixDashes(copy);
+    copy = deepFixDashes(withoutOpeningAddresses(withoutOpeningAddresses(copy, prospect.firstName), merged.firstName));
     try {
       JSON.parse(content.jsonLd);
     } catch {
@@ -602,6 +604,7 @@ export class OutreachApp {
     return renderEmail({
       step,
       copy: s.copy,
+      recipientFirstName: s.firstName,
       subject,
       brand,
       specimenId: s.id,
@@ -729,8 +732,10 @@ export class OutreachApp {
     const threadId = t.step > 1 ? s.gmailThreadId : null;
     try {
       if (asDraft) {
+        const draftAccount = gmail.state()?.email;
         const d = await gmail.draft(raw, threadId);
         this.db.run("UPDATE touches SET status = 'drafted', gmail_message_id = ?, gmail_thread_id = ?, rfc_message_id = ? WHERE id = ?", d.message.id, d.message.threadId, mid, t.id);
+        if (draftAccount) setMeta(this.db, 'gmail_draft:' + t.id, { id: d.id, email: draftAccount });
         this.event(s.id, 'drafted', `Touch 0${t.step} saved to Gmail drafts`, { step: t.step }, s.company);
       } else {
         const sent = await gmail.send(raw, threadId);
@@ -1474,6 +1479,7 @@ export class OutreachApp {
       const r = renderEmail({
         step,
         copy,
+        recipientFirstName: b.firstName,
         subject,
         brand,
         specimenId: b.id || this.nextSpecimenId(brand.idPrefix, false).id,
@@ -1581,6 +1587,31 @@ export class OutreachApp {
         const b = await this.body<{ kind?: 'brief' | 'reply'; body?: string }>(req);
         return json(await this.fulfill(s.id, b.kind === 'reply' ? 'reply' : 'brief', actor, b.body));
       }
+      if (action === 'gmail-draft' && m === 'GET') {
+        const step = Number(url.searchParams.get('step') ?? 1);
+        if (![1, 2, 3].includes(step)) throw new HttpError(400, 'step must be 1, 2 or 3');
+        const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+        const account = gmail.state()?.email;
+        if (!account) throw new HttpError(412, 'Connect Gmail in Studio Settings first');
+        const row = this.db.one(
+          "SELECT * FROM touches WHERE specimen_id = ? AND step = ? AND status = 'drafted' AND to_email = ? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+          s.id, step, s.email,
+        );
+        const draft = row ? toTouch(row) : null;
+        const saved = draft ? getMeta<{ id: string; email: string }>(this.db, 'gmail_draft:' + draft.id) : null;
+        let messageId: string | null = null;
+        if (draft && (!saved || saved.email === account)) {
+          try {
+            if (saved) messageId = await gmail.currentDraftMessage(saved.id);
+            else if (draft.gmailMessageId && await gmail.isDraftMessage(draft.gmailMessageId)) messageId = draft.gmailMessageId;
+          } catch (err) {
+            if ((err as { status?: number }).status !== 404) throw new HttpError(502, 'Could not open the saved Gmail draft. Check your Gmail connection in Studio.');
+          }
+        }
+        const location = 'https://mail.google.com/mail/u/?authuser=' + encodeURIComponent(account) + '#drafts'
+          + (messageId ? '/' + encodeURIComponent(messageId) : '');
+        return new Response(null, { status: 303, headers: { location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+      }
       if (action === 'email' && m === 'GET') {
         const step = (Number(url.searchParams.get('step')) || 1) as 1 | 2 | 3;
         return json(await this.render(s, step));
@@ -1620,6 +1651,10 @@ export class OutreachApp {
       if (m === 'GET') return json({ settings: this.settings(), integrations: this.integrations() });
       if (m === 'PUT') {
         const b = await this.body<Partial<Settings>>(req);
+        const model = b.models?.anthropic;
+        if (model !== undefined && (typeof model !== 'string' || isClaudeFable(model))) {
+          throw new HttpError(400, 'Choose an available Claude model.');
+        }
         const cur = this.settings();
         const next: Settings = deepFixDashes({
           ...cur,

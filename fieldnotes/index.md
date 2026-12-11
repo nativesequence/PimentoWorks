@@ -27,6 +27,56 @@ Every published benchmark requires opt-in consent from at least 10 distinct busi
 
 - Roofing · Metro Atlanta | GEO Service Pages & Schema | 6 tenants (Demo Data) | Suppressed (k < 10) | Suppressed | Suppressed
 
+Fieldnote 04 · December 10, 2026
+
+### Can your Atlanta service business tell when it appears in Google AI?
+
+Since December 9, 2026, Google Search Console reports clicks and impressions from Google's AI features, and its API makes that data available for regular reports. Here is what that tells an owner, what it cannot, and how we use it.
+
+What Google reports
+
+#### Your pages inside Google AI
+
+Impressions, clicks and click-through rate for your pages in AI Overviews, AI Mode and Discover's AI features, by page, date, country and device. Website history goes back to May 18, 2026. Verified YouTube, Instagram, TikTok and X profiles report too, starting on the day you verify them.
+
+What it cannot show
+
+#### The question, the place, the booking
+
+Google does not share the exact question someone asked, where they were, or an AI "ranking". It cannot tell you whether a click became a booked job, and it says nothing about ChatGPT, Claude or Perplexity. For those, we sample answers and date them.
+
+How we use it
+
+#### One page decision a month
+
+We compare the last 28 days with the 28 before, look at the service pages that matter to you, and pick one change, or tell you why none is needed. Your calls, forms and booked jobs stay at the top of the report, with their own sources.
+
+#### A worked example Demo Data
+
+A fictional Decatur HVAC shop. In a real report, Search Console rows are labeled Verified and sampled answers are labeled Observed.
+
+- Step | What we see | Source
+
+- 1. Google AI report | /furnace-repair: 860 impressions, 14 clicks in the last 28 days | The shop's own Search Console
+
+- 2. Sample answer | For "who does emergency furnace repair in Decatur?", one answer cited a manufacturer guide, not the shop | Our dated prompt check
+
+- 3. Owner context | Most after-hours requests come from outside the service area | Conversation with the owner
+
+- 4. Decision | Put service boundaries and after-hours availability next to the phone number on that page | Strategist, logged in the Growth Ledger
+
+- 5. What we watch | Qualified calls from that page over the next 28 days, next to the Google AI counts. We report both, and do not claim one caused the other. | Call tracking and Search Console
+
+That change serves the owner's economics even if AI impressions never go up. That is the point: the report helps you choose work, and the scorecard shows what the work did.
+
+#### Two things worth doing this month
+
+- Make sure Search Console is in your name. If an old vendor set it up under their login, ask for ownership. You can grant us read-only access later.
+
+- Verify the profiles you actually use. Google only reports YouTube, Instagram, TikTok and X profile data from the day you verify them, so waiting costs history.
+
+Source: [Google Search Central blog, December 9, 2026](https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms). Google says it expects to update the list of included AI features over time.
+
 Published Studies & Methodology Notes
 
 ### Open Methodology Fieldnotes
@@ -48,6 +98,12 @@ Methodology 03
 #### Passive Inspection & Two-Layer Truth UI
 
 Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated "simulated #1" map pins.
+
+Methodology 04
+
+#### Can Your Business Tell When It Appears in Google AI?
+
+What Search Console's new AI report shows a local owner (pages, impressions, clicks), what it cannot show (the question asked, the searcher's location, the booking), and how we turn it into one page decision a month. Read the fieldnote.
 
 #### Want a private 6-pillar checkup on your own territory?
 

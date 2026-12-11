@@ -24,9 +24,11 @@ export interface ComposerState {
   mode: 'html' | 'text';
   preview: { frameUrl?: string; srcdoc?: string; text: string; subject: string; dashes: number } | null;
   previewTimer: number;
+  previewRevision: number;
   jsonLdError: string | null;
   rewriting: string | null;
   published: SpecimenSummary | null;
+  gmailDrafts: { roomId: string; status: "loading" | "ready" | "error"; steps: Array<1 | 2 | 3>; summary?: SpecimenSummary } | null;
   tab: 'room' | 'email';
 }
 

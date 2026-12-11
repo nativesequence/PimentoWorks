@@ -55,7 +55,7 @@ Every room says plainly what it could and could not observe, and points to the f
 
 - **Cloudflare Workers** with Static Assets for the Studio UI.
 - **One SQLite-backed Durable Object** (`Workspace`) holds all state and runs all background work from alarms: room expiry, scheduled sends, Gmail sync, research and triage jobs. A 15-minute cron is only a safety net.
-- **Claude** through `@anthropic-ai/sdk` with structured outputs (zod schemas), web search, adaptive effort and server-side model fallbacks. OpenAI Responses, Perplexity Sonar and Gemini with Google Search grounding through plain `fetch`.
+- **Claude** through `@anthropic-ai/sdk` with structured outputs (zod schemas), web search and adaptive effort. OpenAI Responses, Perplexity Sonar and Gemini with Google Search grounding through plain `fetch`.
 - **Studio UI:** TypeScript and lit-html, bundled by esbuild into one module. A strict CSP (no inline script or style), View Transitions, native `<dialog>`, a Cmd+K command palette, keyboard shortcuts (`g t`, `g p`, `g r`, `n`, `/`), a 390px bottom-tab layout, and an installable web manifest.
 - **Tests** run the same core code on Node's built-in `node:sqlite`, with no Cloudflare runtime needed.
 
@@ -117,7 +117,7 @@ That runs both typechecks, the 31 tests and the dash check.
 npm run deploy
 ```
 
-Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. Models are editable in Settings, AI engines (defaults: `claude-opus-5-5`, `gpt-5.1`, `sonar-pro`, `gemini-2.5-flash`).
+Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, the Primary Claude model dropdown saves the provider's exact model ID. It defaults to Claude Haiku 5.5. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
 
 ## Deliverability checklist
 

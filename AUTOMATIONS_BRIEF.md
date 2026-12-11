@@ -95,7 +95,7 @@ Every workflow maps explicitly to an authority level governed in `packages/polic
     - **Outcome:** Captures seasonal urgency weeks ahead of manual agency turnaround.
 15. **`auto-15` Competitor & AI-Search Shift Radar** (`L0_OBSERVE`, Growth+)
     - **Trigger:** Bi-weekly/monthly 5x5 Map Pack grid, competitor review spike, or grounded AI search surface scan.
-    - **Action:** Logs ranking deltas and AI citation shifts across Google AI Overviews, ChatGPT, Gemini, and Perplexity, recommending concrete local content counter-actions.
+    - **Action:** Logs ranking deltas and sampled AI citation shifts (`Observed`) across Google AI Overviews, ChatGPT, Claude, Gemini, and Perplexity, plus Google AI impressions and clicks by page from the client's Search Console (`Verified`, where connected), kept as separate evidence, recommending concrete local content counter-actions.
     - **Outcome:** Replaces vanity guesswork with auditable competitive movement.
 
 ### Category 5: Revenue Protection, Ad Hygiene & Always-On Guardrails

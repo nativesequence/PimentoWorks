@@ -59,7 +59,7 @@ Every canonical tag, sitemap URL, feed and social image on this branch points at
 
 - **CSS and JS weight.** `styles.css` is about 307 KB and `app.js` about 130 KB, both render-path. Splitting or minifying them needs visual regression checks at 390px and 1440px that could not be run here. Recommended next step: run `npx lighthouse` on the Pages preview, then split `styles.css` by page (home, subpages, automations) before minifying.
 - **Fieldnotes inline CSS** was left inline on purpose: for a one-page stylesheet, inline CSS avoids a render-blocking request and is better for LCP.
-- **Contract wording.** The home FAQ says "No long-term lock-ins" while `MASTER_BRIEF.md` and `llms.txt` describe a 90-day initial Growth commitment. Not changed: pick one wording and both the FAQ markup and `llms.txt` follow on the next build.
+- **Contract wording (decided 2026-12-10).** Public copy now states the 90-day initial Growth term, then month-to-month, matching `MASTER_BRIEF.md` and `llms.txt`: home trust strip and FAQ, About page, and the Outreach Studio offer boundaries. `AGENTS.md` bans "no commitment" wording.
 - **CSP enforcement.** Shipped as Report-Only. Switch to enforcing after a week of clean reports.
 
 ## 3. Domain cutover checklist (in this order)

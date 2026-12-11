@@ -65,3 +65,17 @@ Canonical decision log for Pimento Works. Locked decisions require explicit foun
 - **Status:** Locked
 - **Context:** Validating the Checkup Studio sales wedge with 5-10 real Metro Atlanta businesses must happen before investing weeks in a full React + Postgres platform rewrite.
 - **Decision:** Keep the zero-build static root site (`index.html`, `styles.css`, `app.js`, `studio/`) intact through Stage 0 and Stage 1A. Build versioned TypeScript + Zod contracts (`packages/schemas`), a lean CLI collector (`tools/collector`), and a signed-link edge worker (`services/studio-edge`) to hydrate live JSON into the existing Studio and upgrade Map Radar to MapLibre GL JS + accessible table toggle. Graduate to the full monorepo (`apps/web`, `apps/ops`, `services/*`, `packages/*`) only after Stage 1A pilot exit gates pass.
+
+---
+
+## ADR-008: Google AI Performance Reporting (Search Console `generativeAi` scope)
+- **Status:** Accepted (2026-12-10, pilot)
+- **Context:** On 2026-12-09 Google added Google AI performance data to the Search Console API (`searchanalytics.query` with `scope: "generativeAi"`, for `type` `web`, `webMultimodal` and `discover`) and opened platform properties (YouTube, Instagram, TikTok, X; identifiers start with `sc-creator-profile:`) to the Sites and Search Analytics APIs and the BigQuery bulk export. Website history starts 2026-05-18; profile history starts on the day the profile is verified. There is no query dimension and no average position. Platform properties cannot be added or deleted through the API. Source: https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms.
+- **Decision:**
+  - **Promise unchanged:** Pimento Works sells more booked jobs. Google AI reporting is supporting evidence inside the Growth Room, below the cost-per-booked-job scorecard, never a headline outcome.
+  - **Pricing unchanged (`ADR-003` holds):** Included in Foundation, Growth, Expansion and Enterprise at current fees during the pilot. Track setup time, monthly analyst time, number of properties, and how many decisions the report changed; revisit pricing only for unusually complex accounts after Month 3. Profile reporting and profile content production are separate proposal lines.
+  - **Free Checkup stays login-free and passive.** It shows sampled AI answers (`Observed`) and lists properties worth verifying later. Search Console access is requested only after a client chooses to connect it.
+  - **Foundation Sprint** adds Search Console to the ownership inventory: verify the domain and agreed profiles in the client's name (early, because profile history only starts at verification), take read-only access, record a dated baseline.
+  - **Evidence:** Search Console data is `Verified` (authorized first-party). Sampled prompt checks stay `Observed`. The two are never blended into one score (`POLICIES.md` section 6).
+  - **Build order:** concierge report from the Search Console interface first, then the read-only connector (`packages/integrations/src/search-console.ts`), then the Growth Room panel. BigQuery export only when a multi-property client needs daily joins.
+- **Consequences:** Public copy may describe the deliverable once a strategist can produce it by hand from the client's own Search Console. Automated, scheduled reporting is not advertised until the connector has passed a live pilot with reconciled totals and tenant isolation tests.

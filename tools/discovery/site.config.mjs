@@ -63,7 +63,7 @@ export const OFFERS = [
     label: '$0',
     term: 'One-time private diagnostic',
     description:
-      'Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link.'
+      'Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.'
   },
   {
     sku: 'foundation-sprint',
@@ -72,7 +72,7 @@ export const OFFERS = [
     label: '$2,500-$4,500 one-time',
     term: '30 days',
     description:
-      'One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover.'
+      'One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client\'s name with a dated AI baseline, and runs a 14-day vendor switchover.'
   },
   {
     sku: 'growth',
@@ -81,7 +81,7 @@ export const OFFERS = [
     label: '$2,500-$4,500/mo (default $3,000/mo)',
     term: '1 location, 90-day initial commitment, then month-to-month',
     description:
-      'Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo.'
+      'Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client\'s own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.'
   },
   {
     sku: 'workflow-automation-sprint',
@@ -99,7 +99,7 @@ export const OFFERS = [
     label: '$5,000-$8,500+/mo',
     term: '2-5 locations',
     description:
-      'Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows.'
+      'Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.'
   },
   {
     sku: 'enterprise',
@@ -112,7 +112,7 @@ export const OFFERS = [
 ];
 
 export const OFFER_POLICY =
-  'Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.';
+  'Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client\'s own Search Console is included at no extra fee.';
 
 // Public, indexable routes. `file` is the HTML source; `md` is its Markdown twin.
 export const PUBLIC_ROUTES = [

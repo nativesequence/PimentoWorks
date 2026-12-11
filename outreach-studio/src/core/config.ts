@@ -1,8 +1,9 @@
 import type { AppEnv, Brand, Offer, Settings } from './types.ts';
 import { getMeta, setMeta, type Db } from './db.ts';
+import { DEFAULT_CLAUDE_MODEL, isClaudeFable } from './claude-models.ts';
 
 export const DEFAULT_MODELS = {
-  anthropic: 'claude-opus-5-5',
+  anthropic: DEFAULT_CLAUDE_MODEL,
   openai: 'gpt-5.1',
   perplexity: 'sonar-pro',
   gemini: 'gemini-2.5-flash',
@@ -93,7 +94,7 @@ export const DEFAULT_OFFERS: Offer[] = [
       'Where the website, ads, SEO and review vendors leave gaps that customers slip through, as seen from outside, and what one accountable partner would fix first. One system, one number: what each booked job cost.',
     roomTitle: 'Your growth checkup',
     deliverables: ['Outside-in read of site, schema and AI answers', 'Where public facts disagree', 'First 30 days, in order', 'Take-home fix list'],
-    boundaries: `This is an outside-in read from public signals only, not a review of any vendor's work. You own every account from day one, ad spend is paid straight to Google and Meta with zero markup, and there are no long-term lock-ins. ${CHECKUP_NEXT}`,
+    boundaries: `This is an outside-in read from public signals only, not a review of any vendor's work. You own every account from day one, ad spend is paid straight to Google and Meta with zero markup, and Growth starts with a 90-day term, then goes month-to-month. ${CHECKUP_NEXT}`,
     probeFocus: 'how consistently assistants and the site describe the business, its services and service area, and where the facts disagree',
   },
   {
@@ -124,6 +125,7 @@ export const DEFAULT_OFFERS: Offer[] = [
 ];
 
 export function defaultSettings(env: AppEnv): Settings {
+  const claudeModel = env.ANTHROPIC_MODEL || DEFAULT_MODELS.anthropic;
   return {
     brands: defaultBrands(env),
     offers: DEFAULT_OFFERS,
@@ -138,7 +140,7 @@ export function defaultSettings(env: AppEnv): Settings {
     minGapMinutes: 4,
     enginesEnabled: { claude: true, chatgpt: true, perplexity: true, gemini: true },
     models: {
-      anthropic: env.ANTHROPIC_MODEL || DEFAULT_MODELS.anthropic,
+      anthropic: isClaudeFable(claudeModel) ? DEFAULT_CLAUDE_MODEL : claudeModel,
       openai: env.OPENAI_MODEL || DEFAULT_MODELS.openai,
       perplexity: env.PERPLEXITY_MODEL || DEFAULT_MODELS.perplexity,
       gemini: env.GEMINI_MODEL || DEFAULT_MODELS.gemini,
@@ -154,11 +156,13 @@ export function loadSettings(db: Db, env: AppEnv): Settings {
   const brands = (saved.brands ?? []).filter((b) => !RETIRED_BRANDS.has(b.id));
   const brandIds = new Set((brands.length ? brands : base.brands).map((b) => b.id));
   const offers = (saved.offers ?? []).filter((o) => brandIds.has(o.brand));
+  const models = { ...base.models, ...(saved.models ?? {}) };
+  if (typeof models.anthropic !== 'string' || isClaudeFable(models.anthropic)) models.anthropic = DEFAULT_CLAUDE_MODEL;
   return {
     ...base,
     ...saved,
     enginesEnabled: { ...base.enginesEnabled, ...(saved.enginesEnabled ?? {}) },
-    models: { ...base.models, ...(saved.models ?? {}) },
+    models,
     brands: brands.length ? brands : base.brands,
     offers: offers.length ? offers : base.offers,
   };

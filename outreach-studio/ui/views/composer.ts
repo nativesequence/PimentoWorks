@@ -3,8 +3,10 @@ import { html, nothing, type TemplateResult } from 'lit-html';
 import { ifDefined } from 'lit-html/directives/if-defined.js';
 import { live } from 'lit-html/directives/live.js';
 import { draftTouch, openDrawer, openSchedule, sendNow } from '../actions.ts';
-import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenSummary, StudioState } from '../lib.ts';
+import type { CheckupReport, Draft, EmailCopy, EngineReading, PlacesReading, SiteScan, SpecimenDetail, SpecimenSummary, StudioState } from '../lib.ts';
 import { api, ApiError, ago, copyText, countDashes, countdown, usd } from '../lib.ts';
+import { withoutOpeningAddresses } from '../../src/core/email-copy.ts';
+import { renameRecipient } from '../recipient-name.ts';
 import type { ComposerState } from '../store.ts';
 import { act, brandName, busy, navigate, offerName, S, toast, update } from '../store.ts';
 
@@ -28,9 +30,11 @@ export async function ensureComposer(prospectId: string): Promise<void> {
     mode: 'html',
     preview: null,
     previewTimer: 0,
+    previewRevision: 0,
     jsonLdError: null,
     rewriting: null,
     published: null,
+    gmailDrafts: null,
     tab: 'room',
   };
   update();
@@ -45,7 +49,7 @@ export async function reloadDraft(resetEdits: boolean): Promise<void> {
     c.draft = d;
     if (resetEdits || !c.content) {
       c.content = structuredClone(d.content);
-      c.copy = structuredClone(d.copy);
+      c.copy = withoutOpeningAddresses(structuredClone(d.copy), d.prospect.firstName);
       c.email = d.prospect.email ?? '';
       c.firstName = d.prospect.firstName ?? '';
       c.jsonLdError = null;
@@ -56,6 +60,7 @@ export async function reloadDraft(resetEdits: boolean): Promise<void> {
     c.loading = false;
     update();
     schedulePreview(0);
+    if (S.composer === c) void loadGmailDrafts(c);
   }
 }
 
@@ -73,12 +78,12 @@ function schedulePreview(delay = 450): void {
   const c = S.composer;
   if (!c) return;
   clearTimeout(c.previewTimer);
-  c.previewTimer = window.setTimeout(() => void loadPreview(), delay);
+  const revision = ++c.previewRevision;
+  c.previewTimer = window.setTimeout(() => void loadPreview(c, revision), delay);
 }
 
-async function loadPreview(): Promise<void> {
-  const c = S.composer;
-  if (!c?.copy || !c.draft) return;
+async function loadPreview(c: ComposerState, revision: number): Promise<void> {
+  if (S.composer !== c || !c.copy || !c.draft) return;
   try {
     const r = await api<NonNullable<ComposerState['preview']>>('/api/preview', {
       body: {
@@ -92,10 +97,11 @@ async function loadPreview(): Promise<void> {
         subjectVariant: c.subjectVariant,
       },
     });
+    if (S.composer !== c || c.previewRevision !== revision) return;
     c.preview = r;
     update();
   } catch (err) {
-    if (!(err instanceof ApiError && err.status === 401)) c.preview = null;
+    if (S.composer === c && c.previewRevision === revision && !(err instanceof ApiError && err.status === 401)) c.preview = null;
   }
 }
 
@@ -112,6 +118,17 @@ function setCopy<K extends keyof EmailCopy>(k: K, v: EmailCopy[K]): void {
   update();
 }
 
+function setRecipientName(input: HTMLInputElement): void {
+  const c = S.composer!;
+  const nextName = input.value.trim();
+  input.value = nextName;
+  if (!c.copy || c.firstName === nextName) return;
+  c.copy = withoutOpeningAddresses(renameRecipient(withoutOpeningAddresses(c.copy, c.firstName), c.firstName, nextName, c.draft?.prospect.company), nextName);
+  c.firstName = nextName;
+  schedulePreview(0);
+  update();
+}
+
 function setContent(k: string, v: unknown): void {
   const c = S.composer!;
   c.content = { ...c.content!, [k]: v } as ComposerState['content'];
@@ -122,14 +139,20 @@ const REWRITE_CHIPS = ['Shorter', 'Warmer', 'More specific to them', 'Plainer wo
 
 async function rewrite(field: string, text: string, instruction: string, apply: (v: string) => void): Promise<void> {
   const c = S.composer!;
+  const nameAtStart = c.firstName;
   const r = await act(
     `rewrite:${field}`,
     () => api<{ text: string }>('/api/rewrite', { body: { field, text, instruction, brand: c.draft?.prospect.brand, ref: c.prospectId } }),
     'Rewritten. Undo with Ctrl+Z in the field if you prefer the old one.',
     false,
   );
-  if (r?.text) {
+  if (r?.text && S.composer === c) {
+    if (c.firstName !== nameAtStart) {
+      toast("The first name changed. Run Rewrite again to use the updated name.", "info");
+      return;
+    }
     apply(r.text);
+    if (c.copy) c.copy = withoutOpeningAddresses(c.copy, c.firstName);
     c.rewriting = null;
     update();
   }
@@ -354,11 +377,14 @@ function roomEditor(c: ComposerState) {
 
 function emailEditor(c: ComposerState) {
   const cp = c.copy!;
-  const variants = cp.t1SubjectVariants.length ? cp.t1SubjectVariants : [cp.t1Subject];
+  const currentVariants = () => c.copy!.t1SubjectVariants.length ? c.copy!.t1SubjectVariants : [c.copy!.t1Subject];
+  const variants = currentVariants();
   return html`
     <div class="row gap wrap">
       <div class="field grow"><label for="f-to">To</label><input id="f-to" type="email" autocomplete="off" .value=${live(c.email)} @input=${(e: Event) => ((c.email = (e.target as HTMLInputElement).value), update())} /></div>
-      <div class="field"><label for="f-fn">First name</label><input id="f-fn" type="text" .value=${live(c.firstName)} @input=${(e: Event) => ((c.firstName = (e.target as HTMLInputElement).value), schedulePreview(), update())} /></div>
+      <div class="field"><label for="f-fn">First name</label><input id="f-fn" type="text" .value=${c.firstName} @change=${(e: Event) => setRecipientName(e.target as HTMLInputElement)} @keydown=${(e: KeyboardEvent) => {
+        if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); (e.target as HTMLInputElement).blur(); }
+      }} title="Tab out or press Enter to update the name in the email draft." /></div>
     </div>
     <fieldset class="group">
       <legend>Subject (A/B)</legend>
@@ -369,15 +395,15 @@ function emailEditor(c: ComposerState) {
           (v, i) => html`<div class="variant">
             <input type="radio" name="sv" aria-label="Use variant ${i + 1}" .checked=${live(c.subjectVariant === i)} @change=${() => ((c.subjectVariant = i), schedulePreview(), update())} />
             <input type="text" aria-label="Subject variant ${i + 1}" .value=${live(v)} @input=${(e: Event) => {
-              const nv = [...variants];
+              const nv = [...currentVariants()];
               nv[i] = (e.target as HTMLInputElement).value;
-              c.copy = { ...cp, t1SubjectVariants: nv, ...(i === 0 ? { t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` } : {}) };
+              c.copy = { ...c.copy!, t1SubjectVariants: nv, ...(i === 0 ? { t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` } : {}) };
               schedulePreview();
               update();
             }} />
             ${variants.length > 1 ? html`<button class="btn ghost sm" aria-label="Remove variant ${i + 1}" @click=${() => {
-              const nv = variants.filter((_, j) => j !== i);
-              c.copy = { ...cp, t1SubjectVariants: nv, t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` };
+              const nv = currentVariants().filter((_, j) => j !== i);
+              c.copy = { ...c.copy!, t1SubjectVariants: nv, t1Subject: nv[0], t2Subject: `Re: ${nv[0]}`, t3Subject: `Re: ${nv[0]}` };
               c.subjectVariant = -1;
               schedulePreview();
               update();
@@ -416,6 +442,66 @@ function emailEditor(c: ComposerState) {
 
 // ---------- preview ----------
 
+function roomForGmail(c: ComposerState): SpecimenSummary | null {
+  const id = c.published?.id ?? c.draft?.prospect.specimenId;
+  if (!id) return null;
+  const room = S.state?.specimens.find((item) => item.id === id) ?? c.published ?? c.gmailDrafts?.summary;
+  return room?.id === id ? room : null;
+}
+
+async function loadGmailDrafts(c: ComposerState, roomId = c.published?.id ?? c.draft?.prospect.specimenId): Promise<void> {
+  if (!roomId || !S.state?.gmail.connected) return;
+  const pending: NonNullable<ComposerState['gmailDrafts']> = { roomId, status: 'loading', steps: [] };
+  c.gmailDrafts = pending;
+  update();
+  try {
+    const result = await api<SpecimenDetail>('/api/specimens/' + enc(roomId));
+    if (S.composer !== c || c.gmailDrafts !== pending) return;
+    const steps = result.touches.filter((t) => t.status === 'drafted' && t.toEmail === result.summary.email).map((t) => t.step);
+    c.gmailDrafts = { roomId, status: 'ready', steps, summary: result.summary };
+  } catch {
+    if (S.composer === c && c.gmailDrafts === pending) c.gmailDrafts = { roomId, status: 'error', steps: [] };
+  } finally {
+    if (S.composer === c) update();
+  }
+}
+
+async function createPreviewDraft(c: ComposerState, room: SpecimenSummary, step: 1 | 2 | 3) {
+  await draftTouch(room.id, step, room.company);
+  if (S.composer === c) await loadGmailDrafts(c, room.id);
+}
+
+function gmailDraftShortcut(c: ComposerState) {
+  if (!S.state?.gmail.connected) return html`<p class="hint">Connect Gmail in Settings to open saved drafts here.</p>`;
+  const room = roomForGmail(c);
+  if (!room) {
+    const roomId = c.draft?.prospect.specimenId;
+    if (!roomId) return html`<p class="hint">Publish this room before creating a Gmail draft.</p>`;
+    if (c.gmailDrafts?.status === 'loading') return html`<p class="hint" role="status">Checking Gmail draft…</p>`;
+    return html`<button class="btn ghost sm" @click=${() => loadGmailDrafts(c, roomId)}>Check for Gmail draft</button>`;
+  }
+  const drafts = c.gmailDrafts?.roomId === room.id ? c.gmailDrafts : null;
+  const step = c.step;
+  const sent = [room.touch1SentAt, room.touch2SentAt, room.touch3SentAt];
+  if (sent[step - 1]) return nothing;
+  if (drafts?.steps.includes(step)) {
+    const href = '/api/specimens/' + enc(room.id) + '/gmail-draft?step=' + step;
+    return html`<div class="row gap wrap" style="margin-bottom:10px">
+      <a class="btn sm" href=${href} target="_blank" rel="noopener noreferrer" aria-label="Open Gmail draft (opens in a new tab)">Open Gmail draft <span aria-hidden="true">↗</span></a>
+      <span class="hint">Opens the saved copy in Gmail.</span>
+    </div>`;
+  }
+  if (drafts?.status === 'error' || !drafts) return html`<button class="btn ghost sm" @click=${() => loadGmailDrafts(c, room.id)}>Check for Gmail draft</button>`;
+  if (drafts.status === 'loading') return html`<p class="hint" role="status">Checking Gmail draft…</p>`;
+  if (room.state !== 'live' || !room.email || room.unsubscribedAt || room.bouncedAt || room.outcome === 'dnc' ||
+      c.draft?.flags.includes('dnc') || (step > 1 && (!sent[step - 2] || room.repliedAt))) return nothing;
+  const creating = busy('draft:' + room.id + ':' + step);
+  return html`<div class="row gap wrap" style="margin-bottom:10px">
+    <button class="btn sm" ?disabled=${creating} @click=${() => createPreviewDraft(c, room, step)}>${creating ? 'Creating draft…' : 'Create Gmail draft'}</button>
+    <span class="hint">Uses the published copy and does not send.</span>
+  </div>`;
+}
+
 function previewPane(c: ComposerState) {
   const p = c.preview;
   return html`<section class="panel preview" aria-labelledby="pv-h">
@@ -431,6 +517,7 @@ function previewPane(c: ComposerState) {
         <button role="tab" aria-selected=${c.mode === 'text'} class=${c.mode === 'text' ? 'on' : ''} @click=${() => ((c.mode = 'text'), update())}>Plain text</button>
       </div>
     </header>
+    ${gmailDraftShortcut(c)}
     ${p
       ? html`<div class="subject"><span class="mute">Subject</span> <b>${p.subject}</b></div>
           ${p.dashes ? html`<p class="banner warn small">${p.dashes} dash${p.dashes > 1 ? 'es' : ''} in the copy will become hyphens on publish.</p>` : nothing}
@@ -475,6 +562,7 @@ async function publish(): Promise<void> {
   if (r) {
     c.published = r.specimen;
     update();
+    void loadGmailDrafts(c, r.specimen.id);
   }
 }
 
@@ -498,7 +586,7 @@ function publishedCard(c: ComposerState) {
       : html`<div class="row gap wrap">
           <button class="btn primary" ?disabled=${!st?.gmail.connected || busy(`send:${s.id}:1`)} @click=${() => sendNow(s.id, 1, s.company)}>Send touch 01 now</button>
           <button class="btn" ?disabled=${!st?.gmail.connected} @click=${() => openSchedule(s.id, 1, s.company)}>Schedule</button>
-          <button class="btn ghost" ?disabled=${!st?.gmail.connected || busy(`draft:${s.id}:1`)} @click=${() => draftTouch(s.id, 1, s.company)}>Gmail draft</button>
+          <button class="btn ghost" ?disabled=${!st?.gmail.connected || busy(`draft:${s.id}:1`)} @click=${() => createPreviewDraft(c, s, 1)}>Gmail draft</button>
         </div>
         ${st?.gmail.connected ? nothing : html`<p class="hint">Connect Gmail in Settings to send. You can also copy the room link and send it yourself, then mark it sent from the timeline.</p>`}`}
   </section>`;

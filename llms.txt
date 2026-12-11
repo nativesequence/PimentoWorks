@@ -6,14 +6,15 @@ Pimento Works helps single-location and multi-location local businesses (HVAC, p
 
 ## Core Offer Ladder & Pricing
 
-- **Free Checkup Studio**: Private, non-indexed interactive 6-pillar diagnostic report reviewing Google Maps & Business Profile, website speed and mobile conversion UX, reputation and review velocity, web-wide directory/NAP accuracy, AI search visibility (GEO), and social and active ads transparency.
-- **Foundation Sprint**: $2,500 to $4,500 one-time (30 days). Repairs core visibility leaks, Google Business Profile and directory/NAP mismatches, mobile conversion UX friction, CRM-native intake/review triggers, and GA4 call/form tracking.
-- **Growth Retainer**: $2,500 to $4,500/mo (typical default $3,000/mo) for single-location ongoing managed growth across Local SEO, Google Maps, GEO service pages, review reply co-pilot, internal lead triage, paid local ads, and weekly Pulse guardrails.
+- **Free Checkup Studio**: Private, non-indexed interactive 6-pillar diagnostic report reviewing Google Maps & Business Profile, website speed and mobile conversion UX, reputation and review velocity, web-wide directory/NAP accuracy, AI search visibility (GEO), and social and active ads transparency. Passive and login-free; AI answers are sampled and labeled with the service, question, and date.
+- **Foundation Sprint**: $2,500 to $4,500 one-time (30 days). Repairs core visibility leaks, Google Business Profile and directory/NAP mismatches, mobile conversion UX friction, CRM-native intake/review triggers, GA4 call/form tracking, and client-owned Google Search Console setup with a dated AI baseline.
+- **Growth Retainer**: $2,500 to $4,500/mo (typical default $3,000/mo) for single-location ongoing managed growth across Local SEO, Google Maps, GEO service pages, review reply co-pilot, internal lead triage, paid local ads, weekly Pulse guardrails, and a monthly AI report from the client's own Search Console.
 - **Workflow Automation Sprint (Optional Growth Add-On)**: $2,500 to $4,500 one-time (3 weeks) to deploy 3 to 5 custom Layer B CRM-native and human-approved (`L2`) workflows without upgrading to multi-location Expansion.
-- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all Layer A + Layer B operational automations active.
+- **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all Layer A + Layer B operational automations active and location-page AI reporting (shared brand profiles counted once).
 - **Enterprise**: Custom pricing for 6+ locations and regional brands.
 - **Paid Media Spend Policy**: Always separated from retainer fees and paid directly by the client to Google or Meta with 0% agency markup.
-- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, ad accounts, and automation blueprints from day one. Standard 90-day initial term, then month-to-month.
+- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, Google Search Console (including verified YouTube, Instagram, TikTok, and X profiles), ad accounts, and automation blueprints from day one. Standard 90-day initial term, then month-to-month.
+- **AI Reporting**: Included at no extra fee. Uses the client's Google Search Console (read-only) to report clicks and impressions from Google AI features by page and date. Google does not provide the exact question searched or an average position, and an impression does not show that a booking followed. Sampled answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI are labeled Observed with the question and date, and are never blended with Search Console data.
 
 ## Safe Client Automations (Layer A + Layer B)
 
@@ -39,6 +40,7 @@ Every client workflow enforces human-in-the-loop (`L2`) approval or client-owned
 - Every metric is explicitly labeled as `Observed`, `Verified`, `Modeled`, `Demo Data`, or `Unavailable`.
 - Prospect website audits are strictly passive (read-only HTTP/DOM inspection; never submitting prospect forms, triggering callbacks, or bypassing logins/CAPTCHAs).
 - Observed baseline snapshots (such as 5x5 Map Pack grids and AI search citations) stay locked when users toggle intervention scenarios.
+- Google Search Console data (including Google AI performance) is labeled Verified; sampled AI answers are labeled Observed; the two are shown as separate evidence, never as one combined score.
 - All ROI models enforce crew/job capacity caps (`bookedJobs = min(potentialJobs, monthlyJobCapacity)`) and editable contribution margin percentage.
 - Aggregate benchmarks in the Local Growth Index enforce small-cohort privacy suppression (`k >= 10` distinct opt-in tenants required before publishing cohort medians).
 
@@ -48,6 +50,7 @@ Every client workflow enforces human-in-the-loop (`L2`) approval or client-owned
 - [Safe Client Automations](https://pimentoworks.com/automations/): The full Layer A + Layer B workflow catalog and the Layer C V1 exclusions. Markdown: https://pimentoworks.com/automations/index.md
 - [About and Georgia reach](https://pimentoworks.com/about/): Founder Christian Gregory, where we work, and sample trade playbooks. Markdown: https://pimentoworks.com/about/index.md
 - [Fieldnotes and Local Growth Index](https://pimentoworks.com/fieldnotes/): Open-method studies and privacy-protected (k >= 10) benchmarks. Markdown: https://pimentoworks.com/fieldnotes/index.md
+- [Can you tell when your business appears in Google AI?](https://pimentoworks.com/fieldnotes/#google-ai): What Search Console's AI report shows a local owner, what it cannot show, and how Pimento Works turns it into one page decision a month.
 
 ## Demo and Private Surfaces (not indexed)
 

@@ -119,13 +119,13 @@
           "@type": "OfferCatalog",
           "@id": "https://pimentoworks.com/#offers",
           "name": "Pimento Works offer ladder",
-          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.",
+          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.",
           "itemListElement": [
             {
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-free-checkup",
               "name": "Free Checkup Studio",
-              "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link. Term: One-time private diagnostic.",
+              "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free. Term: One-time private diagnostic.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Free Checkup Studio",
@@ -143,7 +143,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-foundation-sprint",
               "name": "Foundation Sprint",
-              "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover. Term: 30 days.",
+              "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover. Term: 30 days.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Foundation Sprint",
@@ -166,7 +166,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-growth",
               "name": "Growth Retainer",
-              "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo. Term: 1 location, 90-day initial commitment, then month-to-month.",
+              "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo. Term: 1 location, 90-day initial commitment, then month-to-month.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Growth Retainer",
@@ -214,7 +214,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-expansion",
               "name": "Expansion Retainer",
-              "description": "Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows. Term: 2-5 locations.",
+              "description": "Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows. Term: 2-5 locations.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Expansion Retainer",
@@ -368,6 +368,27 @@
               "headline": "Passive Inspection & Two-Layer Truth UI",
               "abstract": "Our public audit ethics standard: read-only HTML & PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated \"simulated #1\" map pins.",
               "url": "https://pimentoworks.com/fieldnotes/#methodology-03",
+              "datePublished": "2026-12-09",
+              "author": {
+                "@id": "https://pimentoworks.com/#founder"
+              },
+              "publisher": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "isPartOf": {
+                "@id": "https://pimentoworks.com/fieldnotes/#webpage"
+              }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "TechArticle",
+              "@id": "https://pimentoworks.com/fieldnotes/#methodology-04",
+              "headline": "Can Your Business Tell When It Appears in Google AI?",
+              "abstract": "What Search Console's new AI report shows a local owner (pages, impressions, clicks), what it cannot show (the question asked, the searcher's location, the booking), and how we turn it into one page decision a month. Read the fieldnote .",
+              "url": "https://pimentoworks.com/fieldnotes/#methodology-04",
               "datePublished": "2026-12-09",
               "author": {
                 "@id": "https://pimentoworks.com/#founder"
@@ -569,6 +590,54 @@
         </div>
       </section>
 
+      <section class="section" id="google-ai" aria-labelledby="googleAiTitle">
+        <p class="eyebrow">Fieldnote 04 &middot; December 10, 2026</p>
+        <h2 id="googleAiTitle">Can your Atlanta service business tell when it appears in Google AI?</h2>
+        <p class="lede">Since December 9, 2026, Google Search Console reports clicks and impressions from Google&rsquo;s AI features, and its API makes that data available for regular reports. Here is what that tells an owner, what it cannot, and how we use it.</p>
+        <div class="grid">
+          <article class="card">
+            <span class="pill pill--ok">What Google reports</span>
+            <h3>Your pages inside Google AI</h3>
+            <p>Impressions, clicks and click-through rate for your pages in AI Overviews, AI Mode and Discover&rsquo;s AI features, by page, date, country and device. Website history goes back to May 18, 2026. Verified YouTube, Instagram, TikTok and X profiles report too, starting on the day you verify them.</p>
+          </article>
+          <article class="card">
+            <span class="pill pill--supp">What it cannot show</span>
+            <h3>The question, the place, the booking</h3>
+            <p>Google does not share the exact question someone asked, where they were, or an AI &ldquo;ranking&rdquo;. It cannot tell you whether a click became a booked job, and it says nothing about ChatGPT, Claude or Perplexity. For those, we sample answers and date them.</p>
+          </article>
+          <article class="card">
+            <span class="pill pill--method">How we use it</span>
+            <h3>One page decision a month</h3>
+            <p>We compare the last 28 days with the 28 before, look at the service pages that matter to you, and pick one change, or tell you why none is needed. Your calls, forms and booked jobs stay at the top of the report, with their own sources.</p>
+          </article>
+        </div>
+
+        <h3 style="margin:2rem 0 0.25rem;font-family:var(--f-display)">A worked example <span class="pill pill--supp" style="vertical-align:middle">Demo Data</span></h3>
+        <p style="margin:0;color:var(--muted);font-size:0.9rem">A fictional Decatur HVAC shop. In a real report, Search Console rows are labeled Verified and sampled answers are labeled Observed.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Step</th><th scope="col">What we see</th><th scope="col">Source</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1. Google AI report</td><td><span class="mono">/furnace-repair</span>: 860 impressions, 14 clicks in the last 28 days</td><td>The shop&rsquo;s own Search Console</td></tr>
+              <tr><td>2. Sample answer</td><td>For &ldquo;who does emergency furnace repair in Decatur?&rdquo;, one answer cited a manufacturer guide, not the shop</td><td>Our dated prompt check</td></tr>
+              <tr><td>3. Owner context</td><td>Most after-hours requests come from outside the service area</td><td>Conversation with the owner</td></tr>
+              <tr><td>4. Decision</td><td>Put service boundaries and after-hours availability next to the phone number on that page</td><td>Strategist, logged in the Growth Ledger</td></tr>
+              <tr><td>5. What we watch</td><td>Qualified calls from that page over the next 28 days, next to the Google AI counts. We report both, and do not claim one caused the other.</td><td>Call tracking and Search Console</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="margin:1rem 0 0;color:var(--muted);font-size:0.9rem">That change serves the owner&rsquo;s economics even if AI impressions never go up. That is the point: the report helps you choose work, and the scorecard shows what the work did.</p>
+
+        <h3 style="margin:2rem 0 0.5rem;font-family:var(--f-display)">Two things worth doing this month</h3>
+        <ol style="margin:0;padding-left:1.25rem;color:var(--muted);font-size:0.92rem;display:grid;gap:0.4rem">
+          <li><strong>Make sure Search Console is in your name.</strong> If an old vendor set it up under their login, ask for ownership. You can grant us read-only access later.</li>
+          <li><strong>Verify the profiles you actually use.</strong> Google only reports YouTube, Instagram, TikTok and X profile data from the day you verify them, so waiting costs history.</li>
+        </ol>
+        <p style="margin:1rem 0 0;font-size:0.82rem;color:var(--muted)">Source: <a href="https://developers.google.com/search/blog/2026/12/search-console-api-ai-platforms" rel="noopener">Google Search Central blog, December 9, 2026</a>. Google says it expects to update the list of included AI features over time.</p>
+      </section>
+
       <section class="section" aria-labelledby="studiesTitle">
         <p class="eyebrow">Published Studies &amp; Methodology Notes</p>
         <h2 id="studiesTitle">Open Methodology Fieldnotes</h2>
@@ -587,6 +656,11 @@
             <span class="pill pill--method">Methodology 03</span>
             <h3>Passive Inspection &amp; Two-Layer Truth UI</h3>
             <p>Our public audit ethics standard: read-only HTML &amp; PageSpeed inspection (never submitting prospect forms), explicit lab vs. field separation, and zero fabricated "simulated #1" map pins.</p>
+          </article>
+          <article class="card" id="methodology-04">
+            <span class="pill pill--method">Methodology 04</span>
+            <h3>Can Your Business Tell When It Appears in Google AI?</h3>
+            <p>What Search Console&rsquo;s new AI report shows a local owner (pages, impressions, clicks), what it cannot show (the question asked, the searcher&rsquo;s location, the booking), and how we turn it into one page decision a month. <a href="#google-ai">Read the fieldnote</a>.</p>
           </article>
         </div>
 

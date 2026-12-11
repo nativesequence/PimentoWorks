@@ -1,11 +1,13 @@
 // Two-Reader email rendering: a 600px table-safe HTML card for people and an equally complete
 // text/plain twin for inbox summarizers. Plus the RFC 5322 MIME builder with one-click unsubscribe.
+import { withoutOpeningAddresses } from './email-copy.ts';
 import type { Brand, CheckupStatus, EmailCopy } from './types.ts';
 import { base64Wrapped, escapeHtml, firstName } from './util.ts';
 
 export interface RenderInput {
   step: 1 | 2 | 3;
   copy: EmailCopy;
+  recipientFirstName?: string | null;
   subject: string;
   brand: Brand;
   specimenId: string;
@@ -233,7 +235,8 @@ function renderT3(r: RenderInput): Rendered {
 }
 
 export function renderEmail(r: RenderInput): Rendered {
-  return r.step === 1 ? renderT1(r) : r.step === 2 ? renderT2(r) : renderT3(r);
+  const formatted = { ...r, copy: withoutOpeningAddresses(r.copy, r.recipientFirstName) };
+  return r.step === 1 ? renderT1(formatted) : r.step === 2 ? renderT2(formatted) : renderT3(formatted);
 }
 
 function encodeHeader(value: string): string {

@@ -119,13 +119,13 @@
           "@type": "OfferCatalog",
           "@id": "https://pimentoworks.com/#offers",
           "name": "Pimento Works offer ladder",
-          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.",
+          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.",
           "itemListElement": [
             {
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-free-checkup",
               "name": "Free Checkup Studio",
-              "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link. Term: One-time private diagnostic.",
+              "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free. Term: One-time private diagnostic.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Free Checkup Studio",
@@ -143,7 +143,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-foundation-sprint",
               "name": "Foundation Sprint",
-              "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover. Term: 30 days.",
+              "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover. Term: 30 days.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Foundation Sprint",
@@ -166,7 +166,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-growth",
               "name": "Growth Retainer",
-              "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo. Term: 1 location, 90-day initial commitment, then month-to-month.",
+              "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo. Term: 1 location, 90-day initial commitment, then month-to-month.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Growth Retainer",
@@ -214,7 +214,7 @@
               "@type": "Offer",
               "@id": "https://pimentoworks.com/#offer-expansion",
               "name": "Expansion Retainer",
-              "description": "Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows. Term: 2-5 locations.",
+              "description": "Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows. Term: 2-5 locations.",
               "itemOffered": {
                 "@type": "Service",
                 "name": "Expansion Retainer",
@@ -326,7 +326,7 @@
             "name": "What is inside the free Local Business Checkup?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, AI search answers across ChatGPT, Claude, Gemini, Perplexity, and Google AI, and social and ad presence. You get a private interactive Studio report with observed evidence and your fastest 30-day wins."
+              "text": "We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, sample answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI (each shown with the question we asked and the date), and social and ad presence. No logins needed. You get a private interactive Studio report with observed evidence and your fastest 30-day wins."
             }
           },
           {
@@ -342,7 +342,7 @@
             "name": "How fast will I see measurable results?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps top-3 gains, directory cleanups, and AI search citations compound over 60 to 120 days. We put channel-by-channel expectations in writing."
+              "text": "Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps and directory work usually takes longer to show, and AI search is the least predictable. Here is what we commit to: a dated baseline during onboarding, a monthly review of what changed, and a plain note when the numbers are too small to read. We put channel-by-channel expectations in writing."
             }
           },
           {
@@ -350,7 +350,15 @@
             "name": "Who owns my website, GA4, Google Business Profile, and ad accounts?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero markup."
+              "text": "You do, 100%. Every account, domain, analytics property, Search Console property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero markup. If you leave, you get a written list of every account and we remove our access."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can you tell whether AI brought me a booked job?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Partly, and we label which part. With your permission, your Google Search Console shows which of your pages appeared and got clicks in Google's AI results. It does not show the exact question someone asked. Your call tracking, website analytics, and booking records show what happened next. We show which steps we can connect and mark the gaps. Our free checkup also shows sample answers from selected AI services on the day we checked. How Google AI reporting works ."
             }
           },
           {
@@ -382,7 +390,7 @@
             "name": "Am I locked into a long-term contract?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No long-term lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation, then lay out clear, flexible ongoing terms in writing before you commit."
+              "text": "No long lock-in. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation. Growth then runs a 90-day initial term and goes month-to-month after that, with a full export of your data whenever you ask. You see the terms in writing before you commit."
             }
           }
         ]
@@ -508,7 +516,7 @@
                 <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
               </a>
               <a class="btn btn--outline" href="https://calendar.app.google/8i3FsRTyvRMFNKi76" target="_blank" rel="noopener">
-                <span>Book 30 minutes with Christian</span>
+                <span>Book 30 minutes with the founder</span>
               </a>
             </div>
             <p class="home-hero__micro">Free. Delivered within 2 business days. No call required.</p>
@@ -590,6 +598,7 @@
             <!-- Lens 2: AI Search Visibility (5 Surfaces including Claude) -->
             <div class="radar-viewport radar-viewport--list" id="lensAi" hidden>
               <p class="rv-prompt" id="radarAiPrompt">&ldquo;Best emergency AC repair near Decatur?&rdquo;</p>
+              <p class="rv-kicker">Example Prompt Check</p>
               <div class="rv-surfaces">
                 <div class="rv-surf"><span>ChatGPT</span><em class="is-miss">Not cited</em></div>
                 <div class="rv-surf"><span>Claude</span><em class="is-miss">Not cited</em></div>
@@ -597,7 +606,7 @@
                 <div class="rv-surf"><span>Perplexity</span><em class="is-miss">Not cited</em></div>
                 <div class="rv-surf"><span>Google AI</span><em class="is-miss">Not cited</em></div>
               </div>
-              <p class="rv-foot">Top rivals get named first because they publish neighborhood service pages and LocalBusiness schema.</p>
+              <p class="rv-foot">Rivals with neighborhood service pages and LocalBusiness schema get named instead. Your own Search Console adds AI impressions and clicks by page once you connect it.</p>
             </div>
 
             <!-- Lens 3: Mobile Speed & Conversion X-Ray -->
@@ -637,7 +646,7 @@
         <!-- 3. TRUST STRIP -->
         <ul class="trust-strip" aria-label="Core client guarantees">
           <li>You own every account, from day one</li>
-          <li>No long-term lock-ins</li>
+          <li>90-day start, then month-to-month</li>
           <li>Ad spend paid straight to Google and Meta, zero markup</li>
           <li>English &amp; Spanish</li>
         </ul>
@@ -698,7 +707,7 @@
                     <strong>Every call tracked and triaged.</strong>
                     <em class="wf-step__tag">Auto-logged</em>
                   </span>
-                  <small>Logged to the exact channel automatically, with instant internal team alerts if an ad call goes unanswered.</small>
+                  <small>Calls on tracked numbers logged to their channel automatically, with instant internal team alerts if an ad call goes unanswered.</small>
                 </span>
                 <span class="wf-step__bar" aria-hidden="true"></span>
               </button>
@@ -839,7 +848,7 @@
             <h2 class="home-h2" id="checkupTitle">Six places customers judge you. <em>One clear report.</em></h2>
           </div>
           <p class="sec-aside">
-            We check Google Maps, your website, reviews, listings across the web, AI search answers, and social pages. You get what&rsquo;s working, what&rsquo;s broken, and the fastest wins, in an interactive studio you can click through with your team.
+            We check Google Maps, your website, reviews, listings across the web, answers from five AI services, and social pages. You get what&rsquo;s working, what&rsquo;s broken, and the fastest wins, in an interactive studio you can click through with your team.
           </p>
         </div>
 
@@ -884,7 +893,7 @@
               </div>
               <div class="ck-inspector__cols">
                 <div>
-                  <small>Observed (Demo Data)</small>
+                  <small id="ckInspObsLbl">Example Prompt Check</small>
                   <p id="ckInspObs">Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.</p>
                 </div>
                 <div>
@@ -964,8 +973,8 @@
               </div>
             </button>
             <h3>Maps, local SEO &amp; AI search</h3>
-            <p>Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite.</p>
-            <p class="fx-card__m">Measured by: map top-3 coverage &amp; AI citations</p>
+            <p>Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite. Your own Search Console shows which pages appear in Google&rsquo;s AI results.</p>
+            <p class="fx-card__m">Measured by: map top-3 coverage, AI impressions &amp; AI answers</p>
           </article>
 
           <!-- 02: Convert -->
@@ -1029,7 +1038,7 @@
               <div class="fx-proof-row"><span id="fxProofLbl">Cost / booked job</span><strong id="fxProofVal">$41 (demo)</strong></div>
             </button>
             <h3>Your Growth Room</h3>
-            <p>Every call tracked to its source, every shipped change logged with receipts, and one honest monthly cost per booked job.</p>
+            <p>Calls and forms tracked to their source wherever tracking is installed (gaps labeled), every shipped change logged with receipts, and one honest monthly cost per booked job.</p>
             <p class="fx-card__m">Measured by: cost per booked job</p>
           </article>
         </div>
@@ -1087,6 +1096,16 @@
                   <li><i>&#10003;</i><span>Synced 14 NAP listings &amp; GBP hours</span><time>Mon</time></li>
                   <li><i>&#10003;</i><span>Verified GA4 call &amp; form conversion tags</span><time>Wed</time></li>
                 </ul>
+              </div>
+
+              <!-- AI report (Search Console) example: supporting evidence, kept below the booked-job scorecard -->
+              <div class="gr-ledger gr-gai" aria-label="AI report example, Demo Data">
+                <span class="gr-ledger__k">AI report &middot; from your Search Console &middot; Demo Data</span>
+                <div class="gr-gai__row">
+                  <b>/heat-pump-repair</b>
+                  <span>1,240 impressions &middot; 38 clicks &middot; last 28 days</span>
+                </div>
+                <p class="gr-gai__note"><strong>Decision:</strong> add your service area and a booking button near the top of this page. Bookings stay tracked in your scorecard above.</p>
               </div>
             </div>
 
@@ -1197,14 +1216,14 @@
             </div>
             <p class="roi-card__big" id="roiNetVal">$2,252<span>/mo</span></p>
             <div class="roi-annual-box" id="roiAnnualBox">
-              <span>Annualized net profit (after fee)</span>
+              <span>Annual net after retainer, before Sprint</span>
               <strong id="roiAnnualVal">+$27,024/yr</strong>
             </div>
 
             <div class="roi-curve-wrap">
               <div class="roi-curve__top">
-                <span>12-month cumulative net (after $3,500 Sprint)</span>
-                <strong id="roiYear1Val">+$23,524 yr 1</strong>
+                <span>Year-one net after the $2,500 Sprint</span>
+                <strong id="roiYear1Val">+$24,524 yr 1</strong>
               </div>
               <div class="roi-curve" id="roiCurve" aria-hidden="true"></div>
             </div>
@@ -1223,7 +1242,7 @@
             <div class="roi-kpis">
               <div class="roi-kpi"><span>Jobs won back</span><strong id="roiJobsVal">9.6/mo</strong></div>
               <div class="roi-kpi"><span>Jobs to cover fee</span><strong id="roiBreakEvenVal">5.1/mo</strong></div>
-              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">1.6 mo</strong></div>
+              <div class="roi-kpi"><span>Sprint pays back</span><strong id="roiPaybackVal">1.1 mo</strong></div>
             </div>
 
             <p class="roi-verdict" id="roiVerdict"></p>
@@ -1233,7 +1252,7 @@
               <span>Get my free checkup</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-5 5 5-5 5" /></svg>
             </a>
-            <p class="roi-footnote">Modeled scenario using a $3,500 midpoint Foundation Sprint ($2,500-$4,500 range). Paid media spend is always separate with zero markup.</p>
+            <p class="roi-footnote">This estimate uses the $2,500 starting price for the one-time Foundation Sprint. Paid media spend is always separate with zero markup.</p>
           </aside>
         </div>
       </div>
@@ -1267,6 +1286,7 @@
                 <li>Fix wrong listings &amp; Google categories</li>
                 <li>Mobile speed, tap-to-call &amp; conversion UX</li>
                 <li>GA4 call &amp; form tracking verified</li>
+                <li>Search Console in your name + AI baseline</li>
                 <li>14-day zero-downtime switchover</li>
               </ul>
               <a class="pr-cta" href="#start">Start with your free checkup &rarr;</a>
@@ -1284,6 +1304,7 @@
                 <li>Maps, Local SEO &amp; AI search (GEO)</li>
                 <li>Website care, CRO &amp; paid ad management</li>
                 <li>Review co-pilot &amp; weekly Layer A guardrails</li>
+                <li>Monthly AI report + one page fix</li>
                 <li>Growth Room &amp; monthly cost-per-booking scorecard</li>
               </ul>
               <a class="pr-cta pr-cta--primary" href="#start">Get my free checkup &rarr;</a>
@@ -1301,13 +1322,14 @@
                 <li>Everything in Growth, scaled per location</li>
                 <li>Dedicated location pages &amp; GBP management</li>
                 <li>Per-location cost-per-booking rollups</li>
+                <li>Location-page AI reporting, shared profiles shown once</li>
                 <li>Full safe Layer A + Layer B automation catalog included</li>
               </ul>
               <button type="button" class="pr-cta" id="expansionOpenBtn" aria-haspopup="dialog" aria-controls="expansionDialog">Request a custom quote &rarr;</button>
             </article>
           </div>
           <p class="pricing-note pr-note">
-            Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
+            Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. AI reporting from your own Search Console is included at no extra fee. Growth starts with a 90-day term, then month-to-month. Paid media spend is always paid directly to Google and Meta with zero markup.
           </p>
         </div>
 
@@ -1392,11 +1414,11 @@
                     <b>Get your keys back.</b>
                     <em class="sw-step__status">Ownership audit</em>
                   </div>
-                  <p>Domain, Google profile, GA4, ads, and call numbers verified in your name.</p>
+                  <p>Domain, Google profile, GA4, Search Console, ads, and call numbers verified in your name.</p>
                   <div class="sw-checks">
                     <span>Registrar &amp; DNS verified</span>
                     <span>GBP primary owner locked</span>
-                    <span>Ad &amp; GA4 admin confirmed</span>
+                    <span>Ads, GA4 &amp; Search Console confirmed</span>
                   </div>
                 </div>
               </li>
@@ -1474,6 +1496,7 @@
                 <span><i>&#10003;</i>Website Code</span>
                 <span><i>&#10003;</i>Google Profile</span>
                 <span><i>&#10003;</i>GA4 &amp; Call Logs</span>
+                <span><i>&#10003;</i>Search Console</span>
                 <span><i>&#10003;</i>Ad Accounts</span>
                 <span><i>&#10003;</i>CRM Workflows</span>
               </div>
@@ -1506,7 +1529,7 @@
       </div>
     </section>
 
-    <!-- 11. FAQ (6 PLAIN-SPOKEN QUESTIONS) -->
+    <!-- 11. FAQ (7 PLAIN-SPOKEN QUESTIONS) -->
     <section class="faq-sec paper" id="faq" aria-labelledby="faqTitle">
       <div class="container">
         <div class="faq-layout">
@@ -1522,7 +1545,7 @@
             </details>
             <details>
               <summary>What is inside the free Local Business Checkup?</summary>
-              <p>We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, AI search answers across ChatGPT, Claude, Gemini, Perplexity, and Google AI, and social and ad presence. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.</p>
+              <p>We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, sample answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI (each shown with the question we asked and the date), and social and ad presence. No logins needed. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.</p>
             </details>
             <details>
               <summary>How do you handle lead follow-up and automations?</summary>
@@ -1530,11 +1553,15 @@
             </details>
             <details>
               <summary>How fast will I see measurable results?</summary>
-              <p>Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps top-3 gains, directory cleanups, and AI search citations compound over 60 to 120 days. We put channel-by-channel expectations in writing.</p>
+              <p>Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps and directory work usually takes longer to show, and AI search is the least predictable. Here is what we commit to: a dated baseline during onboarding, a monthly review of what changed, and a plain note when the numbers are too small to read. We put channel-by-channel expectations in writing.</p>
             </details>
             <details>
               <summary>Who owns my website, GA4, Google Business Profile, and ad accounts?</summary>
-              <p>You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business&rsquo;s name from day one, and ad spend is paid directly to Google and Meta with zero markup.</p>
+              <p>You do, 100%. Every account, domain, analytics property, Search Console property, and ad campaign is built in your business&rsquo;s name from day one, and ad spend is paid directly to Google and Meta with zero markup. If you leave, you get a written list of every account and we remove our access.</p>
+            </details>
+            <details>
+              <summary>Can you tell whether AI brought me a booked job?</summary>
+              <p>Partly, and we label which part. With your permission, your Google Search Console shows which of your pages appeared and got clicks in Google&rsquo;s AI results. It does not show the exact question someone asked. Your call tracking, website analytics, and booking records show what happened next. We show which steps we can connect and mark the gaps. Our free checkup also shows sample answers from selected AI services on the day we checked. <a class="link-u" href="./fieldnotes/#google-ai">How Google AI reporting works</a>.</p>
             </details>
             <details>
               <summary>How much does Pimento Works cost?</summary>
@@ -1550,7 +1577,7 @@
             </details>
             <details>
               <summary>Am I locked into a long-term contract?</summary>
-              <p>No long-term lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation, then lay out clear, flexible ongoing terms in writing before you commit.</p>
+              <p>No long lock-in. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation. Growth then runs a 90-day initial term and goes month-to-month after that, with a full export of your data whenever you ask. You see the terms in writing before you commit.</p>
             </details>
           </div>
         </div>

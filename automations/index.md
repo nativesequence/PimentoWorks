@@ -74,7 +74,7 @@ Workflow Automation Sprint (starts from $2,500 one-time, 3 weeks): Optional add-
 
 - #13 Field-Photo-to-GBP & Social Pipeline (Human-Approved (L2); Expansion / Workflow Sprint). Strips EXIF GPS & PII, then queues neighborhood GBP post, social caption, and project card for approval. Trigger: Tech drops job photo + 1-line note. Outcome: Fresh Map Pack & AI search proof weekly.
 - #14 Seasonal Weather & Demand Drafting (Human-Approved (L2); Expansion / Workflow Sprint). Pre-stages seasonal GBP offers, hero callouts, and FAQ schema additions for 1-click sign-off. Trigger: Heatwave, freeze, hail, or Q4 benefits. Outcome: Captures peak demand weeks ahead.
-- #15 Competitor & AI-Search Shift Radar (Guardrail (L0); Growth). Logs Map Pack rank moves and ChatGPT/Claude/Gemini/Perplexity/Google AI citation shifts across zip codes. Trigger: Scheduled 5x5 grid & AI prompt check. Outcome: Auditable evidence drives next month play.
+- #15 Competitor & AI-Search Shift Radar (Guardrail (L0); Growth). Logs Map Pack rank moves, sampled ChatGPT/Claude/Gemini/Perplexity/Google AI answers, and Google AI impressions and clicks by page from your own Search Console, kept as separate evidence. Trigger: Scheduled 5x5 grid, AI answer samples & Search Console. Outcome: Auditable evidence drives next month play.
 
 ### 24/7 Revenue Guardrails
 

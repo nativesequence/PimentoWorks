@@ -13,7 +13,7 @@ Done-for-you local growth New-school engine Old-school accountability
 
 Most local businesses pay four vendors and still miss leads. We run your Google Maps, website, ads, reviews, and GA4 tracking as one system, and report one number: what each booked job cost.
 
-Get my free checkup [Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76)
+Get my free checkup [Book 30 minutes with the founder](https://calendar.app.google/8i3FsRTyvRMFNKi76)
 
 Free. Delivered within 2 business days. No call required.
 
@@ -47,7 +47,7 @@ Pimento Works never labels sample numbers as measured results or fabricates simu
 
 - You own every account, from day one
 
-- No long-term lock-ins
+- 90-day start, then month-to-month
 
 - Ad spend paid straight to Google and Meta, zero markup
 
@@ -75,7 +75,7 @@ The free checkup
 
 ### Six places customers judge you. *One clear report.*
 
-We check Google Maps, your website, reviews, listings across the web, AI search answers, and social pages. You get what's working, what's broken, and the fastest wins, in an interactive studio you can click through with your team.
+We check Google Maps, your website, reviews, listings across the web, answers from five AI services, and social pages. You get what's working, what's broken, and the fastest wins, in an interactive studio you can click through with your team.
 
 51 /100
 
@@ -89,7 +89,7 @@ Click any pillar to inspect the finding & Day-1 fix
 
 AI Search (GEO) · 32 / 100 Critical gap
 
-Observed (Demo Data)
+Example Prompt Check
 
 Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.
 
@@ -109,9 +109,9 @@ We handle the strategy, the build, the automation behind the scenes, and the wee
 
 #### Maps, local SEO & AI search
 
-Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite.
+Google Business Profile, clean directory listings, neighborhood service pages, and structured signals AI assistants cite. Your own Search Console shows which pages appear in Google's AI results.
 
-Measured by: map top-3 coverage & AI citations
+Measured by: map top-3 coverage, AI impressions & AI answers
 
 02 · Convert < 2s Mobile
 
@@ -133,7 +133,7 @@ Measured by: speed-to-lead & quotes closed
 
 #### Your Growth Room
 
-Every call tracked to its source, every shipped change logged with receipts, and one honest monthly cost per booked job.
+Calls and forms tracked to their source wherever tracking is installed (gaps labeled), every shipped change logged with receipts, and one honest monthly cost per booked job.
 
 Measured by: cost per booked job
 
@@ -156,6 +156,12 @@ Shipped Ledger (rollback ready)
 - *✓*Synced 14 NAP listings & GBP hoursMon
 
 - *✓*Verified GA4 call & form conversion tagsWed
+
+AI report · from your Search Console · Demo Data
+
+/heat-pump-repair 1,240 impressions · 38 clicks · last 28 days
+
+Decision: add your service area and a booking button near the top of this page. Bookings stay tracked in your scorecard above.
 
 Nothing goes live without you 3 awaiting OK
 
@@ -181,9 +187,9 @@ Capacity-capped model
 
 $2,252/mo
 
-Annualized net profit (after fee) +$27,024/yr
+Annual net after retainer, before Sprint +$27,024/yr
 
-12-month cumulative net (after $3,500 Sprint) +$23,524 yr 1
+Year-one net after the $2,500 Sprint +$24,524 yr 1
 
 Contribution profit from jobs won back$4,752
 
@@ -193,11 +199,11 @@ Jobs won back9.6/mo
 
 Jobs to cover fee5.1/mo
 
-Sprint pays back1.6 mo
+Sprint pays back1.1 mo
 
 Get my free checkup
 
-Modeled scenario using a $3,500 midpoint Foundation Sprint ($2,500-$4,500 range). Paid media spend is always separate with zero markup.
+This estimate uses the $2,500 starting price for the one-time Foundation Sprint. Paid media spend is always separate with zero markup.
 
 Pricing
 
@@ -217,6 +223,8 @@ Starting at $2,500 one-time
 
 - GA4 call & form tracking verified
 
+- Search Console in your name + AI baseline
+
 - 14-day zero-downtime switchover
 
 Start with your free checkup ->
@@ -234,6 +242,8 @@ Starting at $2,500/mo
 - Website care, CRO & paid ad management
 
 - Review co-pilot & weekly Layer A guardrails
+
+- Monthly AI report + one page fix
 
 - Growth Room & monthly cost-per-booking scorecard
 
@@ -253,9 +263,11 @@ Custom scope by location
 
 - Per-location cost-per-booking rollups
 
+- Location-page AI reporting, shared profiles shown once
+
 - Full safe Layer A + Layer B automation catalog included
 
-Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. Paid media spend is always paid directly to Google and Meta with zero markup.
+Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. AI reporting from your own Search Console is included at no extra fee. Growth starts with a 90-day term, then month-to-month. Paid media spend is always paid directly to Google and Meta with zero markup.
 
 Switching is the scary part
 
@@ -269,9 +281,9 @@ Live Site & Phones: 100% Online Zero-downtime parallel cutover
 
 Get your keys back. *Ownership audit*
 
-Domain, Google profile, GA4, ads, and call numbers verified in your name.
+Domain, Google profile, GA4, Search Console, ads, and call numbers verified in your name.
 
-Registrar & DNS verified GBP primary owner locked Ad & GA4 admin confirmed
+Registrar & DNS verified GBP primary owner locked Ads, GA4 & Search Console confirmed
 
 - Days 4-7
 
@@ -315,7 +327,7 @@ L1 / L2 Guardrails Human-first
 
 Every asset is set up under your business's own logins from day one. If you ever leave, you take every key with you.
 
-*✓*Domain & DNS *✓*Website Code *✓*Google Profile *✓*GA4 & Call Logs *✓*Ad Accounts *✓*CRM Workflows
+*✓*Domain & DNS *✓*Website Code *✓*Google Profile *✓*GA4 & Call Logs *✓*Search Console *✓*Ad Accounts *✓*CRM Workflows
 
 Who you're hiring
 
@@ -335,7 +347,7 @@ Traditional agencies bill high retainers because they run manual checklists acro
 
 #### What is inside the free Local Business Checkup?
 
-We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, AI search answers across ChatGPT, Claude, Gemini, Perplexity, and Google AI, and social and ad presence. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.
+We audit six areas for each location: Google Maps and Business Profile, website speed and booking friction, review volume and response gaps, web-wide directory accuracy, sample answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI (each shown with the question we asked and the date), and social and ad presence. No logins needed. You get a private interactive Studio report with observed evidence and your fastest 30-day wins.
 
 #### How do you handle lead follow-up and automations?
 
@@ -343,11 +355,15 @@ We focus on safe operational workflows (Layer A guardrails and Layer B CRM-nativ
 
 #### How fast will I see measurable results?
 
-Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps top-3 gains, directory cleanups, and AI search citations compound over 60 to 120 days. We put channel-by-channel expectations in writing.
+Mobile speed fixes, tap-to-call repairs, GA4 call tracking, and targeted Google or Local Services Ads typically show up in tracked booked jobs within the first 30 days (Foundation Sprint). Google Maps and directory work usually takes longer to show, and AI search is the least predictable. Here is what we commit to: a dated baseline during onboarding, a monthly review of what changed, and a plain note when the numbers are too small to read. We put channel-by-channel expectations in writing.
 
 #### Who owns my website, GA4, Google Business Profile, and ad accounts?
 
-You do, 100%. Every account, domain, analytics property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero markup.
+You do, 100%. Every account, domain, analytics property, Search Console property, and ad campaign is built in your business's name from day one, and ad spend is paid directly to Google and Meta with zero markup. If you leave, you get a written list of every account and we remove our access.
+
+#### Can you tell whether AI brought me a booked job?
+
+Partly, and we label which part. With your permission, your Google Search Console shows which of your pages appeared and got clicks in Google's AI results. It does not show the exact question someone asked. Your call tracking, website analytics, and booking records show what happened next. We show which steps we can connect and mark the gaps. Our free checkup also shows sample answers from selected AI services on the day we checked. [How Google AI reporting works](https://pimentoworks.com/fieldnotes/#google-ai).
 
 #### How much does Pimento Works cost?
 
@@ -363,7 +379,7 @@ Every number carries a label: Observed (seen in public data during a read-only c
 
 #### Am I locked into a long-term contract?
 
-No long-term lock-ins. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation, then lay out clear, flexible ongoing terms in writing before you commit.
+No long lock-in. We start with a one-time 30-day Foundation Sprint ($2,500-$4,500) to fix core leaks and prove the foundation. Growth then runs a 90-day initial term and goes month-to-month after that, with a full export of your data whenever you ask. You see the terms in writing before you commit.
 
 Free Checkup Queue · 2-Business-Day Turnaround
 
@@ -383,14 +399,14 @@ Google Maps 5x5 5 AI Surfaces (GEO) Mobile Speed & UX 14+ Directories Review Vel
 
 ## Offer ladder
 
-- Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link.
-- Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover.
-- Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo.
+- Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
+- Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
 - Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
-- Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows.
+- Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
 - Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
 
-Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
 
 ---
 

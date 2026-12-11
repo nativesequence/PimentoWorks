@@ -58,6 +58,46 @@
     return { ok: res.ok, error: data.error || '' };
   };
 
+  /* ---------- Paid-landing attribution (gclid / UTM) + conversion events ---------- */
+  // Landing pages set data-landing (e.g. "google-ads") so leads arrive tagged by page.
+  // Click IDs and UTM params are kept for the session and sent with the lead as plan text.
+  const LANDING = (doc.dataset.landing || '').trim();
+  const ATTR_KEYS = ['gclid', 'gbraid', 'wbraid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+  const attribution = (() => {
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem('pw_attr') || '{}') || {}; } catch { saved = {}; }
+    const qs = new URLSearchParams(location.search);
+    const fresh = {};
+    ATTR_KEYS.forEach((k) => { const v = (qs.get(k) || '').trim().slice(0, 200); if (v) fresh[k] = v; });
+    const merged = Object.keys(fresh).length ? { ...fresh, landing: location.pathname } : saved;
+    try { if (Object.keys(fresh).length) sessionStorage.setItem('pw_attr', JSON.stringify(merged)); } catch { /* private mode */ }
+    return merged;
+  })();
+  const attributionText = () => {
+    const parts = Object.entries(attribution).map(([k, v]) => `${k}: ${v}`);
+    return parts.length ? `Attribution\n${parts.join('\n')}` : '';
+  };
+  const leadSource = (fallback) => (LANDING ? `${LANDING}-${fallback.replace(/^homepage-/, '')}` : fallback);
+  const trackLeadEvent = (step) => {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: 'checkup_lead', checkup_step: step, landing: LANDING || 'homepage' });
+    const sendTo = (doc.dataset.gadsSendTo || '').trim();
+    if (step === 'step1' && sendTo && typeof window.gtag === 'function') {
+      window.gtag('event', 'conversion', { send_to: sendTo });
+    }
+  };
+
+  /* Landing CTAs jump to the form and put the cursor in the first field. */
+  $$('[data-lp-jump]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = $('#start');
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(() => $('#fsite')?.focus({ preventScroll: true }), reduce ? 0 : 450);
+    });
+  });
+
   /* ---------- Keyboard Arrow Navigation Helper for Tablists ---------- */
   const wireTablistKeys = (tabs, onSelect) => {
     tabs.forEach((tab, idx) => {
@@ -737,6 +777,7 @@
       {
         name: 'AI Search (GEO)', score: 32, sev: 'Critical gap',
         note: 'Cited in 0 of 5 AI surfaces',
+        obsLbl: 'Example Prompt Check',
         obs: 'Cited in 0 of 5 AI surfaces (ChatGPT, Claude, Gemini, Perplexity, Google AI) for local AC repair prompts.',
         fix: 'Publish structured city & service pages, verified LocalBusiness JSON-LD schema, and consistent review signals.'
       },
@@ -770,10 +811,12 @@
       const t = $('#ckInspTitle');
       const s = $('#ckInspSev');
       const o = $('#ckInspObs');
+      const ol = $('#ckInspObsLbl');
       const f = $('#ckInspFix');
       if (t) t.textContent = `${p.name} · ${p.score} / 100`;
       if (s) { s.textContent = p.sev; s.className = `ck-inspector__sev ${scoreTone(p.score)}`; }
       if (o) o.textContent = p.obs;
+      if (ol) ol.textContent = p.obsLbl || 'Demo Data · example finding';
       if (f) f.textContent = p.fix;
     };
 
@@ -909,7 +952,7 @@
   if (roiSlidersEl) {
     const ids = ['leads', 'lost', 'rec', 'close', 'ticket', 'margin', 'cap', 'fee'];
     const inputs = Object.fromEntries(ids.map((k) => [k, $(`#sl-${k}`)]));
-    const SPRINT_MIDPOINT = 3500;
+    const SPRINT_FEE = 2500;
     const ROI_PRESETS = {
       hvac: { leads: 160, lost: 30, rec: 50, close: 40, ticket: 1100, margin: 45, cap: 12, fee: 2500 },
       roof: { leads: 90, lost: 30, rec: 45, close: 30, ticket: 4200, margin: 35, cap: 6, fee: 2500 },
@@ -955,7 +998,7 @@
       currentJobProfit = contrib;
       const net = contrib - fee;
       const breakEven = fee / perJobProfit;
-      const paybackMo = net > 0 ? SPRINT_MIDPOINT / net : 0;
+      const paybackMo = net > 0 ? SPRINT_FEE / net : 0;
       const maxBar = Math.max(contrib, fee, 1);
 
       $('#roiNetLabel').textContent = net >= 0 ? 'You keep, after our fee' : 'You would be short, after our fee';
@@ -968,7 +1011,7 @@
       if (annBox) annBox.classList.toggle('is-neg', net < 0);
       if (annVal) annVal.textContent = `${net >= 0 ? '+' : ''}${money(net * 12)}/yr`;
 
-      const yr1 = net * 12 - SPRINT_MIDPOINT;
+      const yr1 = net * 12 - SPRINT_FEE;
       const yr1El = $('#roiYear1Val');
       if (yr1El) {
         yr1El.textContent = `${yr1 >= 0 ? '+' : ''}${money(yr1)} yr 1`;
@@ -977,7 +1020,7 @@
 
       const curveEl = $('#roiCurve');
       if (curveEl) {
-        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_MIDPOINT);
+        const pts = Array.from({ length: 12 }, (_, i) => net * (i + 1) - SPRINT_FEE);
         const maxAbs = Math.max(...pts.map((v) => Math.abs(v)), 1);
         const beIdx = pts.findIndex((v) => v >= 0);
         curveEl.innerHTML = pts.map((v, i) => {
@@ -1004,7 +1047,7 @@
       $('#roiPaybackVal').textContent = net > 0 ? (paybackMo < 1 ? 'Under 1 mo' : `${paybackMo.toFixed(1)} mo`) : 'Not yet';
 
       $('#roiVerdict').textContent = net > 0
-        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. A $3,500 midpoint Foundation Sprint pays back in about ${paybackMo < 1 ? 'a month' : `${paybackMo.toFixed(1)} months`}.`
+        ? `About ${jobs.toFixed(1)} extra jobs a month at ${money(ticket)} covers the ${money(fee)} retainer and leaves ${money(net)}/mo in modeled contribution profit. The one-time ${money(SPRINT_FEE)} Foundation Sprint pays back in ${paybackMo < 1 ? 'under a month' : `about ${paybackMo.toFixed(1)} months`}.`
         : 'At these numbers we would likely cost more than we win back. We would tell you that plainly on the call and show which lever would need to change.';
 
       const capNote = $('#roiCapNote');
@@ -1454,7 +1497,8 @@
             business: site,
             website: site.includes('.') ? site : '',
             email,
-            source: 'homepage-wizard-step1'
+            planText: attributionText(),
+            source: leadSource('homepage-wizard-step1')
           }, startForm);
           if (!res.ok) {
             fErr.textContent = res.error || 'Complete the quick check above or email hello@pimentoworks.com.';
@@ -1462,6 +1506,7 @@
             return;
           }
           step1Sent = true;
+          trackLeadEvent('step1');
         } catch {
           fErr.textContent = 'Connection error. Please try again or email hello@pimentoworks.com.';
           btn.disabled = false;
@@ -1494,13 +1539,16 @@
             business: site,
             website: site.includes('.') ? site : '',
             contactName: name,
+            name,
             email,
             phone,
             notes,
-            source: 'homepage-wizard-complete'
+            planText: [notes, attributionText()].filter(Boolean).join('\n\n'),
+            source: leadSource('homepage-wizard-complete')
           }, startForm);
         } catch { /* Step 1 already captured the lead */ }
       }
+      trackLeadEvent('complete');
 
       const greeting = name ? `Thanks, ${name.split(/\s+/)[0]}. ` : '';
       fDoneMsg.textContent = `${greeting}We will email your interactive checkup for ${site} to ${email} within 2 business days. Want to walk through it together? Pick a time now.`;
@@ -1567,7 +1615,7 @@
     { id: 'auto-12', number: '12', actionType: 'tech_review_leaderboard', title: 'Tech & Staff 5-Star Leaderboard', category: 'Reputation & Reviews', authority: 'L1_RECOMMEND', authorityBadge: 'Internal Digest (L1)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Weekly Friday review rollup.', action: 'Tallies verified crew, advisor, or hygienist shout-outs from new 5-star reviews.', outcome: 'Powers effortless monthly crew spiffs.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-13', number: '13', actionType: 'field_photo_gbp_pipeline_draft', title: 'Field-Photo-to-GBP & Social Pipeline', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Tech drops job photo + 1-line note.', action: 'Strips EXIF GPS & PII, then queues neighborhood GBP post, social caption, and project card for approval.', outcome: 'Fresh Map Pack & AI search proof weekly.', verticals: ['all', 'hvac', 'roofing', 'auto'], hipaaSafeMode: false, featured: true },
     { id: 'auto-14', number: '14', actionType: 'seasonal_campaign_draft', title: 'Seasonal Weather & Demand Drafting', category: 'Field Proof & GEO', authority: 'L2_PREPARE', authorityBadge: 'Human-Approved (L2)', tierLabel: 'Expansion / Workflow Sprint', trigger: 'Heatwave, freeze, hail, or Q4 benefits.', action: 'Pre-stages seasonal GBP offers, hero callouts, and FAQ schema additions for 1-click sign-off.', outcome: 'Captures peak demand weeks ahead.', verticals: ['all', 'hvac', 'roofing', 'dental'], hipaaSafeMode: true, featured: false },
-    { id: 'auto-15', number: '15', actionType: 'competitor_geo_shift_radar', title: 'Competitor & AI-Search Shift Radar', category: 'Field Proof & GEO', authority: 'L0_OBSERVE', authorityBadge: 'Guardrail (L0)', tierLabel: 'Growth', trigger: 'Scheduled 5x5 grid & AI prompt check.', action: 'Logs Map Pack rank moves and ChatGPT/Claude/Gemini/Perplexity/Google AI citation shifts across zip codes.', outcome: 'Auditable evidence drives next month play.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
+    { id: 'auto-15', number: '15', actionType: 'competitor_geo_shift_radar', title: 'Competitor & AI-Search Shift Radar', category: 'Field Proof & GEO', authority: 'L0_OBSERVE', authorityBadge: 'Guardrail (L0)', tierLabel: 'Growth', trigger: 'Scheduled 5x5 grid, AI answer samples & Search Console.', action: 'Logs Map Pack rank moves, sampled ChatGPT/Claude/Gemini/Perplexity/Google AI answers, and Google AI impressions and clicks by page from your own Search Console, kept as separate evidence.', outcome: 'Auditable evidence drives next month play.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-16', number: '16', actionType: 'pulse_uptime_form_watch', title: '24/7 Website Uptime & Form Watch', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Scheduled client site health probes.', action: 'Monitors uptime, SSL, speed, and authorized client form routing (post-close only).', outcome: 'Catches silent broken forms in minutes.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: true },
     { id: 'auto-17', number: '17', actionType: 'pulse_tag_integrity_monitor', title: 'GA4, Call-Tracking & Tag Monitor', category: '24/7 Revenue Guardrails', authority: 'L0_OBSERVE', authorityBadge: '24/7 Guardrail (L0)', tierLabel: 'Foundation Sprint', trigger: 'Post-deploy and scheduled checks.', action: 'Detects dropped GA4 conversion IDs, GTM containers, or call-pool script failures immediately.', outcome: 'Zero blind weeks on cost-per-booking.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
     { id: 'auto-18', number: '18', actionType: 'gbp_description_update', title: 'Google Profile Edit & Rollback Shield', category: '24/7 Revenue Guardrails', authority: 'L2_PREPARE', authorityBadge: 'Guardrail + Rollback (L2)', tierLabel: 'Foundation Sprint', trigger: 'Unauthorized GBP edit suggested.', action: 'Alerts on category/hours/phone changes and prepares clean JSON rollback snapshot.', outcome: 'Stops competitor profile tampering fast.', verticals: ['all', 'hvac', 'roofing', 'dental', 'auto'], hipaaSafeMode: true, featured: false },
@@ -2205,13 +2253,14 @@
       execute: async () => ({
         currency: 'USD',
         mediaSpendPolicy: 'Paid directly by client to Google/Meta with 0% agency markup.',
-        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, ad accounts, and Layer B workflow blueprints.',
+        ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, Search Console, ad accounts, and Layer B workflow blueprints.',
+        googleAiReporting: 'Included at no extra fee. Google Search Console reports Google AI clicks and impressions by page, not the exact question asked, and not bookings. Sampled answers from other AI services are labeled Observed with the question and date.',
         tiers: [
-          { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge' },
-          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days)' },
-          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month' },
+          { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge, passive and login-free, with sampled AI answers' },
+          { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated AI baseline' },
+          { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly AI report from the client\'s Search Console' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
-          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes the full Layer A+B automation catalog' },
+          { name: 'Expansion', price: '$5,000-$8,500+/mo', term: '2-5 locations, includes the full Layer A+B automation catalog and location-page AI reporting' },
           { name: 'Enterprise', price: 'Custom', term: '6+ locations' }
         ]
       })

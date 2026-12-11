@@ -1,6 +1,8 @@
 import type { EpistemicStatus } from '../../schemas/src/index.ts';
 import type { CrmJobRecord } from '../../domain/src/index.ts';
 
+export * from './search-console.ts';
+
 export type FirstPartyProvider =
   | 'google_business_profile'
   | 'google_analytics_4'

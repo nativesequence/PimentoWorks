@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHarness, connectGmail, addInbound, HUMAN_UA } from './helpers.ts';
+import type { Settings } from '../src/core/types.ts';
 import { findDashes } from '../src/core/util.ts';
 import { HOUR, DAY } from '../src/core/time.ts';
 
@@ -19,6 +20,20 @@ async function researchedProspect(h: ReturnType<typeof makeHarness>, extra: Reco
 
 test('full loop: research, publish, room, send, threaded follow-up, reply, fulfill, opt-out', async () => {
   const h = makeHarness();
+  const defaults = await body<{ settings: Settings }>(await h.req('/api/settings'));
+  assert.equal(defaults.settings.models.anthropic, 'claude-haiku-5-5');
+  const rejected = await h.req('/api/settings', {
+    method: 'PUT',
+    body: JSON.stringify({ models: { anthropic: 'claude-fable-5-2' } }),
+  });
+  assert.equal(rejected.status, 400);
+  const selected = await h.req('/api/settings', {
+    method: 'PUT',
+    body: JSON.stringify({ models: { anthropic: 'claude-sonnet-5-5' } }),
+  });
+  assert.equal(selected.status, 200);
+  const saved = await body<{ settings: Settings }>(await h.req('/api/settings'));
+  assert.equal(saved.settings.models.anthropic, 'claude-sonnet-5-5');
   const pid = await researchedProspect(h);
 
   // Research used the passive scan, Claude probe and synthesis; other engines are explicitly unavailable.
@@ -36,8 +51,8 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.equal(draft.content.scan.robots.aiBots.find((b) => b.bot === 'OAI-SearchBot')!.access, 'blocked');
   assert.equal(findDashes(JSON.stringify(draft)), 0, 'synthesis em dash was fixed');
   assert.ok(h.calls.every((c) => !c.startsWith('POST https://acme.example')), 'site was only read with GET');
-  const ledger = await body<{ rows: Array<{ purpose: string; costUsd: number; status: string }> }>(await h.req('/api/ledger'));
-  assert.ok(ledger.rows.some((r) => r.purpose === 'synthesis' && r.status === 'ok' && r.costUsd > 0));
+  const ledger = await body<{ rows: Array<{ purpose: string; model: string; costUsd: number; status: string }> }>(await h.req('/api/ledger'));
+  assert.ok(ledger.rows.some((r) => r.purpose === 'synthesis' && r.model === 'claude-sonnet-5-5' && r.status === 'ok' && r.costUsd > 0));
 
   // Publish
   const pub = await body<{ specimen: { id: string; slug: string; roomUrl: string; previewUrl: string; subject: string } }>(
@@ -253,7 +268,7 @@ test('manual sends from Gmail are reconciled by the specimen header', async () =
 });
 
 test('AI budget caps stop paid calls with an explicit reason', async () => {
-  const h = makeHarness({ AI_DAILY_BUDGET_USD: '0.05' });
+  const h = makeHarness({ AI_DAILY_BUDGET_USD: '0.005' });
   const pid = await researchedProspect(h);
   const d = await body<{ content: { generatedBy: string; engines: Array<{ engine: string; status: string; reason?: string }> } }>(await h.req(`/api/prospects/${pid}/draft`));
   const claude = d.content.engines.find((e) => e.engine === 'claude')!;
@@ -459,4 +474,31 @@ test('checkup without a Places key, over budget, or on an API error: Maps, revie
   const a3 = await run(failing);
   assert.equal(a3.reviews.status, 'not_checked');
   assert.match(a3.maps.line, /HTTP 429: quota/);
+});
+
+test('the Preview shortcut opens the selected saved Gmail draft without sending or creating one', async () => {
+  const h = makeHarness();
+  await connectGmail(h);
+  const pid = await researchedProspect(h);
+  const p = await body<{ specimen: { id: string } }>(await h.req('/api/specimens', { method: 'POST', body: JSON.stringify({ prospectId: pid }) }));
+  const spec = '/api/specimens/' + p.specimen.id;
+  const path = spec + '/gmail-draft?step=1';
+  const before = await h.req(path);
+  assert.equal(before.status, 303);
+  assert.equal(before.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts');
+  assert.equal(h.drafts.length, 0);
+  const post = await h.req(spec + '/send', { method: 'POST', body: JSON.stringify({ step: 1, mode: 'draft' }) });
+  assert.equal(post.status, 200);
+  const { touch } = await post.json() as { touch: { id: string } };
+  const open = await h.req(path);
+  assert.equal(open.status, 303);
+  assert.equal(open.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts/edited-dm1');
+  assert.equal(open.headers.get('cache-control'), 'no-store');
+  h.app.db.run('DELETE FROM meta WHERE key = ?', 'gmail_draft:' + touch.id);
+  const legacy = await h.req(path);
+  assert.equal(legacy.headers.get('location'), 'https://mail.google.com/mail/u/?authuser=me%40studio.test#drafts/dm1');
+  assert.equal((await h.req(path, { actor: null })).status, 401);
+  assert.equal((await h.req(spec + '/gmail-draft?step=7')).status, 400);
+  assert.equal(h.drafts.length, 1);
+  assert.equal(h.sent.length, 0);
 });

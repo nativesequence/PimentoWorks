@@ -37,6 +37,8 @@ test('Home page v2, /automations/, and /about/ UI & math verification', { skip: 
     // 3. ROI calculator net-after-fee (opens at the $2,500/mo Growth starting retainer, DECISIONS.md) & sync to Pricing Compare tab
     assert.equal(await page.inputValue('#sl-fee'), '2500');
     assert.ok((await page.textContent('#roiNetVal')).includes('$2,252'));
+    assert.equal(await page.textContent('#roiYear1Val'), '+$24,524 yr 1');
+    assert.equal(await page.textContent('#roiPaybackVal'), '1.1 mo');
     await page.locator('#sl-fee').evaluate((el) => {
       el.value = '5500';
       el.dispatchEvent(new Event('input', { bubbles: true }));

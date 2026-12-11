@@ -1,31 +1,31 @@
 {
   "/": {
-    "hash": "081f4a721f1eb499",
+    "hash": "fb721f588cb632f3",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/automations/": {
-    "hash": "24bffbce7baa225b",
-    "modified": "2026-12-09",
+    "hash": "ee4617e939393d0d",
+    "modified": "2026-12-10",
     "published": "2026-12-09"
   },
   "/about/": {
-    "hash": "4db580376989aef2",
-    "modified": "2026-12-09",
+    "hash": "a0699efb09bc9534",
+    "modified": "2026-12-10",
     "published": "2026-12-09"
   },
   "/fieldnotes/": {
-    "hash": "c1b22ec73e34d1a5",
+    "hash": "c5951a15a0ade89a",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/foundation-sprint/": {
-    "hash": "66be4ea35e427841",
+    "hash": "4a1a0412fefbea5e",
     "modified": "2026-12-11",
     "published": "2026-12-11"
   },
   "/fieldnotes/google-maps-grid/": {
-    "hash": "4ffaa2879da72437",
+    "hash": "d85f9a21eb373b11",
     "modified": "2026-12-11",
     "published": "2026-12-11"
   }

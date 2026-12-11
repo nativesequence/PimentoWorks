@@ -32,14 +32,14 @@
       "markdown": "https://pimentoworks.com/automations/index.md",
       "title": "Safe CRM Automations for Local Businesses | Pimento Works",
       "description": "Safe CRM-native and human-approved automations for local businesses: lead alerts, estimate watchdogs and review co-pilots. No AI voice bots or SMS blasts.",
-      "dateModified": "2026-12-09"
+      "dateModified": "2026-12-10"
     },
     {
       "url": "https://pimentoworks.com/about/",
       "markdown": "https://pimentoworks.com/about/index.md",
       "title": "About Pimento Works | Metro Atlanta Local Growth Partner",
       "description": "Pimento Works is rooted in Metro Atlanta and serves local and multi-location businesses across Georgia and the Southeast. Meet founder Christian Gregory.",
-      "dateModified": "2026-12-09"
+      "dateModified": "2026-12-10"
     },
     {
       "url": "https://pimentoworks.com/fieldnotes/",
@@ -81,19 +81,19 @@
       "name": "Free Checkup Studio",
       "price": "$0",
       "term": "One-time private diagnostic",
-      "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, AI search (GEO), and social and ads, delivered as a non-indexed Studio link."
+      "description": "Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free."
     },
     {
       "name": "Foundation Sprint",
       "price": "$2,500-$4,500 one-time",
       "term": "30 days",
-      "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, and runs a 14-day vendor switchover."
+      "description": "One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover."
     },
     {
       "name": "Growth Retainer",
       "price": "$2,500-$4,500/mo (default $3,000/mo)",
       "term": "1 location, 90-day initial commitment, then month-to-month",
-      "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails. Default $3,000/mo."
+      "description": "Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo."
     },
     {
       "name": "Workflow Automation Sprint",
@@ -105,7 +105,7 @@
       "name": "Expansion Retainer",
       "price": "$5,000-$8,500+/mo",
       "term": "2-5 locations",
-      "description": "Multi-location managed growth with per-location cost-per-booking scorecards and the full catalog of safe Layer A and Layer B workflows."
+      "description": "Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows."
     },
     {
       "name": "Enterprise",
@@ -114,7 +114,7 @@
       "description": "Custom programs for regional brands with 6 or more locations."
     }
   ],
-  "offerPolicy": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile and ad accounts from day one.",
+  "offerPolicy": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.",
   "evidenceLabels": {
     "Observed": "Seen directly in public data during a passive, read-only check, with source and timestamp.",
     "Verified": "Confirmed from a client-connected account (for example GA4, Google Business Profile or a read-only CRM sync).",

@@ -123,9 +123,9 @@ export function makeHarness(envOver: Partial<AppEnv> = {}): Harness {
     if (url === 'https://acme.example/llms.txt') return new Response('<html>404</html>', { status: 404 });
     if (url === 'https://acme.example/sitemap.xml') return new Response('<urlset></urlset>');
     if (url.startsWith('https://api.anthropic.com/v1/messages')) {
-      const body = JSON.parse(await bodyText()) as { tools?: unknown[]; output_config?: { format?: unknown }; system?: string };
+      const body = JSON.parse(await bodyText()) as { model: string; tools?: unknown[]; output_config?: { format?: unknown }; system?: string };
       const usage = { input_tokens: 1200, output_tokens: 400, server_tool_use: { web_search_requests: 1 } };
-      const base = { id: `msg_${++msgSeq}`, type: 'message', role: 'assistant', model: 'claude-opus-5-5', stop_sequence: null, usage };
+      const base = { id: `msg_${++msgSeq}`, type: 'message', role: 'assistant', model: body.model, stop_sequence: null, usage };
       if (body.tools?.length) {
         return json({
           ...base,
@@ -161,6 +161,13 @@ export function makeHarness(envOver: Partial<AppEnv> = {}): Harness {
         inbox.set(id, { id, threadId, labelIds: ['SENT'], payload: { headers: [{ name: 'Message-ID', value: mid }] } });
         return json({ id, threadId });
       }
+      const draftGet = path.match(/^\/drafts\/d(\d+)\?format=minimal$/);
+      if (draftGet) {
+        const n = Number(draftGet[1]);
+        return drafts[n - 1] ? json({ id: 'd' + n, message: { id: 'edited-dm' + n } }) : new Response(null, { status: 404 });
+      }
+      const oldDraft = path.match(/^\/messages\/dm(\d+)\?format=minimal$/);
+      if (oldDraft) return drafts[Number(oldDraft[1]) - 1] ? json({ id: 'dm' + oldDraft[1], labelIds: ['DRAFT'] }) : new Response(null, { status: 404 });
       if (path.startsWith('/drafts')) {
         const b = JSON.parse(await bodyText()) as { message: { raw: string; threadId?: string } };
         drafts.push({ raw: b64urlDecodeText(b.message.raw), threadId: b.message.threadId });

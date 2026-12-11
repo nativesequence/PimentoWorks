@@ -63,7 +63,7 @@ export const DEMO_PROVENANCE = (bizName, city) => ({
       source: 'Sample Buyer Prompt Fixture (5 Surfaces)',
       timestamp: 'Sample fixture (not crawled)',
       method: 'Illustrative local buyer prompts across ChatGPT, Claude, Google AI Overviews, Perplexity, and Gemini. Live probes use search-grounded APIs and label each surface explicitly.',
-      limitations: 'Generative AI outputs are probabilistic and vary across runs, locations, and model updates.'
+      limitations: 'Generative AI outputs are probabilistic and vary across runs, locations, and model updates. Sampled answers show what appeared for one question on one date. With your permission, your own Google Search Console adds Google AI impressions and clicks by page (Verified), but Google never shares the exact question someone asked.'
     },
     {
       id: 'social',
