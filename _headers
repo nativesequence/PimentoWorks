@@ -28,6 +28,10 @@
 /growth-room/*
   X-Robots-Tag: noindex, nofollow
 
+/callback-desk/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+
 /growth-room-preview/*
   X-Robots-Tag: noindex, nofollow
 
