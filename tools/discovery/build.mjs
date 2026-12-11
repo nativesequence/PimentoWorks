@@ -163,7 +163,11 @@ function offerNode(o) {
     seller: { '@id': ORG },
     priceCurrency: 'USD'
   };
-  if (o.price.kind === 'fixed') node.price = String(o.price.amount);
+  if (o.path) { node.url = abs(o.path); node.itemOffered.url = abs(o.path); }
+  if (o.price.kind === 'fixed') {
+    node.price = String(o.price.amount);
+    if (o.price.unit) node.priceSpecification = { '@type': 'UnitPriceSpecification', price: o.price.amount, priceCurrency: 'USD', unitCode: o.price.unit, unitText: 'MONTH' };
+  }
   if (o.price.kind === 'range') {
     node.priceSpecification = {
       '@type': o.price.unit ? 'UnitPriceSpecification' : 'PriceSpecification',
@@ -185,7 +189,7 @@ function orgNode() {
     description: SITE.entitySentence,
     slogan: SITE.slogan,
     logo: { '@type': 'ImageObject', url: abs(SITE.logo) },
-    image: abs(PUBLIC_ROUTES[0].ogImage),
+    image: abs(PUBLIC_ROUTES.find(route => route.kind === 'home').ogImage),
     email: SITE.email,
     telephone: SITE.telephone,
     address: { '@type': 'PostalAddress', ...SITE.address },
@@ -229,7 +233,7 @@ function websiteNode() {
     '@id': WEBSITE,
     url: `${SITE.origin}/`,
     name: SITE.name,
-    description: PUBLIC_ROUTES[0].description,
+    description: PUBLIC_ROUTES.find(route => route.kind === 'home').description,
     inLanguage: 'en-US',
     publisher: { '@id': ORG }
   };
@@ -237,6 +241,7 @@ function websiteNode() {
 
 function breadcrumbNode(route) {
   const items = [{ name: 'Home', path: '/' }];
+  if (route.kind === 'fieldnote') items.push({ name: 'Fieldnotes', path: '/fieldnotes/' });
   if (route.path !== '/') items.push({ name: route.breadcrumb, path: route.path });
   return {
     '@type': 'BreadcrumbList',
@@ -277,7 +282,11 @@ export function fieldnotesNotes(html) {
     const id = (m[1].match(/id="([^"]+)"/) || [])[1];
     const title = stripTags((m[2].match(/<h3[^>]*>([\s\S]*?)<\/h3>/) || [])[1] || '');
     const summary = stripTags((m[2].match(/<p[^>]*>([\s\S]*?)<\/p>/) || [])[1] || '');
-    if (id && title) out.push({ id, title, summary, url: abs(m[2].match(/<h3[^>]*><a href="([^"]+)"/)?.[1] || `/fieldnotes/#${id}`) });
+    if (id && title) {
+      const url = abs(m[2].match(/<h3[^>]*><a href="([^"]+)"/)?.[1] || `/fieldnotes/#${id}`);
+      const linked = PUBLIC_ROUTES.find(r => abs(r.path) === url);
+      out.push({ id, title, summary, url, ...(linked ? { published: routePublished(linked), modified: routeDate(linked), articleType: linked.articleType || 'TechArticle' } : {}) });
+    }
   }
   return out;
 }
@@ -328,8 +337,10 @@ function graphFor(route, html, catalog) {
     graph.push(pageNode(route, 'WebPage', { mainEntity: { '@id': `${SITE.origin}/#offer-free-checkup` } }));
   } else if (route.kind === 'sprint') {
     graph.push(pageNode(route, 'WebPage', { mainEntity: { '@id': `${SITE.origin}/#offer-foundation-sprint` } }));
+  } else if (route.kind === 'offer') {
+    graph.push(pageNode(route, 'WebPage', { mainEntity: route.offerSkus.map(sku => ({ '@id': `${SITE.origin}/#offer-${sku}` })) }));
   } else if (route.kind === 'fieldnote') {
-    graph.push(pageNode(route, ['WebPage', 'TechArticle'], { headline: route.title, publisher: { '@id': ORG } }));
+    graph.push(pageNode(route, ['WebPage', route.articleType || 'TechArticle'], { headline: route.title, author: { '@id': ORG }, publisher: { '@id': ORG }, datePublished: routePublished(route) }));
   } else if (route.kind === 'about') {
     graph.push(pageNode(route, 'AboutPage', { mainEntity: { '@id': ORG } }));
   } else if (route.kind === 'fieldnotes') {
@@ -344,12 +355,12 @@ function graphFor(route, html, catalog) {
         '@type': 'ListItem',
         position: i + 1,
         item: {
-          '@type': 'TechArticle',
+          '@type': n.articleType || 'TechArticle',
           '@id': n.url,
           headline: n.title,
           abstract: n.summary,
           url: n.url,
-          datePublished: published,
+          datePublished: n.published || published,
           author: { '@id': FOUNDER },
           publisher: { '@id': ORG },
           isPartOf: { '@id': `${abs(route.path)}#webpage` }
@@ -544,7 +555,7 @@ function feeds(notes, fieldnotesRoute) {
         `      <title>${escapeXml(n.title)}</title>`,
         `      <link>${n.url}</link>`,
         `      <guid isPermaLink="true">${n.url}</guid>`,
-        `      <pubDate>${rfc822(published)}</pubDate>`,
+        `      <pubDate>${rfc822(n.published || published)}</pubDate>`,
         `      <description>${escapeXml(n.summary)}</description>`,
         '    </item>'
       ].join('\n')
@@ -567,8 +578,8 @@ function feeds(notes, fieldnotesRoute) {
       title: n.title,
       summary: n.summary,
       content_text: n.summary,
-      date_published: `${published}T00:00:00Z`,
-      date_modified: `${updated}T00:00:00Z`
+      date_published: `${n.published || published}T00:00:00Z`,
+      date_modified: `${n.modified || updated}T00:00:00Z`
     }))
   };
   return { rss, json: `${JSON.stringify(json, null, 2)}\n` };

@@ -13,7 +13,7 @@ Pimento Works helps single-location and multi-location local businesses (HVAC, p
 - **Expansion Retainer**: $5,000 to $8,500+/mo for 2 to 5 locations or accelerated multi-channel velocity with all Layer A + Layer B operational automations active and location-page AI reporting (shared brand profiles counted once).
 - **Enterprise**: Custom pricing for 6+ locations and regional brands.
 - **Paid Media Spend Policy**: Always separated from retainer fees and paid directly by the client to Google or Meta with 0% agency markup.
-- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, Google Search Console (including verified YouTube, Instagram, TikTok, and X profiles), ad accounts, and automation blueprints from day one. Standard 90-day initial term, then month-to-month.
+- **Client Ownership & Terms**: Clients own 100% of their domain, website, GA4 property, Google Business Profile, Google Search Console (including verified YouTube, Instagram, TikTok, and X profiles), ad accounts, and automation blueprints from day one. Managed Growth has a 90-day initial term, then month-to-month. Both Growth Desk levels are month-to-month from the start.
 - **AI Reporting**: Included at no extra fee. Uses the client's Google Search Console (read-only) to report clicks and impressions from Google AI features by page and date. Google does not provide the exact question searched or an average position, and an impression does not show that a booking followed. Sampled answers from ChatGPT, Claude, Gemini, Perplexity, and Google AI are labeled Observed with the question and date, and are never blended with Search Console data.
 
 ## Safe Client Automations (Layer A + Layer B)
@@ -79,3 +79,13 @@ Note: llms.txt and Markdown twins are emerging conventions for AI assistants, no
 - [Foundation Sprint](https://pimentoworks.com/foundation-sprint/): See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.
 
 - [Google Maps grid](https://pimentoworks.com/fieldnotes/google-maps-grid/): See how a five-by-five local search grid reveals where an HVAC business appears in Google Maps. Read a labeled example and choose a neighborhood to investigate.
+
+## Small-business offers (owner approved December 11, 2026)
+
+- **Pimento Quick Fix**: $500 one-time. One eligible repair, one existing verified Google Business Profile. One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee. https://pimentoworks.com/quick-fix/
+- **Owner’s Growth Desk**: $500/mo. One location, month-to-month; owner implements. Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work. https://pimentoworks.com/owners-growth-desk/
+- **Growth Desk Plus**: $1,000/mo. One location, month-to-month; owner implements. Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution. https://pimentoworks.com/owners-growth-desk/#plus
+
+- [Choose your marketing help](https://pimentoworks.com/fieldnotes/choose-your-marketing-help/): A practical guide to choosing a scoped fix, owner guidance, or managed execution.
+
+Both Desk levels exclude publishing, account implementation, website edits, paid-ad operations, integrations, ongoing monitoring, and the managed Growth Room. Managed prices and commitments are unchanged.

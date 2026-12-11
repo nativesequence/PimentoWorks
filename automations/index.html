@@ -119,7 +119,7 @@
           "@type": "OfferCatalog",
           "@id": "https://pimentoworks.com/#offers",
           "name": "Pimento Works offer ladder",
-          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.",
+          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.",
           "itemListElement": [
             {
               "@type": "Offer",
@@ -138,6 +138,80 @@
               },
               "priceCurrency": "USD",
               "price": "0"
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-quick-fix",
+              "name": "Pimento Quick Fix",
+              "description": "One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee. Term: One eligible repair, one existing verified Google Business Profile.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Pimento Quick Fix",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/quick-fix/"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/quick-fix/",
+              "price": "500"
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-owners-growth-desk",
+              "name": "Owner’s Growth Desk",
+              "description": "Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work. Term: One location, month-to-month; owner implements.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Owner’s Growth Desk",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/owners-growth-desk/"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/owners-growth-desk/",
+              "price": "500",
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 500,
+                "priceCurrency": "USD",
+                "unitCode": "MON",
+                "unitText": "MONTH"
+              }
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-growth-desk-plus",
+              "name": "Growth Desk Plus",
+              "description": "Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution. Term: One location, month-to-month; owner implements.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Growth Desk Plus",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/owners-growth-desk/#plus"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/owners-growth-desk/#plus",
+              "price": "1000",
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 1000,
+                "priceCurrency": "USD",
+                "unitCode": "MON",
+                "unitText": "MONTH"
+              }
             },
             {
               "@type": "Offer",
@@ -747,6 +821,8 @@
           <a href="/fieldnotes/">Fieldnotes</a>
           <a href="/about/">About</a>
           <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/quick-fix/">Quick Fix</a>
+          <a href="/owners-growth-desk/">Owner’s Growth Desk</a>
           <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
           </nav>
         </details>
@@ -930,6 +1006,8 @@
         <nav aria-label="Services"><h2>Services</h2>
           <a href="/#start">Free checkup</a>
           <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/quick-fix/">Quick Fix</a>
+          <a href="/owners-growth-desk/">Owner’s Growth Desk</a>
           <a href="/automations/" aria-current="page">Safe automations</a>
           <a href="/#pricing">Pricing</a>
           <a href="/#cost">Cost calculator</a>

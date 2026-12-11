@@ -27,6 +27,10 @@ If old phone numbers appear across directories, key service pages need mobile re
 
 - Can you tell where inquiries came from? We verify that call and form events reach your GA4 property. You own the accounts from day one.
 
+### What if I only need one repair or guidance?
+
+The [$500 Quick Fix](https://pimentoworks.com/quick-fix/) covers one eligible Google Profile Tune-Up. The [Owner’s Growth Desk](https://pimentoworks.com/owners-growth-desk/) guides work you implement yourself for $500 or $1,000/month. Connected setup still belongs in Foundation; these offers do not include its coordinated implementation.
+
 ### Where should I start?
 
 Bring your website or your business name and city. We’ll review the private checkup with you and identify the first repairs worth paying for.

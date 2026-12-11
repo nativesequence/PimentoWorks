@@ -32,7 +32,7 @@
     await tsLoad;
     try {
       if (self.turnstile && !tsWidgets.has(slot)) {
-        tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme, size: 'flexible' }));
+        tsWidgets.set(slot, self.turnstile.render(slot, { sitekey: TURNSTILE_KEY, theme, size: slot.dataset.turnstileSize || 'flexible' }));
       }
     } catch { /* edge enforces Turnstile server-side if unavailable */ }
   };
@@ -1500,7 +1500,7 @@
             business: site,
             website: site.includes('.') ? site : '',
             email,
-            planText: attributionText(),
+            planText: [$('#fSupport')?.value ? `Support: ${$('#fSupport').selectedOptions[0].textContent}` : '', `Entry page: ${window.pimentoLandingPage || '/'}`, attributionText()].filter(Boolean).join('\n'),
             source: leadSource('homepage-wizard-step1')
           }, startForm);
           if (!res.ok) {
@@ -1533,6 +1533,7 @@
       const phone = fPhone.value.trim();
       const notes = [
         fType.value ? `Type: ${fType.value}` : '',
+        $('#fSupport')?.value ? `Support: ${$('#fSupport').selectedOptions[0].textContent}` : '',
         selectedPicks.size ? `Goals: ${[...selectedPicks].join(', ')}` : ''
       ].filter(Boolean).join(' | ');
 
@@ -2257,9 +2258,12 @@
         currency: 'USD',
         mediaSpendPolicy: 'Paid directly by client to Google/Meta with 0% agency markup.',
         ownershipPolicy: 'Client owns 100% of domain, website, GA4, GBP, Search Console, ad accounts, and Layer B workflow blueprints.',
-        googleAiReporting: 'Included at no extra fee. Google Search Console reports Google AI clicks and impressions by page, not the exact question asked, and not bookings. Sampled answers from other AI services are labeled Observed with the question and date.',
+        googleAiReporting: 'Included in Foundation, Growth, Expansion and Enterprise at no extra fee. Quick Fix and Growth Desk do not include managed AI reporting. Google Search Console reports Google AI clicks and impressions by page, not the exact question asked, and not bookings. Sampled answers from other AI services are labeled Observed with the question and date.',
         tiers: [
           { name: 'Free Checkup Studio', price: '$0', term: 'One-time diagnostic wedge, passive and login-free, with sampled AI answers' },
+          { name: 'Pimento Quick Fix', price: '$500', term: 'One-time Google Profile Tune-Up, one verified profile, written scope before payment', url: 'https://pimentoworks.com/quick-fix/' },
+          { name: 'Owner’s Growth Desk', price: '$500/mo', term: 'One location, month-to-month, owner implements', url: 'https://pimentoworks.com/owners-growth-desk/' },
+          { name: 'Growth Desk Plus', price: '$1,000/mo', term: 'One location, month-to-month, more preparation and feedback; owner implements', url: 'https://pimentoworks.com/owners-growth-desk/#plus' },
           { name: 'Foundation Sprint', price: '$2,500-$4,500', term: 'One-time (30 days), includes client-owned Search Console setup and a dated AI baseline' },
           { name: 'Growth', price: '$2,500-$4,500/mo (default $3,000/mo)', term: '1 location, 90d start then month-to-month, includes a monthly AI report from the client\'s Search Console' },
           { name: 'Workflow Automation Sprint', price: '$2,500-$4,500', term: 'Optional 3-week Growth add-on for custom CRM & L2 workflows' },
@@ -2581,6 +2585,45 @@
       }
     });
   }
+/* Small-business offers: additive pricing and scope behavior (ADR-009). */
+(() => {
+ const $=s=>document.querySelector(s);
+ const offers={
+ fix:{title:'Pimento Quick Fix',kicker:'$500 one-time · One location',intro:'One Google Profile Tune-Up, completed and handed back. We confirm eligibility and access before accepting payment.',bullets:['Review categories, services, description, hours, and contact details.','Make approved corrections and check website and contact links.','Provide before-and-after evidence, pending-platform notes, and a handoff video.','Seven days to flag corrections to the agreed work.'],responsibility:'Pimento completes one agreed repair. You maintain the profile after handoff.',questions:[['What is eligible?','One existing, verified Google Business Profile with working owner access. Suspensions, verification, duplicates, ownership disputes, and review removal are outside the scope.'],['When is it finished?','Target: five business days after access and approvals. Google review times are outside our control; pending changes remain labeled pending. No ranking or lead-volume guarantee.'],['What if the issue is bigger?','Connected website, listing, tracking, and intake problems belong in Foundation. We explain the scope before you buy. Completed work is accounted for when scoping an upgrade; there is no blanket automatic credit.']],next:'Pimento would check your verified profile and access, then confirm the exact $500 scope before payment.'},
+ desk:{title:'Owner’s Growth Desk',kicker:'$500/month · You implement',intro:'A practical plan and a person to work through it with. Built for an owner who can set aside time to implement each week.',bullets:['Three specific monthly priorities with instructions and matched templates.','One 30-minute working session per month.','One bounded review submission with one consolidated feedback pass.','One consolidated question thread each week, answered within two business days.'],responsibility:'Pimento plans, prepares, coaches, and reviews. You publish, make account changes, and manage daily follow-through.',questions:[['What counts as one review?','One post, one review-request message, or up to 600 words for one existing webpage. One feedback pass is included. Full websites, account audits, and multi-page campaigns require a separate scope.'],['What might a month look like?','Illustrative plan: adapt a review-request template, publish a recent-job post using the supplied framework, and improve one homepage call to action with our feedback. You send, publish, and update each item.'],['What are the boundaries?','No publishing, account implementation, website edits, paid-ad operations, custom integrations, ongoing monitoring, or managed Growth Room. Questions cover the monthly plan rather than emergency or live support.'],['How does the subscription work?','Terms: one location, month-to-month, cancel before the next billing cycle. Unused sessions, reviews, and question threads do not roll over. Exact terms are confirmed in writing before you start.']],next:'Pimento would confirm your implementation capacity, agree on your first priorities, and provide the $500 monthly scope and terms.'},
+ plus:{title:'Growth Desk Plus',kicker:'$1,000/month · You implement',intro:'More working time and tailored drafts for an owner who wants deeper support while keeping responsibility for execution.',bullets:['Three monthly priorities with instructions and matched templates.','Two 30-minute working sessions per month, total.','Two bounded review submissions per month, total.','One tailored draft package for one agreed initiative.','One consolidated question thread per week, answered within two business days.'],responsibility:'Plus adds preparation and feedback. You still publish, implement, send, and manage the work.',questions:[['What is the tailored draft package?','Up to three short assets totaling 900 words for one agreed initiative, with one consolidated revision. For example: a review-request email, a reminder draft, and a staff script. You approve and send. Design production, code, and integrations are excluded.'],['What counts as a review?','Each submission is one post, one review-request message, or up to 600 words for one existing webpage, with one feedback pass. Two reviews are included in total.'],['Does Plus include implementation?','Both Desk levels provide guidance. Publishing, account management, website edits, paid-ad operations, integrations, monitoring, and the managed Growth Room stay with Foundation or Managed Growth.'],['How does the subscription work?','Terms: one location, month-to-month, cancel before the next billing cycle. Unused work does not roll over. Exact terms are confirmed in the agreement.']],next:'Pimento would confirm your implementation capacity and agree on the $1,000 monthly scope, including the draft package and working sessions.'}
+ };
+ const dialog=$('#ownerOfferDialog'),form=$('#ownerOfferForm');let selected='fix',opener,requestVersion=0;
+ if(!dialog||!form)return;
+ const pricingTitle=$('#pricingTitle'),managedTitle=pricingTitle.innerHTML;
+ new MutationObserver(()=>{pricingTitle.innerHTML=$('#pt-owner').getAttribute('aria-selected')==='true'?'One practical fix. Or <em>a little direction.</em>':managedTitle;}).observe($('#pt-owner'),{attributes:true,attributeFilter:['aria-selected']});
+ const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ const resetOfferVerification=()=>{const id=tsWidgets.get(form.querySelector('[data-turnstile-slot]'));try{if(id!==undefined&&self.turnstile)self.turnstile.reset(id);}catch{ /* server-side verification remains required */ }};
+ function showOwnerPanel(scroll=true){$('#pt-owner').click();if(scroll)$('#pricing').scrollIntoView({behavior:motion()});}
+ function openOffer(key,trigger){selected=key;opener=trigger;requestVersion++;const o=offers[key];$('#ownerOfferTitle').textContent=o.title;$('#ownerOfferKicker').textContent=o.kicker;$('#ownerOfferDetails').innerHTML=`<p>${o.intro}</p><ul class="pr-list">${o.bullets.map(t=>`<li>${t}</li>`).join('')}</ul><div class="scope-picked"><div class="scope-picked__top"><strong>Who does the work?</strong></div><p>${o.responsibility}</p></div><div class="acc">${o.questions.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;form.reset();form.hidden=false;form.querySelector('button[type=submit]').disabled=false;$('#ownerOfferError').textContent='';$('#ownerOfferDone').hidden=true;dialog.showModal();resetOfferVerification();mountTurnstile(form,'light');}
+ document.addEventListener('click',e=>{const offer=e.target.closest('[data-offer]');if(offer){e.preventDefault();showOwnerPanel(false);openOffer(offer.dataset.offer,offer);return;}if(e.target.closest('[data-owner-options]')){e.preventDefault();showOwnerPanel();history.replaceState(null,'','#small-business');}if(e.target.closest('[data-managed-options]')){e.preventDefault();$('#pt-plans').click();$('#pricing').scrollIntoView({behavior:motion()});}if(e.target.closest('[data-owner-close]'))dialog.close();});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});dialog.addEventListener('close',()=>{requestVersion++;opener?.focus();});
+ form.addEventListener('submit',async e=>{
+  e.preventDefault();const error=$('#ownerOfferError'),button=form.querySelector('button[type=submit]');
+  if(button.disabled||form.elements.company_fax.value)return;
+  const business=form.elements.business.value.trim(),email=form.elements.email.value.trim();
+  if(business.length<2||!okEmail(email)){error.textContent='Enter your business or website and a valid email.';return;}
+  if(!EDGE_API){error.textContent='The inquiry service is unavailable. Please email hello@pimentoworks.com.';return;}
+  const version=requestVersion,key=selected,offer=offers[key];button.disabled=true;error.textContent='';
+  try{
+   const result=await postLead({business,website:business.includes('.')?business:'',email,source:`homepage-offer-${key}`,notes:`Interested in ${offer.title}: ${offer.kicker}`,planText:[`Offer: ${offer.title}. ${offer.kicker}.`,offer.responsibility,`Entry page: ${window.pimentoLandingPage||'/'}`,attributionText()].filter(Boolean).join('\n')},form);
+   if(version!==requestVersion)return;
+   if(!result.ok||result.offline){resetOfferVerification();error.textContent=result.error||'Complete the verification and try again, or email hello@pimentoworks.com.';return;}
+   form.hidden=true;$('#ownerOfferDone').hidden=false;$('#ownerOfferNext').textContent=`We received your interest in ${offer.title}. We will review fit and confirm the scope with you by email before any payment.`;$('#ownerOfferDone').focus();trackLeadEvent('offer-inquiry');
+  }catch{if(version===requestVersion)error.textContent='Connection error. Please try again or email hello@pimentoworks.com.';}
+  finally{if(version===requestVersion)button.disabled=false;}
+ });
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('#ownerPlansGrid .pr-card').forEach(card=>card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect();card.style.setProperty('--mx',`${(e.clientX-r.left).toFixed(1)}px`);card.style.setProperty('--my',`${(e.clientY-r.top).toFixed(1)}px`);}));
+ const offerParam=new URLSearchParams(location.search).get('offer');const offerKeys={'quick-fix':'fix','owners-growth-desk':'desk','growth-desk-plus':'plus'};if(offerKeys[offerParam]&&$('#fSupport'))$('#fSupport').value=offerKeys[offerParam];
+ const route=()=>{if(location.hash==='#small-business')showOwnerPanel();const key=location.hash.replace('#offer-','');if(location.hash.startsWith('#offer-')&&offers[key]){showOwnerPanel(false);openOffer(key,document.querySelector(`[data-offer="${key}"]`));}};
+ window.addEventListener('DOMContentLoaded',route);window.addEventListener('hashchange',route);
+})();
+
 })();
 
 

@@ -27,6 +27,9 @@ STEM = (66, 85, 57)            # brand/mark.svg stroke
 S = 2  # supersampling factor for smooth edges
 
 CARDS = [
+    ("quick-fix", "Pimento Quick Fix · $500 one-time", "One Google Profile tune-up.", "A clear finish line."),
+    ("growth-desk", "Owner’s Growth Desk · $500 or $1,000/month", "You do the work.", "We help you do it well."),
+    ("marketing-help", "Fieldnotes · Choosing your marketing help", "A fix, a coach, or a partner?", "Choose who does the work."),
     ("home", "Done-for-you local growth · Metro Atlanta",
      "More booked jobs from people", "already searching for you."),
     ("automations", "Safe client automations · Layer A + Layer B",

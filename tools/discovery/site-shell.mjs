@@ -7,6 +7,7 @@ const primary = [
 ];
 const services = [
   ['Free checkup', '/#start'], ['Foundation Sprint', '/foundation-sprint/'],
+  ['Quick Fix', '/quick-fix/'], ['Owner’s Growth Desk', '/owners-growth-desk/'],
   ['Safe automations', '/automations/'], ['Pricing', '/#pricing'], ['Cost calculator', '/#cost']
 ];
 const explore = [
@@ -38,7 +39,7 @@ export function renderSiteShell(html, path, newsletter = '') {
         <details class="pw-menu">
           <summary id="menuBtn" aria-label="Site menu"><span aria-hidden="true"></span></summary>
           <nav aria-label="Mobile navigation">
-          ${links([...primary, ['Foundation Sprint', '/foundation-sprint/']])}
+          ${links([...primary, ['Foundation Sprint', '/foundation-sprint/'], ['Quick Fix', '/quick-fix/'], ['Owner’s Growth Desk', '/owners-growth-desk/']])}
           ${booking}
           </nav>
         </details>

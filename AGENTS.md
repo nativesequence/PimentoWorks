@@ -30,6 +30,7 @@ Update `STATE.md` whenever a stage task, exit gate, or blocker status changes.
    - Unapproved two-way CRM dispatch write-back bots or PHI-exposing medical workflows
 3. **Locked Offer & Pricing Fidelity:**
    - Free Checkup Studio -> Foundation Sprint ($2,500-$4,500 one-time, 30 days) -> Growth ($2,500-$4,500/mo, default $3,000/mo) / Optional Workflow Automation Sprint ($2,500-$4,500 one-time) / Expansion ($5,000-$8,500+/mo) / Enterprise (Custom).
+   - Owner-approved ADR-009 adds Quick Fix ($500 one-time), Owner’s Growth Desk ($500/mo), and Growth Desk Plus ($1,000/mo). Desk clients implement; no managed execution. Follow `docs/SMALL_BUSINESS_OFFERS.md`.
    - Media spend is always explicitly separated and paid directly to ad platforms with zero markup.
    - Never revert to legacy `$1,850/mo` pricing.
 4. **Honest Evidence Labeling:**

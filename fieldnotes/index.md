@@ -81,6 +81,12 @@ Published Studies & Methodology Notes
 
 ### Open Methodology Fieldnotes
 
+Owner’s guide · December 11, 2026
+
+#### [Do you need a fix, guidance, or managed growth?](https://pimentoworks.com/fieldnotes/choose-your-marketing-help/)
+
+Choose by who will do the work. Compare an isolated repair, owner-operated monthly guidance, and a connected managed program, with scope and pricing explained.
+
 Methodology 01
 
 #### [Why HVAC Maps rankings change across neighborhoods](https://pimentoworks.com/fieldnotes/google-maps-grid/)

@@ -119,7 +119,7 @@
           "@type": "OfferCatalog",
           "@id": "https://pimentoworks.com/#offers",
           "name": "Pimento Works offer ladder",
-          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.",
+          "description": "Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.",
           "itemListElement": [
             {
               "@type": "Offer",
@@ -138,6 +138,80 @@
               },
               "priceCurrency": "USD",
               "price": "0"
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-quick-fix",
+              "name": "Pimento Quick Fix",
+              "description": "One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee. Term: One eligible repair, one existing verified Google Business Profile.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Pimento Quick Fix",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/quick-fix/"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/quick-fix/",
+              "price": "500"
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-owners-growth-desk",
+              "name": "Owner’s Growth Desk",
+              "description": "Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work. Term: One location, month-to-month; owner implements.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Owner’s Growth Desk",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/owners-growth-desk/"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/owners-growth-desk/",
+              "price": "500",
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 500,
+                "priceCurrency": "USD",
+                "unitCode": "MON",
+                "unitText": "MONTH"
+              }
+            },
+            {
+              "@type": "Offer",
+              "@id": "https://pimentoworks.com/#offer-growth-desk-plus",
+              "name": "Growth Desk Plus",
+              "description": "Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution. Term: One location, month-to-month; owner implements.",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Growth Desk Plus",
+                "provider": {
+                  "@id": "https://pimentoworks.com/#org"
+                },
+                "url": "https://pimentoworks.com/owners-growth-desk/#plus"
+              },
+              "seller": {
+                "@id": "https://pimentoworks.com/#org"
+              },
+              "priceCurrency": "USD",
+              "url": "https://pimentoworks.com/owners-growth-desk/#plus",
+              "price": "1000",
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 1000,
+                "priceCurrency": "USD",
+                "unitCode": "MON",
+                "unitText": "MONTH"
+              }
             },
             {
               "@type": "Offer",
@@ -318,7 +392,7 @@
             "name": "",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "How it works Checkup Studio Automations Pricing Fieldnotes About Foundation Sprint Book a call"
+              "text": "How it works Checkup Studio Automations Pricing Fieldnotes About Foundation Sprint Quick Fix Owner’s Growth Desk Book a call"
             }
           },
           {
@@ -374,7 +448,31 @@
             "name": "How much does Pimento Works cost?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The Local Business Checkup is free. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup."
+              "text": "The Local Business Checkup is free. Quick Fix is $500 one-time for one eligible Google Profile Tune-Up. Owner's Growth Desk is $500/mo, or $1,000/mo for Plus; you implement the work. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which option fits a very small business?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose by who will do the work. Quick Fix handles one eligible Google Profile repair for $500. Growth Desk provides a monthly plan, templates, coaching, and feedback for $500 or $1,000/month, with you implementing. When you need connected setup or ongoing execution, we recommend Foundation and managed Growth. The free checkup helps establish fit."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Growth Desk include someone running my marketing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You remain responsible for publishing, account changes, sending messages, and day-to-day follow-through. Pimento prepares priorities and materials, coaches you, and reviews your work. Plus adds preparation and feedback, not execution. Managed Growth includes ongoing implementation and management."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I combine Quick Fixes to replace a Foundation Sprint?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Quick Fix is for an isolated problem. Connected issues across your website, listings, tracking, and intake belong in a coordinated Foundation scope. If you upgrade after a Quick Fix, we account for completed work when scoping the remaining work so you do not pay to repeat it."
             }
           },
           {
@@ -487,6 +585,8 @@
           <a href="/fieldnotes/">Fieldnotes</a>
           <a href="/about/">About</a>
           <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/quick-fix/">Quick Fix</a>
+          <a href="/owners-growth-desk/">Owner’s Growth Desk</a>
           <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
           </nav>
         </details>
@@ -516,6 +616,7 @@
               </a>
             </div>
             <p class="home-hero__micro">Free. Delivered within 2 business days. No call required.</p>
+            <p class="home-hero__micro">Need one fix or prefer to do it yourself? <a class="link-u" href="#small-business" data-owner-options>Explore small-business options</a>.</p>
 
             <!-- 8-Second Passive Quick Scan + Inline Email Capture -->
             <div class="qscan" aria-label="8-second passive website check">
@@ -1263,7 +1364,8 @@
             <h2 class="home-h2" id="pricingTitle">One bill instead of <em>four vendors.</em></h2>
           </div>
           <div class="pill-tabs pr-tabs" role="tablist" aria-label="Pricing views">
-            <button type="button" role="tab" class="pill-tab is-on" id="pt-plans" aria-controls="pp-plans" aria-selected="true" data-ptab="plans">Plans</button>
+            <button type="button" role="tab" class="pill-tab is-on" id="pt-plans" aria-controls="pp-plans" aria-selected="true" data-ptab="plans">Managed growth</button>
+            <button type="button" role="tab" class="pill-tab" id="pt-owner" aria-controls="pp-owner" aria-selected="false" tabindex="-1" data-ptab="owner">Fixes &amp; owner guidance</button>
             <button type="button" role="tab" class="pill-tab" id="pt-compare" aria-controls="pp-compare" aria-selected="false" tabindex="-1" data-ptab="compare">Compare to what you pay now</button>
           </div>
         </div>
@@ -1328,6 +1430,8 @@
             Foundation Sprint ranges $2,500-$4,500 one-time depending on site and listing cleanup; Growth ranges $2,500-$4,500/mo; Expansion (2-5 locations) ranges $5,000-$8,500+/mo; 6+ locations: Enterprise (custom). Optional 3-week Workflow Automation Sprint: $2,500-$4,500 one-time. AI reporting from your own Search Console is included at no extra fee. Growth starts with a 90-day term, then month-to-month. Paid media spend is always paid directly to Google and Meta with zero markup.
           </p>
         </div>
+
+        <div id="pp-owner" role="tabpanel" aria-labelledby="pt-owner" hidden><div id="small-business"><p class="pricing-note pr-note"><strong>Practical help for hands-on owners.</strong> Quick Fix completes one repair. Growth Desk guides your own execution. Foundation and Growth remain the path for connected implementation and ongoing management.</p><div class="plans-grid pr-grid" id="ownerPlansGrid"><article class="plan-card pr-card"><div class="pr-card__top"><span class="plan-card__k pr-k">One repair · One location</span><span class="pr-pill">Pimento implements</span></div><h3>Pimento Quick Fix</h3><p class="pr-sub">One specific problem, corrected, checked, and handed back to you.</p><p class="plan-card__price pr-price"><strong>$500</strong> <span>one-time</span></p><ul class="pr-list"><li>Google Profile Tune-Up for one verified profile</li><li>Categories, services, hours &amp; contact links</li><li>Approved edits + before-and-after handoff</li><li>Seven-day correction window</li></ul><button type="button" class="pr-cta" data-offer="fix" aria-haspopup="dialog" aria-controls="ownerOfferDialog">See the Quick Fix scope</button></article><article class="plan-card pr-card"><div class="pr-card__top"><span class="plan-card__k pr-k">Monthly guidance · One location</span><span class="pr-pill">You implement</span></div><h3>Owner’s Growth Desk</h3><p class="pr-sub">A practical monthly plan and feedback while you run the work.</p><p class="plan-card__price pr-price"><strong>$500</strong> <span>/mo</span></p><ul class="pr-list"><li>Three monthly priorities + matched templates</li><li>One 30-minute working session</li><li>One bounded review submission</li><li>One question thread each week</li></ul><button type="button" class="pr-cta" data-offer="desk" aria-haspopup="dialog" aria-controls="ownerOfferDialog">See the Growth Desk scope</button></article><article class="plan-card pr-card"><div class="pr-card__top"><span class="plan-card__k pr-k">More support · One location</span><span class="pr-pill">You implement</span></div><h3>Growth Desk Plus</h3><p class="pr-sub">More coaching and tailored drafts to help you follow through.</p><p class="plan-card__price pr-price"><strong>$1,000</strong> <span>/mo</span></p><ul class="pr-list"><li>Everything in Growth Desk</li><li>Two 30-minute sessions + two reviews total</li><li>One tailored draft package per month</li><li>Same owner-led execution and clear boundaries</li></ul><button type="button" class="pr-cta" data-offer="plus" aria-haspopup="dialog" aria-controls="ownerOfferDialog">See the Plus scope</button></article></div><p class="pricing-note pr-note">Both monthly programs are month-to-month engagements for one location. You publish, make account changes, and manage daily activity. Website edits, ad management, custom integrations, monitoring, and the managed Growth Room are outside these programs. Need execution? <a class="link-u" href="#pricing" data-managed-options>See managed growth</a>.</p><p class="pricing-note pr-note">Read the full scope: <a class="link-u" href="/quick-fix/">$500 Google Profile Tune-Up</a> or <a class="link-u" href="/owners-growth-desk/">Owner’s Growth Desk and Plus</a>. Not sure? <a class="link-u" href="/fieldnotes/choose-your-marketing-help/">Choose the right level of marketing help</a>.</p></div></div>
 
         <div id="pp-compare" role="tabpanel" aria-labelledby="pt-compare" hidden>
           <div class="compare-grid pr-compare">
@@ -1561,8 +1665,11 @@
             </details>
             <details>
               <summary>How much does Pimento Works cost?</summary>
-              <p>The Local Business Checkup is free. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.</p>
+              <p>The Local Business Checkup is free. Quick Fix is $500 one-time for one eligible Google Profile Tune-Up. Owner&rsquo;s Growth Desk is $500/mo, or $1,000/mo for Plus; you implement the work. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.</p>
             </details>
+            <details><summary>Which option fits a very small business?</summary><p>Choose by who will do the work. Quick Fix handles one eligible Google Profile repair for $500. Growth Desk provides a monthly plan, templates, coaching, and feedback for $500 or $1,000/month, with you implementing. When you need connected setup or ongoing execution, we recommend Foundation and managed Growth. The free checkup helps establish fit.</p></details>
+            <details><summary>Does Growth Desk include someone running my marketing?</summary><p>You remain responsible for publishing, account changes, sending messages, and day-to-day follow-through. Pimento prepares priorities and materials, coaches you, and reviews your work. Plus adds preparation and feedback, not execution. Managed Growth includes ongoing implementation and management.</p></details>
+            <details><summary>Can I combine Quick Fixes to replace a Foundation Sprint?</summary><p>Quick Fix is for an isolated problem. Connected issues across your website, listings, tracking, and intake belong in a coordinated Foundation scope. If you upgrade after a Quick Fix, we account for completed work when scoping the remaining work so you do not pay to repeat it.</p></details>
             <details>
               <summary>Why don&rsquo;t you offer AI voice receptionists or missed-call text-back bots?</summary>
               <p>Because they talk to your customers before a person has checked what they say. Unsupervised voice and SMS bots risk mishandled emergencies, carrier spam filtering, and consent violations. Instead, your team gets an instant internal alert, and anything customer-facing runs through your own CRM&rsquo;s opt-in tools or waits for your 1-click approval.</p>
@@ -1653,6 +1760,7 @@
                   <option value="Other">Other</option>
                 </select>
               </label>
+              <label class="ffield"><span>How would you like help? <small>Optional</small></span><select name="support" id="fSupport"><option value="">Help me decide</option><option value="fix">Fix one thing · $500 one-time</option><option value="desk">Guide my work · $500/mo</option><option value="plus">More guidance · $1,000/mo</option><option value="managed">Handle ongoing growth for me</option></select></label>
               <div class="fpicks" role="group" aria-label="Priorities">
                 <button type="button" class="fpick" aria-pressed="false" data-fpick="Show up on Google Maps">Show up on Google Maps</button>
                 <button type="button" class="fpick" aria-pressed="false" data-fpick="A faster website">A faster website</button>
@@ -1724,6 +1832,8 @@
         <nav aria-label="Services"><h2>Services</h2>
           <a href="#start">Free checkup</a>
           <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/quick-fix/">Quick Fix</a>
+          <a href="/owners-growth-desk/">Owner’s Growth Desk</a>
           <a href="/automations/">Safe automations</a>
           <a href="/#pricing">Pricing</a>
           <a href="/#cost">Cost calculator</a>
@@ -1835,6 +1945,7 @@
     <svg class="btt-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5m-5 5 5-5 5 5" /></svg>
   </button>
 
-  <script src="./app.js?v=20261211-2" defer></script>
+<dialog class="scope-dialog" id="ownerOfferDialog" aria-labelledby="ownerOfferTitle"><div class="scope-dialog__head"><div><p class="book-dialog__k" id="ownerOfferKicker"></p><h2 class="book-dialog__title" id="ownerOfferTitle"></h2></div><button type="button" class="book-dialog__close" data-owner-close aria-label="Close offer details">&times;</button></div><div class="scope-dialog__body"><div id="ownerOfferDetails"></div><form class="scope-form" id="ownerOfferForm"><div class="scope-form__row"><label class="ffield"><span>Website or business name</span><input name="business" required placeholder="yourbusiness.com" /></label><label class="ffield"><span>Work email</span><input name="email" type="email" required placeholder="you@business.com" /></label></div><label class="hp" aria-hidden="true">Leave blank<input type="text" name="company_fax" tabindex="-1" autocomplete="off" /></label><div class="ts" data-turnstile-slot data-turnstile-size="compact"></div><p class="f-err" id="ownerOfferError" role="alert"></p><p class="f-hint">We confirm fit and scope before you pay. This is an inquiry, not a purchase.</p><button type="submit" class="btn btn--pimento btn--block"><span>Check my fit</span></button></form><div class="scope-done" id="ownerOfferDone" hidden tabindex="-1"><h3>Inquiry received.</h3><p id="ownerOfferNext"></p><p class="f-hint">No payment or contract has been created. We will confirm the scope with you.</p><button type="button" class="btn btn--ink btn--block" data-owner-close><span>Back to the offers</span></button></div></div></dialog>
+  <script src="./app.js?v=20261211-offers" defer></script>
 </body>
 </html>

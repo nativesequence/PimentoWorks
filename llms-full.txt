@@ -14,13 +14,16 @@ This file is generated from the public pages of https://pimentoworks.com by npm 
 ## Offer ladder (locked pricing)
 
 - Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Pimento Quick Fix: $500 one-time. One eligible repair, one existing verified Google Business Profile. One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee.
+- Owner’s Growth Desk: $500/mo. One location, month-to-month; owner implements. Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work.
+- Growth Desk Plus: $1,000/mo. One location, month-to-month; owner implements. Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution.
 - Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
 - Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
 - Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
 - Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
 - Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
 
-Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.
 
 ## How evidence is labeled (Two-Layer Truth)
 
@@ -57,6 +60,223 @@ Included: 26 safe workflows in Layer A (monitoring guardrails) and Layer B (CRM-
 
 ---
 
+<!-- Source: https://pimentoworks.com/quick-fix/ -->
+
+# Page: $500 Google Business Profile Tune-Up | Pimento Works
+
+> Fix one verified Google Business Profile for $500. Pimento Works reviews details, makes approved corrections, and provides a change record and instructions.
+
+Canonical page: https://pimentoworks.com/quick-fix/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Pimento Quick Fix · One location · $500 one-time
+
+## A $500 Google Business Profile tune-up, with a clear finish line.
+
+Pimento Quick Fix is a one-time $500 Google Profile Tune-Up for one existing, verified business profile. We agree on the corrections, make the approved updates, and hand the profile back with a record of what changed. It is built for a small business with one isolated problem to fix.
+
+[Check my fit for a Quick Fix](https://pimentoworks.com/#start)
+
+### What does the $500 include?
+
+- Categories and services: review how the profile represents the services you actually provide.
+
+- Description and business details: improve the description and correct approved hours and contact details.
+
+- Website and contact links: check the paths people use to learn more and get in touch.
+
+- Approved changes and verification: document the starting point, make the agreed edits, and check the result.
+
+- Handoff: a before-and-after change record, a short handoff video, and seven days to flag corrections to the agreed work.
+
+### Which profiles are eligible?
+
+You need one existing, verified Google Business Profile and working owner access. We confirm eligibility, access, and the written scope before payment. Suspensions, verification, duplicate profiles, ownership disputes, review removal, and cleanup across other directories are outside this offer.
+
+### How long does a Quick Fix take?
+
+Our target is five business days after access and approvals are ready. Google may take additional time to review an edit. The handoff clearly distinguishes completed changes from changes pending platform approval.
+
+### Who does the work after handoff?
+
+Pimento completes the agreed repair. You maintain the profile afterward. Ongoing posts, review replies, monitoring, and optimization are not included. If you want a plan and feedback while you do that work, explore the [Owner’s Growth Desk, starting at $500/month](https://pimentoworks.com/owners-growth-desk/).
+
+### How is this different from a Foundation Sprint?
+
+Quick Fix addresses one profile. The [$2,500–$4,500 Foundation Sprint](https://pimentoworks.com/foundation-sprint/) coordinates connected repairs across listings, your website, mobile conversion, tracking, and intake. Multiple related problems need a coordinated scope; we do not assemble a sequence of Quick Fixes to replace Foundation.
+
+### Does this guarantee more calls or higher rankings?
+
+No. We commit to the agreed corrections and document the work. Rankings, traffic, and booked jobs depend on factors beyond a profile tune-up. You will see exactly what changed without a promise of a particular search position.
+
+### What happens if I upgrade later?
+
+We account for completed work when scoping the remaining Foundation work, so you do not pay to repeat it. Any adjustment is agreed in writing; there is no automatic blanket credit.
+
+### Where should I start?
+
+Tell us your business name or website. The free checkup helps establish whether one repair is enough. Read [how to choose between a fix, owner guidance, and managed growth](https://pimentoworks.com/fieldnotes/choose-your-marketing-help/), or ask us to check your fit.
+
+[Start with my free checkup](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/owners-growth-desk/ -->
+
+# Page: Small Business Marketing Coaching | Pimento Growth Desk
+
+> Get a monthly marketing plan, templates, coaching and feedback for $500 or $1,000. Pimento Works guides your business while you implement and publish the work.
+
+Canonical page: https://pimentoworks.com/owners-growth-desk/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Owner’s Growth Desk · Monthly guidance · You implement
+
+## Small-business marketing guidance for the owner doing the work.
+
+The Owner’s Growth Desk is $500/month. Growth Desk Plus is $1,000/month. Both give a single-location business three monthly priorities, practical materials, and individual feedback. Pimento plans, prepares, and coaches. You publish, make account changes, and manage daily activity.
+
+[Find my fit for the Growth Desk](https://pimentoworks.com/#start)
+
+### Owner’s Growth Desk: $500/month
+
+- Three specific monthly priorities with instructions and matched templates.
+
+- One 30-minute working session each month.
+
+- One bounded review submission with one consolidated feedback pass.
+
+- One consolidated question thread each week, answered within two business days.
+
+This level fits an owner who can implement but needs help deciding what to do next and checking the quality of the work.
+
+### Growth Desk Plus: $1,000/month
+
+- The same three priorities, instructions, and matched templates.
+
+- Two 30-minute working sessions per month, total.
+
+- Two bounded review submissions per month, total.
+
+- One tailored draft package for one agreed initiative.
+
+- The same one-question-thread-per-week allowance and two-business-day response target.
+
+Plus gives you more preparation and feedback. The draft package includes up to three short assets totaling no more than 900 words, with one consolidated revision. For example, a review-request email, a reminder draft, and a staff script. You approve and send them. Code, integrations, and design production are excluded.
+
+[Ask about Growth Desk Plus](https://pimentoworks.com/#start)
+
+### What does Pimento do, and what do I do?
+
+Pimento: sets priorities with you, provides the agreed materials, coaches you during working sessions, and reviews the work you submit.
+
+You: publish posts, send messages, update your website and accounts, monitor daily activity, and follow through on the plan. Plan to reserve roughly one to two hours a week, depending on the actions you choose.
+
+Neither level includes publishing, account implementation, website edits, paid-ad operations, custom integrations, ongoing monitoring, or the managed Growth Room. If you need someone to execute and manage a connected program, see [Managed Growth, starting at $2,500/month plus a separate Foundation Sprint](https://pimentoworks.com/#pricing).
+
+### What counts as one review submission?
+
+One post, one review-request message, or up to 600 words of copy for one existing webpage. Each submission includes one consolidated feedback pass. A full website, account audit, or multi-page campaign is outside the allowance.
+
+### What could a month look like?
+
+Illustrative plan, not a customer result: adapt a review-request template, publish a post about a recent job using the supplied framework, and improve one homepage call to action after our feedback. We help prepare the work; you send, publish, and update it.
+
+### How do questions and billing work?
+
+Send one consolidated question thread each week through the agreed client channel. Questions cover the monthly plan; this is not live support or emergency troubleshooting. Both programs cover one location and run month-to-month. Cancel before the next billing cycle. Unused sessions, reviews, drafts, and question threads do not roll over. We confirm the scope and exact terms in writing before you start.
+
+### How is this different from the free checkup?
+
+The free checkup identifies issues at a point in time. The Growth Desk helps turn your priorities into monthly action with materials, working sessions, and feedback as you execute. For a single eligible profile repair, the [$500 one-time Quick Fix](https://pimentoworks.com/quick-fix/) may be enough.
+
+Still deciding? Read our [guide to choosing the right level of marketing help](https://pimentoworks.com/fieldnotes/choose-your-marketing-help/).
+
+[Start with my free checkup](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
+<!-- Source: https://pimentoworks.com/fieldnotes/choose-your-marketing-help/ -->
+
+# Page: Marketing Fix, Coaching or Agency? | Pimento Fieldnotes
+
+> Choose a one-time marketing fix, owner coaching or managed growth. Compare who does the work, what each scope includes, and when a larger plan fits better.
+
+Canonical page: https://pimentoworks.com/fieldnotes/choose-your-marketing-help/
+About: Pimento Works is a done-for-you local growth partner based in Metro Atlanta, Georgia, founded by Christian Gregory. It runs Google Maps, local SEO, AI search visibility, website conversion, reviews, paid ads and GA4 attribution as one accountable system, and clients own every account from day one.
+
+---
+
+Fieldnotes · Choosing your marketing help
+
+## Do you need a marketing fix, a coach, or someone to run it?
+
+Start with who will do the work. One isolated problem can suit a fixed project. An owner with time to implement can benefit from guidance. Connected problems or ongoing execution need a managed scope. Price matters, but buying the wrong responsibility usually leaves the original work unfinished.
+
+By Pimento Works · Published December 11, 2026
+
+### First, describe the actual problem.
+
+“We need more marketing” is hard to scope. “Our verified Google profile has the wrong hours and an outdated service list” describes a bounded repair. “Our listings, website, and call tracking disagree” describes connected work. Write down the problem and the evidence you have before choosing a package.
+
+### Choose a one-time fix when the finish line is clear.
+
+An isolated profile correction can have an agreed starting point, a list of changes, and a handoff. At Pimento, the [$500 Quick Fix](https://pimentoworks.com/quick-fix/) is one Google Profile Tune-Up for one existing verified profile. It includes approved corrections and a change record, not ongoing management.
+
+Illustrative example: a local repair shop has working owner access, correct contact routing, and a functioning website. Its profile still describes services it no longer offers. A scoped tune-up may be appropriate. If the profile is suspended or ownership is disputed, that issue needs separate assessment before any tune-up is sold.
+
+### Choose guidance when someone will implement every week.
+
+A monthly action plan is useful only when someone has time and access to carry it out. Before paying for coaching, name the person who will update the website, publish the post, and send the approved message. Reserve time on that person’s calendar.
+
+The [Owner’s Growth Desk](https://pimentoworks.com/owners-growth-desk/) costs $500/month; Plus costs $1,000/month. Both provide priorities, materials, working sessions, and feedback. Plus adds working time and a bounded draft package. The owner remains responsible for implementation.
+
+Illustrative example: an owner can dedicate time each week but keeps changing priorities. A plan with three actions and feedback can help them finish a review request, one job post, and a clearer homepage call to action. If nobody can publish or make changes, a bigger coaching allowance does not solve that capacity problem.
+
+### Choose managed work when the business needs execution.
+
+When old phone numbers appear in several places, mobile visitors struggle to make contact, and inquiries are not tracked consistently, each repair affects the others. That is the kind of connected work covered by a [30-day Foundation Sprint, $2,500–$4,500 one-time](https://pimentoworks.com/foundation-sprint/).
+
+Ongoing [Managed Growth starts at $2,500/month](https://pimentoworks.com/#pricing), following the separate Foundation scope. Pimento manages the agreed execution and reporting. Ad spend is separate and paid directly to platforms. The Growth retainer begins with a 90-day term, then continues month-to-month.
+
+### Ask these five questions before you buy.
+
+- What is the finished deliverable? Ask for the exact asset, repair, or monthly responsibility.
+
+- Who publishes and implements? “Support” can mean guidance or execution. Put the answer in writing.
+
+- What happens when work is blocked? Check access requirements, platform approvals, and what is outside the scope.
+
+- What proof will I receive? A change record proves work was done. It does not, by itself, prove a ranking increase or an additional booking.
+
+- What happens if I need more help? Ask how completed work will be accounted for in a larger scope.
+
+### A simple decision rule
+
+One eligible problem: discuss a Quick Fix. You can implement: discuss the Growth Desk. You need connected setup or ongoing execution: discuss Foundation and Growth. If the fit is unclear, start with the free checkup and decide after you have a clearer picture.
+
+These examples explain how we scope work; they are not customer case studies or promises of results.
+
+[Get my free checkup](https://pimentoworks.com/#start)
+
+---
+
+Contact: hello@pimentoworks.com | +1-770-750-5607 | Book a call: https://calendar.app.google/8i3FsRTyvRMFNKi76
+
+---
+
 <!-- Source: https://pimentoworks.com/ -->
 
 # Page: Pimento Works | More Booked Jobs for Atlanta Businesses
@@ -77,6 +297,8 @@ Most local businesses pay four vendors and still miss leads. We run your Google 
 Get my free checkup [Book 30 minutes with the founder](https://calendar.app.google/8i3FsRTyvRMFNKi76)
 
 Free. Delivered within 2 business days. No call required.
+
+Need one fix or prefer to do it yourself? Explore small-business options.
 
 Read-only · Nothing gets submitted
 
@@ -428,7 +650,19 @@ Partly, and we label which part. With your permission, your Google Search Consol
 
 #### How much does Pimento Works cost?
 
-The Local Business Checkup is free. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.
+The Local Business Checkup is free. Quick Fix is $500 one-time for one eligible Google Profile Tune-Up. Owner's Growth Desk is $500/mo, or $1,000/mo for Plus; you implement the work. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.
+
+#### Which option fits a very small business?
+
+Choose by who will do the work. Quick Fix handles one eligible Google Profile repair for $500. Growth Desk provides a monthly plan, templates, coaching, and feedback for $500 or $1,000/month, with you implementing. When you need connected setup or ongoing execution, we recommend Foundation and managed Growth. The free checkup helps establish fit.
+
+#### Does Growth Desk include someone running my marketing?
+
+You remain responsible for publishing, account changes, sending messages, and day-to-day follow-through. Pimento prepares priorities and materials, coaches you, and reviews your work. Plus adds preparation and feedback, not execution. Managed Growth includes ongoing implementation and management.
+
+#### Can I combine Quick Fixes to replace a Foundation Sprint?
+
+Quick Fix is for an isolated problem. Connected issues across your website, listings, tracking, and intake belong in a coordinated Foundation scope. If you upgrade after a Quick Fix, we account for completed work when scoping the remaining work so you do not pay to repeat it.
 
 #### Why don't you offer AI voice receptionists or missed-call text-back bots?
 
@@ -461,13 +695,16 @@ Google Maps 5x5 5 AI Surfaces (GEO) Mobile Speed & UX 14+ Directories Review Vel
 ## Offer ladder
 
 - Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Pimento Quick Fix: $500 one-time. One eligible repair, one existing verified Google Business Profile. One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee.
+- Owner’s Growth Desk: $500/mo. One location, month-to-month; owner implements. Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work.
+- Growth Desk Plus: $1,000/mo. One location, month-to-month; owner implements. Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution.
 - Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
 - Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
 - Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
 - Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
 - Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
 
-Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.
 
 ---
 
@@ -767,6 +1004,12 @@ Published Studies & Methodology Notes
 
 ### Open Methodology Fieldnotes
 
+Owner’s guide · December 11, 2026
+
+#### [Do you need a fix, guidance, or managed growth?](https://pimentoworks.com/fieldnotes/choose-your-marketing-help/)
+
+Choose by who will do the work. Compare an isolated repair, owner-operated monthly guidance, and a connected managed program, with scope and pricing explained.
+
 Methodology 01
 
 #### [Why HVAC Maps rankings change across neighborhoods](https://pimentoworks.com/fieldnotes/google-maps-grid/)
@@ -922,6 +1165,10 @@ If old phone numbers appear across directories, key service pages need mobile re
 - Can mobile visitors reach you? We follow the path from a service page to a call or inquiry and repair the points where it breaks down.
 
 - Can you tell where inquiries came from? We verify that call and form events reach your GA4 property. You own the accounts from day one.
+
+### What if I only need one repair or guidance?
+
+The [$500 Quick Fix](https://pimentoworks.com/quick-fix/) covers one eligible Google Profile Tune-Up. The [Owner’s Growth Desk](https://pimentoworks.com/owners-growth-desk/) guides work you implement yourself for $500 or $1,000/month. Connected setup still belongs in Foundation; these offers do not include its coordinated implementation.
 
 ### Where should I start?
 

@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
+    <loc>https://pimentoworks.com/quick-fix/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <image:image>
+      <image:loc>https://pimentoworks.com/images/og/quick-fix.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pimentoworks.com/owners-growth-desk/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <image:image>
+      <image:loc>https://pimentoworks.com/images/og/growth-desk.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://pimentoworks.com/fieldnotes/choose-your-marketing-help/</loc>
+    <lastmod>2026-12-11</lastmod>
+    <image:image>
+      <image:loc>https://pimentoworks.com/images/og/marketing-help.png</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://pimentoworks.com/</loc>
     <lastmod>2026-12-11</lastmod>
     <image:image>
