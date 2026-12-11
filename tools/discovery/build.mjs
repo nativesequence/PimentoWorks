@@ -5,6 +5,7 @@
 // Deterministic: dates come from git history, so re-running without content
 // changes produces identical files (verify-discovery relies on this).
 
+import { renderSiteShell } from './site-shell.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -690,9 +691,14 @@ export function buildAll({ today } = {}) {
   const catalog = loadSiteCatalog();
   const files = {};
   const twins = [];
-  for (const route of PUBLIC_ROUTES) stampRoute(route, read(route.file), route.kind === 'automations' ? catalog : null);
+  for (const [file, path] of [['404.html', '/404.html'], ['free-checkup/index.html', '/free-checkup/']]) {
+    files[file] = renderSiteShell(read(file), path);
+  }
   for (const route of PUBLIC_ROUTES) {
-    let html = read(route.file);
+    const source = read(route.file);
+    const newsletter = route.kind === 'home' ? source.match(/<form class="site-news"[\s\S]*?<\/form>/)?.[0] : '';
+    let html = renderSiteShell(source, route.path, newsletter);
+    stampRoute(route, html, route.kind === 'automations' ? catalog : null);
     html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(route.title)}</title>`);
     html = html.replace(
       /<meta name="description" content="[^"]*"\s*\/?>/,

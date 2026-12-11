@@ -713,57 +713,47 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="/site-shell.css" />
+  <script src="/site-shell.js" defer></script>
 </head>
 <body class="subpage">
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="site-header" id="header">
-    <div class="site-header__inner">
-      <a class="brand" href="../" aria-label="Pimento Works home">
-        <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
-          <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
-          <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
-        </svg>
-        <span class="brand__name"><span class="brand__p">pimento</span> <span class="brand__w">works</span><i>.</i></span>
-      </a>
-
-      <nav class="site-nav" aria-label="Primary">
-        <a href="../#how">How it works</a>
-        <a href="../studio/">Checkup Studio</a>
-        <a href="./" aria-current="page">Automations</a>
-        <a href="../#pricing">Pricing</a>
-        <a href="../about/">About</a>
+  <!-- shared:header -->
+  <header class="site-header pw-header">
+    <div class="pw-header-row">
+      <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+      <nav class="pw-primary" aria-label="Primary">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/" aria-current="page">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About</a>
       </nav>
-
-      <div class="site-header__actions">
-        <button type="button" class="site-header__book link-u" data-book-open aria-haspopup="dialog" aria-controls="bookDialog">Book a call</button>
-        <a class="btn btn--pimento btn--sm" href="../#start">
-          <span>Get my free checkup</span>
-        </a>
-        <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-          <span></span><span></span>
-        </button>
+      <div class="pw-actions">
+        <a class="pw-book" href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+        <a class="pw-checkup btn--pimento" href="/#start">Free checkup</a>
+        <details class="pw-menu">
+          <summary id="menuBtn" aria-label="Site menu"><span aria-hidden="true"></span></summary>
+          <nav aria-label="Mobile navigation">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/" aria-current="page">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+          </nav>
+        </details>
       </div>
     </div>
   </header>
-
-  <div class="menu" id="menu" aria-hidden="true">
-    <div class="menu__body">
-      <nav class="menu__nav" aria-label="Full navigation">
-        <a href="../" data-i="01">Home</a>
-        <a href="../#checkup" data-i="02">Free Checkup</a>
-        <a href="../#pricing" data-i="03">Pricing</a>
-        <a href="./" data-i="04">Safe Automations</a>
-        <a href="../about/" data-i="05">About &amp; Georgia Reach</a>
-        <a href="../fieldnotes/" data-i="06">Fieldnotes</a>
-        <a href="../studio/" data-i="07">Sample Studio</a>
-      </nav>
-    </div>
-    <div class="menu__meta">
-      <p>Based in metro Atlanta, Georgia<br />Serving local and multi-location businesses across Georgia and the Southeast</p>
-      <p><a class="link-u" href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a><br /><a class="link-u" href="tel:+17707505607">(770) 750-5607</a></p>
-    </div>
-  </div>
+  <!-- /shared:header -->
 
   <main id="main">
     <section class="subpage-hero ax-hero paper">
@@ -926,48 +916,42 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <div class="site-footer__grid">
-        <div>
-          <a class="brand brand--light" href="../">
-            <svg class="brand__mark" viewBox="0 0 100 100" aria-hidden="true">
-              <path class="pim__heart" d="M50 94C27 77 6 62 6 39 6 23 18 13 31 13c8 0 14 3 19 9 5-6 11-10 20-10 14 0 24 11 24 26 0 23-21 39-44 56z"/>
-              <path class="pim__stem" d="M50 27C47 13 53 6 64 3"/>
-            </svg>
-            <span class="brand__name"><span class="brand__p">pimento</span> <span class="brand__w">works</span><i>.</i></span>
-          </a>
-          <p class="site-footer__lede">A done-for-you local growth partner in metro Atlanta. You own every account, from day one.</p>
+  <!-- shared:footer -->
+  <footer class="pw-footer">
+    <div class="pw-footer-inner">
+      <div class="pw-footer-grid">
+        <div class="pw-footer-about">
+          <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+          <p>A done-for-you local growth partner in Metro Atlanta. You own every account, from day one.</p>
         </div>
-        <div class="site-footer__col">
-          <h3>Explore</h3>
-          <a href="../#checkup">Free checkup</a>
-          <a href="../#cost">What it&rsquo;s costing you</a>
-          <a href="../#pricing">Pricing</a>
-          <a href="../#faq">FAQ</a>
-        </div>
-        <div class="site-footer__col">
-          <h3>More</h3>
-          <a href="../studio/">Sample Studio</a>
-          <a href="../growth-room/">Growth Room Demo</a>
-          <a href="./">Safe Automations</a>
-          <a href="../about/">About &amp; Georgia Reach</a>
-          <a href="../fieldnotes/">Fieldnotes</a>
-        </div>
-        <div class="site-footer__col">
-          <h3>Talk to us</h3>
+        <nav aria-label="Services"><h2>Services</h2>
+          <a href="/#start">Free checkup</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/automations/" aria-current="page">Safe automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#cost">Cost calculator</a>
+        </nav>
+        <nav aria-label="Explore"><h2>Explore</h2>
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Sample Studio</a>
+          <a href="/growth-room/">Growth Room demo</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About Pimento Works</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="pw-contact"><h2>Get in touch</h2>
           <a href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a>
           <a href="tel:+17707505607">(770) 750-5607</a>
-          <span>Atlanta, Georgia</span>
-          <span>English &amp; Espa&ntilde;ol</span>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book 30 min with the founder</a>
         </div>
       </div>
-      <div class="site-footer__base">
-        <span>&copy; 2026 Pimento Works. Made in Georgia.</span>
-        <span>You own every account. Zero ad-spend markup.</span>
-      </div>
+      <div class="pw-colophon"><span>&copy; 2026 Pimento Works. Made in Georgia.</span><span>English &amp; Espa&ntilde;ol</span></div>
     </div>
   </footer>
+  <!-- /shared:footer -->
 
   <dialog class="book-dialog" id="bookDialog" aria-labelledby="bookDialogTitle">
     <div class="book-dialog__head">

@@ -521,21 +521,47 @@
       .card { animation: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="/site-shell.css" />
+  <script src="/site-shell.js" defer></script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="../">pimento works<i>.</i></a>
-      <nav class="nav" aria-label="Fieldnotes navigation">
-        <a href="../">Home</a>
-        <a href="../studio/">Sample Studio</a>
-        <a href="../automations/">Safe Automations</a>
-        <a href="../about/">About</a>
-        <a href="../#start">Free Checkup</a>
+  <a class="pw-skip" href="#main">Skip to content</a>
+  <!-- shared:header -->
+  <header class="site-header pw-header">
+    <div class="pw-header-row">
+      <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+      <nav class="pw-primary" aria-label="Primary">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/" aria-current="page">Fieldnotes</a>
+          <a href="/about/">About</a>
       </nav>
-    </header>
-
-    <main>
+      <div class="pw-actions">
+        <a class="pw-book" href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+        <a class="pw-checkup btn--pimento" href="/#start">Free checkup</a>
+        <details class="pw-menu">
+          <summary id="menuBtn" aria-label="Site menu"><span aria-hidden="true"></span></summary>
+          <nav aria-label="Mobile navigation">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/" aria-current="page">Fieldnotes</a>
+          <a href="/about/">About</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <!-- /shared:header -->
+  <main class="wrap" id="main">
       <section class="hero">
         <p class="eyebrow">Pimento Works Fieldnotes &middot; Georgia &amp; Southeast Research</p>
         <h1>Local market studies with<br /><em>every method shown.</em></h1>
@@ -673,7 +699,42 @@
         </aside>
       </section>
     </main>
-  </div>
+  <!-- shared:footer -->
+  <footer class="pw-footer">
+    <div class="pw-footer-inner">
+      <div class="pw-footer-grid">
+        <div class="pw-footer-about">
+          <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+          <p>A done-for-you local growth partner in Metro Atlanta. You own every account, from day one.</p>
+        </div>
+        <nav aria-label="Services"><h2>Services</h2>
+          <a href="/#start">Free checkup</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/automations/">Safe automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#cost">Cost calculator</a>
+        </nav>
+        <nav aria-label="Explore"><h2>Explore</h2>
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Sample Studio</a>
+          <a href="/growth-room/">Growth Room demo</a>
+          <a href="/fieldnotes/" aria-current="page">Fieldnotes</a>
+          <a href="/about/">About Pimento Works</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="pw-contact"><h2>Get in touch</h2>
+          <a href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a>
+          <a href="tel:+17707505607">(770) 750-5607</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book 30 min with the founder</a>
+        </div>
+      </div>
+      <div class="pw-colophon"><span>&copy; 2026 Pimento Works. Made in Georgia.</span><span>English &amp; Espa&ntilde;ol</span></div>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
 
   <script>
     // Progressive hydration from Platform API or Cloudflare Edge Worker (?edge=...) with strict k >= 10 suppression

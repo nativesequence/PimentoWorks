@@ -319,10 +319,47 @@
   <!-- discovery:head:end -->
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/site-shell.css" />
+  <script src="/site-shell.js" defer></script>
 </head>
 <body class="editorial">
-  <header><a class="wordmark" href="/">pimento works.</a><nav aria-label="Main"><a href="/fieldnotes/">Fieldnotes</a><a href="/#start">Free checkup</a></nav></header>
-  <main><article>
+  <a class="pw-skip" href="#main">Skip to content</a>
+  <!-- shared:header -->
+  <header class="site-header pw-header">
+    <div class="pw-header-row">
+      <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+      <nav class="pw-primary" aria-label="Primary">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About</a>
+      </nav>
+      <div class="pw-actions">
+        <a class="pw-book" href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+        <a class="pw-checkup btn--pimento" href="/#start">Free checkup</a>
+        <details class="pw-menu">
+          <summary id="menuBtn" aria-label="Site menu"><span aria-hidden="true"></span></summary>
+          <nav aria-label="Mobile navigation">
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Checkup Studio</a>
+          <a href="/automations/">Automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book a call</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+  <!-- /shared:header -->
+  <main id="main"><article>
       <p class="kicker">Fieldnotes · Search methodology</p>
       <h1>Why does my HVAC business show up near my shop but disappear a few miles away?</h1>
       <p class="intro">Google Maps takes the searcher’s location into account. Someone outside your shop and someone three miles east can search for the same repair and see different businesses. A grid shows where that change happens.</p>
@@ -341,5 +378,41 @@
       <p>See which listing and tracking repairs fit a <a href="/foundation-sprint/">30-day Foundation Sprint</a>, or request a private checkup for your service area.</p>
       <a class="btn btn--pimento" href="/#start"><span>Request a free checkup</span></a>
   </article></main>
+  <!-- shared:footer -->
+  <footer class="pw-footer">
+    <div class="pw-footer-inner">
+      <div class="pw-footer-grid">
+        <div class="pw-footer-about">
+          <a class="pw-wordmark" href="/" aria-label="Pimento Works home">
+      <img src="/brand/mark.svg" width="32" height="32" alt="" />
+      <span>pimento <b>works</b><i>.</i></span>
+    </a>
+          <p>A done-for-you local growth partner in Metro Atlanta. You own every account, from day one.</p>
+        </div>
+        <nav aria-label="Services"><h2>Services</h2>
+          <a href="/#start">Free checkup</a>
+          <a href="/foundation-sprint/">Foundation Sprint</a>
+          <a href="/automations/">Safe automations</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="/#cost">Cost calculator</a>
+        </nav>
+        <nav aria-label="Explore"><h2>Explore</h2>
+          <a href="/#how">How it works</a>
+          <a href="/studio/">Sample Studio</a>
+          <a href="/growth-room/">Growth Room demo</a>
+          <a href="/fieldnotes/">Fieldnotes</a>
+          <a href="/about/">About Pimento Works</a>
+          <a href="/#faq">FAQ</a>
+        </nav>
+        <div class="pw-contact"><h2>Get in touch</h2>
+          <a href="mailto:hello@pimentoworks.com">hello@pimentoworks.com</a>
+          <a href="tel:+17707505607">(770) 750-5607</a>
+          <a href="https://calendar.app.google/8i3FsRTyvRMFNKi76">Book 30 min with the founder</a>
+        </div>
+      </div>
+      <div class="pw-colophon"><span>&copy; 2026 Pimento Works. Made in Georgia.</span><span>English &amp; Espa&ntilde;ol</span></div>
+    </div>
+  </footer>
+  <!-- /shared:footer -->
 </body>
 </html>
