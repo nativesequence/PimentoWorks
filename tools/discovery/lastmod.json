@@ -1,37 +1,52 @@
 {
   "/": {
-    "hash": "1fb1c24ba532905f",
+    "hash": "775a877397fc32bf",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/automations/": {
-    "hash": "4e3b24dc7a8f37e7",
+    "hash": "08be5f25af638822",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/about/": {
-    "hash": "2a3f175d44f93924",
+    "hash": "7ef04ef4e8994e49",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/fieldnotes/": {
-    "hash": "b307c9e641cd6137",
+    "hash": "555866804ddf9059",
     "modified": "2026-12-11",
     "published": "2026-12-09"
   },
   "/foundation-sprint/": {
-    "hash": "09697d564ff27c15",
+    "hash": "a0468fe03702aaac",
     "modified": "2026-12-11",
     "published": "2026-12-11"
   },
   "/fieldnotes/google-maps-grid/": {
-    "hash": "d5f453b41a715d53",
+    "hash": "6e9f2e79d9da6ef9",
     "modified": "2026-12-11",
     "published": "2026-12-11"
   },
   "/free-checkup/": {
-    "hash": "70d90081f9b6bb28",
+    "hash": "1c65f9245409a648",
     "modified": "2026-12-11",
     "published": "2026-12-09"
+  },
+  "/quick-fix/": {
+    "hash": "3257761fc6aa957e",
+    "modified": "2026-12-11",
+    "published": "2026-12-11"
+  },
+  "/owners-growth-desk/": {
+    "hash": "4a932795e3f55256",
+    "modified": "2026-12-11",
+    "published": "2026-12-11"
+  },
+  "/fieldnotes/choose-your-marketing-help/": {
+    "hash": "537f9e54ebfcc83e",
+    "modified": "2026-12-11",
+    "published": "2026-12-11"
   }
 }

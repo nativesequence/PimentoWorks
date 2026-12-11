@@ -79,3 +79,11 @@ Canonical decision log for Pimento Works. Locked decisions require explicit foun
   - **Evidence:** Search Console data is `Verified` (authorized first-party). Sampled prompt checks stay `Observed`. The two are never blended into one score (`POLICIES.md` section 6).
   - **Build order:** concierge report from the Search Console interface first, then the read-only connector (`packages/integrations/src/search-console.ts`), then the Growth Room panel. BigQuery export only when a multi-property client needs daily joins.
 - **Consequences:** Public copy may describe the deliverable once a strategist can produce it by hand from the client's own Search Console. Automated, scheduled reporting is not advertised until the connector has passed a live pilot with reconciled totals and tenant isolation tests.
+
+---
+
+## ADR-009: Scoped small-business offers
+- **Status:** Accepted, owner approved live publication December 11, 2026.
+- **Decision:** Add Quick Fix ($500 one-time), Owner’s Growth Desk ($500/month), and Growth Desk Plus ($1,000/month) alongside the managed ladder. Quick Fix completes one eligible Google Profile Tune-Up; Desk clients implement. Preserve existing visuals, interactions, transitions, managed pricing and default positioning.
+- **Boundaries:** `docs/SMALL_BUSINESS_OFFERS.md` defines exact scope, delivery and review limits, monthly terms, and upgrade treatment. No bundling small fixes to reconstruct Foundation, and no ongoing execution inside Desk Plus.
+- **Discovery:** Add dedicated offer pages and a supporting Fieldnote, with generated canonical/structured discovery metadata aligned to visible copy.

@@ -17,6 +17,8 @@ Get my free checkup [Book 30 minutes with the founder](https://calendar.app.goog
 
 Free. Delivered within 2 business days. No call required.
 
+Need one fix or prefer to do it yourself? Explore small-business options.
+
 Read-only · Nothing gets submitted
 
 Peachtree Comfort HVAC Decatur, GA
@@ -367,7 +369,19 @@ Partly, and we label which part. With your permission, your Google Search Consol
 
 #### How much does Pimento Works cost?
 
-The Local Business Checkup is free. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.
+The Local Business Checkup is free. Quick Fix is $500 one-time for one eligible Google Profile Tune-Up. Owner's Growth Desk is $500/mo, or $1,000/mo for Plus; you implement the work. The Foundation Sprint is $2,500-$4,500 one-time over 30 days. Growth is $2,500-$4,500/mo for one location (most owners start at $3,000/mo), Expansion for 2-5 locations is $5,000-$8,500+/mo, and 6+ locations are custom. Ad spend is paid directly to Google and Meta with zero markup.
+
+#### Which option fits a very small business?
+
+Choose by who will do the work. Quick Fix handles one eligible Google Profile repair for $500. Growth Desk provides a monthly plan, templates, coaching, and feedback for $500 or $1,000/month, with you implementing. When you need connected setup or ongoing execution, we recommend Foundation and managed Growth. The free checkup helps establish fit.
+
+#### Does Growth Desk include someone running my marketing?
+
+You remain responsible for publishing, account changes, sending messages, and day-to-day follow-through. Pimento prepares priorities and materials, coaches you, and reviews your work. Plus adds preparation and feedback, not execution. Managed Growth includes ongoing implementation and management.
+
+#### Can I combine Quick Fixes to replace a Foundation Sprint?
+
+Quick Fix is for an isolated problem. Connected issues across your website, listings, tracking, and intake belong in a coordinated Foundation scope. If you upgrade after a Quick Fix, we account for completed work when scoping the remaining work so you do not pay to repeat it.
 
 #### Why don't you offer AI voice receptionists or missed-call text-back bots?
 
@@ -400,13 +414,16 @@ Google Maps 5x5 5 AI Surfaces (GEO) Mobile Speed & UX 14+ Directories Review Vel
 ## Offer ladder
 
 - Free Checkup Studio: $0. One-time private diagnostic. Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.
+- Pimento Quick Fix: $500 one-time. One eligible repair, one existing verified Google Business Profile. One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee.
+- Owner’s Growth Desk: $500/mo. One location, month-to-month; owner implements. Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work.
+- Growth Desk Plus: $1,000/mo. One location, month-to-month; owner implements. Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution.
 - Foundation Sprint: $2,500-$4,500 one-time. 30 days. One-time 30-day sprint that fixes core visibility leaks, Google Business Profile and NAP conflicts, mobile conversion friction, GA4 call and form tracking, sets up Search Console in the client's name with a dated AI baseline, and runs a 14-day vendor switchover.
 - Growth Retainer: $2,500-$4,500/mo (default $3,000/mo). 1 location, 90-day initial commitment, then month-to-month. Ongoing managed local growth for one location across Maps, local SEO, AI search, website, reviews, paid ads and weekly Pulse guardrails, with a monthly AI report from the client's own Search Console and a cost-per-booked-job scorecard. Default $3,000/mo.
 - Workflow Automation Sprint: $2,500-$4,500 one-time. 3 weeks, optional Growth add-on. Optional 3-week add-on that deploys 3-5 custom CRM-native or human-approved (L2) workflows for single-location Growth clients.
 - Expansion Retainer: $5,000-$8,500+/mo. 2-5 locations. Multi-location managed growth with per-location cost-per-booking scorecards, location-page AI reporting with shared brand profiles shown once, and the full catalog of safe Layer A and Layer B workflows.
 - Enterprise: Custom. 6+ locations. Custom programs for regional brands with 6 or more locations.
 
-Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included at no extra fee.
+Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client's own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.
 
 ---
 

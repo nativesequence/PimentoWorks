@@ -66,6 +66,44 @@ export const OFFERS = [
       'Private 6-pillar local diagnostic covering Google Maps, website conversion, reviews, listings and NAP, answers from five AI services (each shown with the question asked and the date), and social and ads, delivered as a non-indexed Studio link. Passive and login-free.'
   },
   {
+  "sku": "quick-fix",
+  "name": "Pimento Quick Fix",
+  "price": {
+    "kind": "fixed",
+    "amount": 500
+  },
+  "label": "$500 one-time",
+  "term": "One eligible repair, one existing verified Google Business Profile",
+  "path": "/quick-fix/",
+  "description": "One Google Profile Tune-Up with approved corrections, a before-and-after handoff, and a seven-day correction window. Access and written scope confirmed before payment. No ongoing management or ranking guarantee."
+},
+  {
+  "sku": "owners-growth-desk",
+  "name": "Owner’s Growth Desk",
+  "price": {
+    "kind": "fixed",
+    "amount": 500,
+    "unit": "MON"
+  },
+  "label": "$500/mo",
+  "term": "One location, month-to-month; owner implements",
+  "path": "/owners-growth-desk/",
+  "description": "Three monthly priorities and matched templates, one 30-minute working session, one bounded review, and one consolidated question thread per week. Pimento plans, prepares, and coaches; the owner publishes and manages the work."
+},
+  {
+  "sku": "growth-desk-plus",
+  "name": "Growth Desk Plus",
+  "price": {
+    "kind": "fixed",
+    "amount": 1000,
+    "unit": "MON"
+  },
+  "label": "$1,000/mo",
+  "term": "One location, month-to-month; owner implements",
+  "path": "/owners-growth-desk/#plus",
+  "description": "Three monthly priorities and templates, two working sessions and two reviews total, one bounded draft package, and one question thread per week. More preparation and feedback, with no managed execution."
+},
+  {
     sku: 'foundation-sprint',
     name: 'Foundation Sprint',
     price: { kind: 'range', min: 2500, max: 4500 },
@@ -112,10 +150,52 @@ export const OFFERS = [
 ];
 
 export const OFFER_POLICY =
-  'Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client\'s own Search Console is included at no extra fee.';
+  'Paid media spend is always separate and paid directly by the client to Google and Meta with 0% agency markup. Clients own 100% of their domain, website, GA4, Google Business Profile, Search Console and ad accounts from day one. AI reporting from the client\'s own Search Console is included in Foundation, Growth, Expansion and Enterprise at no extra fee; it is not included in Quick Fix or either Growth Desk level.';
 
 // Public, indexable routes. `file` is the HTML source; `md` is its Markdown twin.
 export const PUBLIC_ROUTES = [
+  {
+  "path": "/quick-fix/",
+  "file": "quick-fix/index.html",
+  "md": "quick-fix/index.md",
+  "kind": "offer",
+  "offerSkus": [
+    "quick-fix"
+  ],
+  "breadcrumb": "Quick Fix",
+  "title": "$500 Google Business Profile Tune-Up | Pimento Works",
+  "description": "Fix one verified Google Business Profile for $500. Pimento Works reviews details, makes approved corrections, and provides a change record and instructions.",
+  "ogImage": "/images/og/quick-fix.png",
+  "ogAlt": "Pimento Quick Fix: one Google Profile Tune-Up for $500 one-time."
+},
+  {
+  "path": "/owners-growth-desk/",
+  "file": "owners-growth-desk/index.html",
+  "md": "owners-growth-desk/index.md",
+  "kind": "offer",
+  "offerSkus": [
+    "owners-growth-desk",
+    "growth-desk-plus"
+  ],
+  "breadcrumb": "Owner’s Growth Desk",
+  "title": "Small Business Marketing Coaching | Pimento Growth Desk",
+  "description": "Get a monthly marketing plan, templates, coaching and feedback for $500 or $1,000. Pimento Works guides your business while you implement and publish the work.",
+  "ogImage": "/images/og/growth-desk.png",
+  "ogAlt": "Owner’s Growth Desk: $500 or $1,000 per month. Pimento guides; you implement."
+},
+  {
+  "path": "/fieldnotes/choose-your-marketing-help/",
+  "file": "fieldnotes/choose-your-marketing-help/index.html",
+  "md": "fieldnotes/choose-your-marketing-help/index.md",
+  "kind": "fieldnote",
+  "articleType": "Article",
+  "breadcrumb": "Choose your marketing help",
+  "title": "Marketing Fix, Coaching or Agency? | Pimento Fieldnotes",
+  "description": "Choose a one-time marketing fix, owner coaching or managed growth. Compare who does the work, what each scope includes, and when a larger plan fits better.",
+  "ogImage": "/images/og/marketing-help.png",
+  "ogAlt": "Pimento Fieldnotes: choose a fix, guidance, or managed growth."
+},
+
   {
     path: '/',
     file: 'index.html',

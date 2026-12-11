@@ -99,10 +99,17 @@ for (const route of PUBLIC_ROUTES) {
   const offerNames = org.hasOfferCatalog.itemListElement.map((o) => o.name);
   check(
     JSON.stringify(offerNames) ===
-      JSON.stringify(['Free Checkup Studio', 'Foundation Sprint', 'Growth Retainer', 'Workflow Automation Sprint', 'Expansion Retainer', 'Enterprise']),
-    `${route.path} OfferCatalog lists the 6 locked tiers`,
+      JSON.stringify(OFFERS.map(o => o.name)),
+    `${route.path} OfferCatalog matches all approved offers`,
     offerNames.join(', ')
   );
+  for (const offer of OFFERS.filter(o => o.price.unit)) {
+    const node = org.hasOfferCatalog.itemListElement.find(o => o.name === offer.name);
+    check(node?.priceSpecification?.unitCode === 'MON', `${route.path} ${offer.sku} states monthly billing`);
+  }
+  if (route.kind === 'offer') {
+    for (const sku of route.offerSkus) check(OFFERS.some(o => o.sku === sku && o.path.split('#')[0] === route.path), `${route.path} service resolves to its canonical offer`);
+  }
   if (route.kind === 'home') {
     const faq = data['@graph'].find((n) => n['@type'] === 'FAQPage');
     const visible = extractFaqs(html);
@@ -117,6 +124,9 @@ for (const route of PUBLIC_ROUTES) {
 /* 4. Locked pricing (ADR-003) in config, MASTER_BRIEF and the WebMCP tool. */
 const locked = {
   'free-checkup': { kind: 'fixed', amount: 0 },
+  'quick-fix': { kind: 'fixed', amount: 500 },
+  'owners-growth-desk': { kind: 'fixed', amount: 500, unit: 'MON' },
+  'growth-desk-plus': { kind: 'fixed', amount: 1000, unit: 'MON' },
   'foundation-sprint': { kind: 'range', min: 2500, max: 4500 },
   growth: { kind: 'range', min: 2500, max: 4500, unit: 'MON' },
   'workflow-automation-sprint': { kind: 'range', min: 2500, max: 4500 },
@@ -181,7 +191,7 @@ check(!llms.includes('github.io'), 'llms.txt uses canonical pimentoworks.com URL
 for (const r of PUBLIC_ROUTES) check(llms.includes(`${SITE.origin}${r.path}`), `llms.txt links ${r.path}`);
 const manifest = JSON.parse(read('manifest.discovery.json'));
 check(!JSON.stringify(manifest).match(/\/api\/(lead|claim|track|push|ops|ask)/), 'Discovery manifest lists no private or mutating endpoints');
-check(manifest.offers.length === 6, 'Discovery manifest lists 6 offers');
+check(manifest.offers.length === 9, 'Discovery manifest lists 9 offers');
 
 /* 8. Internal links on public pages resolve. */
 for (const route of PUBLIC_ROUTES.concat([{ file: '404.html', path: '/' }])) {
