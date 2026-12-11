@@ -106,6 +106,10 @@ The read-only `/api/callback-line` endpoint requires the server secret `PIMENTO_
 
 ## Recovery private pilot (2026-12-11)
 
-The Recovery UI is version 3 in the separate owner-only Site at source commit `40b81b4dff87f7599a987c773b701e1db1d204f9`. It adds a mobile queue, job pause and return briefing, callback outcomes, review, per-location operations, provider settings, exports and 7/30-day cohorts. The original local desk remains available. The cloud service uses a separate Worker and D1 database. See `tools/recovery/README.md` for setup and operational limits.
+The private Site is on version 7 at source commit `521198f65d83ad092d1e6b351dc6394d2010d92a`. The existing local Callback Desk remains on its own route. The recovery service has a dedicated Worker and D1 database. See `tools/recovery/README.md` for setup and operational limits.
 
-A synthetic signed booking and invoice test reached the hosted database, including duplicate deliveries and denied cross-account access. Its locations were removed. **Hold client activation.** The direct service health probe passed but the Site's health proxy returned 503. Repeat the signed-in save and reload test after restoring the bridge. Live business forwarding, CallRail plan-specific summaries, dispatch integration, real-device push and external access are unverified. No credentials, raw prospect data or public launch are part of this change.
+The hosted HTTP 503 is resolved. The gateway now rejects redirects explicitly. Both the hosted health and signed storage checks returned 200. The synthetic transaction created, booked, read and removed a test inquiry, checked isolation and rejected a stale write. Without a viewer identity the recovery API returned 401. The private pilot still has one authorized viewer.
+
+The queue supports phone-only entry, ready and later views, open estimates, version checks before dialing and one-tap retries. Source and response reports link to the underlying inquiries. The new import indexes and version-only polling reduce work on larger histories. The two browser sessions used synthetic data in an isolated preview. The focused callback and line suites passed 47 tests. Both Worker bundles matched the deployment builds.
+
+**Hold client activation.** Verify signed-in saves and reloads on actual devices, CallRail forwarding and plan-specific summaries, dispatch events and device push. Run all release checks before merging. No credentials, raw prospect data or public launch are part of this change.

@@ -1,0 +1,90 @@
+import { MIN, readyNow, openLead } from './recovery-core.js';
+
+export function selectQueue(leads, scope, query, now) {
+  const term = query.trim().toLowerCase();
+  const digits = /^[\d+().\s-]+$/.test(term) ? term.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '') : '';
+  return leads.filter((l) => {
+    if (scope === 'ready' && !readyNow(l, now)) return false;
+    if (scope === 'later' && readyNow(l, now)) return false;
+    if (scope === 'estimates' && !(l.stage === 'estimate' || l.estimatePending)) return false;
+    return (
+      !term ||
+      (digits && l.phone.includes(digits)) ||
+      [l.name, l.service, l.source, l.job, l.invoice?.id].some((x) => x && x.toLowerCase().includes(term))
+    );
+  });
+}
+export function sourceStats(leads) {
+  const sources = new Map();
+  for (const lead of leads) {
+    const name = lead.source.trim() || 'Unknown';
+    const key = name.toLowerCase();
+    if (!sources.has(key)) sources.set(key, { name, leads: [], booked: 0, invoiced: 0, attempted: 0 });
+    const v = sources.get(key);
+    v.leads.push(lead);
+    if (lead.attempts) v.attempted++;
+    if (['booked', 'completed'].includes(lead.stage)) v.booked++;
+    if (lead.stage === 'completed' && lead.invoice) v.invoiced += lead.invoice.amount;
+  }
+  return [...sources.values()].sort(
+    (a, b) => b.leads.length - a.leads.length || a.name.localeCompare(b.name)
+  );
+}
+export function replyStats(leads) {
+  const measured = [];
+  for (const lead of leads) {
+    const evidence = lead.history
+      .filter((h) => /Callback attempted|^Return call detected/.test(h.what))
+      .map((h) => h.at);
+    if (lead.firstAttempt) evidence.push(lead.firstAttempt);
+    const times = evidence.filter((t) => t >= lead.first);
+    if (!times.length) continue;
+    measured.push({ lead, delay: Math.min(...times) - lead.first });
+  }
+  measured.sort((a, b) => a.delay - b.delay);
+  const n = measured.length;
+  const median = n
+    ? Math.round((measured[Math.floor((n - 1) / 2)].delay + measured[Math.floor(n / 2)].delay) / (2 * MIN))
+    : null;
+  return {
+    median,
+    leads: measured.map((x) => x.lead),
+    quick: measured.filter((x) => x.delay <= 15 * MIN).map((x) => x.lead)
+  };
+}
+
+// Retry a stale write once only if another inquiry changed. A conflicting draft stays on the device.
+export async function updateWithVersion(session, change, send) {
+  const save = (version) => send({ ...change, id: session.id, version });
+  try {
+    return await save(session.version);
+  } catch (err) {
+    if (err.status !== 409 || !['edit', 'outcome'].includes(change.op) || change.stage === 'link') throw err;
+    const fresh = await send({ op: 'load', id: session.id });
+    const before = session.state.leads.find((l) => l.id === change.lead);
+    const after = fresh.state.leads.find((l) => l.id === change.lead);
+    if (
+      !before ||
+      !after ||
+      fresh.id !== session.id ||
+      fresh.owner !== session.owner ||
+      JSON.stringify(before) !== JSON.stringify(after)
+    ) {
+      err.updated = fresh;
+      throw err;
+    }
+    return save(fresh.version);
+  }
+}
+
+// Check the location, the line and this inquiry before making the dialer available.
+export async function checkContact(session, id, send) {
+  const before = session.state.leads.find((l) => l.id === id);
+  if (!before || !openLead(before)) return null;
+  const fresh = await send({ op: 'load', id: session.id, version: session.version });
+  if (fresh.unchanged === true) return before;
+  if (fresh.id !== session.id || fresh.owner !== session.owner || fresh.state.line !== session.state.line)
+    return null;
+  const after = fresh.state.leads.find((l) => l.id === id);
+  return JSON.stringify(before) === JSON.stringify(after) ? before : null;
+}

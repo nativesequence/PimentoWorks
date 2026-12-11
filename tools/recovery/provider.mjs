@@ -1,4 +1,14 @@
-import { MIN, DAY, clean, digitsOf, ensure, addEvent, matchJobs, dispatchJob } from '../../callback-desk/recovery-core.js';
+import {
+  MIN,
+  DAY,
+  clean,
+  digitsOf,
+  ensure,
+  addEvent,
+  addBatch,
+  matchJobs,
+  dispatchJob
+} from '../../callback-desk/recovery-core.js';
 export const utf = (s) => new TextEncoder().encode(s);
 export const b64 = (a) => btoa(String.fromCharCode(...new Uint8Array(a)));
 export const unb64 = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0));
@@ -132,7 +142,7 @@ export async function pull(state, line, now, send = fetch) {
       page: String(page)
     });
     const res = await send(url.href, {
-      redirect: 'error',
+      redirect: 'manual',
       headers: { Authorization: 'Token token=' + line.token },
       signal: AbortSignal.timeout(12000)
     });
@@ -158,7 +168,12 @@ export async function pull(state, line, now, send = fetch) {
       rows.push(r);
     }
   }
-  for (const r of rows.sort((a, b) => a.at - b.at)) addEvent(state, r, now, 'CallRail');
+  addBatch(
+    state,
+    rows.sort((a, b) => a.at - b.at),
+    now,
+    'CallRail'
+  );
   matchJobs(state, now);
   state.syncAt = now;
   state.skipped = skipped;
@@ -229,7 +244,7 @@ export async function sendAlert(env, endpoint, send = fetch) {
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, utf(token));
   return send(u.href, {
     method: 'POST',
-    redirect: 'error',
+    redirect: 'manual',
     signal: AbortSignal.timeout(6000),
     headers: {
       TTL: '600',

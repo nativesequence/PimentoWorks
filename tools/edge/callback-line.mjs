@@ -53,7 +53,7 @@ export async function callbackLine(request, env, send = fetch) {
       url.searchParams.set('page', String(page));
       const response = await send(url.toString(), {
         headers: { Authorization: 'Token token=' + line.token },
-        redirect: 'error',
+        redirect: 'manual',
         signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) throw Error();

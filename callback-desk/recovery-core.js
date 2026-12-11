@@ -67,6 +67,9 @@ export function totals(s, now, days = 7) {
   );
   const unresolved = window.filter((l) => l.misses && !l.attempts && (openLead(l) || l.stage === 'review'));
   const booked = window.filter((l) => ['booked', 'completed'].includes(l.stage));
+  const estimates = window.filter(
+    (l) => l.stage === 'estimate' || (l.estimatePending && ['retry', 'review'].includes(l.stage))
+  );
   const done = booked.filter((l) => l.stage === 'completed');
   const sum = (a, f) => a.reduce((n, l) => n + f(l), 0);
   return {
@@ -77,14 +80,11 @@ export function totals(s, now, days = 7) {
     unresolved,
     missed: sum(window, (l) => l.misses),
     attempted: window.filter((l) => l.attempts),
-    estimates: window.filter((l) => l.stage === 'estimate'),
+    estimates,
     invoiced: sum(done, (l) => l.invoice?.amount || 0),
     reported: sum(done, (l) => (l.invoice ? 0 : l.amount || 0)),
     signed: sum(done, (l) => (l.invoice?.source === 'Dispatch feed' ? l.invoice.amount : 0)),
-    outstanding: sum(
-      window.filter((l) => l.stage === 'estimate'),
-      (l) => l.amount || 0
-    )
+    outstanding: sum(estimates, (l) => l.amount || 0)
   };
 }
 function checkFirst(l, at, reason, by) {
@@ -93,26 +93,48 @@ function checkFirst(l, at, reason, by) {
   l.reason = reason;
   log(l, at, reason, by);
 }
-export function addEvent(s, row, now, by = 'Owner') {
+// Index only the current batch. Do not retain customer records between requests.
+function bucket(map, key) {
+  if (!map.has(key)) map.set(key, []);
+  return map.get(key);
+}
+const channel = (id) => (id.startsWith('file:') ? 'file' : id.startsWith('cr:') ? 'cr' : '');
+const slot = (e) => [e.phone, e.at, e.kind === 'outbound'].join(':');
+function indexEvent(index, event) {
+  index.ids.set(event.id, event);
+  if (channel(event.id)) index.slots.set(channel(event.id) + slot(event), event);
+  bucket(index.history, event.phone).push(event);
+}
+function buildIndex(s) {
+  const index = { ids: new Map(), slots: new Map(), history: new Map(), leads: new Map(), phones: new Map() };
+  for (const l of s.leads) {
+    index.leads.set(l.id, l);
+    bucket(index.phones, l.phone).push(l);
+  }
+  for (const e of s.events) indexEvent(index, e);
+  return index;
+}
+export function addBatch(s, rows, now, by) {
+  const index = buildIndex(s);
+  for (const row of rows) addEvent(s, row, now, by, index);
+}
+export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
   const phone = digitsOf(row.phone),
     at = row.at ?? now;
   ensure(dateOK(at, now), 'Check the call date and time.');
   const kind = row.kind || 'missed';
   ensure(['missed', 'voicemail', 'answered', 'outbound', 'form'].includes(kind), 'Unknown call type.');
   const id = clean(row.id, 135) || crypto.randomUUID();
-  const old = s.events.find(
-    (e) =>
-      e.id === id ||
-      (e.at === at &&
-        e.phone === phone &&
-        ((id.startsWith('file:') && e.id.startsWith('cr:')) ||
-          (id.startsWith('cr:') && e.id.startsWith('file:'))) &&
-        (e.kind === 'outbound') === (kind === 'outbound'))
-  );
+  const source = channel(id);
+  const old =
+    index.ids.get(id) ||
+    (source && index.slots.get((source === 'cr' ? 'file' : 'cr') + slot({ phone, at, kind })));
+  const leads = bucket(index.phones, phone);
+  const history = bucket(index.history, phone);
   const summary = clean(row.summary, 560);
   if (old) {
     ensure(old.phone === phone, 'Conflicting provider ID. Check the call log.');
-    const hit = s.leads.find((l) => l.id === old.lead);
+    const hit = index.leads.get(old.lead);
     if (hit && summary && at >= hit.last) {
       hit.summary = summary;
       hit.urgent = hit.urgent || urgentWords(summary);
@@ -123,7 +145,8 @@ export function addEvent(s, row, now, by = 'Owner') {
     }
     if (!hit && old.kind === 'answered' && ['missed', 'voicemail'].includes(kind)) {
       s.events = s.events.filter((x) => x !== old);
-      return addEvent(s, row, now, by);
+      Object.assign(index, buildIndex(s));
+      return addEvent(s, row, now, by, index);
     }
     if (hit && kind === 'voicemail' && old.kind === 'missed') {
       hit.voicemail = true;
@@ -133,7 +156,7 @@ export function addEvent(s, row, now, by = 'Owner') {
   }
   const name = clean(row.name, 70),
     service = clean(row.service, 90);
-  const related = s.leads
+  const related = leads
     .filter((l) => l.phone === phone && l.first <= at && at - l.last < 7 * DAY)
     .sort((a, b) => b.last - a.last);
   let lead = related.find((l) => openLead(l) || l.stage === 'review');
@@ -142,6 +165,7 @@ export function addEvent(s, row, now, by = 'Owner') {
       if (kind === 'outbound') {
         lead.attempts++;
         lead.lastAttempt = at;
+        lead.firstAttempt ??= at;
       }
       checkFirst(
         lead,
@@ -153,7 +177,7 @@ export function addEvent(s, row, now, by = 'Owner') {
       );
     }
   } else {
-    const prior = s.leads.find(
+    const prior = leads.find(
       (l) =>
         l.phone === phone &&
         Math.abs(l.first - at) < DAY &&
@@ -191,10 +215,12 @@ export function addEvent(s, row, now, by = 'Owner') {
         amount: 0
       };
       s.leads.unshift(lead);
-      if (s.leads.some((l) => l !== lead && l.phone === phone && Math.abs(l.last - at) < DAY))
+      leads.unshift(lead);
+      index.leads.set(lead.id, lead);
+      if (leads.some((l) => l !== lead && l.phone === phone && Math.abs(l.last - at) < DAY))
         checkFirst(lead, at, 'This number has another inquiry. Check before calling.', by);
       else if (
-        s.events.some(
+        history.some(
           (e) =>
             e.phone === phone &&
             e.at >= at &&
@@ -203,7 +229,7 @@ export function addEvent(s, row, now, by = 'Owner') {
         )
       )
         checkFirst(lead, at, 'Later call activity found. Check before calling.', by);
-      else if (s.leads.some((l) => l !== lead && l.phone === phone && l.stage === 'booked'))
+      else if (leads.some((l) => l !== lead && l.phone === phone && l.stage === 'booked'))
         checkFirst(lead, at, 'An active booking shares this number. Check the request.', by);
       else if (now - at > DAY) checkFirst(lead, now, 'Older inquiry. Confirm current need.', by);
     }
@@ -219,23 +245,31 @@ export function addEvent(s, row, now, by = 'Owner') {
       row.note
     );
   }
-  s.events.push({ phone, at, id, kind, lead: lead?.id });
+  const event = { phone, at, id, kind, lead: lead?.id };
+  s.events.push(event);
+  indexEvent(index, event);
   return lead;
 }
 const urgentWords = (s) =>
   /\b(urgent|emergency|burst|flood(?:ing|ed)?|no heat|leak(?:ing)?|no cooling|asap)\b/i.test(s);
-function bindJob(s, l, j, now) {
-  ensure(!s.leads.some((x) => x !== l && x.job === j.id), 'That job is already linked.');
+function bindJob(s, l, j, now, index) {
+  ensure(
+    index ? !index.linked.has(j.id) : !s.leads.some((x) => x !== l && x.job === j.id),
+    'That job is already linked.'
+  );
   ensure(!l.job || l.job === j.id, 'An existing job is linked. Review the dispatch record.');
+  index?.linked.add(j.id);
   l.job = j.id;
+  l.estimatePending = false;
   l.stage = j.status;
   l.reason = '';
   l.invoice = null;
   if (j.status === 'completed' && j.invoice) {
     ensure(
-      !s.leads.some((x) => x !== l && x.invoice?.id === j.invoice),
+      index ? !index.invoices.has(j.invoice) : !s.leads.some((x) => x !== l && x.invoice?.id === j.invoice),
       'Invoice already linked to another job.'
     );
+    index?.invoices.add(j.invoice);
     l.invoice = { id: j.invoice, amount: j.amount, source: j.source };
   }
   l.amount = 0;
@@ -291,24 +325,27 @@ export function dispatchJob(s, row, now, source) {
   s.jobs.push(j);
 }
 export function matchJobs(s, now) {
-  const free = s.jobs.filter((j) => !s.leads.some((l) => l.job === j.id));
-  const pairs = s.leads
-    .filter((l) => !l.job && !['canceled', 'excluded', 'declined', 'handled'].includes(l.stage))
-    .map((l) => ({
-      l,
-      possible: free.filter(
-        (j) =>
-          j.phone === l.phone &&
-          j.at >= l.first - 7 * DAY &&
-          j.at <= l.last + 7 * DAY &&
-          !l.dismissed?.includes(j.id)
-      )
-    }));
+  const index = {
+    linked: new Set(s.leads.map((l) => l.job).filter(Boolean)),
+    invoices: new Set(s.leads.map((l) => l.invoice?.id).filter(Boolean))
+  };
+  const free = new Map(),
+    candidates = new Map(),
+    pairs = [];
+  for (const j of s.jobs) if (!index.linked.has(j.id)) bucket(free, j.phone).push(j);
+  for (const l of s.leads) {
+    if (l.job || ['canceled', 'excluded', 'declined', 'handled'].includes(l.stage)) continue;
+    const possible = (free.get(l.phone) || []).filter(
+      (j) => j.at >= l.first - 7 * DAY && j.at <= l.last + 7 * DAY && !l.dismissed?.includes(j.id)
+    );
+    for (const j of possible) candidates.set(j.id, (candidates.get(j.id) || 0) + 1);
+    pairs.push({ l, possible });
+  }
   for (const { l, possible } of pairs) {
     l.options = possible.map((j) => j.id);
     if (!possible.length) continue;
     const j = possible[0];
-    const unique = possible.length === 1 && pairs.filter((p) => p.possible.includes(j)).length === 1;
+    const unique = possible.length === 1 && candidates.get(j.id) === 1;
     if (
       unique &&
       j.at >= l.last &&
@@ -317,7 +354,7 @@ export function matchJobs(s, now) {
       norm(j.name) === norm(l.name) &&
       norm(j.service) === norm(l.service)
     ) {
-      if (l.stage !== 'completed' || j.status !== 'booked') bindJob(s, l, j, now);
+      if (l.stage !== 'completed' || j.status !== 'booked') bindJob(s, l, j, now, index);
     } else if (l.stage !== 'review')
       checkFirst(l, now, 'Possible job match. Confirm before calling.', 'Dispatch');
   }
@@ -354,15 +391,16 @@ export function perform(s, c, now, actor = 'Owner') {
     matchJobs(s, now);
   } else if (c.op === 'batch') {
     ensure(Array.isArray(c.rows) && c.rows.length && c.rows.length <= 500, 'Use 1 to 500 rows at a time.');
-    for (const row of c.rows) {
-      if (c.type === 'jobs') dispatchJob(s, row, now, 'Job export');
-      else
-        addEvent(
-          s,
-          { ...row, id: 'file:' + digitsOf(row.phone) + ':' + row.at + ':' + row.kind, summary: '' },
-          now,
-          'Call export'
-        );
+    if (c.type === 'jobs') {
+      for (const row of c.rows) dispatchJob(s, row, now, 'Job export');
+    } else {
+      ensure(c.type === 'calls', 'Choose calls or jobs.');
+      const rows = c.rows.map((row) => ({
+        ...row,
+        id: 'file:' + digitsOf(row.phone) + ':' + row.at + ':' + row.kind,
+        summary: ''
+      }));
+      addBatch(s, rows, now, 'Call export');
     }
     matchJobs(s, now);
   } else if (c.op === 'outcome') {
@@ -401,13 +439,18 @@ export function perform(s, c, now, actor = 'Owner') {
       l.due = c.due;
     }
     if (k === 'estimate' || k === 'completed') l.amount = money(c.amount || 0);
+    if (k === 'estimate') l.estimatePending = true;
+    if (['canceled', 'booked', 'completed', 'declined', 'handled', 'excluded'].includes(k))
+      l.estimatePending = false;
     if (k === 'reopen') l.due = now;
     if (c.attempted) {
       l.attempts++;
       l.lastAttempt = now;
+      l.firstAttempt ??= now;
     }
     if (c.qualified || ['booked', 'estimate'].includes(k)) l.qualified = true;
     if (k === 'excluded') l.qualified = false;
+    if (l.stage === 'estimate' && ['retry', 'review'].includes(k)) l.estimatePending = true;
     l.stage = k === 'reopen' ? 'new' : k;
     l.reason = k === 'review' ? clean(c.note) || 'Needs operator review' : '';
     log(l, now, stages[l.stage] + (c.attempted ? ' · Callback attempted' : ''), actor, c.note);

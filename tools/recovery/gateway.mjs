@@ -38,25 +38,27 @@ export async function gateway(request, env, send = fetch) {
     return error('Invalid recovery request.', 400);
   }
 }
-export async function health(env, send = fetch) {
-  const unavailable = () =>
-    Response.json({ ok: false }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
-  const response = await signed(
-    env,
-    send,
-    JSON.stringify({ check: 'database', time: Date.now() }),
-    unavailable
-  );
-  if (!response.ok) return unavailable();
-  return Response.json(
-    { ok: (await response.json()).ok === true },
-    { headers: { 'Cache-Control': 'no-store' } }
-  );
+export async function health(env, send = fetch, check = 'database') {
+  const report = (ok, step, status) =>
+    Response.json(
+      { ok, step, status },
+      { status: ok ? 200 : 503, headers: { 'Cache-Control': 'private, no-store' } }
+    );
+  let cause;
+  const response = await signed(env, send, JSON.stringify({ check, time: Date.now() }), (_, status, step) => {
+    cause = { step, status };
+    return null;
+  });
+  if (cause) return report(false, cause.step, cause.status);
+  if (!response.ok) return report(false, 'upstream', response.status);
+  const ok = (await response.json().catch(() => ({}))).ok === true;
+  return report(ok, ok ? 'ready' : 'database', response.status);
 }
 async function signed(env, send, body, error) {
   const enc = new TextEncoder();
   if (!env.GATE_KEY || !/^https:\/\/pimento-recovery-pilot\.[a-z0-9-]+\.workers\.dev$/.test(env.RECOVERY_URL))
-    return error('Cloud connection unavailable.', 503);
+    return error('Cloud connection unavailable.', 503, env.GATE_KEY ? 'address' : 'signing');
+  let part = 'key';
   try {
     const key = await crypto.subtle.importKey(
       'raw',
@@ -65,18 +67,24 @@ async function signed(env, send, body, error) {
       false,
       ['sign']
     );
+    part = 'sign';
     const mac = await crypto.subtle.sign('HMAC', key, enc.encode(body));
+    part = 'fetch';
     const res = await send(env.RECOVERY_URL + '/private', {
       method: 'POST',
       body,
       signal: AbortSignal.timeout(35000),
-      redirect: 'error',
+      redirect: 'manual',
       headers: {
         'Content-Type': 'application/json',
         'X-Desk-Signature': btoa(String.fromCharCode(...new Uint8Array(mac)))
       }
     });
-    if (!res.headers.get('Content-Type')?.includes('application/json')) throw Error();
+    part = 'response';
+    if (res.type === 'opaqueredirect' || (res.status >= 300 && res.status < 400))
+      return error('The recovery service redirected the request. Nothing was forwarded.', 502, 'redirect');
+    if (!res.headers.get('Content-Type')?.includes('application/json'))
+      return error('The recovery service sent an unexpected response.', 502, 'response');
     return new Response(res.body, {
       status: res.status,
       headers: {
@@ -86,6 +94,6 @@ async function signed(env, send, body, error) {
       }
     });
   } catch {
-    return error('The cloud service could not be reached. Refresh to check the last save.', 502);
+    return error('The cloud service could not be reached. Refresh to check the last save.', 502, part);
   }
 }

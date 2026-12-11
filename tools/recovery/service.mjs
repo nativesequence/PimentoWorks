@@ -1,5 +1,27 @@
-import { workspace, perform, worklist, totals, clean, ensure, MIN, DAY, readyNow } from '../../callback-desk/recovery-core.js';
-import { valid, utf, seal, unlock, bounded, digest, normalizeLine, pull, acceptHook, pushEndpoint, sendAlert } from './provider.mjs';
+import {
+  workspace,
+  perform,
+  worklist,
+  totals,
+  clean,
+  ensure,
+  MIN,
+  DAY,
+  readyNow
+} from '../../callback-desk/recovery-core.js';
+import {
+  valid,
+  utf,
+  seal,
+  unlock,
+  bounded,
+  digest,
+  normalizeLine,
+  pull,
+  acceptHook,
+  pushEndpoint,
+  sendAlert
+} from './provider.mjs';
 const answer = (data, status = 200) =>
   Response.json(data, {
     status,
@@ -165,7 +187,7 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
     const rows = (
       await q(
         env,
-        'SELECT * FROM locations WHERE owner=? OR assistant=? ORDER BY rowid DESC LIMIT 40',
+        'SELECT id,state FROM locations WHERE owner=? OR assistant=? ORDER BY rowid DESC LIMIT 40',
         user,
         user
       ).all()
@@ -220,9 +242,24 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
     ensure(row, 'Invitation expired or unavailable.');
     return client(env, row, user);
   }
+  if (c.op === 'load') {
+    // Keep polling inexpensive. An unchanged version never crosses the D1 binding.
+    const row = await q(
+      env,
+      `SELECT id,owner,assistant,version,
+      CASE WHEN version=? THEN NULL ELSE state END AS state
+      FROM locations WHERE id=? AND (owner=? OR assistant=?)`,
+      Number.isSafeInteger(c.version) ? c.version : -1,
+      clean(c.id),
+      user,
+      user
+    ).first();
+    ensure(row, 'Location unavailable.');
+    return row.state === null ? { unchanged: true } : client(env, row, user);
+  }
   const row = await getRow(env, clean(c.id), user);
   const owner = row.owner === user;
-  if (c.op === 'load') return c.version === row.version ? { unchanged: true } : client(env, row, user);
+
   if (c.op === 'subscribe' || c.op === 'unsubscribe') {
     const url = pushEndpoint(c.endpoint).href;
     const id = await digest(url);
@@ -328,6 +365,38 @@ export async function recoveryRequest(request, env) {
     const msg = JSON.parse(raw);
     if (!Number.isSafeInteger(msg.time) || Math.abs(msg.time - now) > 60000)
       return answer({ error: 'Expired.' }, 401);
+    if (msg.check === 'roundtrip') {
+      // No input from a visitor. The fixture exists only inside a single D1 transaction.
+      const id = crypto.randomUUID(),
+        owner = 'probe-' + crypto.randomUUID();
+      const state = workspace('Recovery system check');
+      perform(state, { op: 'add', phone: '4045550101', name: 'Demo Data', at: now }, now);
+      const first = JSON.stringify(state);
+      perform(state, { op: 'outcome', lead: state.leads[0].id, stage: 'booked' }, now);
+      const result = await env.DB.batch([
+        q(env, 'INSERT INTO locations(id,owner,version,state) VALUES (?,?,1,?)', id, owner, first),
+        q(
+          env,
+          'UPDATE locations SET version=2,state=? WHERE id=? AND owner=? AND version=1',
+          JSON.stringify(state),
+          id,
+          owner
+        ),
+        q(env, 'SELECT state FROM locations WHERE id=? AND owner=? AND version=2', id, owner),
+        q(env, 'SELECT id FROM locations WHERE id=? AND owner=?', id, 'other-' + owner),
+        q(env, 'UPDATE locations SET version=3 WHERE id=? AND owner=? AND version=1', id, owner),
+        q(env, 'DELETE FROM locations WHERE id=? AND owner=?', id, owner)
+      ]);
+      return answer({
+        ok:
+          result[0].meta.changes === 1 &&
+          result[1].meta.changes === 1 &&
+          JSON.parse(result[2].results[0].state).leads[0].stage === 'booked' &&
+          !result[3].results.length &&
+          !result[4].meta.changes &&
+          result[5].meta.changes === 1
+      });
+    }
     if (msg.check === 'database') {
       const probe = await env.DB.prepare(
         'SELECT EXISTS(SELECT 1 FROM locations LIMIT 1) AS populated'
