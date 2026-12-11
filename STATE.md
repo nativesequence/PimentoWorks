@@ -97,3 +97,9 @@ Owner-approved Quick Fix ($500 one-time), Growth Desk ($500/mo), and Plus ($1,00
 ## Callback Desk pilot (2026-12-11)
 
 The Growth Room lead inbox links to `/callback-desk/`. The private pilot reconciles incoming call and dispatch CSVs for a single location per workspace. It groups repeat calls, closes unambiguous matches, routes stale or conflicting evidence to dispatcher review, and records assignments, retries and outcomes. All customer contact stays with the dispatcher. Demo Data lives in memory. Client records use passphrase-encrypted IndexedDB in one browser with encrypted backup and restore. The location label is visible while locked. There is no server sync. CSV reports contain plain-text caller details. Validate the first client exports and review matches with dispatch before operational use.
+
+### Owner Mode
+
+Open `/callback-desk/?mode=owner` to start a solo list without a CRM. Phone-only users enter business calls, open their dialer, save estimates, set reminders and record outcomes. Optional calendar files omit caller details. A dedicated line can import a call-only CSV filtered by Tracking Number. Provider setup and forwarding stay in the customer's account.
+
+The read-only `/api/callback-line` endpoint requires the server secret `PIMENTO_CALLRAIL_LINES`, a JSON object keyed by the setup ID from the unlocked workspace. Each entry contains `accountId`, `companyId`, `trackerId`, `number` and `token`. Verify ownership and location before configuring or revoking a mapping. The client never supplies the account, tracker or provider token. Refresh is manual and uses the recent call window. Remove the server mapping to revoke access for every backup. Live line testing is pending provider access.

@@ -4,7 +4,7 @@ export const columns = {
     [
       'phone',
       'Caller phone',
-      'phone|callerphone|callerid|callernumber|customerphone|from|fromnumber|callernumberformatted|phonenumber|callingnumber|customerphonenumber'
+      'phone|callerphone|callernumber|customerphone|customernumber|callerid|from|fromnumber|callernumberformatted|phonenumber|callingnumber|customerphonenumber'
     ],
     [
       'at',
@@ -14,10 +14,14 @@ export const columns = {
     [
       'status',
       'Call result',
-      'result|status|callstatus|answered|missed|disposition|callresult|outcome|answeredcall|answeredstatus'
+      'result|status|callstatus|answerstatus|answered|missed|disposition|callresult|outcome|answeredcall|answeredstatus'
     ],
     ['direction', 'Direction', 'direction|calldirection|inboundoutbound'],
-    ['source', 'Source', 'source|campaign|leadsource|trackingname|marketingsource|campaignname|callsource']
+    [
+      'source',
+      'Source',
+      'source|campaign|sourcename|leadsource|trackingname|marketingsource|campaignname|callsource'
+    ]
   ],
   jobs: [
     ['id', 'Job ID', 'jobid|jobnumber|id|job|workorder|workorderid|workordernumber|jobno|bookingid'],
@@ -139,7 +143,7 @@ export function timeOf(text) {
   return Date.UTC(year, month - 1, day, hour, +min || 0, +sec || 0) - offset * 60000;
 }
 
-function phoneOf(text) {
+export function phoneOf(text) {
   if (!/^[\d\s+().-]+$/.test(text)) return '';
   const digits = text.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
   return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits) ? digits : '';

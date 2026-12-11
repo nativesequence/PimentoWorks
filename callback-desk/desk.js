@@ -7,6 +7,8 @@ export const labels = {
   review: 'Needs review',
   ready: 'Callback due',
   retry: 'Try again',
+  estimate: 'Estimate sent',
+  reminder: 'Reminder',
   booked: 'Booked',
   completed: 'Completed',
   canceled: 'Canceled',
@@ -47,7 +49,12 @@ export function reconcile(desk, calls, jobs, batch) {
     throw Error('Use a dispatch export at least as current as your last import.');
   if (jobs.some((j) => j.at > batch.through))
     throw Error('A booking was created after your dispatch cutoff. Check the date and time.');
-  const merged = { ...desk, calls: combine(desk.calls, calls), jobs: combine(desk.jobs, jobs) };
+  const merged = {
+    ...desk,
+    flow: 'dispatch',
+    calls: combine(desk.calls, calls),
+    jobs: combine(desk.jobs, jobs)
+  };
   if (merged.calls.length > 100000 || merged.jobs.length > 100000)
     throw Error('Start a new workspace for the next period.');
   const log = {
@@ -120,7 +127,7 @@ function attachJobs(groups, jobs) {
     }
   }
 }
-function describe(group, through, now) {
+function describe(group, through, now, ownerFlow) {
   const { edit, options, misses, answer, last } = group;
   const record = {
     ...group,
@@ -143,16 +150,25 @@ function describe(group, through, now) {
     clean(unique.name) === clean(group.name) &&
     group.service &&
     clean(group.service) === clean(unique.service);
-  const current = edit && edit.evidence === evidence;
+  const current =
+    edit &&
+    (edit.evidence === evidence ||
+      (!group.sharedNumber && edit.evidence === JSON.stringify([misses, answer, options])));
   const closed = edit && ['excluded', 'declined', 'canceled', 'handled'].includes(edit.status);
   function result(status, reason, job) {
-    const lane = status === 'review' ? 'review' : ['ready', 'retry'].includes(status) ? 'queue' : 'closed';
+    const lane =
+      status === 'review'
+        ? 'review'
+        : ['ready', 'retry', 'estimate', 'reminder'].includes(status)
+          ? 'queue'
+          : 'closed';
     return { ...record, status, reason, lane, job };
   }
   if (linked && linked.status !== 'uncertain')
     return result(linked.status, 'Dispatcher linked job ' + linked.id, linked);
-  if (closed) return result(edit.status, 'Closed by dispatch');
-  if (current && isBooking(edit.status)) return result(edit.status, 'Recorded by dispatch');
+  if (closed) return result(edit.status, ownerFlow ? 'Closed by owner' : 'Closed by dispatch');
+  if (edit && isBooking(edit.status) && (current || ownerFlow))
+    return result(edit.status, ownerFlow ? 'Recorded by owner' : 'Recorded by dispatch');
   if (exact && !current) return result(unique.status, 'Phone, name, service and time match', unique);
   if (record.stale && !(current && edit.checked && now - edit.checked < hour)) {
     return result(
@@ -161,7 +177,7 @@ function describe(group, through, now) {
     );
   }
   if (current && edit.status && !linked)
-    return result(edit.status, edit.status === 'retry' ? 'Callback attempted' : 'Cleared by dispatch');
+    return result(edit.status, edit.status === 'ready' ? 'Cleared for callback' : labels[edit.status]);
   if (edit && isBooking(edit.status)) return result('review', 'New evidence after a recorded booking');
   if (options.length)
     return result(
@@ -171,13 +187,14 @@ function describe(group, through, now) {
   if (answer && answer.at >= last) return result('review', 'A later call was answered');
   if (group.sharedNumber) return result('review', 'Multiple inquiries share this phone number');
   if (now - last > day) return result('review', 'Older inquiry, check current need');
-  return result('ready', 'No matching dispatch job');
+  return result('ready', group.origin ? 'Missed business call' : 'No matching dispatch job');
 }
 export function casesFor(desk, now = Date.now()) {
   const groups = groupInquiries(desk);
   attachJobs(groups, desk.jobs);
-  const through = desk.imports.at(-1)?.through || 0;
-  return groups.map((g) => describe(g, through, now)).sort((a, b) => a.due - b.due);
+  // An owner is the source of booking decisions until a dispatch file is connected.
+  const through = desk.flow === 'owner' ? now : desk.imports.at(-1)?.through || 0;
+  return groups.map((g) => describe(g, through, now, desk.flow === 'owner')).sort((a, b) => a.due - b.due);
 }
 
 export function recordAction(desk, item, action, at = Date.now()) {
@@ -225,7 +242,7 @@ export function report(items, demo) {
   const iso = (t) => new Date(t).toISOString();
   for (const item of items)
     rows.push([
-      demo ? 'Demo Data' : 'Imported and manually reviewed records',
+      demo ? 'Demo Data' : item.origin || 'Imported and manually reviewed records',
       item.name,
       item.phone,
       item.service,

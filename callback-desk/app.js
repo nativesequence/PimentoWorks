@@ -1,5 +1,7 @@
 import { casesFor, labels, recordAction, report, minute, isBooking, formatPhone } from './desk.js';
 import { sample } from './sample.js';
+import * as owner from './owner.js';
+import * as line from './line.js';
 import * as ui from './view.js';
 import { esc, button, icon, tool, stamp, localInput } from './view.js';
 import * as vault from './vault.js';
@@ -19,9 +21,10 @@ const blank = () => ({
   id: '',
   reverse: false
 });
+const demoHome = new URLSearchParams(location.search).get('mode') === 'owner' ? 'owner' : 'desk';
 let desk = sample(Date.now()),
   session = null,
-  state = blank(),
+  state = { ...blank(), page: demoHome },
   items = [],
   selected;
 let pair,
@@ -71,6 +74,7 @@ function visibleItems() {
   return state.reverse ? list.reverse() : list;
 }
 function rows(open = false) {
+  if (state.page === 'owner') return ownerRows(open);
   const list = visibleItems();
   if (state.offset >= list.length) state.offset = Math.max(0, Math.floor((list.length - 1) / 12) * 12);
   const slice = list.slice(state.offset, state.offset + 12);
@@ -78,9 +82,9 @@ function rows(open = false) {
   state.id = selected?.id || '';
   const now = Date.now();
   $('#rows').innerHTML = ui.rowView(list, state, now);
-  $('#details').innerHTML = ui.details(selected, now, !session);
+  $('#details').innerHTML = ui.details(selected, now, !session, false, desk.line);
   if (phone.matches && selected && (open || mobile.open)) {
-    mobile.innerHTML = ui.details(selected, now, !session, true);
+    mobile.innerHTML = ui.details(selected, now, !session, true, desk.line);
     if (!mobile.open) mobile.showModal();
   } else if (mobile.open) mobile.close();
 }
@@ -88,16 +92,19 @@ function render() {
   const now = Date.now();
   items = casesFor(desk, now);
   let body;
+  if (state.page === 'owner') body = owner.ownerQueue(items, state);
   if (state.page === 'desk') body = ui.stats(desk, items, now) + ui.queueShell(items, state);
   if (state.page === 'outcomes') body = ui.outcomes(items, now, !session);
   if (state.page === 'imports') body = ui.imports(desk, !session);
   $('#app').innerHTML =
     ui.header(desk, !session, state.page) +
     '<main class="wrap">' +
-    ui.heading(desk, !session, state.page, now) +
+    (state.page === 'owner'
+      ? owner.ownerHeading(desk, !session, items, now)
+      : ui.heading(desk, !session, state.page, now)) +
     body +
     '</main>';
-  if (state.page === 'desk') rows();
+  if (['desk', 'owner'].includes(state.page)) rows();
 }
 function closeModal() {
   modal.close();
@@ -149,14 +156,135 @@ function reset(d, newSession, message) {
   desk = d;
   session = newSession;
   lastActive = Date.now();
-  state = blank();
+  state = { ...blank(), page: d.flow === 'owner' ? 'owner' : newSession ? 'desk' : demoHome };
   const lanes = casesFor(d);
-  if (!lanes.some((c) => c.lane === 'queue'))
-    state.lane = lanes.some((c) => c.lane === 'review') ? 'review' : 'all';
+  if (lanes.length && !lanes.some((c) => c.lane === 'queue'))
+    state.lane = lanes.some((c) => c.lane === 'review') ? 'review' : state.page === 'owner' ? 'closed' : 'all';
   render();
   notify(message);
 }
+function ownerRows(open = false) {
+  const list = visibleItems();
+  if (state.offset >= list.length) state.offset = Math.max(0, Math.floor((list.length - 1) / 12) * 12);
+  const slice = list.slice(state.offset, state.offset + 12);
+  selected = slice.find((c) => c.id === state.id) || slice[0];
+  state.id = selected?.id || '';
+  const now = Date.now();
+  $('#owner-rows').innerHTML = owner.ownerRows(list, state, now);
+  $('#owner-card').innerHTML = owner.ownerCard(selected, now, !session, desk.line);
+  if (open && phone.matches && selected) {
+    mobile.innerHTML = owner.ownerCard(selected, now, !session, desk.line, true);
+    if (!mobile.open) mobile.showModal();
+  }
+}
+async function saveOwner(next, message, lane = state.lane, id = '', open = false) {
+  if (session) session = await vault.save(session, next);
+  desk = next;
+  if (modal.open) closeModal();
+  if (mobile.open) mobile.close();
+  state = { ...blank(), page: 'owner', lane, id };
+  items = casesFor(desk);
+  const index = visibleItems().findIndex((c) => c.id === id);
+  if (index >= 0) state.offset = Math.floor(index / 12) * 12;
+  render();
+  if (open) ownerRows(true);
+  notify(message);
+}
+function ownerCreate() {
+  show('Start my list', owner.workspaceForm(), 'Create workspace', async (data) => {
+    if (data.get('password') !== data.get('repeat')) throw Error('Passphrases must match.');
+    const next = owner.ownerDesk(data.get('location'));
+    const key = await vault.newKey(next.name, data.get('password'));
+    const saved = await vault.save(key, next);
+    reset(next, saved, 'Workspace saved on this device.');
+    addMissed();
+  });
+}
+function addMissed() {
+  if (!session) return ownerCreate();
+  show('Add missed call', owner.entryForm(Date.now()), 'Save call', async (data) => {
+    const added = owner.addCall(desk, Object.fromEntries(data));
+    await saveOwner(added.desk, 'Missed call saved.', added.lane, added.id, true);
+  });
+}
+function ownerOutcome(key) {
+  const item = selected;
+  show(owner.actionNames[key], owner.scheduleForm(item, key, Date.now()), 'Save', async (data) => {
+    const fresh = casesFor(desk).find((c) => c.id === item.id);
+    if (!fresh || fresh.lane !== item.lane) {
+      closeModal();
+      if (mobile.open) mobile.close();
+      render();
+      notify('Review the latest call before saving.');
+      return;
+    }
+    const next = owner.applyOutcome(desk, item, key, Object.fromEntries(data));
+    const updated = casesFor(next).find((c) => c.id === item.id);
+    const scheduled = updated.lane === 'queue';
+    await saveOwner(
+      next,
+      'Saved · ' + owner.actionNames[key],
+      scheduled ? 'queue' : state.lane,
+      scheduled ? item.id : '',
+      scheduled
+    );
+  });
+}
+function businessSettings() {
+  if (!session) return show('Business line', line.lineSetup(true));
+  if (desk.line) return show('Business line', line.lineSettings(desk));
+  show('Business line', line.lineSetup(false), 'Save number', async (data) => {
+    const config = await line.newLine(data.get('number'));
+    await saveOwner({ ...desk, line: config }, 'Business number saved.', 'queue');
+    businessSettings();
+  });
+}
+function previewLine(csv) {
+  const config = csv
+    ? '<label>Business call log<input name="file" type="file" accept=".csv,.tsv" required></label><p>Include Tracking Number, Caller Phone, Call Time and Status. Include Direction for mixed logs. Use a business-only export.</p>'
+    : '<p>Check the last seven calendar days for inbound calls to ' +
+      formatPhone(desk.line.number) +
+      '. Requires a paired CallRail account.</p>';
+  show(
+    csv ? 'Import business calls' : 'Refresh calls',
+    config,
+    csv ? 'Preview calls' : 'Check for calls',
+    async (data) => {
+      const batch = await line.readLine(desk, data.get('file'));
+      show('Confirm business calls', batch.body, 'Save calls', async () => {
+        await saveOwner(batch.next, 'Business log updated.', 'queue');
+      });
+    },
+    button('line', 'Line settings', null, 'btn')
+  );
+}
+function dial() {
+  if (!session)
+    return show(
+      'Demo call',
+      '<p>Sample numbers are for practice. Start your own list to call a customer.</p>' +
+        button('owner-new', 'Start my list', 'plus', 'btn primary')
+    );
+  const item = selected;
+  if (!item || item.lane !== 'queue') return;
+  show(
+    'Call back',
+    '<p>Copy the number into your provider app to show your business caller ID. Calling with this phone’s dialer can show your personal number.</p><div class="menu">' +
+      button('copy', formatPhone(item.phone) + ' · Copy', 'copy', 'choice') +
+      '<a class="btn" href="tel:+1' +
+      esc(item.phone) +
+      '">Use phone dialer</a></div>'
+  );
+}
+
 function start() {
+  if (desk.flow === 'owner') {
+    show(
+      'Choose an import',
+      `<p>Use your business line for a call log. Open a separate workspace to reconcile dispatch jobs.</p><div class="menu">${button('line', 'Business line', 'call', 'choice')}${button('new', 'New dispatch workspace', 'upload', 'choice')}</div>`
+    );
+    return;
+  }
   show(
     session ? 'Import into ' + esc(desk.name) : 'Import client records',
     startImport(desk, !session),
@@ -200,6 +328,7 @@ async function workspaces() {
     `<p>Each location is stored separately in this browser. Switching locks the current location.</p>
     <div class="menu">${locations.map((l) => button('unlock', esc(l.label), l.id === session?.id ? 'check' : 'lock', 'choice', 'data-id="' + esc(l.id) + '"')).join('')}
     ${button('demo', 'Peachtree Heating & Air · Demo Data', 'building', 'choice')}
+    ${button('owner-new', 'Start an owner list', 'user', 'choice')}
     ${button('new', 'Import a new location', 'plus', 'choice')}${button('restore', 'Restore encrypted backup', 'history', 'choice')}</div>
     ${session ? button('lock', 'Lock workspace', 'lock', 'btn') : ''}`
   );
@@ -258,8 +387,9 @@ function reviewChoices(c) {
     }</div>`
     )
     .join('');
-  return `<p>${esc(c.reason)}. Check current dispatch records for ${esc(c.name || 'this caller')} at ${formatPhone(c.phone)} before clearing for a callback.</p>
-    ${suggestions}<label class="confirm"><input type="radio" name="result" required value="ready">Checked dispatch, still needs a callback</label>
+  const ownerFlow = desk.flow === 'owner';
+  return `<p>${esc(c.reason)}. Check ${ownerFlow ? 'your recent calls and bookings' : 'current dispatch records'} for ${esc(c.name || 'this caller')} at ${formatPhone(c.phone)} before clearing for a callback.</p>
+    ${suggestions}<label class="confirm"><input type="radio" name="result" required value="ready">Checked records, still needs a callback</label>
     <label class="confirm"><input type="radio" name="result" required value="handled">Already handled</label>
     <label class="confirm"><input type="radio" name="result" required value="canceled">Canceled, stop follow-up</label>
     <label class="confirm"><input type="radio" name="result" required value="excluded">Spam, duplicate or existing service</label>`;
@@ -290,7 +420,7 @@ function activity(mode) {
     `
     <div class="summary"><b>${esc(c.name || 'Unknown caller')}</b> · ${formatPhone(c.phone)}<small>${esc(c.service)} · ${c.misses.length} missed · Last call ${stamp(c.last)}</small></div>
     ${body}
-    <label>Assigned to<input list="operators" name="owner" maxlength="50" placeholder="Dispatcher name" value="${esc(c.owner)}"><datalist id="operators">${operators.map((o) => '<option value="' + esc(o) + '"></option>').join('')}</datalist></label>
+    <label>Assigned to<input list="operators" name="owner" maxlength="50" placeholder="Name" value="${esc(c.owner || (desk.flow === 'owner' ? 'Owner' : ''))}"><datalist id="operators">${operators.map((o) => '<option value="' + esc(o) + '"></option>').join('')}</datalist></label>
     <label id="due-field" ${edit && c.lane === 'queue' ? '' : 'hidden'}>Next callback · ${timezone}<input type="datetime-local" name="due" value="${localInput(due)}"></label>
     <label>Note<textarea name="notes" maxlength="1000" placeholder="What happened?"></textarea></label>
     ${session ? '' : '<small>Demo Data · Changes last until you reload or switch locations.</small>'}`,
@@ -346,6 +476,13 @@ function activity(mode) {
 }
 function evidence() {
   const latest = desk.imports.at(-1);
+  if (!latest)
+    return show(
+      'How we checked this',
+      '<p>Observed · Owner entries and business line imports. Times use ' +
+        esc(timezone) +
+        '.</p><p>Missed calls for the same phone, name and service are grouped for 24 hours. Check older calls and conflicting records manually. You record each booking or cancellation.</p><p>Call logs refresh only when you import or check for calls. This app has no access to your device call history.</p>'
+    );
   show(
     'How we checked this',
     `<p>${session ? 'Observed · Client exports and dispatcher entries' : 'Demo Data · Fictional records for practice'}</p>
@@ -357,12 +494,12 @@ function evidence() {
   );
 }
 function exportMenu() {
-  const list = state.page === 'desk' ? visibleItems() : items;
+  const list = ['desk', 'owner'].includes(state.page) ? visibleItems() : items;
   show(
     'Export records',
     `<p>${session ? 'CSV files include names, phone numbers and dispatcher notes in plain text.' : 'These exports contain Demo Data.'}</p>
     <div class="menu">${button('csv', 'All inquiries (' + items.length + ')', 'export', 'choice')}
-    ${state.page === 'desk' ? button('subset', 'Current list (' + list.length + ')', 'export', 'choice') : ''}
+    ${['desk', 'owner'].includes(state.page) ? button('subset', 'Current list (' + list.length + ')', 'export', 'choice') : ''}
     ${session ? button('backup', 'Encrypted workspace backup', 'lock', 'choice') : ''}</div>`
   );
 }
@@ -376,6 +513,55 @@ document.addEventListener('click', async (e) => {
   const { do: action, key, id, page, kind } = target.dataset;
   try {
     switch (action) {
+      case 'owner-new':
+        ownerCreate();
+        break;
+      case 'add-call':
+        addMissed();
+        break;
+      case 'owner-pick':
+        state.id = id;
+        ownerRows(true);
+        break;
+      case 'owner-tab':
+        state = { ...blank(), page: 'owner', lane: key };
+        render();
+        break;
+      case 'outcome':
+        ownerOutcome(key);
+        break;
+      case 'delay':
+        modal.querySelector('[name=when]').value = localInput(
+          Date.now() + Number(target.dataset.delay) * minute
+        );
+        break;
+      case 'dial':
+        dial();
+        break;
+      case 'calendar':
+        download('callback-reminder.ics', owner.reminderFile(selected), 'text/calendar;charset=utf-8');
+        break;
+      case 'line':
+        businessSettings();
+        break;
+      case 'line-file':
+      case 'refresh-line':
+        previewLine(action === 'line-file');
+        break;
+      case 'setup-copy':
+        await navigator.clipboard.writeText(desk.line.setupId);
+        target.textContent = 'Setup ID copied';
+        break;
+      case 'detach':
+        show(
+          'Remove business line?',
+          '<p>The saved calls stay in this workspace. Reconnecting requires a new setup ID. Ask the administrator to revoke the old pairing for any backup copies.</p>',
+          'Remove line',
+          async () => {
+            await saveOwner({ ...desk, line: null }, 'Business line removed.', 'queue');
+          }
+        );
+        break;
       case 'page':
         state = { ...blank(), page };
         render();
@@ -426,7 +612,8 @@ document.addEventListener('click', async (e) => {
         break;
       case 'copy':
         await navigator.clipboard.writeText(formatPhone(selected.phone));
-        notify('Phone number copied.');
+        if (modal.open || mobile.open) target.textContent = 'Copied';
+        else notify('Phone number copied.');
         break;
       case 'log':
       case 'edit':
@@ -508,7 +695,20 @@ function refresh() {
   if (busy) return;
   if (session && Date.now() - lastActive >= 15 * minute)
     return reset(sample(Date.now()), null, 'Locked after 15 minutes of inactivity.');
-  if (modal.open || state.page !== 'desk') return;
+  if (modal.open) return;
+  if (state.page === 'owner') {
+    const current = casesFor(desk);
+    if (mobile.open && current.some((c) => c.id === state.id && c.lane === selected?.lane)) return;
+    if (mobile.open) mobile.close();
+    if (document.activeElement === document.body) render();
+    else {
+      const oldLane = selected?.lane;
+      const newLane = current.find((c) => c.id === selected?.id)?.lane;
+      if (oldLane !== newLane) render();
+    }
+    return;
+  }
+  if (state.page !== 'desk') return;
   const focused = document.activeElement;
   items = casesFor(desk);
   $('.metrics').outerHTML = ui.stats(desk, items, Date.now());

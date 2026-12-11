@@ -66,7 +66,7 @@ export const localInput = (t) =>
 export const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 export const fullTime = (t, now) => (sameDay(t, now) ? clock(t) : stamp(t));
 const displayName = (item) => esc(item.name || 'Unknown caller');
-const avatar = (item) => {
+export const avatar = (item) => {
   const initials = item.name
     .trim()
     .split(/\s+/)
@@ -85,6 +85,7 @@ const avatar = (item) => {
 export function header(desk, demo, page) {
   const nav = [
     ['desk', 'Work queue', 'inbox'],
+    ['owner', 'Owner mode', 'user'],
     ['outcomes', 'Outcomes', 'chart'],
     ['imports', 'Imports', 'load']
   ];
@@ -100,7 +101,7 @@ export function heading(desk, demo, page, now) {
   const title = { desk: 'Callback desk', outcomes: 'Outcomes', imports: 'Imports' }[page];
   return `<section class="heading"><div><h1>${title}</h1>
     <div class="sub">${fmt(now, { weekday: 'long', month: 'long', day: 'numeric' })} <i></i>
-    <button data-do="evidence">${demo ? '' : 'Observed · '}${last ? 'Dispatch through ' + fullTime(last.through, now) : 'No imports'} ${icon('info', 15)}</button></div></div>
+    <button data-do="evidence">${demo ? '' : 'Observed · '}${last ? 'Dispatch through ' + fullTime(last.through, now) : desk.flow === 'owner' ? 'Owner records' : 'No imports'} ${icon('info', 15)}</button></div></div>
     <div class="actions">${button('export', 'Export', 'export')}${button('import', 'Import CSV', 'upload', 'btn primary')}</div></section>`;
 }
 function bars(times, now) {
@@ -145,7 +146,7 @@ export function stats(desk, items, now) {
     '</section>'
   );
 }
-function dueText(t, now) {
+export function dueText(t, now) {
   const n = Math.ceil(Math.abs(t - now) / minute);
   if (n < 1) return 'Due now';
   const elapsed =
@@ -213,7 +214,7 @@ export function rowView(items, state, now) {
   );
 }
 
-export function details(c, now, demo, mobile = false) {
+export function details(c, now, demo, mobile = false, businessLine = false) {
   if (!c) return '<div class="empty">Select an inquiry to see its history.</div>';
   const queue = c.lane === 'queue',
     review = c.lane === 'review';
@@ -238,7 +239,7 @@ export function details(c, now, demo, mobile = false) {
   return `<div class="detail-head"><span class="status ${queue ? 'coral' : review ? 'amber' : isBooking(c.status) ? 'green' : ''}">${status}</span>
     ${mobile ? tool('dismiss', 'Close details', 'close') : button('edit', 'Edit', 'edit', 'edit')}</div>
     <div class="identity">${avatar(c)}<div><h2>${displayName(c)}</h2>
-    <div class="number">${queue && !demo ? '<a class="dial" href="tel:+1' + esc(c.phone) + '">' + icon('call', 16) + ' ' + formatPhone(c.phone) + '</a>' : formatPhone(c.phone)} ${tool('copy', 'Copy phone number', 'copy')}</div></div></div>
+    <div class="number">${queue && !demo && !businessLine && !c.misses.some((m) => m.businessLine) ? '<a class="dial" href="tel:+1' + esc(c.phone) + '">' + icon('call', 16) + ' ' + formatPhone(c.phone) + '</a>' : formatPhone(c.phone)} ${tool('copy', 'Copy phone number', 'copy')}</div></div></div>
     <div class="facts"><div><span>Service</span><b>${esc(c.service) || 'Unspecified'}</b></div>
     <div><span>Source</span><b>${esc(c.source) || 'Unknown'}</b></div>
     <div><span>Owner</span><button class="inline" data-do="edit">${esc(c.owner) || 'Assign owner'} ${icon('edit', 14)}</button></div>
@@ -270,7 +271,7 @@ export function outcomes(items, now, demo) {
     sources.get(source).push(c);
   }
   return `<section class="panel report"><h2>From missed call to completed job</h2>
-    <p>${demo ? 'Demo Data' : 'Observed records and dispatcher updates'} · All imports · Bookings include completed jobs. Totals show recorded outcomes, without attributing extra revenue to callbacks.</p>
+    <p>${demo ? 'Demo Data' : 'Observed records and manual updates'} · All inquiries · Bookings include completed jobs. Totals show recorded outcomes, without attributing extra revenue to callbacks.</p>
     <div class="totals">${[
       ['Inquiries', items],
       ['Booked', booked],
@@ -286,6 +287,14 @@ export function imports(desk, demo) {
   return `<section class="panel report"><h2>Import history</h2>
   <p>${demo ? 'Import files to start a separate client workspace.' : 'Records stay encrypted in this browser. Save an encrypted backup before clearing site data or changing devices.'}</p>
   ${button('templates', 'Download CSV templates', 'export', 'btn')}
+  ${desk.flow === 'owner' ? button('line', 'Business line', 'call', 'btn') : ''}
+  ${[...(desk.lineImports || [])]
+    .reverse()
+    .map(
+      (b) =>
+        `<article class="batch">${icon('call', 23)}<div><b>${esc(b.source)} · ${formatPhone(b.number)}</b><small>${stamp(b.at)} · ${b.skipped || 0} records skipped</small></div><b>${b.added} new calls · ${b.missed} missed</b></article>`
+    )
+    .join('')}
   ${[...desk.imports]
     .reverse()
     .map(
