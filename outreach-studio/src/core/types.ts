@@ -9,6 +9,7 @@ export interface AppEnv {
   SIGNING_KEY?: string; // HMAC + AES-GCM key material (secret)
   STUDIO_TOKEN?: string; // bearer token for API/MCP and token login (secret)
   ANTHROPIC_API_KEY?: string;
+  META_API_KEY?: string;
   ANTHROPIC_MODEL?: string;
   OPENAI_API_KEY?: string;
   OPENAI_MODEL?: string;
@@ -92,7 +93,7 @@ export interface SiteScan {
   error?: string;
 }
 
-export type EngineId = 'claude' | 'chatgpt' | 'perplexity' | 'gemini';
+export type EngineId = 'muse' | 'claude' | 'chatgpt' | 'perplexity' | 'gemini';
 
 export interface EngineReading {
   engine: EngineId;
@@ -182,7 +183,7 @@ export interface SpecimenContent {
   jsonLd: string; // pretty JSON string of the @graph patch
   boundaries: string;
   sources: Array<{ url: string; title?: string }>;
-  generatedBy: 'claude' | 'template';
+  generatedBy: 'claude' | 'muse' | 'template';
   generatedAt: number;
   /** Six-area checkup report (offers with checkupReport). Quick wins are primaryFix and nextFixes. */
   checkup?: CheckupReport;
@@ -343,7 +344,9 @@ export interface Settings {
   sendWindowEnd: string;
   dailySendCap: number;
   minGapMinutes: number;
-  enginesEnabled: Record<EngineId, boolean>;
+  primaryEngine: 'claude' | 'muse';
+  thinkingEffort: 'auto' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'minimal';
+  enginesEnabled: Record<Exclude<EngineId, 'muse'>, boolean>;
   models: { openai: string; perplexity: string; gemini: string; anthropic: string };
   quietDays: string[]; // extra YYYY-MM-DD dates to skip
 }

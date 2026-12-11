@@ -31,12 +31,12 @@ Every room says plainly what it could and could not observe, and points to the f
 | Step | What happens |
 | --- | --- |
 | **Import** | Paste or drop a CSV in any column order. Duplicates and Do Not Contact entries are caught on the way in. |
-| **Research** | A passive, SSRF-guarded read of the public site (title, JSON-LD, robots.txt AI crawler access for 13 bots, llms.txt, sitemap), plus ChatGPT, Perplexity, Gemini and Claude probes with web search: a branded question and an unbranded category question. Everything runs in background jobs inside the AI budget. |
-| **Draft** | Claude writes the room and all three emails from the observed evidence only, with a fit score and reasons. With no key or no budget, an honest template is used, labeled as such. |
+| **Research** | A passive, SSRF-guarded read of the public site (title, JSON-LD, robots.txt AI crawler access for 13 bots, llms.txt, sitemap), plus ChatGPT, Perplexity, Gemini and the primary model's probes with web search: a branded question and an unbranded category question. Everything runs in background jobs inside the AI budget. |
+| **Draft** | The primary model writes the room and all three emails from the observed evidence only, with a fit score and reasons. With no key or no budget, an honest template is used, labeled as such. |
 | **Compose** | Evidence on the left, room and email editor in the middle, a live sandboxed preview of each touch on the right (HTML and its plain-text twin). Rewrite any field with one click, keep up to 3 subject variants for A/B, fix JSON-LD with inline validation. |
 | **Publish** | The room goes live at `ROOM_BASE_URL/<company>-<random>` with a countdown (default 72h), then archives itself and returns a polite 410. |
 | **Send** | Touch 01 (the room), touch 02 (archival notice, threaded under 01), optional touch 03 (last note). Send now, schedule into the recipient's morning window, or create a Gmail draft. Business days, US holidays, quiet days, a daily cap and minimum spacing are all respected. |
-| **Listen** | Gmail sync every 5 minutes: replies are matched to rooms, `01` / `02` / `03` commands detected under quoted text, out-of-office return dates respected, bounces flagged, manual sends reconciled, and Claude triages each reply and drafts a suggested answer for you to review. |
+| **Listen** | Gmail sync every 5 minutes: replies are matched to rooms, `01` / `02` / `03` commands detected under quoted text, out-of-office return dates respected, bounces flagged, manual sends reconciled, and the primary model triages each reply and drafts a suggested answer for you to review. |
 | **Follow up** | The Today queue ranks what needs you: bounces, 01 brief requests (one click drafts a threaded reply with the brief and JSON-LD attached), 02 bookings, replies, late clicks on archived rooms (regenerate in one click), warm readers, then due touches. |
 
 ## How it is better than the brief
@@ -100,7 +100,7 @@ That runs both typechecks, the 31 tests and the dash check.
 1. **Domains.** Pick a Studio host (for example `studio.yourdomain.com`) and a room host (for example `for.yourdomain.com`). Put both in `env.production.vars` in `wrangler.jsonc` as `STUDIO_BASE_URL` and `ROOM_BASE_URL`, uncomment the `routes` block, and set `SENDER_NAME`, `SENDER_EMAIL` and `TIMEZONE`.
 2. **Protect the Studio.** Put the Studio host (not the room host) behind a Cloudflare Access application, then set `ACCESS_TEAM_DOMAIN` (for example `yourteam.cloudflareaccess.com`), `ACCESS_AUD` (the application audience tag) and optionally `ALLOWED_EMAILS`. A `STUDIO_TOKEN` also allows token sign-in at `/auth/login` and bearer access for the API and MCP.
 3. **Gmail.** In Google Cloud, create an OAuth client (Web application) with the redirect URI `https://<studio host>/auth/google/callback`, enable the Gmail API, and add the scopes `gmail.compose` and `gmail.readonly`. Then connect from Settings, Gmail.
-4. **Secrets.** Set each with `npx wrangler secret put NAME --env production`:
+4. **Secrets.** Set the deployment signing and authentication secrets with `npx wrangler secret put NAME --env production`. Once signed in, save or replace provider credentials under **Settings → AI engines** and Google OAuth credentials under **Settings → Gmail**. Studio encrypts each value with the deployment signing key. Removing a Studio credential restores its Worker binding, if configured.
 
 | Secret | Needed for |
 | --- | --- |
@@ -108,6 +108,7 @@ That runs both typechecks, the 31 tests and the dash check.
 | `STUDIO_TOKEN` | Token sign-in, API and MCP bearer access |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Gmail sending, drafts and reply sync |
 | `ANTHROPIC_API_KEY` | Claude drafting, rewrites, reply triage and the Claude probe |
+| `META_API_KEY` | Direct Meta Model API access for Muse Ember 1.1 |
 | `OPENAI_API_KEY`, `PERPLEXITY_API_KEY`, `GEMINI_API_KEY` | The ChatGPT, Perplexity and Gemini probes (each optional) |
 | `GOOGLE_PLACES_API_KEY` | Google Maps, reviews and listings in the checkup report (optional; Places API (New) enabled) |
 
@@ -117,7 +118,7 @@ That runs both typechecks, the 31 tests and the dash check.
 npm run deploy
 ```
 
-Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, the Primary Claude model dropdown saves the provider's exact model ID. It defaults to Claude Haiku 5.5. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
+Budgets default to $5 a day, $60 a month and $1 per prospect. Change `AI_DAILY_BUDGET_USD`, `AI_MONTHLY_BUDGET_USD` and `RESEARCH_RUN_BUDGET_USD` in vars. In Settings, AI engines, select a primary model and its thinking effort. The default is Claude Haiku 5.5 with automatic effort. Muse Ember 1.1 uses Meta’s Responses API (`muse-ember-1.1`) for grounded research, structured drafts, rewrites and reply triage. Its ledger entries use Meta’s token, cached-input and web-search pricing. The other default probe models are `gpt-5.1`, `sonar-pro`, and `gemini-2.5-flash`.
 
 ## Deliverability checklist
 

@@ -74,7 +74,7 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'research_prospect',
-    description: 'Queue research for one prospect: passive site scan, live answer-engine probes (if engines=true) and Claude synthesis. Spend is capped per run, per day and per month.',
+    description: 'Queue research for one prospect: passive site scan, live answer-engine probes (if engines=true) and synthesis with the selected primary model. Spend is capped per run, per day and per month.',
     inputSchema: obj({ prospectId: { type: 'string' }, engines: { type: 'boolean' } }, ['prospectId']),
     run: async (app, a) => ({ queued: app.enqueueResearch([String(a.prospectId)], a.engines !== false) }),
   },

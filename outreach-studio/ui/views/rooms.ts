@@ -166,7 +166,7 @@ export function drawer(st: StudioState) {
                 </div>`
               : nothing}
             <div class="field">
-              <label for="reply-draft">Suggested reply ${sp.replyDraft ? html`<span class="label l-modeled">drafted by Claude, review before sending</span>` : nothing}</label>
+              <label for="reply-draft">Suggested reply ${sp.replyDraft ? html`<span class="label l-modeled">AI draft, review before sending</span>` : nothing}</label>
               <textarea id="reply-draft" rows="6" .value=${live(sp.replyDraft ?? '')}></textarea>
             </div>
             <button class="btn sm" ?disabled=${!gm || busy(`fulfill:${s.id}`)} @click=${() => fulfill(s.id, 'reply', (document.getElementById('reply-draft') as HTMLTextAreaElement).value)}>Create Gmail draft in thread</button>

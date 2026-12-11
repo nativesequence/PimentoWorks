@@ -43,6 +43,7 @@
 
 ## 2. Stage Progress & Exit Gate Summary
 
+- **Outreach Studio AI settings (2026-12-11):** Worker version 20 is live. The primary selector supports Muse Ember 1.1 through Meta Model API with model-specific thinking effort. Owners can save, replace and remove encrypted provider and Gmail OAuth credentials in Settings. Existing Worker credentials remain available as defaults.
 - **Homepage discovery response header (2026-12-11):** The site Worker links the homepage (HTML and negotiated Markdown, GET and HEAD) and its direct Markdown twin to `/manifest.discovery.json` using registered `rel="describedby"` with `type="application/json"`, alongside the existing canonical link. Private routes, redirects, and unrelated public pages retain their existing behavior. The business manifest is not advertised as an API catalog; `api-catalog`, `service-desc`, and `service-doc` are reserved for actual published API/service resources. Release checks: site-edge regressions, discovery verification, required unit suites, then live header checks and the isitagentready.com Link-header scan after the main-branch deployment.
 
 - **Stage 0:** Complete & Exit Gate Passed (merged via PR #1).

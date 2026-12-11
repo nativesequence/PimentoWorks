@@ -138,6 +138,8 @@ export function defaultSettings(env: AppEnv): Settings {
     sendWindowEnd: '11:15',
     dailySendCap: Number(env.DAILY_SEND_CAP ?? 25) || 25,
     minGapMinutes: 4,
+    primaryEngine: 'claude',
+    thinkingEffort: 'auto',
     enginesEnabled: { claude: true, chatgpt: true, perplexity: true, gemini: true },
     models: {
       anthropic: isClaudeFable(claudeModel) ? DEFAULT_CLAUDE_MODEL : claudeModel,

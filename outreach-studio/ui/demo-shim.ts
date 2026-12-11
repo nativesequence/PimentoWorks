@@ -31,6 +31,8 @@ const D = shift(structuredClone(data)) as unknown as {
   jobs: Json;
 };
 
+delete D.state.credentials; // The public demo never accepts credentials.
+
 // Owner preview links open the recorded room page that ships beside this page.
 const roomFile = (id: string) => (D.rooms[id] ? `rooms/${D.rooms[id]}` : '');
 for (const s of D.state.specimens) s.previewUrl = roomFile(String(s.id));

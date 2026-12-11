@@ -103,6 +103,7 @@ export interface StudioState {
   roomBase: string;
   settings: Settings;
   integrations: Record<string, boolean>;
+  credentials?: Record<string, { configured: boolean; stored: boolean }>;
   gmail: { connected: boolean; email?: string; connectedAt?: number; lastSyncAt?: number | null; lastSyncError?: string | null };
   budget: Budget;
   queue: QueueItem[];

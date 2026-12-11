@@ -3,7 +3,7 @@
 import type { Brand, EmailCopy, EngineReading, Fix, Offer, PlacesReading, Prospect, SiteScan, SpecimenContent } from './types.ts';
 import { buildCheckup, checkupSnapshot, placesFixes, STATUS_LABEL } from './checkup.ts';
 import type { Synthesis } from './ai.ts';
-import { ENGINE_LABELS, ENGINE_ORDER } from './ai.ts';
+import { ENGINE_LABELS, engineOrder } from './ai.ts';
 import { deepFixDashes, firstName } from './util.ts';
 
 /** Offers whose research adds Maps and reviews lookups and whose room leads with the six-area report. */
@@ -204,7 +204,7 @@ export function buildContent(
 ): SpecimenContent {
   if (offer.evergreen) return evergreenContent(p, brand, offer, now);
   const checkup = hasCheckupReport(offer) ? buildCheckup(p, scan, engines, places) : undefined;
-  const ordered = ENGINE_ORDER.map(
+  const ordered = engineOrder(engines.some((e) => e.engine === 'muse') ? 'muse' : 'claude').map(
     (id) => engines.find((e) => e.engine === id) ?? { engine: id, label: ENGINE_LABELS[id], status: 'unavailable' as const, reason: 'not probed', citations: [] },
   );
   const sources = new Map<string, { url: string; title?: string }>();
@@ -225,7 +225,7 @@ export function buildContent(
       jsonLd: buildJsonLd(p, brand, offer, scan, synthesis.entity),
       boundaries: offer.boundaries,
       sources: [...sources.values()].slice(0, 16),
-      generatedBy: 'claude',
+      generatedBy: synthesis.generatedBy ?? 'claude',
       generatedAt: now,
       ...(checkup ? { checkup } : {}),
     });
@@ -307,7 +307,7 @@ export function buildMarkdown(s: { id: string; company: string; url: string | nu
     for (const src of c.sources) lines.push(`- ${src.title ? `${src.title}: ` : ''}${src.url}`);
     lines.push('');
   }
-  lines.push('## Boundaries', '', c.boundaries, '', `Method: public pages read with HTTP GET only; answer engines asked the questions shown, live, on the dates shown. ${c.generatedBy === 'claude' ? 'Summaries written with Claude from those observations.' : 'Summaries generated from templates over those observations.'}`, '');
+  lines.push('## Boundaries', '', c.boundaries, '', `Method: public pages read with HTTP GET only; answer engines asked the questions shown, live, on the dates shown. ${c.generatedBy !== 'template' ? `Summaries written with ${ENGINE_LABELS[c.generatedBy]} from those observations.` : 'Summaries generated from templates over those observations.'}`, '');
   return lines.filter((l, i, a) => !(l === '' && a[i - 1] === '')).join('\n');
 }
 

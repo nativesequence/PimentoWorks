@@ -289,7 +289,7 @@ function researchPanel(d: Draft) {
     ${p.fitScore !== null
       ? html`<div class="fitbox"><span class="fit mono f${Math.round(p.fitScore / 25)}">${p.fitScore}</span><ul class="small">${p.fitReasons.map((x) => html`<li>${x}</li>`)}</ul></div>`
       : nothing}
-    ${r.synthesisError ? html`<p class="banner warn small">Claude drafting unavailable: ${r.synthesisError}. The draft uses the honest template instead.</p>` : nothing}
+    ${r.synthesisError ? html`<p class="banner warn small">AI drafting unavailable: ${r.synthesisError}. The draft uses the honest template instead.</p>` : nothing}
     ${d.content.checkup ? html`<h3>Checkup</h3>${checkupCard(d.content.checkup)}<h3>Google Maps</h3>${placesCard(r.places)}` : nothing}
     <h3>Site</h3>
     ${scanCard(r.scan)}
@@ -330,7 +330,7 @@ function roomEditor(c: ComposerState) {
   if (ct.mode === 'evergreen') return evergreenEditor(c);
   const pf = ct.primaryFix;
   return html`
-    <div class="evidence-note small"><span class="label l-${ct.generatedBy === 'claude' ? 'ok' : 'skipped'}">${ct.generatedBy === 'claude' ? 'Drafted by Claude from observed evidence' : 'Template draft'}</span> Readings stay as observed; your edits to framing are yours.</div>
+    <div class="evidence-note small"><span class="label l-${ct.generatedBy !== 'template' ? 'ok' : 'skipped'}">${ct.generatedBy !== 'template' ? `Drafted by ${ct.generatedBy === 'muse' ? 'Muse Ember 1.1' : 'Claude'} from observed evidence` : 'Template draft'}</span> Readings stay as observed; your edits to framing are yours.</div>
     ${field('Headline (the observed signal)', 'headline', ct.headline, (v) => setContent('headline', v), { rows: 2 })}
     ${field('Summary', 'summary', ct.summary, (v) => setContent('summary', v), { rows: 4 })}
     <fieldset class="group">

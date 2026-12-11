@@ -5,7 +5,8 @@ import type { Db } from './db.ts';
 import { getMeta, migrate, setMeta } from './db.ts';
 import type { AppEnv, EmailCopy, EngineReading, LiveEvent, PlacesReading, Prospect, Settings, SiteScan, Specimen, SpecimenContent, Touch } from './types.ts';
 import { brandOf, loadSettings, offerOf, saveSettings, senderFor } from './config.ts';
-import { isClaudeFable } from './claude-models.ts';
+import { AI_KEYS, GMAIL_KEYS, credentialEnv, credentialStatus, writeCredential } from './credentials.ts';
+import { effortOptions, isClaudeFable } from './claude-models.ts';
 import {
   clip,
   csvCell,
@@ -23,7 +24,7 @@ import {
   slugify,
 } from './util.ts';
 import { scanSite, type FetchLike } from './scan.ts';
-import { ENGINE_ORDER, probeEngine, rewriteCopy, synthesize, triageReply, type AiCtx, type Synthesis } from './ai.ts';
+import { engineOrder, probeEngine, rewriteCopy, synthesize, triageReply, type AiCtx, type Synthesis } from './ai.ts';
 import { buildContent, buildMarkdown, defaultCopy, hasCheckupReport } from './content.ts';
 import { checkupSnapshot } from './checkup.ts';
 import { lookupPlaces } from './places.ts';
@@ -106,8 +107,8 @@ export class OutreachApp {
     return k;
   }
 
-  aiCtx(): AiCtx {
-    return { db: this.db, env: this.env, settings: this.settings(), fetch: this.fetch, now: this.now };
+  async aiCtx(): Promise<AiCtx> {
+    return { db: this.db, env: await credentialEnv(this.db, this.env, AI_KEYS), settings: this.settings(), fetch: this.fetch, now: this.now };
   }
 
   roomUrl(slug: string): string {
@@ -279,7 +280,7 @@ export class OutreachApp {
 
   latestResearch(prospectId: string): { scan: SiteScan | null; places: PlacesReading | null; engines: EngineReading[]; synthesis: Synthesis | null; synthesisError: string | null; costUsd: number } {
     const rows = this.db.all<{ kind: string; engine: string | null; status: string; data: string; cost_usd: number; created_at: number }>(
-      'SELECT kind, engine, status, data, cost_usd, created_at FROM research WHERE prospect_id = ? ORDER BY created_at DESC',
+      'SELECT kind, engine, status, data, cost_usd, created_at FROM research WHERE prospect_id = ? ORDER BY created_at DESC, rowid DESC',
       prospectId,
     );
     let scan: SiteScan | null = null;
@@ -292,13 +293,16 @@ export class OutreachApp {
       cost += Number(r.cost_usd);
       if (r.kind === 'site' && !scan) scan = safeJson<SiteScan | null>(r.data, null);
       if (r.kind === 'places' && !places) places = safeJson<PlacesReading | null>(r.data, null);
-      if (r.kind === 'engine' && r.engine && !engines.has(r.engine)) engines.set(r.engine, safeJson<EngineReading>(r.data, { engine: r.engine as EngineReading['engine'], label: r.engine, status: 'error', citations: [] }));
+      if (r.kind === 'engine' && r.engine) {
+        const slot = r.engine === 'muse' ? 'claude' : r.engine;
+        if (!engines.has(slot)) engines.set(slot, safeJson<EngineReading>(r.data, { engine: r.engine as EngineReading['engine'], label: r.engine, status: 'error', citations: [] }));
+      }
       if (r.kind === 'synthesis' && !synthesis && !synthesisError) {
         if (r.status === 'ok') synthesis = safeJson<Synthesis | null>(r.data, null);
         else synthesisError = safeJson<{ reason?: string }>(r.data, {}).reason ?? 'failed';
       }
     }
-    return { scan, places, engines: ENGINE_ORDER.map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
+    return { scan, places, engines: engineOrder('claude').map((id) => engines.get(id)).filter(Boolean) as EngineReading[], synthesis, synthesisError, costUsd: cost };
   }
 
   draftFor(prospectId: string): { prospect: Prospect; content: SpecimenContent; copy: EmailCopy; nextId: string; research: ReturnType<OutreachApp['latestResearch']>; flags: string[] } {
@@ -338,7 +342,7 @@ export class OutreachApp {
       this.db.run("UPDATE prospects SET status = CASE WHEN status = 'researching' THEN 'ready' ELSE status END, updated_at = ? WHERE id = ?", this.now(), p.id);
       return;
     }
-    const ctx = this.aiCtx();
+    const ctx = await this.aiCtx();
     const now = this.now();
     this.db.run("UPDATE prospects SET status = 'researching', updated_at = ? WHERE id = ?", now, p.id);
     this.emit({ type: 'research', message: `Researching ${p.company}`, data: { prospectId: p.id, stage: 'site' } });
@@ -362,7 +366,7 @@ export class OutreachApp {
     const engines: EngineReading[] = [];
     if (withEngines) {
       this.emit({ type: 'research', message: `Asking answer engines about ${p.company}`, data: { prospectId: p.id, stage: 'engines' } });
-      const readings = await Promise.all(ENGINE_ORDER.map((id) => probeEngine(ctx, id, p, runSpent)));
+      const readings = await Promise.all(engineOrder(ctx.settings.primaryEngine).map((id) => probeEngine(ctx, id, p, runSpent)));
       for (const r of readings) {
         engines.push(r);
         this.db.run('INSERT INTO research (id, prospect_id, created_at, kind, engine, status, data, cost_usd) VALUES (?,?,?,?,?,?,?,?)', `r_${randomId(8)}`, p.id, this.now(), 'engine', r.engine, r.status, JSON.stringify(r), r.costUsd ?? 0);
@@ -392,7 +396,7 @@ export class OutreachApp {
       this.now(),
       p.id,
     );
-    this.emit({ type: 'research_done', message: `${p.company} is ready to review ($${runSpent.usd.toFixed(3)} spent)`, data: { prospectId: p.id, costUsd: runSpent.usd, synthesis: syn.ok ? 'claude' : syn.reason } });
+    this.emit({ type: 'research_done', message: `${p.company} is ready to review ($${runSpent.usd.toFixed(3)} spent)`, data: { prospectId: p.id, costUsd: runSpent.usd, synthesis: syn.ok ? ctx.settings.primaryEngine : syn.reason } });
   }
 
   // ---------- specimens ----------
@@ -653,7 +657,7 @@ export class OutreachApp {
     const s = getSpecimen(this.db, id);
     if (!s) throw new HttpError(404, 'room not found');
     this.preflight(s, step);
-    const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+    const gmail = new Gmail(this.db, await credentialEnv(this.db, this.env, GMAIL_KEYS), this.fetch, this.now);
     if (!gmail.state()) throw new HttpError(412, 'Connect Gmail in Settings first (or send manually and use Mark sent)');
     if (opts.mode !== 'draft' && !opts.force) {
       const mx = await this.mxOk(domainOf(s.email));
@@ -708,7 +712,7 @@ export class OutreachApp {
   async deliver(touchId: string, asDraft = false): Promise<Touch> {
     const t = toTouch(this.db.one('SELECT * FROM touches WHERE id = ?', touchId)!);
     const s = getSpecimen(this.db, t.specimenId)!;
-    const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+    const gmail = new Gmail(this.db, await credentialEnv(this.db, this.env, GMAIL_KEYS), this.fetch, this.now);
     const settings = this.settings();
     const brand = brandOf(settings, s.brand);
     const sender = senderFor(brand, this.env);
@@ -802,7 +806,7 @@ export class OutreachApp {
     if (!s.email) throw new HttpError(422, 'No recipient email');
     const sup = this.isSuppressed(s.email, s.domain);
     if (sup.email || sup.domain || s.unsubscribedAt) throw new HttpError(409, 'This contact is on the Do Not Contact list', { code: 'dnc' });
-    const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+    const gmail = new Gmail(this.db, await credentialEnv(this.db, this.env, GMAIL_KEYS), this.fetch, this.now);
     if (!gmail.state()) throw new HttpError(412, 'Connect Gmail first');
     const settings = this.settings();
     const brand = brandOf(settings, s.brand);
@@ -849,7 +853,7 @@ export class OutreachApp {
   // ---------- Gmail sync ----------
 
   async syncGmail(source: 'alarm' | 'manual'): Promise<{ processed: number; replies: number; sent: number; note?: string }> {
-    const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+    const gmail = new Gmail(this.db, await credentialEnv(this.db, this.env, GMAIL_KEYS), this.fetch, this.now);
     const st = gmail.state();
     if (!st) return { processed: 0, replies: 0, sent: 0, note: 'not connected' };
     const stats = { processed: 0, replies: 0, sent: 0 };
@@ -1003,7 +1007,7 @@ export class OutreachApp {
       this.applyOptOut(getSpecimen(this.db, s.id)!, cmd === '03' ? 'reply 03' : 'reply');
       return 'reply';
     }
-    if (this.env.ANTHROPIC_API_KEY) {
+    if (credentialStatus(this.db, this.env, this.settings().primaryEngine === 'muse' ? 'META_API_KEY' : 'ANTHROPIC_API_KEY').configured) {
       this.db.run(
         "INSERT INTO jobs (id, kind, ref, status, run_after, payload, created_at, updated_at) VALUES (?, 'triage', ?, 'pending', ?, ?, ?, ?)",
         `j_${randomId(8)}`,
@@ -1190,7 +1194,7 @@ export class OutreachApp {
       const s = getSpecimen(this.db, ref);
       if (!s) return;
       const brand = brandOf(this.settings(), s.brand);
-      const r = await triageReply(this.aiCtx(), { company: s.company, brand, replyText: String(payload.text ?? ''), specimenId: s.id, roomUrl: this.roomUrl(s.slug), roomLive: s.state === 'live' });
+      const r = await triageReply(await this.aiCtx(), { company: s.company, brand, replyText: String(payload.text ?? ''), specimenId: s.id, roomUrl: this.roomUrl(s.slug), roomLive: s.state === 'live' });
       if (!r) return;
       patchSpecimen(this.db, s.id, { replyIntent: r.intent, replyDraft: r.suggestedReply }, this.now());
       this.event(s.id, 'triaged', `Reply read as "${r.intent.replace('_', ' ')}": ${r.summary}`, { intent: r.intent }, s.company);
@@ -1308,13 +1312,15 @@ export class OutreachApp {
   }
 
   integrations(): Record<string, boolean> {
+    const configured = (name: typeof AI_KEYS[number] | typeof GMAIL_KEYS[number]) => credentialStatus(this.db, this.env, name).configured;
     return {
-      anthropic: !!this.env.ANTHROPIC_API_KEY,
-      openai: !!this.env.OPENAI_API_KEY,
-      perplexity: !!this.env.PERPLEXITY_API_KEY,
-      gemini: !!this.env.GEMINI_API_KEY,
-      places: !!this.env.GOOGLE_PLACES_API_KEY,
-      googleOAuth: !!(this.env.GOOGLE_CLIENT_ID && this.env.GOOGLE_CLIENT_SECRET),
+      anthropic: configured('ANTHROPIC_API_KEY'),
+      meta: configured('META_API_KEY'),
+      openai: configured('OPENAI_API_KEY'),
+      perplexity: configured('PERPLEXITY_API_KEY'),
+      gemini: configured('GEMINI_API_KEY'),
+      places: configured('GOOGLE_PLACES_API_KEY'),
+      googleOAuth: GMAIL_KEYS.every(configured),
       signingKey: !!this.env.SIGNING_KEY,
       studioToken: !!this.env.STUDIO_TOKEN,
     };
@@ -1334,6 +1340,7 @@ export class OutreachApp {
       roomBase: this.env.ROOM_BASE_URL,
       settings,
       integrations: this.integrations(),
+      credentials: Object.fromEntries([...AI_KEYS, ...GMAIL_KEYS].map((name) => [name, credentialStatus(this.db, this.env, name)])),
       gmail: gmailStatus(this.db),
       budget: budgetState(this.db, this.env, this.now()),
       queue: computeQueue(specimens, this.scheduledTouches(), settings, this.tz, this.now()),
@@ -1368,11 +1375,12 @@ export class OutreachApp {
   }
 
   async googleAuth(req: Request, url: URL, actor: string): Promise<Response> {
+    const env = await credentialEnv(this.db, this.env, GMAIL_KEYS);
     if (url.pathname === '/auth/google/start') {
-      if (!this.env.GOOGLE_CLIENT_ID || !this.env.GOOGLE_CLIENT_SECRET) throw new HttpError(412, 'Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET first');
+      if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) throw new HttpError(412, 'Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET first');
       const nonce = randomId(12);
       setMeta(this.db, 'oauth_state', { nonce, at: this.now(), actor });
-      return Response.redirect(authUrl(this.env, nonce), 302);
+      return Response.redirect(authUrl(env, nonce), 302);
     }
     if (url.pathname === '/auth/google/callback') {
       const st = getMeta<{ nonce: string; at: number }>(this.db, 'oauth_state');
@@ -1380,7 +1388,7 @@ export class OutreachApp {
       setMeta(this.db, 'oauth_state', null);
       const code = url.searchParams.get('code');
       if (!code) throw new HttpError(400, url.searchParams.get('error') ?? 'missing code');
-      const { email } = await exchangeCode(this.db, this.env, this.fetch, code, this.now());
+      const { email } = await exchangeCode(this.db, env, this.fetch, code, this.now());
       this.event(null, 'gmail_connected', `Gmail connected as ${email}`, { actor });
       setMeta(this.db, 'next_sync_at', this.now());
       this.scheduleWake(this.now() + 1000);
@@ -1511,7 +1519,7 @@ export class OutreachApp {
     }
     if (p === '/api/rewrite' && m === 'POST') {
       const b = await this.body<{ text: string; instruction: string; field: string; brand?: string; ref?: string }>(req);
-      const r = await rewriteCopy(this.aiCtx(), { text: clip(b.text, 4000), instruction: clip(b.instruction, 400), field: clip(b.field, 60), brand: brandOf(this.settings(), b.brand), ref: b.ref ?? 'composer' });
+      const r = await rewriteCopy(await this.aiCtx(), { text: clip(b.text, 4000), instruction: clip(b.instruction, 400), field: clip(b.field, 60), brand: brandOf(this.settings(), b.brand), ref: b.ref ?? 'composer' });
       if (!r.ok) throw new HttpError(422, r.reason);
       return json(r);
     }
@@ -1590,7 +1598,7 @@ export class OutreachApp {
       if (action === 'gmail-draft' && m === 'GET') {
         const step = Number(url.searchParams.get('step') ?? 1);
         if (![1, 2, 3].includes(step)) throw new HttpError(400, 'step must be 1, 2 or 3');
-        const gmail = new Gmail(this.db, this.env, this.fetch, this.now);
+        const gmail = new Gmail(this.db, await credentialEnv(this.db, this.env, GMAIL_KEYS), this.fetch, this.now);
         const account = gmail.state()?.email;
         if (!account) throw new HttpError(412, 'Connect Gmail in Studio Settings first');
         const row = this.db.one(
@@ -1647,6 +1655,12 @@ export class OutreachApp {
     }
 
     // Settings and system
+    if (seg.length === 3 && seg[1] === 'credentials' && (m === 'PUT' || m === 'DELETE')) {
+      const value = m === 'PUT' ? (await this.body<{ value?: unknown } | null>(req))?.value : null;
+      if (m === 'PUT' && typeof value !== 'string') throw new HttpError(400, 'Enter a credential');
+      await writeCredential(this.db, this.env, seg[2], value);
+      return json({ ok: true });
+    }
     if (p === '/api/settings') {
       if (m === 'GET') return json({ settings: this.settings(), integrations: this.integrations() });
       if (m === 'PUT') {
@@ -1656,6 +1670,11 @@ export class OutreachApp {
           throw new HttpError(400, 'Choose an available Claude model.');
         }
         const cur = this.settings();
+        const primary = b.primaryEngine ?? cur.primaryEngine;
+        if (!['claude', 'muse'].includes(primary) || !effortOptions(primary).some((v) => v === (b.thinkingEffort ?? cur.thinkingEffort))) {
+          throw new HttpError(400, 'Choose a supported model and thinking effort.');
+        }
+        if (Object.keys(b).some((key) => !Object.hasOwn(cur, key))) throw new HttpError(400, 'Unknown setting');
         const next: Settings = deepFixDashes({
           ...cur,
           ...b,

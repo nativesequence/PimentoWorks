@@ -1,6 +1,7 @@
 import { html, nothing, type TemplateResult } from 'lit-html';
 import { live } from 'lit-html/directives/live.js';
-import { CLAUDE_MODELS } from '../../src/core/claude-models.ts';
+import { keyed } from 'lit-html/directives/keyed.js';
+import { CLAUDE_MODELS, MUSE_MODEL, MUSE_NAME, effortOptions } from '../../src/core/claude-models.ts';
 import type { Brand, Offer, Settings, StudioState } from '../lib.ts';
 import { api, ago, stamp } from '../lib.ts';
 import { act, busy, S, update } from '../store.ts';
@@ -114,18 +115,53 @@ function offerCard(o: Offer, d: Settings) {
   </fieldset>`;
 }
 
-function claudeModelField(d: Settings, savedModel: string): TemplateResult {
-  const hasSavedOption = CLAUDE_MODELS.some(({ id }) => id === savedModel);
+function primaryModelField(d: Settings, savedModel: string): TemplateResult {
+  const models: Array<{ id: string; name: string }> = [...CLAUDE_MODELS, { id: MUSE_MODEL, name: MUSE_NAME }];
+  if (!models.some(({ id }) => id === savedModel)) models.push({ id: savedModel, name: `Current model (${savedModel})` });
+  const selected = d.primaryEngine === 'muse' ? MUSE_MODEL : d.models.anthropic;
   return html`<div class="field">
-    <label for="m-claude">Primary Claude model</label>
-    <select id="m-claude" @change=${(event: Event) => {
-      d.models.anthropic = (event.currentTarget as HTMLSelectElement).value;
+    <label for="m-primary">Primary model</label>
+    <select id="m-primary" @change=${(event: Event) => {
+      const id = (event.currentTarget as HTMLSelectElement).value;
+      d.primaryEngine = id === MUSE_MODEL ? 'muse' : 'claude';
+      if (d.primaryEngine === 'claude') d.models.anthropic = id;
+      if (!effortOptions(d.primaryEngine).some((v) => v === d.thinkingEffort)) d.thinkingEffort = 'auto';
       update();
     }}>
-      ${CLAUDE_MODELS.map(({ id, name }) => html`<option value=${id} .selected=${live(d.models.anthropic === id)}>${name}</option>`)}
-      ${hasSavedOption ? nothing : html`<option value=${savedModel} .selected=${live(d.models.anthropic === savedModel)}>Current model (${savedModel})</option>`}
+      ${models.map(({ id, name }) => html`<option value=${id} .selected=${live(selected === id)}>${name}</option>`)}
+    </select>
+    <label for="thinking-effort">Thinking effort</label>
+    <select id="thinking-effort" @change=${(event: Event) => {
+      d.thinkingEffort = (event.currentTarget as HTMLSelectElement).value as Settings['thinkingEffort'];
+      update();
+    }}>
+      ${effortOptions(d.primaryEngine).map((v) => html`<option value=${v} .selected=${live((d.thinkingEffort ?? 'auto') === v)}>${v === 'auto' ? 'Automatic' : v === 'xhigh' ? 'Extra high' : v[0].toUpperCase() + v.slice(1)}</option>`)}
     </select>
   </div>`;
+}
+
+function credentialField(st: StudioState, name: string, label: string) {
+  const status = st.credentials?.[name];
+  if (!status) return nothing;
+  const path = `/api/credentials/${name}`;
+  return keyed(name, html`<form class="field" autocomplete="off" @submit=${async (e: SubmitEvent) => {
+    e.preventDefault();
+    const input = (e.currentTarget as HTMLFormElement).elements.namedItem('credential') as HTMLInputElement;
+    const saved = await act(path, () => api(path, { method: 'PUT', body: { value: input.value } }), `${label} saved`);
+    if (saved) input.value = '';
+  }}>
+    <label for=${name}>${label}</label>
+    <input id=${name} name="credential" type="password" required maxlength="8192" autocomplete="new-password" spellcheck="false"
+      placeholder=${status.configured ? 'Enter replacement' : 'Enter credential'} ?disabled=${busy(path)} />
+    <div class="row gap wrap">
+      <button class="btn sm" type="submit" ?disabled=${busy(path)}>${status.configured ? 'Replace' : 'Save'}</button>
+      ${status.stored ? html`<button class="btn ghost sm" type="button" ?disabled=${busy(path)} @click=${() => {
+        if (confirm(`Remove the saved ${label}? A configured Worker credential will take effect if present.`)) {
+          void act(path, () => api(path, { method: 'DELETE' }), `${label} removed`);
+        }
+      }}>Remove</button>` : nothing}
+    </div>
+  </form>`);
 }
 
 function enginesTab(d: Settings, st: StudioState) {
@@ -133,9 +169,9 @@ function enginesTab(d: Settings, st: StudioState) {
     chatgpt: ['openai', 'OPENAI_API_KEY'],
     perplexity: ['perplexity', 'PERPLEXITY_API_KEY'],
     gemini: ['gemini', 'GEMINI_API_KEY'],
-    claude: ['anthropic', 'ANTHROPIC_API_KEY'],
+    claude: d.primaryEngine === 'muse' ? ['meta', 'META_API_KEY'] : ['anthropic', 'ANTHROPIC_API_KEY'],
   };
-  const names: Record<string, string> = { chatgpt: 'ChatGPT (OpenAI)', perplexity: 'Perplexity', gemini: 'Gemini', claude: 'Claude' };
+  const names: Record<string, string> = { chatgpt: 'ChatGPT (OpenAI)', perplexity: 'Perplexity', gemini: 'Gemini', claude: d.primaryEngine === 'muse' ? MUSE_NAME : 'Claude' };
   return html`<p class="mute small">Each enabled engine is asked a branded and an unbranded category question with web search on. A missing key or a reached budget cap shows as "unavailable", never as a made-up reading.</p>
     <div class="engines-grid">${(Object.keys(names) as Array<keyof Settings['enginesEnabled']>).map((id) => {
       const [model, env] = keys[id];
@@ -144,22 +180,24 @@ function enginesTab(d: Settings, st: StudioState) {
         <legend>${names[id]} ${has ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
         <label class="check"><input type="checkbox" .checked=${live(d.enginesEnabled[id])} @change=${(e: Event) => ((d.enginesEnabled = { ...d.enginesEnabled, [id]: (e.target as HTMLInputElement).checked }), update())} /> Probe this engine</label>
         ${id === 'claude'
-          ? claudeModelField(d, st.settings.models.anthropic)
+          ? primaryModelField(d, st.settings.models.anthropic)
           : text('Model', `m-${id}`, d.models[model as keyof Settings['models']], (v) => (d.models = { ...d.models, [model]: v }))}
-        ${has ? nothing : html`<p class="hint">Set <code>${env}</code> as a Worker secret.</p>`}
+        ${credentialField(st, env, `${model === 'meta' ? 'Meta' : names[id]} API key`)}
       </fieldset>`;
     })}</div>
     <fieldset class="group card">
       <legend>Google Maps (Places API) ${st.integrations.places ? html`<span class="label l-ok">key set</span>` : html`<span class="label l-skipped">no key</span>`}</legend>
       <p class="small">Checkup offers look up the Google Business Profile, rating, review total and one local search position. Two calls, about $0.07 a prospect, counted against the same budget caps.</p>
-      ${st.integrations.places ? nothing : html`<p class="hint">Set <code>GOOGLE_PLACES_API_KEY</code> as a Worker secret. Without it, Maps, Reviews and Listings show as "Not checked".</p>`}
+      ${credentialField(st, 'GOOGLE_PLACES_API_KEY', 'Google Places API key')}
     </fieldset>
-    <p class="mute small">The selected Claude model handles the Claude probe, room and email drafts, rewrites, and reply triage.</p>`;
+    <p class="mute small">The primary model and thinking effort apply to its probe, room and email drafts, rewrites, and reply triage.</p>`;
 }
 
 function gmailTab(st: StudioState) {
   const g = st.gmail;
   return html`<div class="stack">
+    ${credentialField(st, 'GOOGLE_CLIENT_ID', 'Google OAuth client ID')}
+    ${credentialField(st, 'GOOGLE_CLIENT_SECRET', 'Google OAuth client secret')}
     ${g.connected
       ? html`<p>Connected as <b>${g.email}</b> ${g.connectedAt ? html`<span class="mute">since ${stamp(g.connectedAt, st.timezone)}</span>` : nothing}</p>
           <p class="small">Last sync: ${g.lastSyncAt ? ago(g.lastSyncAt, S.clock) : 'never'}${st.lastSync ? html` <span class="mute">(${st.lastSync.replies ?? 0} replies, ${st.lastSync.sent ?? 0} manual sends reconciled)</span>` : nothing}</p>
@@ -171,7 +209,7 @@ function gmailTab(st: StudioState) {
       : st.integrations.googleOAuth
         ? html`<p>Connect the Gmail account you send from. The Studio asks for compose and read-only access: it creates drafts and sends only when you click, and reads replies to your threads.</p>
             <a class="btn primary" href="/auth/google/start">Connect Gmail</a>`
-        : html`<p class="banner warn">Set <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> as Worker secrets first. The README has the two-minute Google Cloud setup.</p>`}
+        : html`<p class="banner warn">Save your Google OAuth client ID and secret to connect Gmail.</p>`}
     <h3>Background jobs</h3>
     ${S.jobs?.length
       ? html`<ul class="small">${S.jobs.map((j) => html`<li><span class="mono">${j.kind}</span> ${j.ref} <span class="label l-${j.status === 'failed' ? 'error' : 'skipped'}">${j.status}</span> ${j.error ? html`<span class="warn-t">${j.error}</span>` : nothing}</li>`)}</ul>`
