@@ -642,7 +642,7 @@ function llmsFull(twins, catalog) {
     '',
     `- Email: ${SITE.email}`,
     `- Phone: ${SITE.telephone}`,
-    `- Book a call with ${SITE.founder.name}: ${SITE.bookingUrl}`,
+    `- Book a call with the founder: ${SITE.bookingUrl}`,
     '- Service area: Metro Atlanta, Georgia and the Southeastern United States (service-area business, no public street address)',
     '',
     '## Offer ladder (locked pricing)',

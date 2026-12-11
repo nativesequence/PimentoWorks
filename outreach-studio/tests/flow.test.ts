@@ -75,7 +75,7 @@ test('full loop: research, publish, room, send, threaded follow-up, reply, fulfi
   assert.match(preview.headers.get('content-security-policy')!, /font-src 'self'/);
   assert.match(html, /url\('_f\/satoshi-400\.woff2'\)/);
   assert.match(html, /Get my free checkup/);
-  assert.match(html, /Book 30 minutes with/);
+  assert.match(html, /Book 30 minutes with the founder/);
   assert.doesNotMatch(html, /fonts\.googleapis|https:\/\/[^"']*\.woff2/);
   await h.room(`/${s.slug}`, { ua: 'Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)' });
   await h.room(`/${s.slug}`);

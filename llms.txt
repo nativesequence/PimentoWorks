@@ -72,7 +72,7 @@ Note: llms.txt and Markdown twins are emerging conventions for AI assistants, no
 - Location: Metro Atlanta, Georgia (service-area business serving Georgia and Southeast local & multi-location businesses, English and Spanish)
 - Email: hello@pimentoworks.com
 - Phone / Text: +1-770-750-5607
-- Book a call with Christian Gregory: https://calendar.app.google/8i3FsRTyvRMFNKi76
+- Book a call with the founder: https://calendar.app.google/8i3FsRTyvRMFNKi76
 
 - [Foundation Sprint](https://pimentoworks.com/foundation-sprint/): See what a 30-day Foundation Sprint costs, what changes the quote, and how Pimento Works repairs local listings, mobile contact paths and GA4 tracking.
 

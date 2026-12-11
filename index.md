@@ -335,7 +335,7 @@ Who you're hiring
 
 Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost demand and cut agency waste. Based in Georgia, working with local and multi-location operators nationwide. If your checkup shows you are better off keeping what you have, I will tell you on the call.
 
-[Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76) or call [(770) 750-5607](tel:+17707505607) [Read our story ->](https://pimentoworks.com/about/)
+[Book 30 minutes with the founder](https://calendar.app.google/8i3FsRTyvRMFNKi76) or call [(770) 750-5607](tel:+17707505607) [Read our story ->](https://pimentoworks.com/about/)
 
 Straight answers
 

@@ -54,7 +54,7 @@ Founder · Metro Atlanta
 
 Twenty years leading growth, brand strategy, and digital product teams, now focused squarely on helping local businesses recover lost revenue and cut multi-agency waste. Christian runs every checkup walkthrough personally.
 
-[Book 30 minutes with Christian](https://calendar.app.google/8i3FsRTyvRMFNKi76) [Or call (770) 750-5607](tel:+17707505607)
+[Book 30 minutes with the founder](https://calendar.app.google/8i3FsRTyvRMFNKi76) [Or call (770) 750-5607](tel:+17707505607)
 
 - Metro AtlantaHome base. Decatur, Marietta, Alpharetta, Roswell, Lawrenceville, and inside the Perimeter.
 

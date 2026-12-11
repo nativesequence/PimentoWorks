@@ -1,7 +1,7 @@
 // Public Specimen Room, the archival receipt (410) and the unsubscribe pages.
 // Zero cookies, zero third-party requests, no fonts or scripts from other origins, noindex everywhere.
 import type { Brand, CheckupArea, CheckupReport, CheckupStatus, Offer, Specimen, EngineReading } from './types.ts';
-import { escapeHtml as e, firstName } from './util.ts';
+import { escapeHtml as e } from './util.ts';
 
 export interface RoomView {
   specimen: Specimen;
@@ -285,7 +285,7 @@ ${c.mode === 'evergreen' ? evergreenBody : researchBody}
 <div class="menu">${menu.map((label, i) => mail(`0${i + 1}`, label)).join('')}</div>
 <div class="cta"><div class="eyebrow">The free checkup</div><h3>Six places customers judge you. <em>One clear report.</em></h3>
 <p>${c.checkup ? 'This report is the quick version, run from public data. The full checkup goes further: Google Maps positions across your whole service area, every major listing, owner replies to reviews, social activity and ad presence, and a walkthrough of what to do first.' : c.mode === 'evergreen' ? 'Rather not do it yourself? We run all six for you with real readings on your business: Google Maps, your website, reviews, listings across the web, AI search answers, and social and ad presence.' : 'This room covers what we could check from outside. The full checkup also covers Google Maps and your Business Profile, reviews, listings across the web, and social and ad presence.'} Free, delivered within 2 business days, no call required.</p>
-<div class="btns"><a class="btn primary" href="mailto:${e(v.senderEmail)}?subject=${encodeURIComponent(`Free checkup for ${s.company}`)}&amp;body=${encodeURIComponent(`Yes, please run the full free checkup for ${s.company}.\n\n(${s.id})`)}">Get my free checkup</a>${b.bookingUrl ? `<a class="btn" href="${e(b.bookingUrl)}" rel="noopener" target="_blank">Book 30 minutes with ${e(firstName(b.senderName))}</a>` : ''}</div></div>
+<div class="btns"><a class="btn primary" href="mailto:${e(v.senderEmail)}?subject=${encodeURIComponent(`Free checkup for ${s.company}`)}&amp;body=${encodeURIComponent(`Yes, please run the full free checkup for ${s.company}.\n\n(${s.id})`)}">Get my free checkup</a>${b.bookingUrl ? `<a class="btn" href="${e(b.bookingUrl)}" rel="noopener" target="_blank">Book 30 minutes with the founder</a>` : ''}</div></div>
 </section>
 ${
   c.sources.length

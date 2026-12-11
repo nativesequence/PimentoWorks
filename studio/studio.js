@@ -810,7 +810,7 @@ const renderClaimMoves = () => {
 const renderClaim = () => {
   const { biz, isObserved } = derive();
   $('#claimNext').innerHTML = [
-    ['Today', 'You claim the plan and pick a 30-minute call on Christian\'s calendar.'],
+    ['Today', 'You claim the plan and pick a 30-minute call with the founder.'],
     ['On the call', 'We check these numbers against your real ones, together.'],
     ['Day 1', 'Your Growth Room opens with this baseline locked in place.'],
     ['Day 30', 'Re-scan, verified changes, and the first results, side by side.']
