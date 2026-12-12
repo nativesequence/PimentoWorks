@@ -93,3 +93,41 @@ When ready to deploy to live production environments (dev/staging/prod):
 ## Small-business offers and discovery (2026-12-11)
 
 Owner-approved Quick Fix ($500 one-time), Growth Desk ($500/mo), and Plus ($1,000/mo) integrated into the existing pricing tabs and scope dialogs. Managed pricing and the main stylesheets are preserved. Added `/quick-fix/`, `/owners-growth-desk/`, and `/fieldnotes/choose-your-marketing-help/` using the existing editorial template, shared navigation/footer, and discovery generator. Offer inquiries use existing lead/Turnstile handling; source and selected offer are included in plan text. No backend deployment is required. Release checks passed: all 114 unit tests, TypeScript, 1,011 discovery checks, JavaScript syntax, editorial audit, and desktop/mobile browser checks at 1440px and 390px. Inquiry success, failure, reset, and offer attribution were verified against a local stub with no production test leads. Existing CSS, transition scripts, fonts, images, and calculator logic remain unchanged. Production publication is owner-authorized and follows merge.
+
+## Callback Desk pilot (2026-12-11)
+
+The Growth Room lead inbox links to `/callback-desk/`. The private pilot reconciles incoming call and dispatch CSVs for a single location per workspace. It groups repeat calls, closes unambiguous matches, routes stale or conflicting evidence to dispatcher review, and records assignments, retries and outcomes. All customer contact stays with the dispatcher. Demo Data lives in memory. Client records use passphrase-encrypted IndexedDB in one browser with encrypted backup and restore. The location label is visible while locked. There is no server sync. CSV reports contain plain-text caller details. Validate the first client exports and review matches with dispatch before operational use.
+
+### Owner Mode
+
+Open `/callback-desk/?mode=owner` to start a solo list without a CRM. Phone-only users enter business calls, open their dialer, save estimates, set reminders and record outcomes. Optional calendar files omit caller details. A dedicated line can import a call-only CSV filtered by Tracking Number. Provider setup and forwarding stay in the customer's account.
+
+The read-only `/api/callback-line` endpoint requires the server secret `PIMENTO_CALLRAIL_LINES`, a JSON object keyed by the setup ID from the unlocked workspace. Each entry contains `accountId`, `companyId`, `trackerId`, `number` and `token`. Verify ownership and location before configuring or revoking a mapping. The client never supplies the account, tracker or provider token. Refresh is manual and uses the recent call window. Remove the server mapping to revoke access for every backup. Live line testing is pending provider access.
+
+## Recovery private pilot (2026-12-11)
+
+The previous private Site was version 7 at source commit `521198f65d83ad092d1e6b351dc6394d2010d92a`. The existing local Callback Desk remains on its own route. The recovery service has a dedicated Worker and D1 database. See `tools/recovery/README.md` for setup and operational limits.
+
+The hosted HTTP 503 is resolved. The gateway now rejects redirects explicitly. Both the hosted health and signed storage checks returned 200. The synthetic transaction created, booked, read and removed a test inquiry, checked isolation and rejected a stale write. Without a viewer identity the recovery API returned 401. The private pilot still has one authorized viewer.
+
+The queue supports phone-only entry, ready and later views, open estimates, version checks before dialing and one-tap retries. Source and response reports link to the underlying inquiries. The new import indexes and version-only polling reduce work on larger histories. The two browser sessions used synthetic data in an isolated preview. The focused callback and line suites passed 47 tests. Both Worker bundles matched the deployment builds.
+
+**Hold client activation.** Verify signed-in saves and reloads on actual devices, CallRail forwarding and plan-specific summaries, dispatch events and device push. Run all release checks before merging. No credentials, raw prospect data or public launch are part of this change.
+
+## Recovery v8 and Revenue Recovery Audit (2026-12-11, private)
+
+Owner-only release [Recovery](https://pimento-callback-desk.cgregory.chatgpt.site/) and [Revenue Recovery Audit](https://pimento-callback-desk.cgregory.chatgpt.site/#audit) use Site source `ce21e4d5e0ad420817631bd7b0691024db9a4145` and pilot Worker version `a20c1584-5584-41be-adc3-ae0c20cb6b08`. No public site or production marketing deployment. The Worker retains its existing D1 database, private bindings and two-minute schedule. Deployment contents matched both builds. Live gateway and signed storage checks returned 200 including a synthetic scheduling and reservation check.
+
+The phone interface adds a daily briefing, callback scheduling, private calendar downloads, matching caller history and ten-minute reservations before dialing. The audit supports last month and rolling windows, local calls and jobs CSV comparison, evidence drilldowns, a capacity-limited model and a printable summary. The service corrects revised missed calls, checks for attempts after the most recent miss, blocks duplicate manual entries, holds conflicting bookings for review and compresses large states. Details and rollback constraints are in `tools/recovery/README.md`.
+
+Verification passed with 178 repository tests including 64 focused checks, TypeScript, 1,015 discovery checks and both Worker builds. Preview QA used synthetic data, two browser sessions and 320, 390 and 1440 pixel frames. The local 3,000-inquiry storage test covered compressed save, listing, operator join, update and reload. Validation on signed-in physical devices, real push delivery, forwarding, provider records and live dispatch remains pending before activating customers.
+
+## Recovery v9 through v12 (2026-12-11, private pilot)
+
+[Recovery](https://pimento-callback-desk.cgregory.chatgpt.site/) now serves product v12 from private Site revision 9, source `ab8888513377d69360ab1e7acc16db13aba11a5a`. The dedicated service is `82786229-92a9-4a25-aab9-26682e17bd97` with its original six bindings and two-minute schedule. Only the owner has access. Production marketing assets and client accounts were left unchanged.
+
+The release adds recovery evidence, score, heatmap, estimate aging, weekly reports, PDF audits, configurable hours, loss reasons, source-level spending and modeled return. Smart capture supports personal notes, dictation, transcripts, local OCR and encrypted offline drafts. Seven read-only adapters extend CallRail and signed dispatch feeds. Operations adds onboarding, membership, assignments, escalation, version refresh, an indexed location overview, segmented storage, daily snapshots and restore, access revocation, privacy controls and Stripe test billing.
+
+All 194 repository tests passed, including 80 focused recovery and phone checks. TypeScript and all 1,015 discovery checks passed. The two builds of the phone Worker matched. The published service source matched its build. The hosted health and transactional storage checks returned HTTP 200, including an indexed booking lookup. No synthetic locations or index rows remained. The browser preview covered the 390 and 1440 pixel layouts, setup, transcript review, score and owner report. Local recognition read a fictional screenshot with the pinned engine. No live customer data was used.
+
+Before client activation, validate on real devices with authorized provider accounts, separate authenticated team members and notification permissions. Provider checks used fixtures. Read the limits and credential replacement procedure in tools/recovery/README.md. Stripe sandbox provisioning, live billing, automated OAuth renewal, independent disaster recovery and high-volume event pagination remain outside this pilot. Do not enable customer outreach or CRM writes.

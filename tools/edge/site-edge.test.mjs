@@ -55,7 +55,7 @@ describe('site edge: hosts', () => {
 
 describe('site edge: private surfaces', () => {
   it('marks every private path noindex and never caches its HTML', async () => {
-    for (const p of ['/studio/?token=abc', '/studio-preview/', '/growth-room/', '/growth-room-preview/', '/ops/', '/pipeline/']) {
+    for (const p of ['/studio/?token=abc', '/studio-preview/', '/growth-room/', '/callback-desk/', '/growth-room-preview/', '/ops/', '/pipeline/']) {
       const res = await run(`https://pimentoworks.com${p}`);
       assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow', p);
       assert.equal(res.headers.get('Cache-Control'), 'private, no-store', p);

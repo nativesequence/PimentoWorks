@@ -487,6 +487,7 @@ export function App() {
             <p className="kicker mono">02 · Lead inbox</p>
             <h2 id="leadsTitle">Every call and form, as it came in.</h2>
             <p>Week of {fmtDate(lastWk.weekOf)}: {leads.length} leads, {booked} booked so far{missed ? `, ${missed} missed call${missed > 1 ? 's' : ''} to return` : ''}. Calls come in through your tracking lines; nothing is answered or texted by a bot.</p>
+            <a className="btn btn--sm" href="../callback-desk/">Open callback desk</a>
           </header>
           {isStaticDemo ? (
             <>

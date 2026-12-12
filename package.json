@@ -22,7 +22,7 @@
     "test:workflows": "node --experimental-strip-types --test services/workflows/src/*.test.ts",
     "test:edge": "node --experimental-strip-types --test services/studio-edge/src/*.test.ts",
     "test:api": "node --experimental-strip-types --test services/api/src/*.test.ts",
-    "test:studio": "node --test tests/studio-data.test.mjs",
+    "test:studio": "node --test tests/studio-data.test.mjs tests/callback-*.test.mjs",
     "test:ui": "node --test --test-concurrency=1 tests/ui/*.test.mjs",
     "test:site-edge": "node --test tools/edge/*.test.mjs",
     "test": "npm run test:studio && npm run test:schemas && npm run test:policy && npm run test:domain && npm run test:integrations && npm run test:intelligence && npm run test:db && npm run test:collector && npm run test:workflows && npm run test:edge && npm run test:api && npm run test:site-edge",
@@ -46,6 +46,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "0.25.12",
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
   }
