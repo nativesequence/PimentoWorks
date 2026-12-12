@@ -209,3 +209,53 @@ test('bulk matching holds ambiguous jobs and prevents duplicate invoice links', 
   assert.equal(s.leads[0].stage, 'booked');
   assert.equal(s.leads[1].options.length, 0);
 });
+test('two devices contend for one reservation, including a stale write and a forged holder', async () => {
+  const { env } = fixture();
+  const first = await command(env, 'owner', { op: 'create', name: 'Demo Data' });
+  const location = await command(env, 'owner', { ...call, id: first.id, version: 1 }, now);
+  const lead = location.state.leads[0].id;
+  const req = { op: 'reserve', id: first.id, version: location.version, lead, tab: crypto.randomUUID() };
+  const other = { ...req, tab: crypto.randomUUID() };
+  const result = await Promise.allSettled([req, other].map((c) => command(env, 'owner', c, now)));
+  assert.equal(result.filter((r) => r.status === 'fulfilled').length, 1);
+  const saved = result.find((r) => r.status === 'fulfilled').value;
+  const loser = result[0].status === 'fulfilled' ? other : req;
+  const retry = { ...loser, holder: saved.state.leads[0].reservation.holder, version: saved.version };
+  await assert.rejects(() => command(env, 'owner', retry, now + MIN), /reserved/);
+  await assert.rejects(() => command(env, 'someone else', retry, now + MIN), /unavailable/);
+  const take = await command(env, 'owner', retry, now + 11 * MIN);
+  assert.equal(take.version, saved.version + 1);
+});
+test('large location reads, writes, listings, alerts and operator joins survive compressed storage', async () => {
+  const { env, db } = fixture();
+  let r = await command(env, 'owner', { op: 'create', name: 'Demo Data' });
+  const { id } = r;
+  for (let n = 0; n < 6; n++) {
+    const rows = Array.from({ length: 500 }, (_, i) => ({
+      ...call,
+      phone: String(4045550000 + n * 500 + i),
+      kind: 'missed',
+      source: 'Business line'
+    }));
+    r = await command(env, 'owner', { op: 'batch', id, version: r.version, rows, type: 'calls' }, now);
+  }
+  assert.ok(Buffer.byteLength(JSON.stringify(r.state)) > 1450000);
+  const raw = db.prepare('SELECT state FROM locations WHERE id=?').get(id).state;
+  assert.ok(raw.startsWith('gz1:'));
+  assert.ok(Buffer.byteLength(raw) < 1450000);
+  assert.equal((await command(env, 'owner', { op: 'list' }, now)).locations[0].due, 3000);
+  await tick(env, now);
+  const inv = await command(env, 'owner', { op: 'invite', id, version: r.version }, now);
+  const op = await command(env, 'operator', { op: 'join', code: inv.code }, now);
+  assert.equal(op.state.leads.length, 3000);
+  await command(
+    env,
+    'operator',
+    { op: 'schedule', id, version: op.version, lead: op.state.leads[0].id, due: now + 30 * MIN },
+    now
+  );
+  const fresh = await command(env, 'owner', { op: 'load', id }, now);
+  assert.equal(fresh.state.leads[0].scheduled, true);
+  assert.equal(fresh.state.leads[0].attempts, 0);
+  assert.equal(fresh.state.events.length, 3000);
+});

@@ -88,3 +88,30 @@ export async function checkContact(session, id, send) {
   const after = fresh.state.leads.find((l) => l.id === id);
   return JSON.stringify(before) === JSON.stringify(after) ? before : null;
 }
+
+// Local calendar days follow daylight saving changes on the operator's device.
+export function nextMorning(now) {
+  const day = new Date(now);
+  day.setDate(day.getDate() + 1);
+  day.setHours(9, 0, 0, 0);
+  return day.getTime();
+}
+
+export function dayPlan(s, now) {
+  const morning = new Date(now);
+  morning.setHours(8, 0, 0, 0);
+  const evening = new Date(morning);
+  evening.setDate(evening.getDate() - 1);
+  evening.setHours(17, 0, 0, 0);
+  const end = new Date(now);
+  end.setHours(24, 0, 0, 0);
+  const open = s.leads.filter(openLead).sort((a, b) => a.due - b.due);
+  const review = s.leads.filter((l) => l.stage === 'review');
+  return {
+    overnight: [...open, ...review].filter((l) => l.last >= evening && l.last < morning && l.last <= now),
+    overdue: open.filter((l) => l.due <= now),
+    scheduled: open.filter((l) => !readyNow(l, now) && l.due < end),
+    estimates: [...open, ...review].filter((l) => l.stage === 'estimate' || l.estimatePending),
+    review
+  };
+}

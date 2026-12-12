@@ -1064,3 +1064,545 @@ details.entry summary {
 #contact {
   min-height: 52px;
 }
+/* Morning briefing */
+.plan,
+.planTitle,
+.planNumbers,
+.auditBar,
+.evidence,
+.ringGrid {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.plan {
+  padding: 12px 22px;
+  margin-bottom: 22px;
+  gap: 26px;
+  background: #1e231c;
+}
+.planTitle {
+  gap: 13px;
+}
+.planTitle svg {
+  color: #b9da9c;
+}
+.planTitle strong {
+  font: 800 22px var(--display);
+  letter-spacing: -0.03em;
+}
+.planTitle small {
+  margin: 0;
+}
+.planNumbers {
+  flex: 1;
+  gap: 0;
+}
+.planNumbers button {
+  flex: 1;
+  display: block;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  padding: 3px 8px;
+  overflow-wrap: anywhere;
+}
+.planNumbers b,
+.auditMetrics strong,
+.auditStat strong {
+  display: block;
+  color: var(--ink);
+  font: 800 29px var(--display);
+  letter-spacing: -0.03em;
+}
+.planNumbers button:nth-child(2) b {
+  color: var(--coral);
+}
+.planNumbers span,
+.auditMetrics span,
+.auditStat span,
+.ringLabel span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.auditLink {
+  background: transparent;
+  min-height: 48px;
+  color: var(--green);
+}
+.match {
+  padding: 14px;
+  border: 1px solid #917037;
+  background: #352d1e;
+  border-radius: 12px;
+}
+.match .lead {
+  padding-bottom: 0;
+}
+.match .lead:hover {
+  background: transparent;
+  color: #ffd282;
+}
+.auditPage .heading {
+  margin-bottom: 12px;
+}
+.auditPage h1 {
+  font-size: clamp(34px, 4vw, 50px);
+}
+.auditBar,
+.evidence {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.auditBar {
+  padding-bottom: 16px;
+  gap: 6px;
+}
+.auditBar .strip {
+  gap: 4px;
+}
+.auditBar button {
+  padding: 7px 12px;
+}
+.previewNote {
+  color: #efd096;
+  font-size: 14px;
+  margin: 0 0 16px;
+}
+.auditMetrics,
+.auditGrid,
+#assumptions {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.auditMetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.auditMetrics button,
+.auditStat {
+  display: block;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 18px 22px;
+}
+.auditMetrics strong {
+  font-size: 34px;
+  margin-top: 4px;
+}
+.auditMetrics button:last-child strong {
+  color: var(--green);
+}
+.auditGrid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.outcomes h2 {
+  margin: 8px 0 14px;
+}
+.ringGrid {
+  gap: 8%;
+  margin-bottom: 15px;
+}
+.ring {
+  position: relative;
+  width: 35%;
+  max-width: 205px;
+  aspect-ratio: 1;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+  transform: rotate(-90deg);
+}
+.ringLabel {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.ringLabel strong {
+  font: 800 clamp(30px, 3.2vw, 48px)/1 var(--display);
+  letter-spacing: -0.04em;
+}
+.legend {
+  flex: 1;
+}
+.legend button {
+  width: 100%;
+  padding: 9px 3px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  justify-content: flex-start;
+}
+.legend button:hover,
+.auditRecord:hover {
+  background: var(--raised);
+}
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.legend b {
+  margin-left: auto;
+  font-weight: 700;
+  font-size: 17px;
+}
+.legend button:last-child {
+  border: 0;
+}
+.opportunity {
+  background: radial-gradient(ellipse at 100% 5%, #3a5036, transparent 70%), #202d20;
+  border-color: #485d43;
+}
+.opportunity .caps {
+  color: #c9e6b2;
+}
+#projection strong {
+  font: 800 clamp(38px, 4.5vw, 63px)/1.1 var(--display);
+  color: #c2efac;
+  display: block;
+  margin: 10px 0;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.opportunity small {
+  color: #c1ceb9;
+}
+#assumptions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+#assumptions label {
+  font-size: 14px;
+}
+#assumptions input {
+  background: #172016;
+  border-color: #506146;
+  font-variant-numeric: tabular-nums;
+  padding: 10px;
+}
+.opportunity .wide {
+  margin-top: 16px;
+}
+.auditStat {
+  padding: 11px 16px;
+}
+.evidence > div:first-child {
+  flex: 1 1 300px;
+  max-width: 620px;
+}
+.evidence p,
+.method p {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.method {
+  margin-top: 23px;
+}
+.auditRecord {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  text-align: left;
+  padding: 15px 4px;
+  overflow-wrap: anywhere;
+}
+.auditRecord b {
+  font-size: 17px;
+}
+#contact .warn {
+  margin-bottom: 5px;
+}
+@media (max-width: 1100px) {
+  .ringGrid {
+    gap: 5%;
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  nav button {
+    gap: 6px;
+    padding: 8px;
+  }
+  .plan {
+    gap: 14px;
+  }
+}
+@media (max-width: 960px) {
+  .auditGrid {
+    grid-template-columns: 1fr;
+  }
+  .plan {
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    align-items: stretch;
+  }
+  .planTitle {
+    justify-content: space-between;
+  }
+  .planTitle div {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .planNumbers button:first-child {
+    border: none;
+  }
+  .auditMetrics {
+    gap: 9px;
+  }
+  .auditMetrics button {
+    padding: 14px;
+  }
+  .auditMetrics strong {
+    font-size: 28px;
+  }
+  .ringGrid {
+    gap: 7%;
+  }
+  .auditLink {
+    width: 100%;
+    order: 3;
+  }
+  .loc button {
+    max-width: 145px;
+  }
+}
+@media (max-width: 600px) {
+  .plan {
+    padding: 14px 9px;
+    margin-bottom: 14px;
+  }
+  .planTitle {
+    gap: 6px;
+    padding: 0 4px;
+  }
+  .planTitle strong {
+    font-size: 19px;
+  }
+  .planTitle small {
+    font-size: 12px;
+  }
+  .planTitle svg {
+    display: none;
+  }
+  .planNumbers b {
+    font-size: 22px;
+  }
+  .planNumbers span {
+    font-size: 12px;
+  }
+  .planNumbers button {
+    padding: 0 2px;
+  }
+  .auditMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .auditMetrics button {
+    padding: 12px 15px;
+  }
+  .auditBar {
+    align-items: center;
+    gap: 4px;
+  }
+  .auditBar button {
+    font-size: 14px;
+    padding: 6px 9px;
+  }
+  .auditBar .link {
+    padding-left: 0;
+  }
+  .auditPage .heading {
+    gap: 4px;
+  }
+  .auditPage .heading button {
+    font-size: 14px;
+    padding: 11px 4px;
+    gap: 6px;
+  }
+  .auditGrid {
+    gap: 12px;
+  }
+  .ringGrid {
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .ring {
+    width: 40%;
+  }
+  .legend {
+    flex: 1 1 210px;
+  }
+  .ringLabel strong {
+    font-size: 36px;
+  }
+  .evidence .strip {
+    width: 100%;
+  }
+  .evidence .auditStat {
+    flex: 1;
+    padding: 10px 7px;
+  }
+  .evidence .auditStat strong {
+    font-size: 24px;
+  }
+  #assumptions {
+    gap: 6px;
+  }
+  #assumptions label {
+    font-size: 13px;
+  }
+  #assumptions input {
+    padding: 9px;
+  }
+}
+@media (max-width: 375px) {
+  .shell {
+    width: calc(100% - 20px);
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 3px;
+  }
+  .tabs b {
+    padding: 2px 4px;
+  }
+  .planTitle small {
+    font-size: 12px;
+  }
+  .planTitle strong {
+    font-size: 17px;
+  }
+  .planNumbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 10px;
+  }
+  .planNumbers button:nth-child(4) {
+    border: 0;
+  }
+  nav {
+    gap: 1px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 6px 1px;
+  }
+}
+@media print {
+  .auditBar,
+  .auditPage .heading .strip,
+  .auditPage .hot,
+  body:has(.auditPage) .demo,
+  body:has(.auditPage) #modal,
+  body:has(.auditPage) footer {
+    display: none !important;
+  }
+  .auditPage .panel {
+    padding: 10px;
+  }
+  .auditPage .heading {
+    margin: 0 0 10px;
+  }
+  .auditPage h1 {
+    font-size: 32px;
+  }
+  .auditPage h2 {
+    font-size: 20px;
+  }
+  .auditPage .auditMetrics {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .auditGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .auditPage .ring {
+    display: none;
+  }
+  .auditPage .legend button {
+    padding: 3px;
+    min-height: 27px;
+  }
+  .auditPage #projection strong {
+    font-size: 36px;
+  }
+  .auditPage .auditStat {
+    padding: 6px;
+  }
+  .auditPage small,
+  .auditPage p,
+  .auditPage span {
+    font-size: 12px;
+  }
+  .auditPage .method {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 530px) {
+  .planTitle div {
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .planNumbers button {
+    min-width: 0;
+  }
+  .planNumbers span {
+    line-height: 1.25;
+    display: block;
+  }
+  .planNumbers b {
+    overflow-wrap: anywhere;
+  }
+  .planNumbers {
+    align-items: flex-start;
+  }
+  .planNumbers button:nth-child(3) span {
+    max-width: 65px;
+    margin: auto;
+  }
+  .auditBar .strip {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .auditBar button {
+    flex: 1;
+  }
+  .auditBar .link {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 375px) {
+  .planTitle div {
+    justify-content: flex-start;
+    gap: 3px 12px;
+  }
+  .loc button {
+    max-width: 112px;
+  }
+  .brand {
+    font-size: 18px;
+  }
+}

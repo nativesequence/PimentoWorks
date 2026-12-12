@@ -48,6 +48,34 @@ function brief(row, state, now) {
     estimates: t.estimates.length
   };
 }
+// Plain v7 snapshots remain readable. Compress large snapshots before crossing the D1 row guard.
+// Keep both the physical row and the in-memory document bounded.
+const packedLimit = 1450000,
+  logicalLimit = 6000000;
+export async function packState(value) {
+  const raw = utf(value);
+  ensure(raw.length < logicalLimit, 'Workspace is near its limit. Export and archive closed records.');
+  if (raw.length < 1000000) return value;
+  const zipped = await new Response(
+    new Response(raw).body.pipeThrough(new CompressionStream('gzip'))
+  ).arrayBuffer();
+  const bytes = new Uint8Array(zipped);
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 8192)
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+  const packed = 'gz1:' + btoa(binary);
+  ensure(packed.length < packedLimit, 'Workspace is near its limit. Export and archive closed records.');
+  return packed;
+}
+async function expandRow(row) {
+  if (row?.state?.startsWith('gz1:')) {
+    row.packedBytes = row.state.length;
+    const bytes = Uint8Array.from(atob(row.state.slice(4)), (v) => v.charCodeAt(0));
+    const stream = new Response(bytes).body.pipeThrough(new DecompressionStream('gzip'));
+    row.state = await bounded(new Response(stream), logicalLimit);
+  }
+  return row;
+}
 export async function getRow(env, id, user) {
   const row = await q(
     env,
@@ -57,15 +85,15 @@ export async function getRow(env, id, user) {
     user
   ).first();
   ensure(row, 'Location unavailable.');
-  return row;
+  return expandRow(row);
 }
 export async function save(env, row, state, config = row.config) {
   const value = JSON.stringify(state);
-  ensure(utf(value).length < 1450000, 'Workspace is near its limit. Export and archive closed records.');
+  const packed = await packState(value);
   const result = await q(
     env,
     'UPDATE locations SET state=?,config=?,version=version+1 WHERE id=? AND version=?',
-    value,
+    packed,
     config,
     row.id,
     row.version
@@ -73,6 +101,7 @@ export async function save(env, row, state, config = row.config) {
   ensure(result.meta.changes === 1, 'A newer update arrived. Refresh before retrying.');
   row.version++;
   row.state = value;
+  row.packedBytes = packed === value ? 0 : packed.length;
   row.config = config;
 }
 function client(env, row, user, extra = {}) {
@@ -84,6 +113,9 @@ function client(env, row, user, extra = {}) {
     owner,
     state,
     shared: !!row.assistant,
+    storagePercent: Math.ceil(
+      100 * Math.max((row.packedBytes || 0) / packedLimit, utf(row.state).length / logicalLimit)
+    ),
     hook: owner ? env.RECOVERY_URL + '/hooks/' + row.id + '/' : '',
     pushKey: env.PUSH_PUBLIC,
     ...extra
@@ -150,6 +182,7 @@ export async function tick(env, now = Date.now(), send = fetch) {
     ).run();
     if (!locked.meta.changes) continue;
     try {
+      await expandRow(row);
       let state = JSON.parse(row.state);
       const cfg = await unlock(env, row.id, row.config);
       if (cfg.line && now - state.syncAt >= 5 * MIN) {
@@ -170,6 +203,7 @@ export async function tick(env, now = Date.now(), send = fetch) {
 async function webhook(request, env, id, kind, now) {
   const row = await q(env, 'SELECT * FROM locations WHERE id=?', id).first();
   if (!row?.config) return answer({ error: 'Unavailable' }, 403);
+  await expandRow(row);
   const raw = await bounded(request, 350000);
   const cfg = await unlock(env, row.id, row.config);
   const state = JSON.parse(row.state);
@@ -192,10 +226,16 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
         user
       ).all()
     ).results;
+    const locations = [];
+    for (const row of rows) {
+      const expanded = await expandRow(row);
+      locations.push(brief(row, JSON.parse(expanded.state), now));
+      row.state = null;
+    }
     return {
-      locations: rows
-        .map((row) => brief(row, JSON.parse(row.state), now))
-        .sort((a, b) => Number(!!b.issue) - Number(!!a.issue) || b.review - a.review || b.due - a.due)
+      locations: locations.sort(
+        (a, b) => Number(!!b.issue) - Number(!!a.issue) || b.review - a.review || b.due - a.due
+      )
     };
   }
   if (c.op === 'create') {
@@ -240,6 +280,7 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
       user
     ).first();
     ensure(row, 'Invitation expired or unavailable.');
+    await expandRow(row);
     return client(env, row, user);
   }
   if (c.op === 'load') {
@@ -255,7 +296,7 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
       user
     ).first();
     ensure(row, 'Location unavailable.');
-    return row.state === null ? { unchanged: true } : client(env, row, user);
+    return row.state === null ? { unchanged: true } : client(env, await expandRow(row), user);
   }
   const row = await getRow(env, clean(c.id), user);
   const owner = row.owner === user;
@@ -292,7 +333,7 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
       row.version
     ).first();
     ensure(updated, 'Refresh before retrying.');
-    return client(env, updated, user, { code });
+    return client(env, await expandRow(updated), user, { code });
   }
   if (['line', 'disconnect', 'feed', 'feedOff', 'pull'].includes(c.op)) {
     ensure(owner || c.op === 'pull', 'Only the owner can manage integrations.');
@@ -347,7 +388,12 @@ export async function command(env, user, c, now = Date.now(), send = fetch) {
     s.jobs = s.jobs.filter(
       (j) => j.updated >= c.before || s.leads.some((l) => l.job === j.id || l.options?.includes(j.id))
     );
-  } else perform(s, c, now, owner ? 'Owner' : 'Operator');
+  } else {
+    if (c.op === 'reserve' || c.op === 'release')
+      ensure(/^[0-9a-f-]{36}$/.test(c.tab), 'Refresh the tab before preparing a call.');
+    const holder = c.tab ? await digest(JSON.stringify([user, c.tab])) : '';
+    perform(s, { ...c, holder }, now, owner ? 'Owner' : 'Operator');
+  }
   await save(env, row, s);
   return client(env, row, user);
 }
@@ -371,8 +417,19 @@ export async function recoveryRequest(request, env) {
         owner = 'probe-' + crypto.randomUUID();
       const state = workspace('Recovery system check');
       perform(state, { op: 'add', phone: '4045550101', name: 'Demo Data', at: now }, now);
+      const lead = state.leads[0].id;
+      perform(state, { op: 'schedule', lead, due: now + MIN }, now);
+      ensure(!readyNow(state.leads[0], now) && !state.leads[0].attempts, 'Reminder check failed.');
+      perform(state, { op: 'reserve', lead, holder: 'first' }, now + MIN);
+      let rejected = false;
+      try {
+        perform(state, { op: 'reserve', lead, holder: 'second' }, now + MIN);
+      } catch (err) {
+        rejected = err instanceof RangeError && err.message.includes('reserved');
+      }
+      ensure(rejected, 'Reservation check failed.');
       const first = JSON.stringify(state);
-      perform(state, { op: 'outcome', lead: state.leads[0].id, stage: 'booked' }, now);
+      perform(state, { op: 'outcome', lead, stage: 'booked', holder: 'first' }, now + MIN);
       const result = await env.DB.batch([
         q(env, 'INSERT INTO locations(id,owner,version,state) VALUES (?,?,1,?)', id, owner, first),
         q(

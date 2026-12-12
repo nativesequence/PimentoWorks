@@ -106,10 +106,18 @@ The read-only `/api/callback-line` endpoint requires the server secret `PIMENTO_
 
 ## Recovery private pilot (2026-12-11)
 
-The private Site is on version 7 at source commit `521198f65d83ad092d1e6b351dc6394d2010d92a`. The existing local Callback Desk remains on its own route. The recovery service has a dedicated Worker and D1 database. See `tools/recovery/README.md` for setup and operational limits.
+The previous private Site was version 7 at source commit `521198f65d83ad092d1e6b351dc6394d2010d92a`. The existing local Callback Desk remains on its own route. The recovery service has a dedicated Worker and D1 database. See `tools/recovery/README.md` for setup and operational limits.
 
 The hosted HTTP 503 is resolved. The gateway now rejects redirects explicitly. Both the hosted health and signed storage checks returned 200. The synthetic transaction created, booked, read and removed a test inquiry, checked isolation and rejected a stale write. Without a viewer identity the recovery API returned 401. The private pilot still has one authorized viewer.
 
 The queue supports phone-only entry, ready and later views, open estimates, version checks before dialing and one-tap retries. Source and response reports link to the underlying inquiries. The new import indexes and version-only polling reduce work on larger histories. The two browser sessions used synthetic data in an isolated preview. The focused callback and line suites passed 47 tests. Both Worker bundles matched the deployment builds.
 
 **Hold client activation.** Verify signed-in saves and reloads on actual devices, CallRail forwarding and plan-specific summaries, dispatch events and device push. Run all release checks before merging. No credentials, raw prospect data or public launch are part of this change.
+
+## Recovery v8 and Revenue Recovery Audit (2026-12-11, private)
+
+Owner-only release [Recovery](https://pimento-callback-desk.cgregory.chatgpt.site/) and [Revenue Recovery Audit](https://pimento-callback-desk.cgregory.chatgpt.site/#audit) use Site source `ce21e4d5e0ad420817631bd7b0691024db9a4145` and pilot Worker version `a20c1584-5584-41be-adc3-ae0c20cb6b08`. No public site or production marketing deployment. The Worker retains its existing D1 database, private bindings and two-minute schedule. Deployment contents matched both builds. Live gateway and signed storage checks returned 200 including a synthetic scheduling and reservation check.
+
+The phone interface adds a daily briefing, callback scheduling, private calendar downloads, matching caller history and ten-minute reservations before dialing. The audit supports last month and rolling windows, local calls and jobs CSV comparison, evidence drilldowns, a capacity-limited model and a printable summary. The service corrects revised missed calls, checks for attempts after the most recent miss, blocks duplicate manual entries, holds conflicting bookings for review and compresses large states. Details and rollback constraints are in `tools/recovery/README.md`.
+
+Verification passed with 178 repository tests including 64 focused checks, TypeScript, 1,015 discovery checks and both Worker builds. Preview QA used synthetic data, two browser sessions and 320, 390 and 1440 pixel frames. The local 3,000-inquiry storage test covered compressed save, listing, operator join, update and reload. Validation on signed-in physical devices, real push delivery, forwarding, provider records and live dispatch remains pending before activating customers.

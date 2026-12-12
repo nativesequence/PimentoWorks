@@ -60,12 +60,37 @@ export function priority(l, now) {
 export function worklist(s, now) {
   return s.leads.filter(openLead).sort((a, b) => priority(b, now) - priority(a, now) || a.due - b.due);
 }
+export const isMiss = (event) => event.kind === 'missed' || event.kind === 'voicemail';
+export const held = (lead, now) => lead.reservation?.until > now;
+export function latestAttempt(lead) {
+  return lead.history.reduce(
+    (at, h) => (/Callback attempted|^Return call detected/.test(h.what) ? Math.max(at, h.at) : at),
+    lead.lastAttempt || 0
+  );
+}
+// Calls belong to their actual event dates. Inquiry cohorts and revenue use first contact.
+export function missedPeriod(s, start, end) {
+  const latest = new Map(),
+    counts = new Map();
+  let missed = 0;
+  for (const ev of s.events) {
+    if (!isMiss(ev) || ev.at < start || ev.at >= end) continue;
+    missed++;
+    latest.set(ev.lead, Math.max(latest.get(ev.lead) || 0, ev.at));
+    counts.set(ev.lead, (counts.get(ev.lead) || 0) + 1);
+  }
+  const inquiries = s.leads.filter((l) => latest.has(l.id));
+  const unresolved = inquiries.filter(
+    (l) => (openLead(l) || l.stage === 'review') && latestAttempt(l) < latest.get(l.id)
+  );
+  return { missed, latest, counts, inquiries, unresolved };
+}
 export function totals(s, now, days = 7) {
   const window = s.leads.filter((l) => l.first >= now - days * DAY && l.first <= now);
   const qualified = window.filter(
     (l) => l.qualified || ['booked', 'completed', 'estimate'].includes(l.stage)
   );
-  const unresolved = window.filter((l) => l.misses && !l.attempts && (openLead(l) || l.stage === 'review'));
+  const { missed, inquiries: missedInquiries, unresolved } = missedPeriod(s, now - days * DAY, now + 1);
   const booked = window.filter((l) => ['booked', 'completed'].includes(l.stage));
   const estimates = window.filter(
     (l) => l.stage === 'estimate' || (l.estimatePending && ['retry', 'review'].includes(l.stage))
@@ -78,7 +103,8 @@ export function totals(s, now, days = 7) {
     done,
     qualified,
     unresolved,
-    missed: sum(window, (l) => l.misses),
+    missed,
+    missedInquiries,
     attempted: window.filter((l) => l.attempts),
     estimates,
     invoiced: sum(done, (l) => l.invoice?.amount || 0),
@@ -89,6 +115,7 @@ export function totals(s, now, days = 7) {
 }
 function checkFirst(l, at, reason, by) {
   if (!openLead(l) && l.stage !== 'review') return;
+  delete l.reservation;
   l.stage = 'review';
   l.reason = reason;
   log(l, at, reason, by);
@@ -99,7 +126,8 @@ function bucket(map, key) {
   return map.get(key);
 }
 const channel = (id) => (id.startsWith('file:') ? 'file' : id.startsWith('cr:') ? 'cr' : '');
-const slot = (e) => [e.phone, e.at, e.kind === 'outbound'].join(':');
+const slot = (e) =>
+  [e.phone, e.at, e.kind === 'outbound' ? 'out' : e.kind === 'form' ? 'form' : 'in'].join(':');
 function indexEvent(index, event) {
   index.ids.set(event.id, event);
   if (channel(event.id)) index.slots.set(channel(event.id) + slot(event), event);
@@ -128,7 +156,12 @@ export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
   const source = channel(id);
   const old =
     index.ids.get(id) ||
-    (source && index.slots.get((source === 'cr' ? 'file' : 'cr') + slot({ phone, at, kind })));
+    (source &&
+      kind !== 'form' &&
+      kind !== 'outbound' &&
+      index.history.get(phone)?.find((ev) => !channel(ev.id) && isMiss(ev) && ev.at === at)) ||
+    (source && index.slots.get((source === 'cr' ? 'file' : 'cr') + slot({ phone, at, kind }))) ||
+    (source === 'file' && index.slots.get('file' + slot({ phone, at, kind })));
   const leads = bucket(index.phones, phone);
   const history = bucket(index.history, phone);
   const summary = clean(row.summary, 560);
@@ -139,9 +172,18 @@ export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
       hit.summary = summary;
       hit.urgent = hit.urgent || urgentWords(summary);
     }
-    if (hit && kind !== old.kind && kind === 'answered') {
+    if (hit && isMiss(old) && kind === 'answered') {
+      hit.misses = Math.max(0, hit.misses - 1);
+      if (old.kind === 'voicemail' && old.at === hit.last) delete hit.summary;
+      hit.voicemail = history.some((e) => e !== old && e.lead === hit.id && e.kind === 'voicemail');
       checkFirst(hit, at, 'Call status changed. Confirm the outcome.', by);
       old.kind = kind;
+    }
+    if (hit && old.kind === 'answered' && isMiss({ kind })) {
+      old.kind = kind;
+      hit.misses++;
+      hit.voicemail ||= kind === 'voicemail';
+      checkFirst(hit, now, 'Call corrected to missed. Confirm whether a callback is needed.', by);
     }
     if (!hit && old.kind === 'answered' && ['missed', 'voicemail'].includes(kind)) {
       s.events = s.events.filter((x) => x !== old);
@@ -164,8 +206,8 @@ export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
     if (lead && at >= lead.last) {
       if (kind === 'outbound') {
         lead.attempts++;
-        lead.lastAttempt = at;
-        lead.firstAttempt ??= at;
+        lead.lastAttempt = Math.max(lead.lastAttempt || 0, at);
+        lead.firstAttempt = Math.min(lead.firstAttempt ?? at, at);
       }
       checkFirst(
         lead,
@@ -192,6 +234,7 @@ export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
       lead.name ||= name;
       lead.service ||= service;
       if (
+        !lead.scheduled &&
         ['retry', 'estimate'].includes(lead.stage) &&
         at > Math.max(lead.lastAttempt || 0, lead.history[0]?.at || 0)
       ) {
@@ -259,6 +302,9 @@ function bindJob(s, l, j, now, index) {
   );
   ensure(!l.job || l.job === j.id, 'An existing job is linked. Review the dispatch record.');
   index?.linked.add(j.id);
+  delete l.reservation;
+  delete l.scheduled;
+  delete l.previousStage;
   l.job = j.id;
   l.estimatePending = false;
   l.stage = j.status;
@@ -354,13 +400,55 @@ export function matchJobs(s, now) {
       norm(j.name) === norm(l.name) &&
       norm(j.service) === norm(l.service)
     ) {
-      if (l.stage !== 'completed' || j.status !== 'booked') bindJob(s, l, j, now, index);
+      if ((l.previousStage || l.stage) !== 'completed' || j.status !== 'booked') {
+        bindJob(s, l, j, now, index);
+        continue;
+      }
+    }
+    if (['booked', 'completed'].includes(l.stage)) {
+      l.previousStage = l.stage;
+      l.stage = 'review';
+      checkFirst(l, now, 'Possible dispatch change. Confirm the original outcome.', 'Dispatch');
     } else if (l.stage !== 'review')
       checkFirst(l, now, 'Possible job match. Confirm before calling.', 'Dispatch');
   }
 }
 export function perform(s, c, now, actor = 'Owner') {
-  if (c.op === 'edit') {
+  if (c.op === 'reserve' || c.op === 'release') {
+    const l = s.leads.find((x) => x.id === c.lead);
+    ensure(l && c.holder, 'Refresh this inquiry first.');
+    ensure(
+      !held(l, now) || l.reservation.holder === c.holder,
+      'Another dispatcher has reserved this callback.'
+    );
+    if (c.op === 'release') {
+      delete l.reservation;
+      return;
+    }
+    ensure(readyNow(l, now), 'This callback is no longer due. Check the schedule and bookings.');
+    ensure(
+      !s.leads.some((x) => x !== l && x.phone === l.phone && held(x, now)),
+      'This number is already reserved.'
+    );
+    l.reservation = { holder: c.holder, by: actor, until: now + 10 * MIN };
+  } else if (c.op === 'schedule') {
+    const l = s.leads.find((x) => x.id === c.lead);
+    ensure(l && openLead(l), 'Check the current booking status first.');
+    ensure(
+      !held(l, now) || l.reservation.holder === c.holder,
+      'Another dispatcher has reserved this callback.'
+    );
+    ensure(
+      Number.isSafeInteger(c.due) && c.due > now && c.due <= now + 365 * DAY,
+      'Choose a future time within one year.'
+    );
+    delete l.reservation;
+    l.due = c.due;
+    l.scheduled = true;
+    if (l.stage === 'new') l.stage = 'retry';
+    log(l, now, 'Callback scheduled', actor, c.note);
+    l.history[0].due = c.due;
+  } else if (c.op === 'edit') {
     const l = s.leads.find((x) => x.id === c.lead);
     ensure(l && ['new', 'review', 'retry', 'estimate'].includes(l.stage), 'Check this inquiry first.');
     l.name = clean(c.name, 70);
@@ -373,6 +461,17 @@ export function perform(s, c, now, actor = 'Owner') {
     ensure([0, 15, 30, 60, 120, 240].includes(c.minutes), 'Choose an available time.');
     s.busyUntil = c.minutes ? now + c.minutes * MIN : 0;
   } else if (c.op === 'add') {
+    const phone = digitsOf(c.phone),
+      at = c.at ?? now;
+    ensure(
+      !s.events.some(
+        (ev) =>
+          ev.phone === phone &&
+          Math.floor(ev.at / MIN) === Math.floor(at / MIN) &&
+          (c.kind === 'form' ? ev.kind === 'form' : ev.kind !== 'outbound' && ev.kind !== 'form')
+      ),
+      'This number already has an entry in that minute. Check the existing record or correct the time.'
+    );
     addEvent(
       s,
       {
@@ -407,10 +506,26 @@ export function perform(s, c, now, actor = 'Owner') {
     const l = s.leads.find((x) => x.id === c.lead);
     ensure(l, 'Inquiry is no longer available.');
     const k = c.stage;
+    ensure(
+      !held(l, now) ||
+        l.reservation.holder === c.holder ||
+        ['booked', 'handled', 'review', 'excluded', 'declined'].includes(k),
+      'Another dispatcher has reserved this callback.'
+    );
     if (k === 'link') {
       const job = s.jobs.find((j) => j.id === c.job && l.options?.includes(j.id) && j.phone === l.phone);
       ensure(job && l.stage === 'review', 'Refresh and review the job match.');
       bindJob(s, l, job, now);
+      matchJobs(s, now);
+      return;
+    }
+    if (l.previousStage) {
+      ensure(k === 'dismiss' && c.confirm, 'Resolve the dispatch conflict first.');
+      l.dismissed = [...new Set([...(l.dismissed || []), ...(l.options || [])])];
+      l.stage = l.previousStage;
+      delete l.previousStage;
+      l.reason = '';
+      log(l, now, 'Original outcome confirmed', actor, c.note);
       matchJobs(s, now);
       return;
     }
@@ -429,7 +544,7 @@ export function perform(s, c, now, actor = 'Owner') {
     }
     if (l.stage === 'review' && ['retry', 'estimate'].includes(k)) {
       ensure(c.confirm, 'Check existing bookings first.');
-      l.dismissed = l.options || [];
+      l.dismissed = [...new Set([...(l.dismissed || []), ...(l.options || [])])];
     }
     if (['retry', 'estimate'].includes(k)) {
       ensure(
@@ -438,6 +553,8 @@ export function perform(s, c, now, actor = 'Owner') {
       );
       l.due = c.due;
     }
+    delete l.reservation;
+    delete l.scheduled;
     if (k === 'estimate' || k === 'completed') l.amount = money(c.amount || 0);
     if (k === 'estimate') l.estimatePending = true;
     if (['canceled', 'booked', 'completed', 'declined', 'handled', 'excluded'].includes(k))
@@ -454,5 +571,6 @@ export function perform(s, c, now, actor = 'Owner') {
     l.stage = k === 'reopen' ? 'new' : k;
     l.reason = k === 'review' ? clean(c.note) || 'Needs operator review' : '';
     log(l, now, stages[l.stage] + (c.attempted ? ' · Callback attempted' : ''), actor, c.note);
+    if (['retry', 'estimate'].includes(k)) l.history[0].due = c.due;
   } else ensure(false, 'Unknown operation.');
 }

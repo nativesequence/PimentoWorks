@@ -15,10 +15,30 @@ import {
 } from './recovery-core.js';
 import { esc as e, icon, localInput, stamp, clock } from './view.js';
 import { formatPhone as phone } from './desk.js';
-import { parseFile, timeOf, csvText } from './files.js';
+import { phoneOf, timeOf, csvText } from './files.js';
 
-import { selectQueue, sourceStats, replyStats, updateWithVersion, checkContact } from './recovery-tools.js';
+import { audit, auditFile, fileWorkspace, templates as headers, bounds } from './recovery-audit.js';
+import { auditScreen, auditRows, scenario } from './audit-view.js';
+import { reminderFile } from './owner.js';
+import { held } from './recovery-core.js';
+import {
+  dayPlan,
+  nextMorning,
+  selectQueue,
+  sourceStats,
+  replyStats,
+  updateWithVersion,
+  checkContact
+} from './recovery-tools.js';
 
+const tabId = crypto.randomUUID();
+let myHolder = '',
+  period = 'month',
+  comparison = null,
+  reportData = null,
+  assumptions = ['650', '35', '10'],
+  auditDetails = null,
+  auditLimit = 25;
 let scope = 'all',
   queueLimit = 25,
   reportLimit = 25,
@@ -156,9 +176,123 @@ function fictional() {
       );
     }
   }
+
   return s;
 }
 practice = fictional();
+function demoMonth() {
+  const s = workspace('Demo Data'),
+    { start } = bounds(today(), 'month');
+  const names = [
+    'Logan Reed',
+    'Morgan Brooks',
+    'Ellis Hall',
+    'Reese Perez',
+    'Noah Park',
+    'Riley Moore',
+    'Jamie Evans',
+    'Dakota Ellis',
+    'Ari Stone',
+    'Parker Hill',
+    'Jordan Lake',
+    'Cam Drew'
+  ];
+  for (const [i, name] of names.entries()) {
+    const at = start + (2 + i * 2) * DAY + 10 * 60 * MIN;
+    const item = {
+      name,
+      at,
+      service: ['AC repair', 'No heat', 'Duct cleaning'][i % 3],
+      phone: '40455501' + (40 + i),
+      source: 'Demo Data'
+    };
+    const l = addEvent(s, item, at, 'Demo Data');
+    if (i % 3 === 0) addEvent(s, { ...item, at: at + 4 * MIN }, at + 4 * MIN, 'Demo Data');
+    if (i >= 4 && i <= 7) {
+      const done = i < 7;
+      dispatchJob(
+        s,
+        {
+          ...item,
+          id: 'D' + i,
+          status: done ? 'completed' : 'booked',
+          at: at + 20 * MIN,
+          updated: at + 90 * MIN,
+          invoice: done ? 'DEMO-' + i : '',
+          amount: done ? [85000, 32500, 65000][i - 4] : 0
+        },
+        at + 90 * MIN,
+        'Demo Data'
+      );
+    } else if (i >= 8)
+      perform(
+        s,
+        {
+          op: 'outcome',
+          lead: l.id,
+          stage: ['retry', 'handled', 'declined', 'review'][i - 8],
+          attempted: i === 8,
+          due: at + 30 * MIN,
+          note: i === 11 ? 'Check possible booking.' : ''
+        },
+        at + 15 * MIN,
+        'Demo Data'
+      );
+    addEvent(s, { phone: '40455501' + (70 + i), kind: 'answered', at }, at, 'Demo Data');
+  }
+  matchJobs(s, today());
+  return s;
+}
+const sampleMonth = demoMonth();
+const staticMonth = () => demo() && period === 'month' && !comparison;
+const auditState = () => comparison || (staticMonth() ? sampleMonth : model());
+function auditPage() {
+  const base = auditState();
+  reportData = audit(base, today(), period);
+  return auditScreen(
+    reportData,
+    assumptions,
+    comparison ? 'File preview' : demo() ? 'Demo Data' : 'Location records',
+    base.jobs.length > 0,
+    base.syncIssue || base.skipped || (base.line && today() - base.syncAt > 30 * MIN)
+  );
+}
+function previewFiles() {
+  dialog(
+    'Compare calls and jobs',
+    `<p>Choose one business. This comparison runs in this tab and leaves your queue unchanged. Use dates with time zones. Dates without a zone use this device’s time.</p>
+ <div class="strip">${btn('template', 'Call template', 'doc', '', 'calls')}${btn('template', 'Job template', 'doc', '', 'jobs')}</div>
+ <label>Calls CSV<input type="file" name="calls" accept=".csv,text/csv" required></label>
+ <label>Jobs CSV (optional)<input type="file" name="jobs" accept=".csv,text/csv"></label>
+ <label>Period<select name="window">${[
+   ['month', 'Last month'],
+   ['7', 'Past 7 days'],
+   ['30', 'Past 30 days']
+ ]
+   .map(([k, v]) => `<option value="${k}" ${k === period ? 'selected' : ''}>${v}</option>`)
+   .join('')}</select></label>
+ <small>Up to 500 rows per file. Include relevant job updates after the period. Use only authorized business records.</small>`,
+    'Run audit',
+    async (f) => {
+      ensure(
+        f.calls.size && f.calls.size <= 450000 && f.jobs.size <= 450000,
+        'Choose a calls file. Each file must be under 450 KB.'
+      );
+      if (f.jobs.name) ensure(f.jobs.size, 'The jobs file is empty.');
+      comparison = fileWorkspace(await f.calls.text(), f.jobs.size ? await f.jobs.text() : null, today());
+      period = f.window;
+      close();
+      render();
+    }
+  );
+}
+function auditList() {
+  const { rows } = auditDetails;
+  return (
+    (rows.slice(0, auditLimit).join('') || '<p>No matching records.</p>') +
+    (rows.length > auditLimit ? btn('auditMore', 'Show more', 'down', 'wide') : '')
+  );
+}
 function msg(t) {
   notice.textContent = t;
   notice.classList.add('seen');
@@ -167,6 +301,7 @@ function msg(t) {
 }
 function close() {
   dialogRows = [];
+  auditDetails = null;
   modal.close();
   modal.innerHTML = '';
   handler = null;
@@ -211,9 +346,10 @@ async function rpc(body) {
 }
 async function work(c) {
   seq++;
+  c = { ...c, tab: tabId };
   if (demo()) {
     const draft = structuredClone(practice);
-    perform(draft, c, today(), 'Demo Data');
+    perform(draft, { ...c, holder: tabId }, today(), 'Demo Data');
     practice = draft;
   } else {
     const res = await updateWithVersion(session, c, rpc);
@@ -284,6 +420,10 @@ async function choose(id) {
 function reset() {
   close();
   lastBusy = 0;
+  comparison = null;
+  reportData = null;
+  myHolder = '';
+  assumptions = ['650', '35', '10'];
   lane = 'next';
   clearQuery();
   selected = '';
@@ -294,6 +434,7 @@ function reset() {
 function header(s) {
   const nav = [
     ['today', 'Today', 'inbox'],
+    ['audit', 'Audit', 'doc'],
     ['report', 'Results', 'chart'],
     ['ops', 'Locations', 'building'],
     ['settings', 'Settings', 'filter']
@@ -307,11 +448,14 @@ function status(s) {
   const warnings = [
     offline,
     s.syncIssue,
+    session?.storagePercent >= 80
+      ? 'Storage at ' + session.storagePercent + '%. Export history and review older closed records.'
+      : '',
     stale ? 'Business line overdue for refresh. Check before calling.' : '',
     s.skipped ? `${s.skipped} provider records skipped. Check the call log.` : ''
   ].filter(Boolean);
   return `${warnings.length ? `<div class="warn">${icon('alert')}<span>${e(warnings.join(' '))}</span>${btn('refresh', 'Refresh')}</div>` : ''}
- ${demo() && page !== 'ops' ? `<div class="demo"><div>${pill('Demo Data', 'gold')}<span>Practice with sample calls. Changes stay in this tab.</span></div>${btn('newLocation', 'Create a location', 'plus', 'link')}</div>` : ''}`;
+ ${demo() && page !== 'ops' && page !== 'audit' ? `<div class="demo"><div>${pill('Demo Data', 'gold')}<span>Practice with sample calls. Changes stay in this tab.</span></div>${btn('newLocation', 'Create a location', 'plus', 'link')}</div>` : ''}`;
 }
 function stampLead(l) {
   if (l.stage === 'review') return pill('Check first', 'gold');
@@ -334,17 +478,19 @@ const initials = (l) =>
       : l.phone.slice(-2)
   );
 function row(l) {
-  const when = openLead(l)
-    ? l.due <= today()
-      ? 'Due now'
-      : l.stage === 'new'
-        ? 'New'
-        : new Date(l.due).toDateString() === new Date().toDateString()
-          ? groupTime.format(l.due)
-          : stamp(l.due)
-    : stages[l.stage];
+  const when = held(l, today())
+    ? 'Reserved'
+    : openLead(l)
+      ? l.due <= today()
+        ? 'Due now'
+        : l.stage === 'new'
+          ? 'New'
+          : new Date(l.due).toDateString() === new Date().toDateString()
+            ? groupTime.format(l.due)
+            : stamp(l.due)
+      : stages[l.stage];
   return `<button class="lead" data-act="detail" data-val="${e(l.id)}"><span class="initial i${Number(l.phone.slice(-1)) % 4}">${initials(l)}</span>
- <span class="label"><strong>${fullName(l)} ${l.urgent ? '<i class="dot"></i>' : ''}</strong><small>${e(l.service || l.source)} · ${l.stage === 'estimate' || l.estimatePending ? money(l.amount) + ' estimate' : l.stage === 'retry' ? 'Try again' : l.misses ? count(l.misses, 'missed call') : 'Web inquiry'}</small></span>
+ <span class="label"><strong>${fullName(l)} ${l.urgent ? '<i class="dot"></i>' : ''}</strong><small>${e(l.service || l.source)} · ${l.stage === 'estimate' || l.estimatePending ? money(l.amount) + ' estimate' : l.scheduled ? 'Scheduled' : l.stage === 'retry' ? 'Try again' : l.misses ? count(l.misses, 'missed call') : 'Web inquiry'}</small></span>
  <span class="when ${openLead(l) && l.due <= today() ? 'red' : ''}">${when}<small>${age(l.last)}</small></span>${icon('right', 16)}</button>`;
 }
 const filters = (s) => ({
@@ -391,12 +537,35 @@ function queueChips(groups) {
     '</div>'
   );
 }
+const planNames = {
+  overnight: 'Overnight',
+  overdue: 'Due now',
+  scheduled: 'Later today',
+  estimates: 'Estimates',
+  review: 'Review'
+};
+function morningPlan(s, now) {
+  const plan = dayPlan(s, now),
+    amount = plan.estimates.reduce((v, l) => v + l.amount, 0);
+  return `<section class="plan panel"><div class="planTitle">${icon('calendar', 22)}<div><strong>Morning briefing</strong><small>Overnight · 5 PM to 8 AM</small></div></div>
+ <div class="planNumbers">${Object.entries(planNames)
+   .map(([k, label]) =>
+     btn(
+       'plan',
+       `<b>${k === 'estimates' ? money(amount) : plan[k].length}</b><span>${label}</span>`,
+       '',
+       'subtle',
+       k
+     )
+   )
+   .join('')}</div></section>`;
+}
 function home(s) {
   const now = today(),
     groups = filters(s),
     list = groups.next,
     ready = list.filter((l) => readyNow(l, now));
-  const pick = ready[0],
+  const pick = ready.find((l) => !held(l, now)),
     t = totals(s, now),
     busy = s.busyUntil > now;
   const title = busy
@@ -411,15 +580,17 @@ function home(s) {
   ];
   const cover = busy
     ? `<div class="caps">${icon('clock')} UNTIL ${clock(s.busyUntil)}</div><h2>${count(ready.length, 'inquiry').replace('inquirys', 'inquiries')} waiting</h2><p>New leads still arrive. Owner alerts resume when you finish.</p>${btn('doneBusy', 'I’m available', 'check', 'hot wide')}`
-    : pick
-      ? `<div class="between"><div class="caps">UP NEXT</div>${stampLead(pick)}</div><h2>${fullName(pick)}</h2><p>${e(pick.service || 'Service unknown')} · ${e(pick.source)}</p>
+    : ready.length && !pick
+      ? `<div class="caps">IN PROGRESS</div><h2>Callbacks reserved</h2><p>Open a reserved call to review its status.</p>`
+      : pick
+        ? `<div class="between"><div class="caps">UP NEXT</div>${stampLead(pick)}</div><h2>${fullName(pick)}</h2><p>${e(pick.service || 'Service unknown')} · ${e(pick.source)}</p>
  <p class="summary">${e(pick.history.find((x) => x.note)?.note || pick.summary || `${count(pick.misses, 'missed call')} · Last contact ${age(pick.last)}`)}</p>${pick.summary && !pick.history.some((x) => x.note) ? `<small>${demo() ? 'Demo Data · Sample voicemail' : 'CallRail AI · Check the original voicemail'}</small>` : ''}
  <div class="strip">${btn('begin', 'Start callbacks', 'call', 'hot', pick.id)}${btn('detail', 'Details', '', 'bare', pick.id)}</div>`
-      : `<div class="caps">NEXT UP</div><h2>${list.length ? stamp(list[0].due) : 'No calls due'}</h2><p>${list.length ? fullName(list[0]) + ' · ' + e(stages[list[0].stage]) : groups.review.length ? 'Review held inquiries before calling.' : 'Add a missed call or connect a business number.'}</p>${list.length ? btn('detail', 'Open reminder', 'clock', '', list[0].id) : groups.review.length ? btn('tab', 'Review inquiries', 'search', '', 'review') : btn('add', 'Add an inquiry', 'plus', 'hot')}`;
+        : `<div class="caps">NEXT UP</div><h2>${list.length ? stamp(list[0].due) : 'No calls due'}</h2><p>${list.length ? fullName(list[0]) + ' · ' + e(stages[list[0].stage]) : groups.review.length ? 'Review held inquiries before calling.' : 'Add a missed call or connect a business number.'}</p>${list.length ? btn('detail', 'Open reminder', 'clock', '', list[0].id) : groups.review.length ? btn('tab', 'Review inquiries', 'search', '', 'review') : btn('add', 'Add an inquiry', 'plus', 'hot')}`;
   return `<div class="heading"><div><div class="caps">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }).toUpperCase()}</div><h1>${title}</h1><div class="muted">${groups.review.length + ' held for review'} · ${list.length - ready.length} scheduled</div></div>
  <div class="strip">${btn(busy ? 'doneBusy' : 'busy', busy ? 'Finish job' : 'On a job', 'clock')}${btn('add', 'Add inquiry', 'plus', 'hot')}</div></div>
- <div class="layout"><aside><section class="panel featured">${cover}</section>
- <section class="panel weekly"><div class="between"><b>Last 7 days</b>${btn('nav', 'See results', 'right', 'link', 'report')}</div><div class="spread">${fact('Booked', t.booked.length)}${fact('Completed', t.done.length)}${fact('Invoiced', money(t.invoiced))}</div></section>
+ ${morningPlan(s, now)}<div class="layout"><aside><section class="panel featured">${cover}</section>
+ ${btn('nav', 'Revenue Recovery Audit', 'doc', 'auditLink', 'audit')}<section class="panel weekly"><div class="between"><b>Last 7 days</b>${btn('nav', 'See results', 'right', 'link', 'report')}</div><div class="spread">${fact('Booked', t.booked.length)}${fact('Completed', t.done.length)}${fact('Invoiced', money(t.invoiced))}</div></section>
  ${!demo() ? btn('nav', s.line ? (s.syncAt ? 'Synced ' + age(s.syncAt) : 'Review connection') : 'Connect a business line', s.line ? 'history' : 'plus', 'subtle wide', 'settings') : ''}</aside>
  <section class="panel queue"><div class="tabs" aria-label="Inquiry status">${tabs.map(([k, v]) => btn('tab', `${v} <b>${groups[k].length}</b>`, '', lane === k ? 'active' : '', k)).join('')}</div><label class="search">${icon('search')}<input id="search" type="search" aria-label="Search inquiries" placeholder="Search by name, phone or service" value="${e(query)}"></label>${queueChips(groups)}<div id="rows">${queueList(s, groups)}</div></section></div>`;
 }
@@ -448,10 +619,10 @@ function report(s) {
  ]
    .map(([label, num, id]) => btn('slice', fact(label, num), '', 'panel', id))
    .join('')}</div>
- <div class="audit"><div><h2>${days === 30 ? '30-day call checkup' : 'Follow-up check'}</h2><small>Open or held missed inquiries with no recorded callback attempt. Calls placed on a personal phone may be missing.</small></div><div class="strip">${btn('slice', t.qualified.length + ' qualified', 'check', '', 'qualified')}${btn('slice', t.unresolved.length + ' to check', 'search', '', 'unresolved')}</div></div>
+ <div class="audit"><div><h2>${days === 30 ? '30-day call checkup' : 'Follow-up check'}</h2><small>Open or held inquiries with no recorded attempt since their latest missed call in this period. Calls placed on a personal phone may be missing.</small></div><div class="strip">${btn('slice', t.qualified.length + ' qualified', 'check', '', 'qualified')}${btn('slice', t.unresolved.length + ' to check', 'search', '', 'unresolved')}</div></div>
  <section class="panel summary-box"><div class="caps">INVOICED ON COMPLETED JOBS</div><h1>${money(t.invoiced)}</h1>
  <div class="spread">${fact('Signed feed', money(t.signed))}${fact(demo() ? 'Demo Data' : 'Job export', money(t.invoiced - t.signed))}${fact('Owner reported separately', money(t.reported))}</div>
- <p>Includes jobs tied to inquiries first received in this period. A booking includes completed work. Each invoice counts once. These totals do not prove incremental revenue or payment.</p></section>
+ <p>Missed calls use the call time. Other totals use the inquiry’s first contact in this period. A booking includes completed work. Each invoice counts once. These totals do not prove incremental revenue or payment.</p></section>
  ${breakdown(t.window)}<section class="panel"><div class="pad between"><h2>Inquiry history</h2>${btn('print', 'Print report', 'doc')}</div>${listPart(t.window, reportLimit, 'moreReport') || '<p class="pad">No inquiries in this period.</p>'}</section>`;
 }
 function ops() {
@@ -495,9 +666,11 @@ function render() {
     pos = focus?.selectionStart;
   app.innerHTML =
     header(s) +
-    `<main class="shell">${status(s)}${page === 'today' ? home(s) : page === 'report' ? report(s) : page === 'ops' ? ops() : settings(s)}
- <footer><span>Pimento Works · Recovery</span>${demo() ? 'Demo Data' : btn('refresh', 'Refresh', 'history', 'subtle')}<a href="./?mode=owner">Local desk</a></footer></main>`;
-  for (const el of app.querySelectorAll('.switches button,.tabs button,nav button')) {
+    `<main class="shell">${status(s)}${page === 'today' ? home(s) : page === 'audit' ? auditPage() : page === 'report' ? report(s) : page === 'ops' ? ops() : settings(s)}
+ <footer><span>Pimento Works · Recovery v8</span>${demo() ? 'Demo Data' : btn('refresh', 'Refresh', 'history', 'subtle')}<a href="./?mode=owner">Local desk</a></footer></main>`;
+  for (const el of app.querySelectorAll(
+    '.switches button,.tabs button,nav button,.auditBar [data-act=period]'
+  )) {
     el.setAttribute(
       'aria-pressed',
       String(el.classList.contains('active') || el.classList.contains('chosen'))
@@ -527,6 +700,57 @@ function briefing() {
 }
 // Enable contact only after checking the shared record. A tel link always needs a second, human action.
 let contactRequest = 0;
+function contactBlock(lead) {
+  if (!readyNow(lead, today()))
+    return `<p class="previewNote">Scheduled for ${stamp(lead.due)}. Calling opens when due.</p>`;
+  if (held(lead, today()) && lead.reservation.holder !== myHolder)
+    return (
+      `<p class="warn">Reserved by ${e(lead.reservation.by)} until ${clock(lead.reservation.until)}.</p>` +
+      btn('resolve', 'Check again', 'history', 'wide')
+    );
+  if (demo()) return btn('simulate', 'Simulate callback', 'call', 'hot wide');
+  if (!held(lead, today()))
+    return (
+      btn('reserve', 'Prepare callback', 'call', 'wide hot') +
+      '<small>Reserve this number for 10 minutes before dialing.</small>'
+    );
+  return (
+    '<div id="contact" aria-live="polite"></div>' +
+    btn('release', 'Release reservation · ' + clock(lead.reservation.until), 'lock', 'wide subtle')
+  );
+}
+function canDial(l) {
+  return !!l && held(l, today()) && l.reservation.holder === myHolder && readyNow(l, today());
+}
+function scheduleDialog(l) {
+  const next = l.scheduled && l.due > today() ? l.due : today() + 30 * MIN;
+  dialog(
+    l.scheduled ? 'Reschedule callback' : 'Schedule callback',
+    `<p>${fullName(l)} · ${phone(l.phone)}</p>${field('Follow up', 'due', 'datetime-local', `required value="${localInput(next)}"`)}
+   <div class="strip">${btn('later', '30 min', '', '', 30)}${btn('later', '2 hours', '', '', 120)}${btn('later', 'Tomorrow 9 AM', '', '', 'morning')}</div>
+   <label>Note<textarea name="note" maxlength="560" placeholder="Optional"></textarea></label>
+   <small>Uses local time. The reminder leaves callback attempts and open estimates unchanged.</small>`,
+    'Save reminder',
+    async (f) => {
+      const due = timeOf(f.due);
+      ensure(due > today() && localInput(due) === f.due, 'Choose an upcoming local time.');
+      await work({ op: 'schedule', lead: l.id, due, note: f.note });
+      const next =
+        autoNext && worklist(model(), today()).find((x) => readyNow(x, today()) && !held(x, today()));
+      close();
+      render();
+      if (next) {
+        autoNext = true;
+        showDetail(next.id);
+        return;
+      }
+      dialog(
+        'Callback scheduled',
+        `<p>${fullName(l)} · ${stamp(due)}</p><p>Look under Later until it’s due. Calendar downloads are separate and won’t change if the call is rescheduled or booked.</p>${btn('calendar', 'Download calendar reminder', 'calendar', 'wide', l.id)}${btn('close', 'Done', 'check', 'wide hot')}`
+      );
+    }
+  );
+}
 async function verifyContact() {
   const box = $('#contact');
   if (!box || !session || !modal.open || document.hidden) return;
@@ -539,7 +763,13 @@ async function verifyContact() {
   try {
     const lead = await checkContact(context, id, rpc);
     if (!current()) return;
-    if (!lead) {
+    if (lead && !held(lead, today())) {
+      box.innerHTML =
+        '<p>Reservation expired. Check the latest status before calling.</p>' +
+        btn('resolve', 'Review latest record', 'history', 'wide');
+      return;
+    }
+    if (!canDial(lead)) {
       box.innerHTML =
         '<p class="warn">The inquiry or business line changed. Check the latest record before calling.</p>' +
         btn('resolve', 'Review latest record', 'history', 'wide');
@@ -564,6 +794,9 @@ function showDetail(id, mode = 'view') {
   const l = model().leads.find((l) => l.id === id);
   ensure(l, 'Refresh this inquiry.');
   selected = id;
+  const relatives = model()
+    .leads.filter((x) => x.phone === l.phone && x.id !== l.id)
+    .sort((a, b) => b.last - a.last);
   const ready = openLead(l),
     review = l.stage === 'review';
   let actions = '';
@@ -585,11 +818,21 @@ function showDetail(id, mode = 'view') {
           ['excluded', 'Not a lead']
         ];
     if (ready && mode !== 'after') {
-      actions = demo()
-        ? btn('simulate', 'Simulate callback', 'call', 'hot wide')
-        : '<div id="contact" aria-live="polite"></div>';
+      actions = contactBlock(l);
+      if (!held(l, today()) || l.reservation.holder === myHolder) {
+        actions += btn(
+          'schedule',
+          l.scheduled ? 'Reschedule callback' : 'Schedule callback',
+          'clock',
+          'wide'
+        );
+        if (!readyNow(l, today()))
+          actions += btn('calendar', 'Download calendar reminder', 'calendar', 'wide subtle', l.id);
+      }
     }
     if (review) {
+      if (l.previousStage)
+        actions += `<p>Previously ${e(stages[l.previousStage])}. Verify the dispatch change before counting this job.</p>`;
       actions += `<p class="warn">${e(l.reason)}</p>`;
       for (const j of model().jobs.filter(
         (j) => l.options?.includes(j.id) && !model().leads.some((x) => x.job === j.id)
@@ -605,8 +848,16 @@ function showDetail(id, mode = 'view') {
     }
     if (ready && mode === 'after')
       actions += btn('quickRetry', 'No answer · Retry in 30 min', 'clock', 'wide');
-    actions += `<h3>${mode === 'after' ? 'How did the call go?' : 'Record outcome'}</h3><div class="choices">${keys.map(([k, v]) => btn('outcome', v, k === 'booked' ? 'check' : '', k === 'booked' ? 'positive' : '', k)).join('')}</div>`;
-    actions += btn('edit', 'Update details', 'edit', 'subtle wide');
+    const availableKeys =
+      held(l, today()) && l.reservation.holder !== myHolder
+        ? keys.filter(([k]) => ['booked', 'handled'].includes(k))
+        : l.previousStage
+          ? [['dismiss', 'Keep original outcome']]
+          : ready && !readyNow(l, today())
+            ? keys.filter(([k]) => k !== 'retry')
+            : keys;
+    actions += `<h3>${mode === 'after' ? 'How did the call go?' : 'Record outcome'}</h3><div class="choices">${availableKeys.map(([k, v]) => btn('outcome', v, k === 'booked' ? 'check' : '', k === 'booked' ? 'positive' : '', k)).join('')}</div>`;
+    if (!l.previousStage) actions += btn('edit', 'Update details', 'edit', 'subtle wide');
     if (ready) actions += btn('flag', 'Send to review', 'alert', 'subtle wide');
   } else if (l.stage === 'booked')
     actions =
@@ -620,12 +871,12 @@ function showDetail(id, mode = 'view') {
  <p>${e(l.service || 'Unknown service')} · ${e(l.source)}<br>${l.misses} missed · Last ${stamp(l.last)}${ready ? '<br>Follow up ' + stamp(l.due) : ''}
  ${l.job ? '<br>Job ' + e(l.job) : ''}${l.invoice ? '<br>Invoice ' + e(l.invoice.id) + ' · ' + money(l.invoice.amount) + ' · ' + e(l.invoice.source) : l.amount && (l.stage === 'estimate' || l.estimatePending) ? '<br>Open estimate ' + money(l.amount) : l.amount && l.stage === 'completed' ? '<br>Owner reported ' + money(l.amount) : ''}</p>
  ${l.summary ? `<blockquote>${e(l.summary)}<small>${demo() ? 'Demo Data' : 'CallRail AI summary · Check voicemail'}</small></blockquote>` : ''}
- ${actions}<h3>Activity</h3>${l.history
+ ${actions}${relatives.length ? `<h3>Same number</h3><small>Confirm the caller’s identity before using past details.</small>${relatives.slice(0, 4).map(row).join('')}` : ''}<h3>Activity</h3>${l.history
    .slice()
    .sort((a, b) => b.at - a.at)
    .map(
      (h) =>
-       `<div class="activity">${e(h.what)}<small>${stamp(h.at)} · ${e(h.by)}</small>${h.note ? '<p>' + e(h.note) + '</p>' : ''}</div>`
+       `<div class="activity">${e(h.what)}<small>${stamp(h.at)} · ${e(h.by)}${h.due ? ' · Due ' + stamp(h.due) : ''}</small>${h.note ? '<p>' + e(h.note) + '</p>' : ''}</div>`
    )
    .join('')}`
   );
@@ -638,14 +889,20 @@ function outcome(stage) {
   const attempted = afterCall === selected || (stage === 'retry' && l.stage !== 'review');
   const nextTime = localInput(today() + MIN * (stage === 'estimate' ? 1440 : 30));
   dialog(
-    { reopen: 'Reopen', review: 'Send to review', canceled: 'Cancel booking', retry: 'Try again' }[stage] ||
-      e(stages[stage]),
+    {
+      dismiss: 'Keep original outcome',
+      reopen: 'Reopen',
+      review: 'Send to review',
+      canceled: 'Cancel booking',
+      retry: 'Try again'
+    }[stage] || e(stages[stage]),
     `<p>${fullName(l)} · ${phone(l.phone)}</p>
  ${['estimate', 'completed'].includes(stage) ? field('Amount in dollars (optional)', 'amount', 'number', 'step="0.01" min="0" inputmode="decimal"') : ''}
  ${schedule ? field('Follow up', 'due', 'datetime-local', `required value="${nextTime}"`) + `<div class="strip">${[15, 60, 1440].map((m, i) => btn('later', ['15 min', '1 hour', 'Tomorrow'][i], '', '', m)).join('')}</div>` : ''}
  ${checked ? check('I checked bookings and this person still needs a callback.') : ''}
+ ${stage === 'dismiss' ? check('I checked dispatch. The suggested jobs are unrelated.') : ''}
  ${stage === 'canceled' ? check('Close this booking and stop reminders.') : ''}
- ${openLead(l) || l.stage === 'review' ? check('I attempted this callback', 'attempted', attempted ? 'checked' : '') : ''}
+ ${stage !== 'dismiss' && (openLead(l) || l.stage === 'review') ? check('I attempted this callback', 'attempted', attempted ? 'checked' : '') : ''}
  <label>Note<textarea name="note" maxlength="560" placeholder="Optional"></textarea></label>`,
     autoNext ? 'Save and continue' : 'Save outcome',
     async (f) => {
@@ -659,7 +916,9 @@ function outcome(stage) {
         note: f.note,
         attempted: !!f.attempted
       });
-      const next = autoNext && worklist(model(), today()).find((x) => x.id !== l.id && readyNow(x, today()));
+      const next =
+        autoNext &&
+        worklist(model(), today()).find((x) => x.id !== l.id && readyNow(x, today()) && !held(x, today()));
       close();
       render();
       msg('Outcome saved');
@@ -723,10 +982,6 @@ function exportRows(list) {
     ])
   ]);
 }
-const headers = {
-  jobs: ['id', 'phone', 'name', 'service', 'status', 'created_at', 'updated_at', 'invoice', 'amount_usd'],
-  calls: ['phone', 'name', 'service', 'kind', 'at', 'source']
-};
 function loadCSV() {
   dialog(
     'Import records',
@@ -736,20 +991,7 @@ function loadCSV() {
     'Preview',
     async (f) => {
       ensure(f.file.size <= 450000, 'Use smaller batches.');
-      const data = parseFile(await f.file.text());
-      const keys = headers[f.type];
-      ensure(
-        keys.every((key) => data.headers.includes(key)),
-        'Match the headers in the template.'
-      );
-      const rows = data.rows
-        .map((row) => {
-          const a = Object.fromEntries(keys.map((k) => [k, row[data.headers.indexOf(k)]]));
-          return f.type === 'calls'
-            ? { ...a, at: timeOf(a.at) }
-            : { ...a, at: timeOf(a.created_at), updated: timeOf(a.updated_at), amount: price(a.amount_usd) };
-        })
-        .sort((a, b) => a.at - b.at);
+      const rows = auditFile(await f.file.text(), f.type, today());
       pendingImport = { op: 'batch', type: f.type, rows };
       const test = structuredClone(model());
       perform(test, pendingImport, today());
@@ -822,10 +1064,46 @@ async function push() {
 async function act(key, val) {
   const s = model();
   switch (key) {
+    case 'schedule':
+      scheduleDialog(s.leads.find((l) => l.id === selected));
+      break;
+    case 'calendar': {
+      const l = s.leads.find((x) => x.id === val);
+      ensure(l && openLead(l) && !readyNow(l, today()), 'Check this reminder first.');
+      const data = reminderFile({ lane: 'queue', due: l.due });
+      const a = document.createElement('a');
+      a.download = 'callback-reminder.ics';
+      a.href = URL.createObjectURL(new Blob([data], { type: 'text/calendar;charset=utf-8' }));
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+      break;
+    }
+    case 'reserve':
+    case 'release': {
+      try {
+        await work({ op: key, lead: selected });
+      } catch (err) {
+        if (err.status !== 409) throw err;
+        session = await rpc({ op: 'load', id: session.id });
+        close();
+        render();
+        if (model().leads.some((x) => x.id === selected)) showDetail(selected);
+        else msg('Inquiry changed. Check the queue.');
+        break;
+      }
+      if (key === 'reserve') myHolder = model().leads.find((x) => x.id === selected).reservation.holder;
+      render();
+      showDetail(selected);
+      break;
+    }
     case 'verify':
       return verifyContact();
     case 'resolve': {
       const id = selected;
+      if (demo()) {
+        showDetail(id);
+        break;
+      }
       const fresh = await rpc({ op: 'load', id: session.id });
       session = fresh;
       close();
@@ -837,7 +1115,17 @@ async function act(key, val) {
       close();
       break;
     case 'nav':
+      if (val !== 'audit') {
+        comparison = null;
+        reportData = null;
+      }
       page = val;
+      if (location.hash === '#audit' || page === 'audit')
+        history.replaceState(
+          null,
+          '',
+          location.pathname + location.search + (page === 'audit' ? '#audit' : '')
+        );
       clearQuery();
       render();
       window.scrollTo(0, 0);
@@ -855,6 +1143,42 @@ async function act(key, val) {
       lane = val;
       clearQuery();
       render();
+      break;
+    case 'plan':
+      inspectList(planNames[val], dayPlan(s, today())[val]);
+      break;
+    case 'period':
+      period = val;
+      render();
+      break;
+    case 'auditFile':
+      previewFiles();
+      break;
+    case 'clearAudit':
+      comparison = null;
+      render();
+      break;
+    case 'auditHelp':
+      dialog(
+        'How it works',
+        '<p>Compare calls and job records for one location. The audit groups repeat calls, matches a unique job by phone, name, service and time, and sets uncertain records aside for review.</p><p>Last month covers the previous full calendar month on this device. The 7 and 30 day options are rolling windows. Jobs can close after the selected dates.</p><p>File comparisons are temporary. To save a business history, open a location and import the files in Settings.</p>' +
+          btn('auditFile', 'Compare files', 'upload', 'hot wide')
+      );
+      break;
+    case 'auditSlice':
+      auditDetails = auditRows(reportData, val, auditState(), !comparison && !staticMonth());
+      auditLimit = 25;
+      dialog(
+        auditDetails.title,
+        '<p>' + e(auditDetails.description) + '</p><div id="auditList">' + auditList() + '</div>'
+      );
+      break;
+    case 'auditMore':
+      auditLimit += 25;
+      $('#auditList').innerHTML = auditList();
+      break;
+    case 'printAudit':
+      window.print();
       break;
     case 'days':
       reportLimit = 25;
@@ -893,7 +1217,7 @@ async function act(key, val) {
       break;
     case 'slice': {
       const t = totals(s, today(), days);
-      const arr = val === 'misses' ? t.window.filter((l) => l.misses) : val === 'all' ? t.window : t[val];
+      const arr = val === 'misses' ? t.missedInquiries : val === 'all' ? t.window : t[val];
       inspectList('Included inquiries', arr);
       break;
     }
@@ -901,7 +1225,7 @@ async function act(key, val) {
       dialog(
         'Add inquiry',
         `${demo() ? pill('Demo Data · Temporary', 'gold') : ''}${field('Customer phone', 'phone', 'tel', 'required placeholder="(404) 555-0123" autocomplete="off"')}
-   ${field('Customer name', 'name', 'text', 'maxlength="70" placeholder="Optional"')}${field('Service', 'service', 'text', 'placeholder="Optional" maxlength="90"')}
+   <div id="samePhone" aria-live="polite"></div>${field('Customer name', 'name', 'text', 'maxlength="70" placeholder="Optional"')}${field('Service', 'service', 'text', 'placeholder="Optional" maxlength="90"')}
    ${check('Mark as a priority', 'urgent', '')}
    <details class="entry"><summary>Time, source and notes</summary>
    <label>Inquiry type<select name="kind"><option value="missed">Missed call</option><option value="form">Website form</option><option value="voicemail">Voicemail</option></select></label>
@@ -954,7 +1278,10 @@ async function act(key, val) {
     case 'quickRetry': {
       await work({ op: 'outcome', stage: 'retry', lead: selected, attempted: true, due: today() + 30 * MIN });
       const next =
-        autoNext && worklist(model(), today()).find((l) => l.id !== selected && readyNow(l, today()));
+        autoNext &&
+        worklist(model(), today()).find(
+          (l) => l.id !== selected && readyNow(l, today()) && !held(l, today())
+        );
       close();
       render();
       msg('Retry scheduled in 30 minutes');
@@ -1008,7 +1335,9 @@ async function act(key, val) {
       outcome('review');
       break;
     case 'later':
-      modal.querySelector('[name=due]').value = localInput(today() + Number(val) * MIN);
+      modal.querySelector('[name=due]').value = localInput(
+        val === 'morning' ? nextMorning(today()) : today() + Number(val) * MIN
+      );
       break;
     case 'link':
       dialog(
@@ -1168,7 +1497,9 @@ document.addEventListener('click', (event) => {
   const { act: key, val } = el.dataset;
   if (
     (key === 'dial' || key === 'provider') &&
-    (working || today() - Number($('#contact')?.dataset.checked || 0) > 30000)
+    (working ||
+      !canDial(model().leads.find((l) => l.id === selected)) ||
+      today() - Number($('#contact')?.dataset.checked || 0) > 30000)
   ) {
     event.preventDefault();
     if (!working) void verifyContact();
@@ -1177,7 +1508,7 @@ document.addEventListener('click', (event) => {
   if (key === 'dial') {
     afterCall = selected;
     setTimeout(() => {
-      if (afterCall) showDetail(selected, 'after');
+      if (afterCall && $('#contact')) showDetail(selected, 'after');
     }, 250);
     return;
   }
@@ -1195,9 +1526,22 @@ modal.addEventListener('submit', (event) => {
   if (handler) transact(() => handler(Object.fromEntries(new FormData(form))));
 });
 document.addEventListener('input', (event) => {
+  if (event.target.closest('#assumptions')) {
+    assumptions = [...document.querySelectorAll('#assumptions input')].map((x) => x.value);
+    $('#projection').innerHTML = scenario(reportData, assumptions);
+  }
   if ($('#entrySummary')) {
     const f = new FormData(modal.querySelector('form'));
     const kind = modal.querySelector('select[name=kind]').selectedOptions[0].text;
+    const digits = phoneOf(f.get('phone')),
+      existing = model()
+        .leads.filter((x) => x.phone === digits)
+        .sort((a, b) => b.last - a.last);
+    $('#samePhone').innerHTML = existing.length
+      ? '<div class="match"><b>Already on file</b><small>Check before adding another call.</small>' +
+        existing.slice(0, 2).map(row).join('') +
+        '</div>'
+      : '';
     $('#entrySummary').textContent = [
       kind,
       f.get('source').trim() || (f.get('kind') === 'form' ? 'Website' : 'Personal phone'),
@@ -1224,16 +1568,22 @@ document.addEventListener('keydown', (event) => {
   next.click();
 });
 async function init() {
+  const wantAudit = location.hash === '#audit';
+  if (wantAudit) page = 'audit';
   try {
     const prev = localStorage.getItem('pw-recovery');
     if (prev) {
       app.innerHTML = '<div class="shell pad">Opening your location…</div>';
       await choose(prev);
+      if (wantAudit) {
+        page = 'audit';
+        render();
+      }
     } else {
       render();
       const current = seq;
       const r = await rpc({ op: 'list' });
-      if (seq === current && !modal.open && r.locations.length > 0) {
+      if (!wantAudit && seq === current && !modal.open && r.locations.length > 0) {
         locations = r.locations;
         page = 'ops';
         render();
@@ -1252,7 +1602,22 @@ async function init() {
     render();
   }
   setInterval(() => {
-    if ($('#contact')?.querySelector('[data-act=dial]') && !working) void verifyContact();
+    if (
+      modal.open &&
+      !working &&
+      modal.querySelector('[data-act=schedule]') &&
+      !$('#contact') &&
+      !document.hidden
+    ) {
+      const l = model().leads.find((x) => x.id === selected);
+      if (
+        l &&
+        readyNow(l, today()) &&
+        !modal.querySelector('[data-act=reserve],[data-act=simulate]') &&
+        !held(l, today())
+      )
+        showDetail(l.id);
+    } else if ($('#contact')?.querySelector('[data-act=dial]') && !working) void verifyContact();
     else void refresh();
   }, 30000);
 }
