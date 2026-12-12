@@ -55,7 +55,7 @@ function auditScreen(a, inputs, origin, hasDispatch, stale) {
     `<label>${label}<input type="number" min="0" inputmode="decimal" name="${id}" value="${e(value)}" ${extra}></label>`;
   return `<div class="auditPage"><div class="heading"><div><div class="caps">PIMENTO WORKS · ${e(origin)}</div><h1>Revenue Recovery Audit</h1>
     <p>${dateRange(a)} · ${e(Intl.DateTimeFormat().resolvedOptions().timeZone)}<br><small>Outcomes as of ${stamp(a.now)}</small></p></div>
-    <div class="strip">${action('auditFile', '', icon('upload') + 'Compare files', 'hot')}${action('printAudit', '', icon('doc') + 'Print summary')}</div></div>
+    <div class="strip">${action('auditFile', '', icon('upload') + 'Compare files', 'hot')}${action('auditPdf', '', 'Download PDF')}${action('printAudit', '', icon('doc') + 'Print summary')}</div></div>
     <div class="auditBar"><div class="strip" aria-label="Audit period">${period.map(([k, label]) => action('period', k, label, a.period === k ? 'active' : 'subtle')).join('')}</div>
       ${file ? action('clearAudit', '', 'Clear file preview', 'link') : action('auditHelp', '', icon('info') + 'How it works', 'link')}</div>
     ${file ? '<p class="previewNote">Private file preview · No records saved. Clear this preview or leave Audit to discard it.</p>' : ''}

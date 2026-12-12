@@ -1,9 +1,14 @@
-import { readFile, writeFile } from 'node:fs/promises';
-const src = await Promise.all(
-  ['../../callback-desk/recovery-core.js', 'provider.mjs', 'service.mjs'].map((name) =>
-    readFile(new URL(name, import.meta.url), 'utf8')
-  )
-);
-const code = src.map((part) => part.replace(/^import [\s\S]*?;$/gm, '')).join('\n');
-if (!process.argv[2]) throw Error('Pass a path outside public site assets.');
-await writeFile(process.argv[2], code);
+import { build } from 'esbuild';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const dest = process.argv[2] && resolve(process.argv[2]);
+if (!dest || dest.startsWith(fileURLToPath(new URL('../../', import.meta.url))))
+  throw Error('Use an output path outside the repository.');
+await build({
+  entryPoints: [fileURLToPath(new URL('./service.mjs', import.meta.url))],
+  bundle: true,
+  format: 'esm',
+  target: 'es2022',
+  outfile: dest,
+  minify: true
+});

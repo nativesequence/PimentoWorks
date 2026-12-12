@@ -125,7 +125,8 @@ function bucket(map, key) {
   if (!map.has(key)) map.set(key, []);
   return map.get(key);
 }
-const channel = (id) => (id.startsWith('file:') ? 'file' : id.startsWith('cr:') ? 'cr' : '');
+const channel = (id) =>
+  id.startsWith('file:') ? 'file' : id.startsWith('cr:') ? 'cr' : id.startsWith('tw:') ? 'tw' : '';
 const slot = (e) =>
   [e.phone, e.at, e.kind === 'outbound' ? 'out' : e.kind === 'form' ? 'form' : 'in'].join(':');
 function indexEvent(index, event) {
@@ -160,7 +161,11 @@ export function addEvent(s, row, now, by = 'Owner', index = buildIndex(s)) {
       kind !== 'form' &&
       kind !== 'outbound' &&
       index.history.get(phone)?.find((ev) => !channel(ev.id) && isMiss(ev) && ev.at === at)) ||
-    (source && index.slots.get((source === 'cr' ? 'file' : 'cr') + slot({ phone, at, kind }))) ||
+    (source &&
+      ['file', 'cr', 'tw']
+        .filter((k) => k !== source)
+        .map((k) => index.slots.get(k + slot({ phone, at, kind })))
+        .find(Boolean)) ||
     (source === 'file' && index.slots.get('file' + slot({ phone, at, kind })));
   const leads = bucket(index.phones, phone);
   const history = bucket(index.history, phone);
@@ -308,6 +313,7 @@ function bindJob(s, l, j, now, index) {
   l.job = j.id;
   l.estimatePending = false;
   l.stage = j.status;
+  if (j.status !== 'canceled') l.bookedAt = j.at;
   l.reason = '';
   l.invoice = null;
   if (j.status === 'completed' && j.invoice) {

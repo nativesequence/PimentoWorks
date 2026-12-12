@@ -27,6 +27,7 @@ const shared = [
   'recovery-core.js',
   'recovery-audit.js',
   'recovery-tools.js',
+  'insights.js',
   'sample.js',
   'vault.js',
   'view.js'
@@ -35,6 +36,7 @@ const phone = [
   'index.html',
   'start.js',
   'recovery.js',
+  'assist.js',
   'audit-view.js',
   'recovery.css',
   'recovery.webmanifest',

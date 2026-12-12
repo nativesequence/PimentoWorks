@@ -1,3 +1,4 @@
+import { localParts, hoursOf } from './insights.js';
 import { MIN, readyNow, openLead } from './recovery-core.js';
 
 export function selectQueue(leads, scope, query, now) {
@@ -83,7 +84,13 @@ export async function checkContact(session, id, send) {
   if (!before || !openLead(before)) return null;
   const fresh = await send({ op: 'load', id: session.id, version: session.version });
   if (fresh.unchanged === true) return before;
-  if (fresh.id !== session.id || fresh.owner !== session.owner || fresh.state.line !== session.state.line)
+  if (
+    fresh.id !== session.id ||
+    fresh.owner !== session.owner ||
+    fresh.role !== session.role ||
+    fresh.state.paused ||
+    fresh.state.line !== session.state.line
+  )
     return null;
   const after = fresh.state.leads.find((l) => l.id === id);
   return JSON.stringify(before) === JSON.stringify(after) ? before : null;
@@ -107,6 +114,30 @@ export function dayPlan(s, now) {
   end.setHours(24, 0, 0, 0);
   const open = s.leads.filter(openLead).sort((a, b) => a.due - b.due);
   const review = s.leads.filter((l) => l.stage === 'review');
+  if (s.prefs) {
+    const h = hoursOf(s),
+      today = localParts(now, h.zone).date;
+    let prev = Date.parse(today) - 86400000;
+    for (let i = 0; i < 110; i++, prev -= 86400000) {
+      if (
+        h.days.includes(new Date(prev).getUTCDay()) &&
+        !h.holidays.includes(new Date(prev).toISOString().slice(0, 10))
+      )
+        break;
+    }
+    const after = new Date(prev).toISOString().slice(0, 10) + h.end;
+    return {
+      overnight: [...open, ...review].filter((l) => {
+        const p = localParts(l.last, h.zone),
+          key = p.date + p.time;
+        return key >= after && key < today + h.start && l.last <= now;
+      }),
+      overdue: open.filter((l) => l.due <= now),
+      scheduled: open.filter((l) => !readyNow(l, now) && localParts(l.due, h.zone).date === today),
+      estimates: [...open, ...review].filter((l) => l.stage === 'estimate' || l.estimatePending),
+      review
+    };
+  }
   return {
     overnight: [...open, ...review].filter((l) => l.last >= evening && l.last < morning && l.last <= now),
     overdue: open.filter((l) => l.due <= now),
